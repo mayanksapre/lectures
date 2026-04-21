@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Forensics | Unit III · Lecture 11 | Who to Notify & Probable Cause in Practice</title>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:wght@300;400;600;700&family=IBM+Plex+Mono:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f2f5f0;--surface:#fff;--surface2:#e8ede5;--surface3:#dce4d8;
+    --sage:#2a4a30;--sage-dim:rgba(42,74,48,0.08);--sage-mid:rgba(42,74,48,0.2);
+    --teal:#0e4a44;--teal-dim:rgba(14,74,68,0.08);--teal-mid:rgba(14,74,68,0.2);
+    --umber:#5c3a20;--umb-dim:rgba(92,58,32,0.09);--umb-mid:rgba(92,58,32,0.2);
+    --slate:#2a3c4e;--sl-dim:rgba(42,60,78,0.08);--sl-mid:rgba(42,60,78,0.2);
+    --red:#7a1e1e;--red-dim:rgba(122,30,30,0.08);--red-mid:rgba(122,30,30,0.2);
+    --border:rgba(42,74,48,0.12);--border2:rgba(42,74,48,0.25);
+    --text:#0a140a;--text-dim:#1e2e1e;--text-mid:#4a5e4a;--text-muted:#7a8e7a;
+    --shadow:0 2px 16px rgba(42,74,48,0.1);--shadow-lg:0 8px 40px rgba(42,74,48,0.18);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:'Source Sans 3',sans-serif;font-size:16px;line-height:1.75;overflow-x:hidden}
+  body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(42,74,48,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(42,74,48,0.03) 1px,transparent 1px);background-size:48px 48px;pointer-events:none;z-index:0}
+  #pb{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--sage),var(--teal));width:0%;z-index:1001}
+  nav{position:fixed;top:0;left:0;right:0;z-index:200;background:var(--sage);height:50px;display:flex;align-items:center;justify-content:space-between;padding:0 3rem}
+  .nb{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.16em;color:rgba(255,255,255,.4);text-transform:uppercase}.nb span{color:#a8c8a0}
+  .nl{display:flex;gap:1.5rem;list-style:none}.nl a{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.28);text-decoration:none;transition:color .2s}.nl a:hover{color:#a8c8a0}
+  .nbadge{font-family:'IBM Plex Mono',monospace;font-size:9px;padding:3px 10px;border:1px solid rgba(168,200,160,.3);color:#a8c8a0;letter-spacing:.1em;border-radius:1px;background:rgba(168,200,160,.07)}
+  /* HERO */
+  .hero{min-height:100vh;background:var(--sage);position:relative;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;padding:8rem 5rem 5rem;gap:4rem;align-items:center}
+  .hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 70% 80% at 30% 60%,rgba(168,200,160,0.05),transparent)}
+  .hero-ey{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:#a8c8a0;margin-bottom:1.5rem;display:flex;align-items:center;gap:.75rem}.hero-ey::before{content:'11';opacity:.4}
+  h1.hero-t{font-family:'Libre Baskerville',serif;font-size:clamp(2rem,4vw,3.8rem);font-weight:700;line-height:1.1;color:#fff;margin-bottom:1.25rem}
+  h1.hero-t em{font-style:italic;color:#a8c8a0;font-weight:400}
+  .hero-d{font-family:'Libre Baskerville',serif;font-size:clamp(.95rem,1.5vw,1.1rem);font-style:italic;color:rgba(255,255,255,.48);line-height:1.7;border-left:2px solid rgba(168,200,160,.3);padding-left:1.25rem;margin-bottom:2rem}
+  .hero-chips{display:flex;flex-wrap:wrap;gap:.65rem}
+  .hchip{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.08em;text-transform:uppercase;padding:4px 11px;border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.38);border-radius:1px}
+  .hchip.acc{border-color:rgba(168,200,160,.4);color:#a8c8a0;background:rgba(168,200,160,.06)}
+  /* RIGHT SIDE NOTIFICATION PANEL */
+  .hero-right{display:flex;flex-direction:column;gap:1rem}
+  .notif-card{background:rgba(255,255,255,.06);border:1px solid rgba(168,200,160,.15);padding:1.1rem 1.4rem;border-radius:2px;border-left:3px solid rgba(168,200,160,.4)}
+  .nc-tag{font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:.2em;text-transform:uppercase;color:#a8c8a0;margin-bottom:.3rem}
+  .nc-title{font-family:'Libre Baskerville',serif;font-size:.92rem;font-weight:700;color:#fff;margin-bottom:.2rem}
+  .nc-time{font-family:'IBM Plex Mono',monospace;font-size:9px;color:rgba(255,255,255,.35)}
+  .nc-urgent{border-left-color:#f08080;background:rgba(240,128,128,.05)}
+  .nc-urgent .nc-tag{color:#f08080}
+  /* THREAD */
+  .thread{background:var(--slate);color:#fff;padding:2.5rem 5rem;position:relative}
+  .thread::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(to bottom,#a8c8a0,#5da8a0)}
+  .thread-lbl{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:.6rem}
+  .thread-q{font-family:'Libre Baskerville',serif;font-size:clamp(1rem,2vw,1.4rem);font-style:italic;color:#fff;line-height:1.6;max-width:82ch}
+  .thread-auth{margin-top:.65rem;font-family:'IBM Plex Mono',monospace;font-size:9px;color:rgba(255,255,255,.3);letter-spacing:.08em}
+  /* SECTIONS */
+  .sw{max-width:1120px;margin:0 auto;padding:5rem 4rem;position:relative;z-index:1}
+  .sr{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--sage);margin-bottom:.75rem;display:flex;align-items:center;gap:.75rem}.sr::after{content:'';flex:1;height:1px;background:linear-gradient(to right,var(--sage-mid),transparent)}
+  h2.st{font-family:'Libre Baskerville',serif;font-size:clamp(1.6rem,2.8vw,2.4rem);font-weight:700;color:var(--text);line-height:1.2;margin-bottom:.35rem}
+  .sl{font-style:italic;font-size:.93rem;color:var(--text-muted);max-width:66ch;margin-bottom:2.5rem}
+  .c{padding:1.2rem 1.5rem;margin-bottom:1.75rem;font-size:.9rem;line-height:1.78;border-radius:1px}
+  .c.sage{background:var(--sage-dim);border:1px solid var(--sage-mid);border-left:4px solid var(--sage)}
+  .c.teal{background:var(--teal-dim);border:1px solid var(--teal-mid);border-left:4px solid var(--teal)}
+  .c.umb{background:var(--umb-dim);border:1px solid var(--umb-mid);border-left:4px solid var(--umber)}
+  .c.sl2{background:var(--sl-dim);border:1px solid var(--sl-mid);border-left:4px solid var(--slate)}
+  .c.red{background:var(--red-dim);border:1px solid var(--red-mid);border-left:4px solid var(--red)}
+  .ct{font-weight:700;font-size:.88rem;letter-spacing:.05em;text-transform:uppercase;margin-bottom:.4rem;color:var(--text)}
+  .c p{color:var(--text-dim)}.c strong{color:var(--text)}
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-bottom:2rem}
+  .story{background:#f8fdf5;border:1px solid var(--sage-mid);border-left:5px solid var(--sage);padding:2rem 2.25rem;margin-bottom:2rem;position:relative}
+  .story::before{content:"COUNSEL'S STORY";position:absolute;top:-1px;left:-1px;font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:.2em;background:var(--sage);color:#fff;padding:2px 8px;font-weight:700}
+  .story h4{font-family:'Libre Baskerville',serif;font-size:1.1rem;font-weight:700;color:var(--text);margin-top:.85rem;margin-bottom:.5rem}
+  .story p{font-size:.9rem;color:var(--text-dim);line-height:1.78;margin-bottom:.65rem}
+  .story .pl{font-style:italic;color:var(--sage);font-size:.88rem;border-top:1px solid var(--sage-mid);padding-top:.8rem;margin-top:.5rem;line-height:1.65}
+  .pull{background:var(--sage);color:#fff;padding:2rem 3rem;margin:2.5rem 0;font-family:'Libre Baskerville',serif;font-size:1.2rem;font-style:italic;font-weight:700;line-height:1.5;border-left:5px solid #a8c8a0;position:relative}
+  .pull::before{content:'\201C';position:absolute;left:1.5rem;top:.25rem;font-size:4rem;color:rgba(168,200,160,.15);line-height:1}
+  /* NOTIFICATION TIMELINE */
+  .notif-timeline{position:relative;padding-left:3.5rem;margin-bottom:2rem}
+  .notif-timeline::before{content:'';position:absolute;left:1rem;top:0;bottom:0;width:2px;background:linear-gradient(to bottom,var(--sage),rgba(42,74,48,.1))}
+  .nt-item{position:relative;margin-bottom:2rem;opacity:0;transform:translateX(-14px);transition:all .5s ease}
+  .nt-item.vis{opacity:1;transform:none}
+  .nt-dot{position:absolute;left:-2.6rem;top:.4rem;width:14px;height:14px;border-radius:50%;background:var(--sage);border:3px solid var(--bg);box-shadow:0 0 0 2px var(--sage)}
+  .nt-dot.urgent{background:var(--red);box-shadow:0 0 0 2px var(--red)}
+  .nt-dot.teal{background:var(--teal);box-shadow:0 0 0 2px var(--teal)}
+  .nt-dot.umber{background:var(--umber);box-shadow:0 0 0 2px var(--umber)}
+  .nt-time{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--sage);margin-bottom:.2rem}
+  .nt-title{font-family:'Libre Baskerville',serif;font-size:1rem;font-weight:700;color:var(--text);margin-bottom:.3rem}
+  .nt-text{font-size:.87rem;color:var(--text-dim);line-height:1.7}
+  .nt-tags{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.5rem}
+  .nt-tag{font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:.1em;padding:2px 7px;border-radius:1px;text-transform:uppercase;font-weight:700}
+  .tg-law{background:var(--sage-dim);color:var(--sage)}
+  .tg-time{background:var(--red-dim);color:var(--red)}
+  .tg-reg{background:var(--teal-dim);color:var(--teal)}
+  .tg-opt{background:var(--sl-dim);color:var(--slate)}
+  /* WORKLOAD DEEP DIVE */
+  .wkld-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1.25rem;margin-bottom:2rem}
+  .wk-card{background:var(--surface);border:1px solid var(--border);border-top:3px solid var(--sage);padding:1.75rem;box-shadow:var(--shadow)}
+  .wk-card.teal{border-top-color:var(--teal)}.wk-card.umb{border-top-color:var(--umber)}.wk-card.red{border-top-color:var(--red)}
+  .wk-num{font-family:'Libre Baskerville',serif;font-size:2.5rem;font-weight:700;color:var(--sage);line-height:1;margin-bottom:.3rem}
+  .wk-card.teal .wk-num{color:var(--teal)}.wk-card.umb .wk-num{color:var(--umber)}.wk-card.red .wk-num{color:var(--red)}
+  .wk-lbl{font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-muted);margin-bottom:.5rem}
+  .wk-desc{font-size:.85rem;color:var(--text-mid);line-height:1.65}
+  /* PC APPLIED */
+  .pc-scenarios{display:flex;flex-direction:column;gap:1.25rem;margin-bottom:2rem}
+  .pc-scen{background:var(--surface);border:1px solid var(--border);overflow:hidden;box-shadow:var(--shadow)}
+  .pc-scen-hd{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.5rem;cursor:pointer;background:var(--surface2);border-bottom:1px solid var(--border)}
+  .pc-scen-hd:hover{background:var(--surface3)}
+  .pc-scen-title{font-family:'Libre Baskerville',serif;font-size:.95rem;font-weight:700;color:var(--text)}
+  .pc-scen-tag{font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:.12em;padding:3px 8px;border-radius:1px;text-transform:uppercase;font-weight:700}
+  .tag-pass{background:var(--teal-dim);color:var(--teal)}
+  .tag-fail{background:var(--red-dim);color:var(--red)}
+  .tag-borderline{background:var(--umb-dim);color:var(--umber)}
+  .pc-scen-body{max-height:0;overflow:hidden;transition:max-height .4s ease}
+  .pc-scen.open .pc-scen-body{max-height:600px}
+  .pc-scen-inner{padding:1.5rem}
+  .pc-scen-inner h5{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--sage);margin-bottom:.4rem}
+  .pc-scen-inner p{font-size:.87rem;color:var(--text-dim);line-height:1.7;margin-bottom:.75rem}
+  /* TABLE */
+  .rt{width:100%;border-collapse:collapse;margin-bottom:2rem;box-shadow:var(--shadow);font-size:.87rem}
+  .rt th{background:var(--sage);color:#fff;padding:.85rem 1.2rem;text-align:left;font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:.12em;text-transform:uppercase}
+  .rt td{padding:.85rem 1.2rem;border-bottom:1px solid var(--border);background:var(--surface);vertical-align:top;line-height:1.65;color:var(--text-dim)}
+  .rt tr:nth-child(even) td{background:var(--surface2)}
+  .rt td:first-child{font-weight:700;color:var(--text)}
+  .div{border-top:1px solid var(--border);background:var(--surface2);padding:1rem 5rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+  .div span{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--text-muted)}
+  /* GLOSSARY */
+  .gl{margin-bottom:2rem}.gli{border-bottom:1px solid var(--border)}
+  .glt{width:100%;padding:1rem 0;background:none;border:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;text-align:left}
+  .term{font-family:'Libre Baskerville',serif;font-size:1rem;font-weight:700;color:var(--text)}
+  .dom{font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:.12em;padding:2px 6px;background:var(--sage-dim);color:var(--sage);text-transform:uppercase;margin-left:.65rem;border-radius:1px}
+  .chev{color:var(--sage);transition:transform .2s;font-size:.7rem}
+  .gli.open .chev{transform:rotate(180deg)}
+  .glb{max-height:0;overflow:hidden;transition:max-height .4s ease}
+  .glbi{padding:0 0 1.2rem;font-size:.88rem;color:var(--text-dim);line-height:1.8}
+  .gleg{margin-top:.6rem;font-style:italic;color:var(--text-muted);font-size:.84rem;border-left:2px solid var(--sage);padding-left:.7rem}
+  .tkwy{background:var(--sage);color:#fff;border-left:5px solid #a8c8a0;padding:2rem 2.5rem;margin-bottom:2rem}
+  .tkwy-lbl{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:#a8c8a0;margin-bottom:.75rem}
+  .tkwy h3{font-family:'Libre Baskerville',serif;font-size:1.2rem;font-weight:700;color:#fff;margin-bottom:1rem}
+  .tkwy ul{list-style:none;display:flex;flex-direction:column;gap:.5rem}
+  .tkwy li{font-size:.88rem;color:rgba(255,255,255,.75);padding-left:1.5rem;position:relative;line-height:1.65}
+  .tkwy li::before{content:'→';position:absolute;left:0;color:#a8c8a0}
+  /* QUIZ */
+  .qbox{background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow);padding:2.5rem;margin-bottom:2rem}
+  .qlbl{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--sage);margin-bottom:1.5rem;border-bottom:1px solid var(--border);padding-bottom:.75rem}
+  .qq{display:none}.qq.active{display:block}
+  .qqn{font-family:'Libre Baskerville',serif;font-size:1.1rem;color:var(--text);margin-bottom:1.5rem;line-height:1.6}
+  .qopts{display:flex;flex-direction:column;gap:.6rem}
+  .qopt{padding:.85rem 1.2rem;background:var(--surface2);border:1px solid var(--border);cursor:pointer;font-size:.88rem;color:var(--text-dim);text-align:left;transition:all .2s;font-family:'Source Sans 3',sans-serif;border-radius:1px;line-height:1.5}
+  .qopt:hover{background:var(--sage-dim);border-color:var(--sage-mid);color:var(--text)}
+  .qopt.correct{background:var(--teal-dim);border-color:var(--teal-mid);color:var(--teal)}
+  .qopt.wrong{background:var(--red-dim);border-color:var(--red-mid);color:var(--red)}
+  .qfb{margin-top:1rem;padding:.9rem 1.1rem;font-size:.87rem;display:none;line-height:1.7;color:var(--text-dim);border-radius:1px}
+  .qnxt{margin-top:1.25rem;padding:8px 22px;background:var(--sage);color:#fff;border:none;font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;font-weight:700;display:none;transition:background .2s;border-radius:1px}
+  .qnxt:hover{background:var(--teal)}
+  .qscore{display:none;text-align:center;padding:2rem}
+  .sbig{font-family:'Libre Baskerville',serif;font-size:5rem;font-weight:700;color:var(--sage);line-height:1}
+  .smsg{font-style:italic;color:var(--text-muted);margin-top:1rem;font-size:.95rem;max-width:48ch;margin-left:auto;margin-right:auto}
+  .rmo{background:var(--sage);padding:4rem 5rem}
+  .rmg{max-width:1120px;margin:2rem auto 0;display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.08);border-radius:1px;overflow:hidden}
+  .rmu{background:var(--sage);padding:1.5rem 1.25rem;border-top:3px solid transparent}
+  .rmu.cur{border-top-color:#a8c8a0;background:rgba(168,200,160,.08)}
+  .rnum{font-family:'IBM Plex Mono',monospace;font-size:8px;letter-spacing:.2em;color:rgba(168,200,160,.55);text-transform:uppercase;margin-bottom:.4rem}
+  .rtitle{font-family:'Libre Baskerville',serif;font-size:.9rem;color:rgba(255,255,255,.6);margin-bottom:.75rem;line-height:1.3}
+  .rlec{font-family:'IBM Plex Mono',monospace;font-size:8px;color:rgba(255,255,255,.22);letter-spacing:.04em;padding:3px 5px;background:rgba(255,255,255,.03);border-radius:1px;margin-bottom:4px;display:block}
+  .rlec.done{color:rgba(168,200,160,.6);background:rgba(168,200,160,.05)}
+  .rlec.active{color:#a8c8a0;background:rgba(168,200,160,.1);border:1px solid rgba(168,200,160,.22)}
+  footer{background:#0a140a;border-top:1px solid rgba(255,255,255,.05);padding:1.75rem 5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+  footer div{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.08em;color:rgba(255,255,255,.25)}
+  footer .brand span{color:#a8c8a0}
+  @keyframes fadeInUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+  .anim{animation:fadeInUp .6s ease both}.d1{animation-delay:.1s}.d2{animation-delay:.2s}.d3{animation-delay:.3s}
+  .fi{opacity:0;transform:translateY(12px);transition:all .5s ease}.fi.vis{opacity:1;transform:none}
+  @media(max-width:900px){.hero{grid-template-columns:1fr}.hero-right{display:none}.g2{grid-template-columns:1fr}.wkld-grid{grid-template-columns:1fr 1fr}.rmg{grid-template-columns:1fr 1fr}.sw{padding:3rem 2rem}.thread,.div,.rmo,footer{padding-left:2rem;padding-right:2rem}}
+  @media(max-width:600px){.nl{display:none}.rmg{grid-template-columns:1fr}.wkld-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="pb"></div>
+<nav>
+  <div class="nb"><span>CYT·112</span> · Digital Forensics</div>
+  <ul class="nl">
+    <li><a href="#notify">Who to Notify</a></li>
+    <li><a href="#workload">LE Workload</a></li>
+    <li><a href="#pc-applied">Probable Cause Applied</a></li>
+    <li><a href="#victim">Victim Rights</a></li>
+    <li><a href="#glossary">Glossary</a></li>
+    <li><a href="#quiz">Quiz</a></li>
+  </ul>
+  <div class="nbadge">Unit III · Lecture 11 of 20</div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div>
+    <div class="hero-ey anim">Unit III · Lecture 11</div>
+    <h1 class="hero-t anim d1">Who to<br><em>Notify</em> of<br>a Crime</h1>
+    <p class="hero-d anim d2">When a cybercrime occurs, multiple authorities must be told — each with different legal obligations and different time windows. Missing a notification creates legal liability and investigation failure. This lecture masters the full notification chain, law enforcement workload realities, and applies probable cause to specific scenarios.</p>
+    <div class="hero-chips anim d3">
+      <div class="hchip acc">🔔 Notification Chain</div>
+      <div class="hchip acc">⚖ LE Workload Reality</div>
+      <div class="hchip">📋 Probable Cause Applied</div>
+      <div class="hchip">🧑‍⚖️ Victim Rights BNSS</div>
+      <div class="hchip">🕐 Time-Critical Duties</div>
+    </div>
+  </div>
+  <div class="hero-right anim d2">
+    <div class="notif-card nc-urgent">
+      <div class="nc-tag">🚨 Time Critical — 6 Hours</div>
+      <div class="nc-title">Notify CERT-In</div>
+      <div class="nc-time">Data breach, ransomware, critical infrastructure attack</div>
+    </div>
+    <div class="notif-card nc-urgent">
+      <div class="nc-tag">🚨 Immediate</div>
+      <div class="nc-title">Notify Bank / Call 1930</div>
+      <div class="nc-time">Financial fraud — freeze mule accounts before funds move</div>
+    </div>
+    <div class="notif-card">
+      <div class="nc-tag">📋 As Soon as Practicable</div>
+      <div class="nc-title">Register FIR / Portal Complaint</div>
+      <div class="nc-time">cybercrime.gov.in or nearest police station</div>
+    </div>
+    <div class="notif-card">
+      <div class="nc-tag">📊 Within 24 Hours</div>
+      <div class="nc-title">Notify Sector Regulator</div>
+      <div class="nc-time">RBI (banks), SEBI (securities), TRAI (telecom), MoH (health)</div>
+    </div>
+    <div class="notif-card">
+      <div class="nc-tag">📁 Investigation Phase</div>
+      <div class="nc-title">Issue S.67C Preservation Notices</div>
+      <div class="nc-time">Telecom operators, platforms, cloud providers — before evidence expires</div>
+    </div>
+  </div>
+</div>
+
+<!-- THREAD -->
+<div class="thread">
+  <div class="thread-lbl">🧵 Lecture 11 — Philosophical Thread</div>
+  <div class="thread-q">"Notification is not paperwork. It is the moment at which investigation begins, evidence is preserved or lost, and victims are protected or abandoned. Every hour of delay in notification is an hour in which evidence evaporates, funds move further away, and the case becomes harder to prove. The duty to notify is the duty to act."</div>
+  <div class="thread-auth">— The principle that turns notification from an administrative obligation into an investigative priority</div>
+</div>
+
+<!-- SECTION 1: WHO TO NOTIFY -->
+<div class="sw" id="notify">
+  <div class="sr">01 · The Complete Notification Chain</div>
+  <h2 class="st">Who Must Be Notified of a Cybercrime — and When</h2>
+  <p class="sl">Notification in a cybercrime case is not a single act. It is a chain of communications to different authorities, each with different legal obligations and different time windows. Missing any link has legal and investigative consequences.</p>
+
+  <div class="c sage">
+    <div class="ct">The Principle: Notification Triggers Action by Those Better Placed to Help</div>
+    <p>The reason notification is legally required — and practically essential — is that no single authority can respond to a cybercrime alone. Police need the victim's account. The bank needs an alert to freeze accounts. CERT-In needs to know about infrastructure attacks. Sector regulators need to monitor systemic risk. Each notification unlocks a capability that the notifier alone cannot exercise.<br><br>
+    <strong>The legal framework:</strong> Notification duties flow from: IT Act S.43A and S.79 (intermediary duties), CERT-In Directions 2022 (mandatory incident reporting), RBI and SEBI circulars (financial sector reporting), BNSS S.173 (police complaint registration), and sector-specific regulations. The duty to notify is not optional — non-compliance attracts legal consequences for organisations and investigators.</p>
+  </div>
+
+  <!-- NOTIFICATION TIMELINE -->
+  <h3 style="font-family:'Libre Baskerville',serif;font-size:1.35rem;color:var(--text);margin-bottom:.75rem">The Notification Timeline — In Chronological Order</h3>
+  <div class="notif-timeline">
+    <div class="nt-item fi">
+      <div class="nt-dot urgent"></div>
+      <div class="nt-time">T+0 — Immediately on Discovery</div>
+      <div class="nt-title">Notify the Bank / Call Cyber Crime Helpline 1930</div>
+      <div class="nt-text">For financial fraud: the single most time-critical action. Mule accounts are emptied within minutes to hours. The 1930 helpline can initiate an account freeze request directly to banks — without waiting for an FIR. Victims must call immediately. Banks have internal fraud response teams that can flag transactions in real time. Every minute of delay is money that moves beyond recovery.</div>
+      <div class="nt-tags"><span class="nt-tag tg-time">Time Critical</span><span class="nt-tag tg-law">RBI Fraud Guidelines</span></div>
+    </div>
+    <div class="nt-item fi">
+      <div class="nt-dot urgent"></div>
+      <div class="nt-time">T+6 Hours — CERT-In Mandatory Reporting Window</div>
+      <div class="nt-title">Notify CERT-In for Qualifying Incidents</div>
+      <div class="nt-text">Under CERT-In Directions 2022, organisations must report 20 categories of cybersecurity incidents to CERT-In within 6 hours of discovery. Categories include: data breaches, ransomware, website defacement, network intrusions, targeted scanning, and identity theft incidents. Organisations affected include: service providers, intermediaries, data centres, cloud providers, and VPN providers. The 6-hour window is not aspirational — it is a legal deadline. Non-reporting is a contravention under the IT Act.</div>
+      <div class="nt-tags"><span class="nt-tag tg-time">6-Hour Legal Deadline</span><span class="nt-tag tg-law">IT Act · CERT-In Directions 2022</span><span class="nt-tag tg-reg">Mandatory</span></div>
+    </div>
+    <div class="nt-item fi">
+      <div class="nt-dot teal"></div>
+      <div class="nt-time">T+24 Hours — Sector Regulator Notification</div>
+      <div class="nt-title">Notify the Relevant Sector Regulator</div>
+      <div class="nt-text">Different sectors have different regulatory notification requirements:<br>
+      <strong>Banks / Payment Platforms:</strong> Report to RBI within 2–6 hours for significant cyber fraud (RBI Master Directions on Fraud). Failure to report is a regulatory violation affecting the bank's standing.<br>
+      <strong>Listed Companies / Brokers / Depositories:</strong> Report to SEBI and the relevant stock exchange under SEBI's Cybersecurity Circular 2023.<br>
+      <strong>Telecom Operators:</strong> Report to TRAI and DoT for significant infrastructure attacks.<br>
+      <strong>Healthcare Institutions:</strong> No specific mandatory cyber notification requirement currently — but data breach notification to affected patients may be required under evolving DPDPA 2023 rules.</div>
+      <div class="nt-tags"><span class="nt-tag tg-reg">Regulatory</span><span class="nt-tag tg-law">Sector-Specific</span></div>
+    </div>
+    <div class="nt-item fi">
+      <div class="nt-dot"></div>
+      <div class="nt-time">As Soon as Practicable — FIR / Portal Complaint</div>
+      <div class="nt-title">Register FIR or Portal Complaint</div>
+      <div class="nt-text">A complaint on cybercrime.gov.in or directly at the nearest police station / Cyber Crime Cell. For cognizable offences (most serious IT Act provisions), an FIR must be registered — it cannot be refused. The FIR registration triggers: the right to seek court orders, the right to issue preservation notices, and the start of the charge sheet filing clock for any arrested accused. Delaying FIR registration delays all subsequent investigation steps.</div>
+      <div class="nt-tags"><span class="nt-tag tg-law">BNSS S.173</span><span class="nt-tag tg-opt">Cannot be refused for cognizable offences</span></div>
+    </div>
+    <div class="nt-item fi">
+      <div class="nt-dot teal"></div>
+      <div class="nt-time">Immediately After FIR — Evidence Preservation Notices</div>
+      <div class="nt-title">Issue S.67C Preservation Notices to All Relevant Platforms</div>
+      <div class="nt-text">The moment the FIR is registered, preservation notices must go to: telecom operators (for CDRs), email/messaging platforms (for account records), payment gateways, cloud storage providers, and any social media platform involved. These notices create a legal obligation on the platform to freeze the specified data — preventing auto-deletion while formal production orders are being prepared. This is the most consequential action post-FIR. Without it, evidence disappears silently.</div>
+      <div class="nt-tags"><span class="nt-tag tg-law">IT Act S.67C</span><span class="nt-tag tg-time">Time Critical — Data Retention Windows</span></div>
+    </div>
+    <div class="nt-item fi">
+      <div class="nt-dot umber"></div>
+      <div class="nt-time">Investigation Phase — As Required</div>
+      <div class="nt-title">Notify Victim of Investigation Progress (BNSS 2023)</div>
+      <div class="nt-text">The BNSS 2023 significantly strengthened victim rights. Victims now have the right to: be informed of the progress of the investigation; be heard at bail hearings in serious offences; receive a copy of the charge sheet; apply to the court for a direction to investigate if the police refuse (S.175(3)). Investigators must ensure victims are kept informed — this is no longer just good practice, it is a legal obligation. Failure to comply with victim notification obligations is a ground of challenge in appeal.</div>
+      <div class="nt-tags"><span class="nt-tag tg-law">BNSS 2023 · Victim Rights</span><span class="nt-tag tg-opt">Ongoing Obligation</span></div>
+    </div>
+  </div>
+
+  <!-- NOTIFICATION TABLE -->
+  <h3 style="font-family:'Libre Baskerville',serif;font-size:1.35rem;color:var(--text);margin-bottom:.75rem">Notification Matrix — By Incident Type</h3>
+  <table class="rt">
+    <thead><tr><th>Incident Type</th><th>Notify Whom First</th><th>Time Limit</th><th>Legal Basis</th><th>Consequence of Non-Notification</th></tr></thead>
+    <tbody>
+      <tr><td>OTP / Bank Fraud</td><td>1930 helpline + Bank fraud team</td><td>Immediately</td><td>RBI Fraud Master Directions</td><td>Account funds move; restitution becomes impossible; bank's liability disputed</td></tr>
+      <tr><td>Data Breach (any sector)</td><td>CERT-In + affected individuals</td><td>6 hours (CERT-In); DPDPA 2023 notification to individuals — timeline being finalised</td><td>CERT-In Directions 2022; DPDPA 2023 S.8</td><td>Contravention under IT Act; regulatory penalty; class action risk under DPDPA</td></tr>
+      <tr><td>Ransomware Attack</td><td>CERT-In + DO NOT REBOOT (preserve volatile evidence)</td><td>6 hours</td><td>CERT-In Directions 2022</td><td>Loss of CERT-In technical assistance; failure to preserve RAM-based evidence; possible regulatory penalty</td></tr>
+      <tr><td>Child Exploitation Material</td><td>Police (immediate) + Platform</td><td>Immediately upon discovery</td><td>IT Act S.67B; POCSO Act</td><td>Criminal liability for possession; mandatory reporting obligation — delay creates liability</td></tr>
+      <tr><td>Critical Infrastructure Attack</td><td>CERT-In + NCIIPC + Sector regulator</td><td>6 hours</td><td>CERT-In Directions; NCIIPC Guidelines</td><td>National security implications; regulatory action; potential criminal liability for non-reporting</td></tr>
+      <tr><td>Corporate Data Theft</td><td>Internal legal / CISO + Police FIR + S.67C preservation notices</td><td>FIR: as soon as practicable; Preservation: immediately after FIR</td><td>IT Act S.43, S.66; BNSS S.173; IT Act S.67C</td><td>Server logs overwritten before preservation; server access evidence lost; delay weakens case</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="div"><span>Section 02 → Law Enforcement Workload — The Reality</span><span>● ● ○ ○ ○</span></div>
+
+<!-- SECTION 2: LE WORKLOAD -->
+<div class="sw" id="workload">
+  <div class="sr">02 · Law Enforcement Workload — A Deep Dive</div>
+  <h2 class="st">Why Workload Matters — and What It Means for Investigation Quality</h2>
+  <p class="sl">Understanding law enforcement workload is not just sociological observation. It explains specific procedural failures that investigators make under pressure — and identifies where systemic reform is needed.</p>
+
+  <div class="wkld-grid fi">
+    <div class="wk-card">
+      <div class="wk-num">1.55M</div>
+      <div class="wk-lbl">Cyber Complaints in 2023</div>
+      <div class="wk-desc">National Cyber Crime Reporting Portal received 15.56 lakh complaints — up 60% from 2022. This volume is increasing year-on-year as digital penetration increases. India added 300 million internet users in 5 years — each a potential cybercrime victim.</div>
+    </div>
+    <div class="wk-card teal">
+      <div class="wk-num">~3,000</div>
+      <div class="wk-lbl">Dedicated Cyber Investigators Nationally</div>
+      <div class="wk-desc">Against 1.55 million complaints and over 2 lakh active FIRs annually — approximately 2,000–3,000 dedicated cybercrime investigators across all state forces. The per-investigator caseload is mathematically impossible to manage at quality levels equivalent to general IPC offences.</div>
+    </div>
+    <div class="wk-card umb">
+      <div class="wk-num">72%</div>
+      <div class="wk-lbl">Cases Facing CFSL Backlog</div>
+      <div class="wk-desc">Approximately 72% of cybercrime cases requiring forensic examination face delays due to Central Forensic Science Laboratory capacity constraints. The average CFSL examination wait time in many states is 6–18 months — during which the charge sheet deadline may expire.</div>
+    </div>
+    <div class="wk-card red">
+      <div class="wk-num">24%</div>
+      <div class="wk-lbl">Conviction Rate</div>
+      <div class="wk-desc">India's cybercrime conviction rate vs 90%+ for general IPC offences. The gap is not primarily about crime sophistication — it is about preventable procedural failures: missing S.65B certificates, broken chains of custody, missed preservation deadlines, section selection errors at FIR stage.</div>
+    </div>
+    <div class="wk-card teal">
+      <div class="wk-num">60%</div>
+      <div class="wk-lbl">Cross-State Jurisdiction Cases</div>
+      <div class="wk-desc">Approximately 60% of cybercrime cases involve suspects, victims, and evidence in different states. Each inter-state evidence request requires formal processes — Letters Rogatory between states, coordination between state police forces, and often weeks of delay.</div>
+    </div>
+    <div class="wk-card">
+      <div class="wk-num">3–7</div>
+      <div class="wk-lbl">Years: Average Trial Duration</div>
+      <div class="wk-desc">By the time a complex cybercrime case reaches trial, 3–7 years may have passed. Key witnesses (bank officials, platform representatives, forensic examiners) may have retired, changed jobs, or become unavailable. This is a systemic challenge that no individual investigator can fully overcome.</div>
+    </div>
+  </div>
+
+  <div class="c red">
+    <div class="ct">What Workload Pressure Causes — Specific Procedural Failures</div>
+    <p>When investigators are managing 70–100 active cases simultaneously, specific corners get cut — and the resulting errors appear in virtually every challenge to cybercrime prosecutions in Indian courts:<br><br>
+    <strong>1. Late or missing preservation notices:</strong> In a high-workload environment, the S.67C preservation notice — which must be issued within hours of FIR registration — gets delayed. By the time it is issued, CDR records have been overwritten. Evidence is permanently gone.<br><br>
+    <strong>2. Inadequate mahazar preparation:</strong> Rushed searches produce mahazars with inadequate device descriptions, missing serial numbers, and absent hash values. These become permanent vulnerabilities in the prosecution.<br><br>
+    <strong>3. S.65B certificate omission:</strong> The forensic examination is completed, the report is filed — but the certificate language is not included or is incomplete. This surfaces at trial, often when the forensic examiner has left the force and cannot be traced to issue a corrected certificate.<br><br>
+    <strong>4. Charge sheet deadline missed:</strong> A case with 8 accused requires coordinating forensic reports, witness statements, and court orders — all within 60–90 days. The workload causes the deadline to be missed for one case while another is being prioritised.<br><br>
+    <strong>The systemic implication:</strong> These are not individual failures of negligence — they are systemic failures of capacity. India needs 10x the current number of trained cybercrime investigators to achieve conviction rates comparable to general IPC offences. Until then, understanding these failure modes is how lawyers on both sides of a case predict where the evidence will be vulnerable.</p>
+  </div>
+
+  <div class="story">
+    <h4>🏛 Counsel's Story: The Triage Decision That Lost the Evidence</h4>
+    <p>In 2022, a Cyber Crime Cell in a major city was managing 340 active cases with 4 investigators. A new complaint arrived — an OTP fraud for ₹85,000 against a retired schoolteacher. The same week, a large corporate data theft was reported involving a listed company with losses of ₹2.4 crore. With limited capacity, the IO handling the teacher's case de-prioritised it to focus on the corporate case.</p>
+    <p>Three weeks later, when the IO returned to the teacher's case, they issued a S.67C preservation notice to the telecom operator for CDRs from the fraudster's number. The operator responded: the number had been disconnected and the CDRs for that number had been deleted as part of a routine data purge — they were 22 days old. The 1-year TRAI retention window was irrelevant; the operator's internal systems purged inactive number records after 30 days.</p>
+    <p>Without CDRs, the case had no trail. The teacher never got her ₹85,000 back. The accused was never identified. The case was closed for lack of evidence. The evidence had existed — it just wasn't preserved in time because a workload triage decision had deprioritised it.</p>
+    <div class="pl">The lesson: Triage decisions have victims. The ₹85,000 case was statistically less significant than the ₹2.4 crore case — but it represented the retired teacher's entire monthly pension. For every high-profile corporate case that gets immediate attention, there are dozens of lower-value cases whose evidence quietly expires. This is the human cost of systemic under-resourcing.</div>
+  </div>
+</div>
+
+<div class="div"><span>Section 03 → Probable Cause Applied — Worked Scenarios</span><span>● ● ● ○ ○</span></div>
+
+<!-- SECTION 3: PC APPLIED -->
+<div class="sw" id="pc-applied">
+  <div class="sr">03 · Probable Cause in Practice — Worked Scenarios</div>
+  <h2 class="st">Applying Probable Cause — Does This Pass or Fail?</h2>
+  <p class="sl">The doctrine of probable cause is clearest when applied to specific scenarios. Each scenario below presents a real warrant application situation. Click to see the legal analysis.</p>
+
+  <div class="pc-scenarios">
+    <div class="pc-scen" onclick="this.classList.toggle('open')">
+      <div class="pc-scen-hd">
+        <div class="pc-scen-title">Scenario A: The Anonymous Tip About a Cybercriminal</div>
+        <span class="pc-scen-tag tag-fail">Fails Probable Cause</span>
+      </div>
+      <div class="pc-scen-body"><div class="pc-scen-inner">
+        <h5>The Application</h5>
+        <p>An IO applies for a search warrant based on an anonymous tip that "Person X at [address] is running an OTP fraud operation." The IO has not verified the tip, run any checks, or gathered any corroborating evidence. The warrant application cites only the anonymous tip as the basis for reasonable grounds.</p>
+        <h5>Legal Analysis</h5>
+        <p>This fails probable cause. Anonymous tips alone are generally insufficient to establish probable cause — they cannot be verified for reliability, the informant's credibility cannot be assessed, and there are no specific observable facts beyond the tip itself. The Magistrate has no basis to independently assess whether the belief is reasonable. An anonymous tip is a starting point for investigation, not the basis of a warrant.</p>
+        <h5>What Should Be Done</h5>
+        <p>The IO should investigate first: verify the address, check CDRs if the accused's number is known, cross-check with the Cyber Crime Portal for complaints mentioning the area, conduct surveillance to corroborate the tip. Once corroborating specific facts are gathered, those facts — not the tip itself — form the basis of the warrant application.</p>
+      </div></div>
+    </div>
+
+    <div class="pc-scen" onclick="this.classList.toggle('open')">
+      <div class="pc-scen-hd">
+        <div class="pc-scen-title">Scenario B: CDRs Link Accused's Number to Fraud — Device Not Located Yet</div>
+        <span class="pc-scen-tag tag-borderline">Borderline — Needs Strengthening</span>
+      </div>
+      <div class="pc-scen-body"><div class="pc-scen-inner">
+        <h5>The Application</h5>
+        <p>CDRs show the accused's registered phone number made 14 calls to the victim immediately before the fraudulent OTP was submitted. The accused's SIM is registered to an address in the city. The IO applies for a warrant to search that address for the phone and any evidence of the fraud operation.</p>
+        <h5>Legal Analysis</h5>
+        <p>This is borderline. The CDR evidence is specific and documented — it creates reasonable grounds to believe the accused committed the offence. The connection to the SIM registration address is the weak link: a SIM registration address is where the accused gave their address when buying the SIM, not necessarily where they currently live or where the phone is kept. The Magistrate may grant the warrant but it is vulnerable to challenge.</p>
+        <h5>How to Strengthen It</h5>
+        <p>Add: cell tower location analysis showing the accused's IMEI connecting to towers near the SIM registration address recently. Add any surveillance observation of the accused at or near the address. Add any other evidence placing the accused at the address (employer records, utility records, social media geolocation). These additional specific facts transform the borderline application into a solid one.</p>
+      </div></div>
+    </div>
+
+    <div class="pc-scen" onclick="this.classList.toggle('open')">
+      <div class="pc-scen-hd">
+        <div class="pc-scen-title">Scenario C: IMEI Tracked to Location, Accused Observed, CDRs Match</div>
+        <span class="pc-scen-tag tag-pass">Passes Probable Cause</span>
+      </div>
+      <div class="pc-scen-body"><div class="pc-scen-inner">
+        <h5>The Application</h5>
+        <p>CDRs show accused's number making fraud calls. IMEI linked to the number has connected to towers near [address] on 12 occasions over 3 weeks, including during all fraud calls. Officers conducted surveillance and observed the accused entering and leaving [address] on 3 separate occasions over 5 days. The accused's name appears on a utility bill for [address] obtained through a separate information request. SIM registration is in the accused's name.</p>
+        <h5>Legal Analysis</h5>
+        <p>This passes probable cause comfortably. The application contains: (1) specific documentary evidence linking accused to the offence (CDRs); (2) technical evidence placing the accused's device at the search location during the offences (IMEI + tower analysis); (3) direct observation corroborating presence at the location (surveillance); (4) independent record placing the accused at the location (utility bill). The Magistrate can independently assess each fact. The warrant issued on this basis is legally robust.</p>
+        <h5>What Makes This Application Strong</h5>
+        <p>Multiple independent corroborating sources. Each fact could be challenged individually — but together they form a web of evidence that makes the "reasonable grounds to believe" standard clearly satisfied. The specificity of each piece (dates, tower IDs, surveillance dates) also makes the application credible and internally consistent.</p>
+      </div></div>
+    </div>
+
+    <div class="pc-scen" onclick="this.classList.toggle('open')">
+      <div class="pc-scen-hd">
+        <div class="pc-scen-title">Scenario D: Corporate Laptop — Employee Suspected of Data Theft</div>
+        <span class="pc-scen-tag tag-borderline">Depends on Specific Facts</span>
+      </div>
+      <div class="pc-scen-body"><div class="pc-scen-inner">
+        <h5>The Application</h5>
+        <p>A company reports that confidential source code was transmitted to an external server. Server logs show the upload originated from IP address [X] on [date]. The company's network records show IP [X] was assigned to the workstation of Employee A at [time]. Employee A resigned two days after the upload and has since refused to return their company-issued laptop, which they took home the day before the upload.</p>
+        <h5>Legal Analysis</h5>
+        <p>This passes probable cause for a warrant to search Employee A's home for the laptop. The chain of specific facts is clear: IP address → workstation → employee → laptop taken home → refusal to return. Each link is documented. The warrant should specifically describe the company-issued laptop by its serial number (from company records) — not a general warrant for "all computers."</p>
+        <h5>The Particularity Requirement in Practice</h5>
+        <p>The warrant must name: the specific laptop (make, model, serial number from company records). It should also address whether Employee A's personal devices are covered — if the company's investigation shows the upload was specifically from the company laptop, there may not be sufficient probable cause to search personal devices unless additional facts connect them to the offence. Over-reaching the warrant here will create the same problem as the Bengaluru IP theft case from Lecture 10.</p>
+      </div></div>
+    </div>
+  </div>
+</div>
+
+<div class="div"><span>Section 04 → Victim Rights Under BNSS 2023</span><span>● ● ● ● ○</span></div>
+
+<!-- SECTION 4: VICTIM RIGHTS -->
+<div class="sw" id="victim">
+  <div class="sr">04 · Victim Rights — BNSS 2023 Framework</div>
+  <h2 class="st">What Victims Are Now Entitled to Know and Do</h2>
+  <p class="sl">The BNSS 2023 significantly enhanced victim rights in the Indian criminal justice system. For cybercrime victims — who often feel abandoned by an overwhelmed system — these rights create new legal entitlements that lawyers must know.</p>
+
+  <div class="g2">
+    <div>
+      <div class="c sage">
+        <div class="ct">Core Victim Rights Under BNSS 2023</div>
+        <p><strong>Right to be informed:</strong> Victims must be kept informed of the progress of investigation. This is not merely courtesy — it is a legal entitlement. Investigating officers must communicate key milestones to victims.<br><br>
+        <strong>Right to be heard at bail hearings:</strong> In serious offences, victims have the right to be heard before the court decides on the accused's bail. The victim's safety concerns and risk assessment are now part of the bail consideration.<br><br>
+        <strong>Right to receive charge sheet copy:</strong> Victims are entitled to a copy of the charge sheet — enabling them to understand what the prosecution will argue and to engage legal representation for the trial.<br><br>
+        <strong>Right to apply for investigation direction:</strong> If police refuse to register an FIR or fail to investigate adequately, victims can apply directly to the Magistrate under BNSS S.175(3) for a direction to investigate. This is a powerful tool against police inaction.</p>
+      </div>
+    </div>
+    <div>
+      <div class="c teal">
+        <div class="ct">Victim Compensation — Legal Framework</div>
+        <p><strong>BNSS S.397 (Victim Compensation Scheme):</strong> Courts can direct compensation to victims from the accused's assets or from a victim compensation fund. In cybercrime cases, this includes restitution of stolen funds where the accused's assets can be identified and attached.<br><br>
+        <strong>PMLA attachment:</strong> The Enforcement Directorate can attach proceeds of cybercrime under PMLA. Attached assets can be returned to victims after conviction — providing a restitution mechanism for financial cybercrime victims.<br><br>
+        <strong>RBI framework:</strong> For banking fraud, the RBI's zero-liability framework protects customers who report fraud promptly (within 3 working days) — banks must credit the lost amount back while investigation continues. This is not dependent on criminal conviction.<br><br>
+        <strong>Civil remedies:</strong> Victims retain the right to sue civilly — independently of criminal proceedings. Civil courts can award compensation and injunctive relief on a lower standard of proof than criminal courts.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="c umb">
+    <div class="ct">When Police Refuse to Register an FIR — The Victim's Legal Remedies</div>
+    <p>Police in high-workload environments sometimes decline to register FIRs for lower-value cybercrime cases. This is legally impermissible for cognizable offences — but it happens. Victims have the following remedies:<br><br>
+    <strong>1. Superintendent of Police:</strong> Apply in writing to the SP/Commissioner of Police to direct registration of the FIR under BNSS S.173.<br><br>
+    <strong>2. Magistrate Direction (BNSS S.175(3)):</strong> Apply directly to the nearest Judicial Magistrate for a direction to the police to register the FIR and investigate. This is the most powerful remedy — a Magistrate's order to investigate is legally binding on the police.<br><br>
+    <strong>3. High Court (Writ Jurisdiction):</strong> Where the Magistrate route is unavailable or delayed, the High Court can be approached for a direction to investigate under Article 226.<br><br>
+    <strong>4. NHRC / State HRC:</strong> Refusal to register FIR for a cognizable offence may constitute a human rights violation — national or state human rights commissions can be approached.<br><br>
+    <strong>The cybercrime.gov.in advantage:</strong> Portal complaints generate a reference number and are formally received by the government — making subsequent refusal to investigate harder to justify. Always advise victims to file a portal complaint before approaching a physical police station.</p>
+  </div>
+
+  <div class="pull">"A victim who knows their rights is a victim who cannot be silenced by institutional indifference. The BNSS 2023 gave victims tools that didn't exist before. The lawyer's job is to make sure their clients know how to use them."</div>
+</div>
+
+<div class="div"><span>Section 05 → Glossary & Assessment</span><span>● ● ● ● ●</span></div>
+
+<div class="sw" id="glossary">
+  <div class="sr">05 · Glossary</div>
+  <h2 class="st">Key Terms from Lecture 11</h2>
+  <div class="gl">
+    <div class="gli">
+      <button class="glt" onclick="tG(this.parentElement)"><span><span class="term">CERT-In Mandatory Reporting</span><span class="dom">Regulatory · 6-Hour Rule</span></span><span class="chev">▼</span></button>
+      <div class="glb"><div class="glbi">Under the CERT-In Directions 2022, organisations must report 20 categories of cybersecurity incidents to the Computer Emergency Response Team of India within 6 hours of discovery. Applicable to: service providers, intermediaries, data centres, cloud service providers, VPN providers, and government organisations. Non-reporting is a contravention under the IT Act and may attract regulatory penalties. CERT-In also requires organisations to maintain logs for 180 days and to synchronise system clocks with NTP — requirements relevant to forensic evidence integrity.
+        <div class="gleg">For lawyers advising corporate clients: The CERT-In 6-hour notification is the first legal obligation after discovering a cyber incident — before deciding whether to pursue criminal charges, engage public relations, or notify customers. It is mandatory regardless of the organisation's preferences about publicity.</div>
+      </div></div>
+    </div>
+    <div class="gli">
+      <button class="glt" onclick="tG(this.parentElement)"><span><span class="term">1930 Helpline (National Cybercrime Helpline)</span><span class="dom">Victim Resource · India</span></span><span class="chev">▼</span></button>
+      <div class="glb"><div class="glbi">India's dedicated national helpline for cybercrime victims — particularly for financial fraud. Available 24/7. Staffed by officers who can initiate emergency account freeze requests to banks in real time — without waiting for an FIR. For OTP fraud and other financial cybercrimes, calling 1930 immediately is the single most important first action for victims. Separate from but complementary to filing a complaint on cybercrime.gov.in.
+        <div class="gleg">Time sensitivity: Money in a mule account is withdrawn within minutes to hours. The 1930 helpline can trigger a bank alert within minutes of a call. A victim who calls 1930 within 30 minutes of discovering fraud has a meaningfully higher chance of recovering funds than one who waits to file a police complaint first.</div>
+      </div></div>
+    </div>
+    <div class="gli">
+      <button class="glt" onclick="tG(this.parentElement)"><span><span class="term">Case Triage</span><span class="dom">Investigation Management</span></span><span class="chev">▼</span></button>
+      <div class="glb"><div class="glbi">The prioritisation of investigations based on available resources. Inevitable given the gap between cybercrime complaint volumes (1.55M in 2023) and investigative capacity (~3,000 dedicated investigators). Triage criteria typically include: financial loss amount, victim vulnerability, evidence availability, cross-border complexity, and public interest. Triage decisions, while practically necessary, have legal implications — consistent deprioritisation of cases involving certain victim demographics may constitute discriminatory administration of justice under Article 14.
+        <div class="gleg">The lesson from the teacher's case: Triage must include immediate preservation actions for every case, regardless of priority tier. The triage decision affects investigation depth — but preservation notices must be issued for all cases, since evidence loss is irreversible. A low-priority case whose evidence is preserved can be fully investigated later. A low-priority case whose evidence expires cannot.</div>
+      </div></div>
+    </div>
+    <div class="gli">
+      <button class="glt" onclick="tG(this.parentElement)"><span><span class="term">BNSS S.175(3) — Victim's Right to Compel Investigation</span><span class="dom">Indian Criminal Procedure</span></span><span class="chev">▼</span></button>
+      <div class="glb"><div class="glbi">The provision (equivalent to CrPC S.156(3)) allowing any victim to apply directly to a Judicial Magistrate for a direction to the police to register an FIR and investigate a cognizable offence. The Magistrate can order the police to investigate even if they have refused to do so. This is the most powerful tool available to cybercrime victims whose complaints are being dismissed or deprioritised. A Magistrate's direction to investigate is legally binding on the police.
+        <div class="gleg">Strategic use: Advise cybercrime victims to document the police's refusal to register an FIR in writing (request written acknowledgment). This documentation is what the Magistrate application will reference. A cyber helpline portal complaint reference number also serves as evidence that the complaint was made — supporting the Magistrate application if police later deny receiving it.</div>
+      </div></div>
+    </div>
+    <div class="gli">
+      <button class="glt" onclick="tG(this.parentElement)"><span><span class="term">NCIIPC (National Critical Information Infrastructure Protection Centre)</span><span class="dom">Regulatory Body</span></span><span class="chev">▼</span></button>
+      <div class="glb"><div class="glbi">India's designated body for protecting critical information infrastructure under IT Act S.70A. Critical information infrastructure is defined as computer resources whose incapacitation or destruction would have debilitating impact on national security, economy, public health, or safety. Sectors covered include: power, finance, transport, telecommunications, defence, space. NCIIPC issues guidelines for protective measures, threat sharing, and incident response for CII operators. Attacks on CII are cognizable offences under IT Act S.70.
+        <div class="gleg">Notification requirement: Attacks on critical information infrastructure must be reported to both CERT-In and NCIIPC within 6 hours. NCIIPC coordinates the national response and shares intelligence across CII sectors — enabling systemic defence rather than isolated incident response.</div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="tkwy">
+    <div class="tkwy-lbl">🧵 Lecture 11 — Thread Closing</div>
+    <h3>"Notification is not paperwork — it is the moment at which evidence is preserved or lost, victims protected or abandoned."</h3>
+    <ul>
+      <li>The notification chain has specific legal authorities, specific time windows, and specific legal consequences for non-compliance — it is not a formality, it is the investigation's first operational act</li>
+      <li>CERT-In's 6-hour window is a hard legal deadline — not aspirational. For organisations, non-reporting is a contravention under the IT Act regardless of sensitivity about publicity</li>
+      <li>India's 24% cybercrime conviction rate reflects systemic workload failures that create predictable, preventable evidentiary gaps — lawyers on both sides can predict which gaps will be exploited</li>
+      <li>Probable cause requires specific articulable facts — an anonymous tip alone fails; CDRs alone may be borderline; CDRs + IMEI tower data + surveillance + independent records comfortably passes</li>
+      <li>BNSS 2023 gives victims meaningful rights — to be informed, to be heard at bail hearings, to receive the charge sheet, and to compel investigation through Magistrate direction under S.175(3)</li>
+      <li>Triage decisions have irreversible consequences if preservation is not treated as separate from investigation priority — every case must receive immediate preservation notices, regardless of its position in the investigation queue</li>
+    </ul>
+  </div>
+</div>
+
+<div class="sw" id="quiz" style="padding-top:0">
+  <div class="sr">06 · Assessment</div>
+  <h2 class="st">Knowledge Check — Lecture 11</h2>
+  <div class="qbox">
+    <div class="qlbl">⚖ Assessment · Unit III · Lecture 11</div>
+    <div id="qc">
+      <div class="qq active" id="q0">
+        <div class="qqn">1. A hospital discovers at 9 AM that its patient database has been breached. The hospital management wants to first consult legal counsel, conduct an internal investigation, and prepare a public statement before notifying anyone externally. As their lawyer, what is your immediate instruction?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(0,0,'wrong')">Agreed — complete the internal investigation first so you have full facts before notifying authorities</button>
+          <button class="qopt" onclick="aQ(0,1,'correct')">Notify CERT-In immediately — the 6-hour mandatory reporting deadline under CERT-In Directions 2022 begins running from discovery at 9 AM and expires at 3 PM. Internal investigation and public statement can proceed in parallel. Missing the 6-hour window is a legal contravention regardless of the reason for delay</button>
+          <button class="qopt" onclick="aQ(0,2,'wrong')">Only notify the sector regulator (MoH) — hospitals are not "intermediaries" under the IT Act and CERT-In notification may not apply</button>
+          <button class="qopt" onclick="aQ(0,3,'wrong')">File a police FIR first — this is required before any regulatory notification</button>
+        </div>
+        <div class="qfb" id="fb0"></div>
+        <div><button class="qnxt" id="next0" onclick="nQ(1)">Next →</button></div>
+      </div>
+      <div class="qq" id="q1">
+        <div class="qqn">2. A cybercrime victim reports OTP fraud at 11 AM. The investigating officer is busy with three other cases and tells the victim to come back tomorrow to file a formal complaint. What is the primary legal and investigative consequence of this instruction?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(1,0,'wrong')">No significant consequence — the formal complaint can be filed the next day without affecting the investigation</button>
+          <button class="qopt" onclick="aQ(1,1,'correct')">Serious consequence — the mule account will likely be emptied within hours of the fraud (not days), making fund recovery impossible; the S.67C preservation notices for CDRs cannot be issued until the FIR is registered; and the police's refusal to register a cognizable offence complaint is itself unlawful — the victim can immediately approach the SP or a Magistrate under BNSS S.175(3) for a direction to register</button>
+          <button class="qopt" onclick="aQ(1,2,'wrong')">Minor consequence — the victim should file on the portal while waiting for the formal FIR</button>
+          <button class="qopt" onclick="aQ(1,3,'wrong')">The victim must wait — the IO has discretion to prioritise cases based on workload</button>
+        </div>
+        <div class="qfb" id="fb1"></div>
+        <div><button class="qnxt" id="next1" onclick="nQ(2)">Next →</button></div>
+      </div>
+      <div class="qq" id="q2">
+        <div class="qqn">3. A warrant application for a suspect's home states: "An anonymous informant has reported that the accused is running a fraud operation from this address." No other information is provided. A Magistrate must evaluate this application. What should the Magistrate do?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(2,0,'wrong')">Issue the warrant — police informants are generally reliable and the officer's sworn application is sufficient</button>
+          <button class="qopt" onclick="aQ(2,1,'correct')">Decline to issue the warrant — an anonymous unverified tip alone is legally insufficient to establish probable cause/reasonable grounds. The application must contain specific observable facts (CDRs, IMEI analysis, surveillance, independent records) that the Magistrate can independently evaluate. The tip is a starting point for investigation, not a basis for a warrant</button>
+          <button class="qopt" onclick="aQ(2,2,'wrong')">Issue the warrant but limit its scope to documents only — not devices</button>
+          <button class="qopt" onclick="aQ(2,3,'wrong')">Ask the informant to appear before the Magistrate to give their information on oath</button>
+        </div>
+        <div class="qfb" id="fb2"></div>
+        <div><button class="qnxt" id="next2" onclick="nQ(3)">Next →</button></div>
+      </div>
+      <div class="qq" id="q3">
+        <div class="qqn">4. A cybercrime victim in Pune files a complaint that police refuse to register as an FIR. The victim's lawyer has documented the refusal in writing. What is the most direct legal remedy available?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(3,0,'wrong')">File a complaint with the State Human Rights Commission — this is the most effective route</button>
+          <button class="qopt" onclick="aQ(3,1,'wrong')">Write to the National Cyber Crime Reporting Portal — they can compel local police to register the FIR</button>
+          <button class="qopt" onclick="aQ(3,2,'correct')">Apply to the nearest Judicial Magistrate under BNSS S.175(3) for a direction to the police to register the FIR and investigate — this is the most direct remedy, a Magistrate's direction is legally binding on the police, and the documented refusal is exactly the evidence needed for this application</button>
+          <button class="qopt" onclick="aQ(3,3,'wrong')">File a PIL in the High Court — this is the only court with power to direct police to register FIRs</button>
+        </div>
+        <div class="qfb" id="fb3"></div>
+        <div><button class="qnxt" id="next3" onclick="nQ(4)">Next →</button></div>
+      </div>
+      <div class="qq" id="q4">
+        <div class="qqn">5. An investigating officer managing 85 active cases decides to delay issuing preservation notices for a new ₹50,000 fraud case to focus on a ₹50 lakh case. Three weeks later, CDRs for the small fraud are deleted. Which statement best describes the legal and ethical position?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(4,0,'wrong')">The decision was legally sound — investigators have discretion to prioritise cases by financial significance</button>
+          <button class="qopt" onclick="aQ(4,1,'wrong')">The decision was understandable — systemic under-resourcing makes triage inevitable and the officer bears no individual responsibility</button>
+          <button class="qopt" onclick="aQ(4,2,'correct')">The triage of investigation depth was understandable given workload, but the failure to issue immediate preservation notices was a distinct professional lapse — preservation must occur for every case regardless of priority, since evidence loss is irreversible. The victim's right to have cognizable offences investigated is not extinguished by resource constraints, and the systemic failure must be reported upward, not absorbed as a silent investigative choice</button>
+          <button class="qopt" onclick="aQ(4,3,'wrong')">The decision was correct — police are under no legal obligation to preserve evidence in cases they have not yet begun actively investigating</button>
+        </div>
+        <div class="qfb" id="fb4"></div>
+        <div><button class="qnxt" id="next4" onclick="showSc()">See Results →</button></div>
+      </div>
+      <div class="qscore" id="qscore">
+        <div class="sbig" id="snum">0/5</div>
+        <div class="smsg" id="smsg"></div>
+        <button class="qnxt" style="display:inline-block;margin-top:1.5rem" onclick="resetQ()">Retake</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="rmo">
+  <div style="max-width:1120px;margin:0 auto">
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.25em;color:rgba(168,200,160,.55);text-transform:uppercase;margin-bottom:.4rem">Course Roadmap</div>
+    <div style="font-family:'Libre Baskerville',serif;font-size:1.6rem;color:#fff;font-weight:700">CYT-112 · Digital Forensics — 20 Lectures</div>
+  </div>
+  <div class="rmg">
+    <div class="rmu"><div class="rnum">Units I+II ✓</div><div class="rtitle">Complete</div><span class="rlec done">L1–L8 ✓</span></div>
+    <div class="rmu cur"><div class="rnum">Unit III · Active</div><div class="rtitle">Evidence Management</div><span class="rlec done">L9: Forensic Mindset ✓</span><span class="rlec done">L10: Evidence Gathering ✓</span><span class="rlec active">L11: Who to Notify ← Here</span><span class="rlec">L12: Presentation Capstone</span></div>
+    <div class="rmu"><div class="rnum">Unit IV</div><div class="rtitle">Computer & Network Forensics</div><span class="rlec">L13–L16</span></div>
+    <div class="rmu"><div class="rnum">Unit V</div><div class="rtitle">Mobile Forensics & Legal</div><span class="rlec">L17–L20</span></div>
+    <div class="rmu"><div class="rnum">Course</div><div class="rtitle">40 Hours Total</div><span class="rlec">5 Units · 20 Lectures</span></div>
+  </div>
+</div>
+<footer>
+  <div class="brand"><span>CYT·112</span> · Unit III · Lecture 11 — Who to Notify & Probable Cause Applied</div>
+  <div>VMSBUT Dehradun · 2024–25</div>
+  <div>Next → Lecture 12: Evidence Presentation in Court — Unit III Capstone</div>
+</footer>
+
+<script>
+window.addEventListener('scroll',()=>{document.getElementById('pb').style.width=(window.scrollY/(document.body.scrollHeight-window.innerHeight)*100)+'%'});
+const fi=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('vis')}),{threshold:.15});document.querySelectorAll('.fi,.nt-item').forEach(el=>fi.observe(el));
+function tG(item){const isO=item.classList.contains('open');document.querySelectorAll('.gli').forEach(i=>{i.classList.remove('open');i.querySelector('.glb').style.maxHeight='0'});if(!isO){item.classList.add('open');const b=item.querySelector('.glb');b.style.maxHeight=b.scrollHeight+'px'}}
+const fb={
+  fb0:{correct:'Correct. The 6-hour CERT-In notification clock starts at the moment of discovery — 9 AM. It expires at 3 PM regardless of what else is happening. Internal investigation, legal consultation, and public statement preparation can all proceed in parallel with the CERT-In notification — they are not sequential. Missing the 6-hour window is a legal contravention under the IT Act. For lawyers advising corporate clients, CERT-In notification is the first legal action, not the last.',wrong:'The CERT-In 6-hour deadline runs from discovery — not from the completion of internal investigation. There is no provision in the CERT-In Directions for extensions due to internal review. Non-reporting is a contravention of the IT Act regardless of the reason. Hospitals, as organisations handling data infrastructure, are subject to CERT-In notification requirements for qualifying incidents — the sector does not exempt them.'},
+  fb1:{correct:'Exactly right — on all points. Mule account funds are withdrawn within minutes to hours: telling the victim to come back tomorrow effectively guarantees those funds are unrecoverable. The police\'s refusal to register a FIR for a cognizable offence (IT Act S.66D is cognizable) is itself unlawful — investigators do not have discretion to refuse FIR registration for cognizable offences. The victim\'s immediate remedies include the SP, a Magistrate under BNSS S.175(3), and the cybercrime.gov.in portal.',wrong:'The IO does not have legal discretion to refuse FIR registration for a cognizable offence based on workload. The practical consequence of delay is irreversible: mule account funds move within hours, not days. Every step of the investigation — preservation notices, court orders, bank alerts — is delayed until the FIR is registered. The victim has immediate legal remedies to compel registration.'},
+  fb2:{correct:'Correct. An anonymous unverified tip is a starting point for investigation — not a basis for a warrant. The Magistrate\'s role in the warrant process is to independently assess whether the legal threshold (reasonable grounds to believe) is met based on specific facts. Without specific observable facts for the Magistrate to evaluate, the application asks the Magistrate to trust the officer\'s faith in an anonymous tip — which is not what prior judicial authorisation is designed to achieve.',wrong:'An anonymous tip alone cannot establish probable cause. The Magistrate cannot independently verify whether the tip is credible without additional facts. The constitutional requirement of prior judicial authorisation is designed to provide a check on police decision-making — which is only meaningful if the Magistrate can assess specific facts, not simply accept an officer\'s assertion based on an anonymous source.'},
+  fb3:{correct:'The Magistrate application under BNSS S.175(3) is the most direct and legally powerful remedy. It is specifically designed for this situation — cognizable offence, documented refusal, victim seeking investigation. A Magistrate\'s direction to investigate is legally binding on the police. The documented refusal in writing is exactly the evidence the Magistrate application needs. This is faster and more targeted than human rights commissions or High Court PILs for this specific situation.',wrong:'The Magistrate application under BNSS S.175(3) is the most direct specific remedy for this situation. The National Cyber Crime Reporting Portal is a complaint registration system — it does not have power to compel local police. Human Rights Commissions and PILs are available but are less direct and take longer. The Magistrate has specific statutory power to direct police to register and investigate — it is the correct first remedy.'},
+  fb4:{correct:'This is the nuanced and legally correct position. Triage of investigation depth (which case gets the IO\'s time first) is an unavoidable operational reality given India\'s resource constraints. But triage of preservation is categorically different — preservation notices are immediate, simple administrative acts that cost minutes, not hours, and whose omission causes irreversible evidence loss. The distinction between "I cannot investigate this fully now" and "I will not preserve the evidence now" is a crucial one. Every case, regardless of priority tier, must receive immediate preservation notices.',wrong:'Investigators do not have legal discretion to omit preservation notices based on case priority. Preservation is a distinct, immediate obligation that requires minutes, not days of investigation time. The failure to issue preservation notices is not justified by workload — it is a professional lapse with irreversible consequences for the victim. The systemic cause (under-resourcing) must be reported upward; it cannot be managed by silently sacrificing victims\' evidence.'}
+};
+let score=0;
+function aQ(qn,oi,r){const q=document.getElementById('q'+qn);q.querySelectorAll('.qopt').forEach(o=>o.disabled=true);q.querySelectorAll('.qopt')[oi].classList.add(r);const isC=r==='correct';if(isC)score++;const el=document.getElementById('fb'+qn);el.innerHTML=(isC?'✅ ':'❌ ')+fb['fb'+qn][isC?'correct':'wrong'];el.style.display='block';el.style.background=isC?'var(--teal-dim)':'var(--red-dim)';el.style.border=`1px solid ${isC?'var(--teal-mid)':'var(--red-mid)'}`;el.style.padding='.85rem 1.1rem';document.getElementById('next'+qn).style.display='inline-block'}
+function nQ(n){document.querySelectorAll('.qq').forEach(q=>q.classList.remove('active'));document.getElementById('q'+n).classList.add('active')}
+function showSc(){document.querySelectorAll('.qq').forEach(q=>q.classList.remove('active'));document.getElementById('qscore').style.display='block';document.getElementById('snum').textContent=score+'/5';const msgs=['Review the notification chain, CERT-In timing, and BNSS victim rights.','Good effort — focus on the triage vs preservation distinction and BNSS S.175(3).','Solid — refine your understanding of probable cause specificity and the 1930 helpline role.','Strong — close to mastery. Review one procedural area.','Excellent — complete command of notification law and probable cause application.'];document.getElementById('smsg').textContent=msgs[score]}
+function resetQ(){score=0;document.querySelectorAll('.qq').forEach((q,i)=>{q.classList.toggle('active',i===0);q.querySelectorAll('.qopt').forEach(o=>{o.disabled=false;o.className='qopt'});const f=q.querySelector('.qfb');if(f){f.style.display='none';f.innerHTML=''}});document.querySelectorAll('.qnxt').forEach(b=>b.style.display='none');document.getElementById('qscore').style.display='none';document.getElementById('q0').classList.add('active')}
+</script>
+</body>
+</html>

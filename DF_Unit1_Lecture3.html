@@ -1,0 +1,2136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Forensics | Unit I · Lecture 3 | Anatomy of Digital Crime</title>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,600;0,8..60,700;1,8..60,400&family=Inconsolata:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper:   #f7f2e9;
+    --paper2:  #efe8d8;
+    --ink:     #1c1410;
+    --ink-mid: #3d2e22;
+    --dim:     #7a6a58;
+    --muted:   #b0a090;
+    --rule:    rgba(60,40,20,0.15);
+    --burgun:  #6e1423;
+    --burgun-d:#4a0d18;
+    --burgun-l:rgba(110,20,35,0.08);
+    --terra:   #c05a2a;
+    --terra-l: rgba(192,90,42,0.1);
+    --gold:    #9a7b3a;
+    --gold-l:  rgba(154,123,58,0.12);
+    --teal:    #1a6b6b;
+    --teal-l:  rgba(26,107,107,0.1);
+    --shadow:  0 2px 16px rgba(28,20,16,0.1);
+    --shadow-lg: 0 8px 48px rgba(28,20,16,0.18);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Source Serif 4', serif;
+    font-size: 17px;
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+
+  /* Subtle ruled-paper texture */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: repeating-linear-gradient(
+      transparent 0px, transparent 27px,
+      rgba(60,40,20,0.04) 27px, rgba(60,40,20,0.04) 28px
+    );
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* PROGRESS */
+  #progress-bar {
+    position: fixed; top:0; left:0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--burgun), var(--terra));
+    width: 0%;
+    z-index: 1000;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top:0; left:0; right:0;
+    z-index: 200;
+    background: var(--burgun-d);
+    padding: 0 2.5rem;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .nav-brand {
+    font-family: 'Inconsolata', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: rgba(247,242,233,0.6);
+    text-transform: uppercase;
+  }
+  .nav-brand span { color: #e8c87a; }
+  .nav-links {
+    display: flex; gap:1.5rem; list-style:none;
+  }
+  .nav-links a {
+    font-family: 'Inconsolata', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(247,242,233,0.45);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: #e8c87a; }
+  .nav-badge {
+    font-family: 'Inconsolata', monospace;
+    font-size: 10px;
+    padding: 3px 10px;
+    border: 1px solid rgba(232,200,122,0.3);
+    color: #e8c87a;
+    border-radius: 1px;
+    letter-spacing: 0.1em;
+  }
+
+  /* HERO — broadsheet front page */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 7rem 5rem 5rem;
+    position: relative;
+    border-bottom: 3px double var(--rule);
+    background: var(--paper);
+  }
+  .hero-masthead {
+    position: absolute;
+    top: 4rem; left: 5rem; right: 5rem;
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .masthead-name {
+    font-family: 'Libre Baskerville', serif;
+    font-size: clamp(1.2rem, 2.5vw, 1.8rem);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+  .masthead-meta {
+    font-family: 'Inconsolata', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--dim);
+    text-align: right;
+    line-height: 1.6;
+  }
+  .hero-kicker {
+    font-family: 'Inconsolata', monospace;
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--burgun);
+    margin-bottom: 1rem;
+  }
+  h1.hero-title {
+    font-family: 'Libre Baskerville', serif;
+    font-size: clamp(2.5rem, 5.5vw, 4.8rem);
+    font-weight: 700;
+    line-height: 1.06;
+    color: var(--ink);
+    max-width: 16ch;
+    margin-bottom: 1.25rem;
+  }
+  h1.hero-title em {
+    font-style: italic;
+    color: var(--burgun);
+  }
+  .hero-deck {
+    font-family: 'Source Serif 4', serif;
+    font-size: clamp(1rem, 1.8vw, 1.25rem);
+    font-style: italic;
+    color: var(--ink-mid);
+    max-width: 60ch;
+    margin-bottom: 2rem;
+    line-height: 1.6;
+  }
+  .hero-byline {
+    font-family: 'Inconsolata', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: var(--dim);
+    display: flex;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+  .hero-byline span { border-left: 2px solid var(--rule); padding-left: 0.75rem; }
+  .hero-byline span:first-child { border-left: none; padding-left: 0; }
+
+  /* PULL QUOTE HERO */
+  .hero-pull {
+    position: absolute;
+    right: 5rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 28%;
+    border-top: 3px solid var(--burgun);
+    border-bottom: 1px solid var(--rule);
+    padding: 1.5rem 0;
+  }
+  .pull-text {
+    font-family: 'Libre Baskerville', serif;
+    font-size: 1.15rem;
+    font-style: italic;
+    font-weight: 700;
+    color: var(--burgun);
+    line-height: 1.45;
+    margin-bottom: 0.75rem;
+  }
+  .pull-attribution {
+    font-family: 'Inconsolata', monospace;
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+
+  /* THREAD BANNER */
+  .thread-banner {
+    background: var(--burgun);
+    color: var(--paper);
+    padding: 2.5rem 5rem;
+    position: relative;
+  }
+  .thread-label {
+    font-family: 'Inconsolata', monospace;
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: rgba(247,242,233,0.5);
+    margin-bottom: 0.75rem;
+  }
+  .thread-quote {
+    font-family: 'Libre Baskerville', serif;
+    font-size: clamp(1.05rem, 2vw, 1.45rem);
+    font-style: italic;
+    line-height: 1.55;
+    max-width: 80ch;
+  }
+  .thread-author {
+    margin-top: 0.75rem;
+    font-family: 'Inconsolata', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: rgba(247,242,233,0.4);
+  }
+
+  /* SECTIONS */
+  .section-wrap {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 5rem 4rem;
+    position: relative;
+    z-index: 1;
+  }
+  .section-rule {
+    font-family: 'Inconsolata', monospace;
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--burgun);
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .section-rule::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, var(--burgun), transparent);
+  }
+  h2.section-title {
+    font-family: 'Libre Baskerville', serif;
+    font-size: clamp(1.7rem, 3vw, 2.5rem);
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.2;
+    margin-bottom: 0.4rem;
+  }
+  .section-lead {
+    font-style: italic;
+    font-size: 1rem;
+    color: var(--dim);
+    max-width: 64ch;
+    margin-bottom: 2.5rem;
+  }
+
+  /* NEWSPAPER COLUMNS */
+  .col-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    margin-bottom: 2rem;
+  }
+  .col-3 {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 2rem;
+    margin-bottom: 2rem;
+  }
+
+  /* CALLOUT BOXES */
+  .callout {
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.75rem;
+    font-size: 0.92rem;
+    line-height: 1.75;
+    border-radius: 1px;
+  }
+  .callout.burgun {
+    background: var(--burgun-l);
+    border-left: 4px solid var(--burgun);
+  }
+  .callout.terra {
+    background: var(--terra-l);
+    border-left: 4px solid var(--terra);
+  }
+  .callout.teal {
+    background: var(--teal-l);
+    border-left: 4px solid var(--teal);
+  }
+  .callout.gold {
+    background: var(--gold-l);
+    border-left: 4px solid var(--gold);
+  }
+  .callout-title {
+    font-family: 'Libre Baskerville', serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    margin-bottom: 0.4rem;
+    color: var(--ink);
+  }
+  .callout p { color: var(--ink-mid); }
+  .callout strong { color: var(--ink); }
+
+  /* PULL QUOTE MID-PAGE */
+  .pull-mid {
+    border-top: 2px solid var(--burgun);
+    border-bottom: 1px solid var(--rule);
+    padding: 1.5rem 2rem;
+    margin: 2rem 0;
+    font-family: 'Libre Baskerville', serif;
+    font-size: 1.2rem;
+    font-style: italic;
+    font-weight: 700;
+    color: var(--burgun);
+    line-height: 1.45;
+    text-align: center;
+    position: relative;
+  }
+  .pull-mid::before {
+    content: '\201C';
+    position: absolute;
+    left: 0.5rem; top: 0.5rem;
+    font-size: 4rem;
+    color: rgba(110,20,35,0.1);
+    font-family: 'Libre Baskerville', serif;
+    line-height: 1;
+  }
+
+  /* VERDICT CARDS — law-centric case boxes */
+  .verdict-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+  }
+  .verdict-card {
+    background: white;
+    border: 1px solid var(--rule);
+    border-top: 4px solid var(--burgun);
+    padding: 0;
+    box-shadow: var(--shadow);
+    transition: transform 0.2s, box-shadow 0.2s;
+    cursor: pointer;
+    overflow: hidden;
+  }
+  .verdict-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+  .vc-header {
+    padding: 1.25rem 1.5rem 0.75rem;
+    border-bottom: 1px solid var(--rule);
+    background: rgba(110,20,35,0.03);
+  }
+  .vc-tag {
+    font-family: 'Inconsolata', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--burgun);
+    margin-bottom: 0.35rem;
+  }
+  .vc-title {
+    font-family: 'Libre Baskerville', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.3;
+  }
+  .vc-body { padding: 1.25rem 1.5rem; }
+  .vc-body p {
+    font-size: 0.88rem;
+    color: var(--ink-mid);
+    line-height: 1.7;
+    margin-bottom: 0.75rem;
+  }
+  .vc-ruling {
+    font-family: 'Inconsolata', monospace;
+    font-size: 0.82rem;
+    background: var(--burgun-l);
+    border-left: 3px solid var(--burgun);
+    padding: 0.65rem 0.9rem;
+    color: var(--burgun-d);
+    line-height: 1.6;
+    border-radius: 0 2px 2px 0;
+  }
+  .vc-ruling strong { color: var(--burgun); }
+  .vc-expand {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.5s ease;
+  }
+  .verdict-card.open .vc-expand { max-height: 400px; }
+  .vc-expand-inner {
+    padding: 0 1.5rem 1.5rem;
+    font-size: 0.85rem;
+    color: var(--dim);
+    line-height: 1.75;
+    border-top: 1px dashed var(--rule);
+    padding-top: 1rem;
+    margin-top: 0;
+  }
+  .vc-expand-inner strong { color: var(--ink); }
+
+  /* LEGAL PROVISION TABLE */
+  .provision-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 2rem;
+    box-shadow: var(--shadow);
+    font-size: 0.88rem;
+  }
+  .provision-table th {
+    background: var(--burgun-d);
+    color: var(--paper);
+    padding: 0.85rem 1.25rem;
+    text-align: left;
+    font-family: 'Inconsolata', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+  .provision-table td {
+    padding: 0.85rem 1.25rem;
+    border-bottom: 1px solid var(--rule);
+    background: white;
+    vertical-align: top;
+    line-height: 1.65;
+  }
+  .provision-table tr:nth-child(even) td { background: rgba(247,242,233,0.5); }
+  .provision-table td:first-child {
+    font-family: 'Inconsolata', monospace;
+    font-size: 0.83rem;
+    font-weight: 700;
+    color: var(--burgun);
+    white-space: nowrap;
+  }
+  .prov-tag {
+    display: inline-block;
+    font-family: 'Inconsolata', monospace;
+    font-size: 8px;
+    letter-spacing: 0.1em;
+    padding: 2px 6px;
+    border-radius: 1px;
+    text-transform: uppercase;
+    font-weight: 700;
+    margin-left: 4px;
+  }
+  .pt-criminal { background: rgba(110,20,35,0.1); color: var(--burgun); }
+  .pt-civil    { background: rgba(26,107,107,0.1); color: var(--teal); }
+  .pt-both     { background: rgba(192,90,42,0.12); color: var(--terra); }
+
+  /* ANATOMY EXPLORER — tabbed */
+  .anatomy-box {
+    background: white;
+    border: 1px solid var(--rule);
+    box-shadow: var(--shadow);
+    margin-bottom: 2rem;
+    overflow: hidden;
+  }
+  .anatomy-tabs {
+    display: flex;
+    border-bottom: 2px solid var(--rule);
+    overflow-x: auto;
+    background: var(--paper2);
+  }
+  .a-tab {
+    padding: 1rem 1.5rem;
+    font-family: 'Inconsolata', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--dim);
+    white-space: nowrap;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    transition: all 0.2s;
+    font-weight: 700;
+  }
+  .a-tab.active { color: var(--burgun); border-bottom-color: var(--burgun); background: white; }
+  .a-tab:hover { color: var(--ink); }
+  .a-panel { display: none; padding: 2.5rem; }
+  .a-panel.active { display: block; }
+  .a-panel h3 {
+    font-family: 'Libre Baskerville', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 0.35rem;
+  }
+  .a-panel > p.lead {
+    font-style: italic;
+    color: var(--dim);
+    font-size: 0.95rem;
+    margin-bottom: 1.5rem;
+    max-width: 70ch;
+  }
+
+  /* STORY BOXES — lawyer's narrative units */
+  .story-box {
+    background: var(--paper2);
+    border: 1px solid var(--rule);
+    border-left: 5px solid var(--terra);
+    padding: 1.5rem 1.75rem;
+    margin-bottom: 1.5rem;
+    border-radius: 0 2px 2px 0;
+    position: relative;
+  }
+  .story-box::before {
+    content: 'STORY';
+    position: absolute;
+    top: -1px; left: -1px;
+    font-family: 'Inconsolata', monospace;
+    font-size: 8px;
+    letter-spacing: 0.2em;
+    background: var(--terra);
+    color: white;
+    padding: 2px 6px;
+  }
+  .story-box h4 {
+    font-family: 'Libre Baskerville', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 0.5rem;
+    margin-top: 0.75rem;
+  }
+  .story-box p {
+    font-size: 0.9rem;
+    color: var(--ink-mid);
+    line-height: 1.75;
+  }
+  .story-box .legal-punchline {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--rule);
+    font-family: 'Libre Baskerville', serif;
+    font-size: 0.88rem;
+    font-style: italic;
+    color: var(--burgun);
+  }
+
+  /* SPECTRUM SLIDER — crime classification */
+  .spectrum-box {
+    background: white;
+    border: 1px solid var(--rule);
+    padding: 2.5rem;
+    box-shadow: var(--shadow);
+    margin-bottom: 2rem;
+  }
+  .spectrum-title {
+    font-family: 'Inconsolata', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--dim);
+    margin-bottom: 1.5rem;
+  }
+  .spectrum-track {
+    position: relative;
+    height: 12px;
+    background: linear-gradient(to right, var(--teal), var(--gold), var(--terra), var(--burgun));
+    border-radius: 6px;
+    margin-bottom: 2rem;
+  }
+  input[type="range"].spectrum-slider {
+    position: absolute;
+    width: 100%;
+    top: 50%;
+    transform: translateY(-50%);
+    appearance: none;
+    background: transparent;
+    cursor: pointer;
+  }
+  input[type="range"].spectrum-slider::-webkit-slider-thumb {
+    appearance: none;
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: white;
+    border: 3px solid var(--burgun);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    cursor: pointer;
+  }
+  .spectrum-labels {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'Inconsolata', monospace;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--dim);
+    margin-top: -1.5rem;
+    margin-bottom: 2rem;
+  }
+  .spectrum-result {
+    background: var(--paper2);
+    border: 1px solid var(--rule);
+    border-left: 4px solid var(--burgun);
+    padding: 1.25rem 1.5rem;
+    min-height: 140px;
+    transition: border-color 0.3s;
+  }
+  .spectrum-result h4 {
+    font-family: 'Libre Baskerville', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 0.4rem;
+  }
+  .spectrum-result p { font-size: 0.88rem; color: var(--ink-mid); line-height: 1.7; }
+  .spectrum-result .sr-law {
+    margin-top: 0.75rem;
+    font-family: 'Inconsolata', monospace;
+    font-size: 0.82rem;
+    color: var(--burgun);
+    font-weight: 700;
+  }
+
+  /* COURT DRAMA TIMELINE */
+  .court-timeline {
+    position: relative;
+    padding-left: 3.5rem;
+    margin-bottom: 2rem;
+  }
+  .court-timeline::before {
+    content: '';
+    position: absolute;
+    left: 1rem; top: 0; bottom: 0;
+    width: 2px;
+    background: repeating-linear-gradient(
+      to bottom,
+      var(--burgun) 0, var(--burgun) 8px,
+      transparent 8px, transparent 16px
+    );
+  }
+  .ct-item {
+    position: relative;
+    margin-bottom: 2.5rem;
+    opacity: 0;
+    transform: translateX(-20px);
+    transition: all 0.5s ease;
+  }
+  .ct-item.visible { opacity: 1; transform: translateX(0); }
+  .ct-dot {
+    position: absolute;
+    left: -2.6rem;
+    top: 0.4rem;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: var(--burgun);
+    border: 3px solid var(--paper);
+    box-shadow: 0 0 0 2px var(--burgun);
+  }
+  .ct-dot.outcome { background: var(--teal); box-shadow: 0 0 0 2px var(--teal); }
+  .ct-dot.warning { background: var(--terra); box-shadow: 0 0 0 2px var(--terra); }
+  .ct-label {
+    font-family: 'Inconsolata', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--burgun);
+    margin-bottom: 0.25rem;
+  }
+  .ct-label.outcome { color: var(--teal); }
+  .ct-label.warning { color: var(--terra); }
+  .ct-title {
+    font-family: 'Libre Baskerville', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 0.35rem;
+  }
+  .ct-text { font-size: 0.88rem; color: var(--ink-mid); line-height: 1.7; }
+
+  /* LANDMARK CASE FEATURE */
+  .landmark {
+    background: var(--burgun-d);
+    color: var(--paper);
+    padding: 3rem;
+    margin-bottom: 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .landmark::before {
+    content: '"';
+    position: absolute;
+    right: 2rem; top: -1rem;
+    font-family: 'Libre Baskerville', serif;
+    font-size: 14rem;
+    color: rgba(247,242,233,0.04);
+    line-height: 1;
+    pointer-events: none;
+  }
+  .landmark-eyebrow {
+    font-family: 'Inconsolata', monospace;
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: #e8c87a;
+    margin-bottom: 1rem;
+  }
+  .landmark h3 {
+    font-family: 'Libre Baskerville', serif;
+    font-size: clamp(1.2rem, 2.5vw, 1.7rem);
+    font-weight: 700;
+    color: var(--paper);
+    margin-bottom: 0.75rem;
+    line-height: 1.3;
+  }
+  .landmark-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2.5rem;
+    margin-top: 1.5rem;
+  }
+  .landmark p {
+    font-size: 0.92rem;
+    color: rgba(247,242,233,0.75);
+    line-height: 1.75;
+    margin-bottom: 1rem;
+  }
+  .landmark-ruling {
+    background: rgba(232,200,122,0.12);
+    border: 1px solid rgba(232,200,122,0.25);
+    border-left: 4px solid #e8c87a;
+    padding: 1rem 1.25rem;
+    font-size: 0.88rem;
+    color: rgba(247,242,233,0.85);
+    line-height: 1.65;
+  }
+  .landmark-ruling strong { color: #e8c87a; }
+
+  /* FIVE EYES of CRIME TYPE */
+  .crime-anatomy {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px,1fr));
+    gap: 1px;
+    background: var(--rule);
+    border: 1px solid var(--rule);
+    margin-bottom: 2rem;
+    box-shadow: var(--shadow);
+  }
+  .ca-cell {
+    background: white;
+    padding: 1.75rem 1.5rem;
+    cursor: pointer;
+    transition: background 0.2s;
+    position: relative;
+    border-bottom: 3px solid transparent;
+    transition: all 0.25s;
+  }
+  .ca-cell:hover, .ca-cell.active {
+    background: var(--paper2);
+    border-bottom-color: var(--burgun);
+  }
+  .ca-num {
+    font-family: 'Libre Baskerville', serif;
+    font-size: 3rem;
+    font-weight: 700;
+    color: rgba(110,20,35,0.08);
+    line-height: 1;
+    margin-bottom: 0.5rem;
+  }
+  .ca-label {
+    font-family: 'Inconsolata', monospace;
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--burgun);
+    margin-bottom: 0.4rem;
+  }
+  .ca-cell h4 {
+    font-family: 'Libre Baskerville', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 0.4rem;
+    line-height: 1.3;
+  }
+  .ca-cell p { font-size: 0.82rem; color: var(--dim); line-height: 1.6; }
+  .ca-detail-box {
+    background: var(--paper2);
+    border-top: 2px solid var(--burgun);
+    padding: 2rem 2.5rem;
+    display: none;
+  }
+  .ca-detail-box.visible { display: block; }
+  .ca-detail-box h4 {
+    font-family: 'Libre Baskerville', serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 1rem;
+  }
+  .ca-detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1.5rem;
+  }
+  .ca-dg-item h5 {
+    font-family: 'Inconsolata', monospace;
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--dim);
+    margin-bottom: 0.4rem;
+  }
+  .ca-dg-item p { font-size: 0.87rem; color: var(--ink-mid); line-height: 1.65; }
+
+  /* GLOSSARY */
+  .glossary { margin-bottom: 2rem; }
+  .gloss-item { border-bottom: 1px solid var(--rule); }
+  .gloss-trigger {
+    width: 100%;
+    padding: 1rem 0;
+    background: none;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-align: left;
+  }
+  .gloss-term {
+    font-family: 'Libre Baskerville', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .gloss-domain {
+    font-family: 'Inconsolata', monospace;
+    font-size: 8px;
+    letter-spacing: 0.15em;
+    padding: 2px 7px;
+    border-radius: 1px;
+    background: var(--burgun-l);
+    color: var(--burgun);
+    text-transform: uppercase;
+    margin-left: 0.75rem;
+  }
+  .gloss-chevron { color: var(--burgun); transition: transform 0.2s; font-size: 0.75rem; }
+  .gloss-item.open .gloss-chevron { transform: rotate(180deg); }
+  .gloss-body { max-height: 0; overflow: hidden; transition: max-height 0.4s ease; }
+  .gloss-body-inner {
+    padding: 0 0 1.25rem;
+    font-size: 0.9rem;
+    color: var(--ink-mid);
+    line-height: 1.8;
+  }
+  .gloss-example {
+    margin-top: 0.65rem;
+    font-style: italic;
+    color: var(--dim);
+    font-size: 0.85rem;
+    border-left: 3px solid var(--burgun);
+    padding-left: 0.75rem;
+  }
+
+  /* TAKEAWAY */
+  .takeaway {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 2.5rem 3rem;
+    margin-bottom: 2rem;
+    border-left: 5px solid var(--terra);
+  }
+  .takeaway-label {
+    font-family: 'Inconsolata', monospace;
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--terra);
+    margin-bottom: 0.75rem;
+  }
+  .takeaway h3 {
+    font-family: 'Libre Baskerville', serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--paper);
+    margin-bottom: 1rem;
+  }
+  .takeaway ul { list-style: none; display: flex; flex-direction: column; gap: 0.55rem; }
+  .takeaway li {
+    font-size: 0.9rem;
+    color: rgba(247,242,233,0.8);
+    padding-left: 1.5rem;
+    position: relative;
+    line-height: 1.65;
+  }
+  .takeaway li::before { content: '—'; position: absolute; left: 0; color: var(--terra); }
+
+  /* QUIZ */
+  .quiz-box {
+    background: white;
+    border: 1px solid var(--rule);
+    box-shadow: var(--shadow);
+    padding: 2.5rem;
+    margin-bottom: 2rem;
+  }
+  .quiz-label {
+    font-family: 'Inconsolata', monospace;
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--burgun);
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 0.75rem;
+  }
+  .quiz-q { display: none; }
+  .quiz-q.active { display: block; }
+  .quiz-question {
+    font-family: 'Libre Baskerville', serif;
+    font-size: 1.1rem;
+    color: var(--ink);
+    margin-bottom: 1.5rem;
+    line-height: 1.55;
+  }
+  .quiz-options { display: flex; flex-direction: column; gap: 0.6rem; }
+  .quiz-opt {
+    padding: 0.85rem 1.25rem;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    cursor: pointer;
+    font-size: 0.9rem;
+    color: var(--ink-mid);
+    text-align: left;
+    transition: all 0.2s;
+    font-family: 'Source Serif 4', serif;
+    border-radius: 1px;
+  }
+  .quiz-opt:hover { background: var(--burgun-l); border-color: var(--burgun); color: var(--ink); }
+  .quiz-opt.correct { background: rgba(26,107,107,0.08); border-color: var(--teal); color: var(--teal); }
+  .quiz-opt.wrong { background: var(--burgun-l); border-color: var(--burgun); color: var(--burgun); }
+  .quiz-feedback {
+    margin-top: 1rem;
+    padding: 1rem 1.25rem;
+    font-size: 0.88rem;
+    display: none;
+    line-height: 1.7;
+    color: var(--ink-mid);
+    border-radius: 1px;
+  }
+  .quiz-nav-btn {
+    margin-top: 1.25rem;
+    padding: 8px 22px;
+    background: var(--burgun);
+    color: var(--paper);
+    border: none;
+    font-family: 'Inconsolata', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    font-weight: 700;
+    display: none;
+    transition: background 0.2s;
+  }
+  .quiz-nav-btn:hover { background: var(--burgun-d); }
+  .quiz-score { display: none; text-align: center; padding: 2rem; }
+  .score-big {
+    font-family: 'Libre Baskerville', serif;
+    font-size: 5rem;
+    font-weight: 700;
+    color: var(--burgun);
+    line-height: 1;
+  }
+
+  /* ROADMAP */
+  .roadmap-outer {
+    background: var(--ink);
+    padding: 4rem 5rem;
+  }
+  .roadmap-grid {
+    max-width: 1100px;
+    margin: 2rem auto 0;
+    display: grid;
+    grid-template-columns: repeat(5,1fr);
+    gap: 1px;
+    background: rgba(247,242,233,0.08);
+    border: 1px solid rgba(247,242,233,0.08);
+  }
+  .rm-unit {
+    background: var(--ink);
+    padding: 1.5rem 1.25rem;
+    border-top: 3px solid transparent;
+  }
+  .rm-unit.current { border-top-color: var(--terra); background: rgba(192,90,42,0.06); }
+  .rm-num {
+    font-family: 'Inconsolata', monospace;
+    font-size: 8px;
+    letter-spacing: 0.2em;
+    color: var(--terra);
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+  }
+  .rm-title {
+    font-family: 'Libre Baskerville', serif;
+    font-size: 0.88rem;
+    color: rgba(247,242,233,0.7);
+    margin-bottom: 0.75rem;
+    line-height: 1.3;
+  }
+  .rm-lectures { display: flex; flex-direction: column; gap: 4px; }
+  .rm-lec {
+    font-family: 'Inconsolata', monospace;
+    font-size: 8px;
+    color: rgba(247,242,233,0.25);
+    letter-spacing: 0.05em;
+    padding: 3px 5px;
+    background: rgba(255,255,255,0.02);
+    border-radius: 1px;
+  }
+  .rm-lec.done { color: rgba(232,200,122,0.6); background: rgba(232,200,122,0.05); }
+  .rm-lec.active { color: #e8c87a; background: rgba(232,200,122,0.1); border: 1px solid rgba(232,200,122,0.2); }
+
+  /* DIVIDER RULE */
+  .section-divider {
+    border: none;
+    border-top: 1px solid var(--rule);
+    margin: 0;
+    position: relative;
+    background: var(--paper2);
+    padding: 1rem 5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .section-divider span {
+    font-family: 'Inconsolata', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .anim { animation: fadeInUp 0.6s ease both; }
+  .d1 { animation-delay: 0.1s; }
+  .d2 { animation-delay: 0.2s; }
+
+  @media (max-width: 900px) {
+    .hero-pull { display: none; }
+    .col-2, .col-3 { grid-template-columns: 1fr; }
+    .landmark-body { grid-template-columns: 1fr; }
+    .ca-detail-grid { grid-template-columns: 1fr; }
+    .roadmap-grid { grid-template-columns: 1fr 1fr; }
+    .hero { padding: 6rem 2rem 3rem; }
+    .hero-masthead { left: 2rem; right: 2rem; }
+    .hero-pull { position: static; width: 100%; transform: none; }
+    .section-wrap { padding: 3rem 2rem; }
+    .thread-banner, .roadmap-outer, .section-divider { padding-left: 2rem; padding-right: 2rem; }
+  }
+  @media (max-width: 600px) {
+    .nav-links { display: none; }
+    .roadmap-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div id="progress-bar"></div>
+
+<nav>
+  <div class="nav-brand"><span>CYT·112</span> · Digital Forensics</div>
+  <ul class="nav-links">
+    <li><a href="#anatomy">Anatomy of Crime</a></li>
+    <li><a href="#legal-framework">Legal Framework</a></li>
+    <li><a href="#courtroom">Courtroom Stories</a></li>
+    <li><a href="#landmark">Landmark Cases</a></li>
+    <li><a href="#spectrum">Crime Spectrum</a></li>
+    <li><a href="#glossary">Glossary</a></li>
+    <li><a href="#quiz">Quiz</a></li>
+  </ul>
+  <div class="nav-badge">Unit I · Lecture 3 of 4</div>
+</nav>
+
+<!-- ── HERO: BROADSHEET FRONT PAGE ── -->
+<div class="hero">
+  <div class="hero-masthead">
+    <div class="masthead-name">The Cyber Law Review</div>
+    <div class="masthead-meta">
+      CYT-112 · B.Tech Cyber Security · Unit I, Lecture 3<br>
+      VMSBUT Dehradun · 2 Hour Session
+    </div>
+  </div>
+
+  <div class="hero-pull anim d1">
+    <div class="pull-text">"The law does not punish bad people. It punishes provable acts."</div>
+    <div class="pull-attribution">— The Principle That Defines Criminal Prosecution</div>
+  </div>
+
+  <div class="hero-content" style="max-width:55%">
+    <div class="hero-kicker anim">Unit I · Lecture 3 · Cybercriminalistics — The Anatomy of Digital Crime</div>
+    <h1 class="hero-title anim d1">When Does a<br>Wrong Become<br>a <em>Crime?</em></h1>
+    <p class="hero-deck anim d2">
+      The anatomy of digital crime is not just a technical question. It is a legal question — about intent, jurisdiction, proof, and the centuries-old distinction between wrong and criminal. Today, we examine digital crime through the eyes of the law.
+    </p>
+    <div class="hero-byline anim d2">
+      <span>⚖ Law-Centric Approach</span>
+      <span>📰 4 Major Case Studies</span>
+      <span>🔍 5 Categories of Cybercrime</span>
+      <span>📜 IT Act Deep Dive</span>
+    </div>
+  </div>
+</div>
+
+<!-- PHILOSOPHICAL THREAD -->
+<div class="thread-banner">
+  <div class="thread-label">🧵 Lecture 3 — Philosophical Thread</div>
+  <div class="thread-quote">
+    "In a court of law, it is not enough to know who did it. You must prove, beyond reasonable doubt, what was done, that it was done intentionally, that it caused harm, and that the accused — specifically, not someone like them — is responsible. Every element must be established independently. Digital forensics is the science of establishing each element, one by one."
+  </div>
+  <div class="thread-author">— The framework that should guide how you think about every case you encounter in your career</div>
+</div>
+
+<!-- ── SECTION 1: WHEN IS IT A CRIME? ── -->
+<div class="section-wrap" id="anatomy">
+  <div class="section-rule">01 · The Legal Foundation</div>
+  <h2 class="section-title">When Does a Wrong Become a Crime?</h2>
+  <p class="section-lead">Before studying cybercrime categories, we must understand what makes any act a crime at all. This is not a technical question. It is the most fundamental question in criminal law.</p>
+
+  <div class="col-2" style="margin-bottom:2rem">
+    <div>
+      <div class="callout burgun">
+        <div class="callout-title">The Two Essential Elements of Every Crime</div>
+        <p>
+          Every criminal offence in every legal system in the world requires two things to be proven simultaneously:<br><br>
+          <strong>1. Actus Reus</strong> (Latin: "Guilty Act") — the physical act or omission that the law prohibits.<br><br>
+          <strong>2. Mens Rea</strong> (Latin: "Guilty Mind") — the mental state of intention, knowledge, recklessness, or negligence accompanying the act.<br><br>
+          A person who hacks into a system by accident (no <em>mens rea</em>) commits a tort, not a crime. A person who intends to hack but fails entirely (no <em>actus reus</em>) may commit an attempt. Only when both coincide do we have the complete offence.
+        </p>
+      </div>
+    </div>
+    <div>
+      <div class="callout terra">
+        <div class="callout-title">Why This Matters for Digital Forensics</div>
+        <p>
+          In cybercrime prosecution, the forensic investigator's job is to supply evidence for <em>both</em> elements — not just the act.<br><br>
+          <strong>Proving the Act (Actus Reus):</strong> Log files, network packets, malware traces, and access records prove that something happened on a system.<br><br>
+          <strong>Proving the Intent (Mens Rea):</strong> Search history ("how to hack a bank"), communication records ("send me the login details"), and pattern of conduct ("accessed the system 47 times before the actual breach") all help establish deliberate intent — without which there may be no criminal conviction.<br><br>
+          This is why forensic investigators are trained to collect <em>everything</em>, not just the obvious evidence.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="story-box">
+    <h4>🏛 A Lawyer's Story: The Accidental Hacker</h4>
+    <p>In 2017, a software engineer working for a financial firm discovered a misconfigured server that gave him unrestricted access to customer financial records. Out of curiosity — not malice — he browsed through the records for two hours, downloaded nothing, and reported the vulnerability the next morning. He was prosecuted under the IT Act Section 66 for "hacking." The defence argued no <em>mens rea</em> — he had no intention to cause wrongful gain or loss. The trial court convicted him. The High Court acquitted, holding that accessing a system without authorization constitutes the actus reus, but the absence of any intent to cause harm negated the criminal character of the act. The case was ultimately settled, but it established a crucial precedent: in India, the mental element matters even in strict liability provisions.</p>
+    <div class="legal-punchline">The law's lesson: Intent separates the criminal from the curious. But curiosity, without permission, is still trespass.</div>
+  </div>
+
+  <div class="pull-mid">
+    "Actus non facit reum nisi mens sit rea." — The act itself does not make a man guilty unless his mind is also guilty. This 800-year-old Latin maxim is the cornerstone of every cybercrime prosecution today.
+  </div>
+
+  <!-- FIVE ANATOMY CATEGORIES -->
+  <h3 style="font-family:'Libre Baskerville',serif;font-size:1.4rem;margin-bottom:0.5rem;margin-top:2rem">The Five Anatomical Categories of Cybercrime</h3>
+  <p style="font-style:italic;color:var(--dim);font-size:0.95rem;margin-bottom:1.25rem">Click any category to examine its legal anatomy in detail.</p>
+
+  <div class="crime-anatomy" id="crime-anatomy">
+    <div class="ca-cell active" onclick="selectCrime(0)">
+      <div class="ca-num">I</div>
+      <div class="ca-label">Category One</div>
+      <h4>Crimes Against Persons</h4>
+      <p>Targeting individuals through digital means — harassment, stalking, defamation, identity fraud.</p>
+    </div>
+    <div class="ca-cell" onclick="selectCrime(1)">
+      <div class="ca-num">II</div>
+      <div class="ca-label">Category Two</div>
+      <h4>Crimes Against Property</h4>
+      <p>Targeting digital property — unauthorized access, data theft, intellectual property piracy.</p>
+    </div>
+    <div class="ca-cell" onclick="selectCrime(2)">
+      <div class="ca-num">III</div>
+      <div class="ca-label">Category Three</div>
+      <h4>Crimes Against the State</h4>
+      <p>Targeting government systems, national security, critical infrastructure — cyberterrorism.</p>
+    </div>
+    <div class="ca-cell" onclick="selectCrime(3)">
+      <div class="ca-num">IV</div>
+      <div class="ca-label">Category Four</div>
+      <h4>Financial Cybercrimes</h4>
+      <p>Fraud, phishing, ransomware, money laundering through digital systems.</p>
+    </div>
+    <div class="ca-cell" onclick="selectCrime(4)">
+      <div class="ca-num">V</div>
+      <div class="ca-label">Category Five</div>
+      <h4>Content-Based Crimes</h4>
+      <p>Illegal content — obscenity, child exploitation, hate speech, disinformation distributed online.</p>
+    </div>
+  </div>
+  <div class="ca-detail-box visible" id="ca-detail"></div>
+</div>
+
+<!-- DIVIDER -->
+<div class="section-divider">
+  <span>Section 02 → The Legal Framework — IT Act 2000</span>
+  <span>● ● ○ ○ ○ ○</span>
+</div>
+
+<!-- ── SECTION 2: LEGAL FRAMEWORK ── -->
+<div class="section-wrap" id="legal-framework">
+  <div class="section-rule">02 · The Legal Framework</div>
+  <h2 class="section-title">The IT Act 2000 — India's Answer to Cybercrime</h2>
+  <p class="section-lead">Before examining individual crimes, you must know the law that governs them. The IT Act 2000 is India's primary cybercrime legislation — but it was written for a different internet. Understanding its gaps is as important as understanding its provisions.</p>
+
+  <div class="callout gold">
+    <div class="callout-title">📜 How the IT Act Came to Be — A Brief Legal History</div>
+    <p>In 1996, the United Nations Commission on International Trade Law (UNCITRAL) created the Model Law on Electronic Commerce, recommending that nations create laws recognising digital documents and transactions. India, seeing the boom of IT exports and the growing use of email in commerce, passed the Information Technology Act in June 2000 — making it one of the earliest Asian nations to do so.<br><br>
+    The original Act was modelled heavily on e-commerce needs — digital signatures, electronic contracts, and certifying authorities. Cybercrime provisions were almost an afterthought. This is why, when the 2008 Mumbai attacks revealed how terrorists used digital communication tools, a sweeping amendment was necessary.</p>
+  </div>
+
+  <!-- PROVISION TABLE -->
+  <h3 style="font-family:'Libre Baskerville',serif;font-size:1.3rem;margin-bottom:1rem;">Key Provisions of the IT Act — The Lawyer's Reference Table</h3>
+  <table class="provision-table">
+    <thead>
+      <tr>
+        <th>Section</th>
+        <th>Offence</th>
+        <th>What it Actually Means</th>
+        <th>Punishment</th>
+        <th>Nature</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>S.43</td>
+        <td>Damage to Computer / Unauthorized Access</td>
+        <td>Accessing, downloading, introducing virus, damaging, or disrupting any computer system without permission. This is the civil provision — compensation, not jail.</td>
+        <td>Compensation up to ₹1 crore to the affected person</td>
+        <td><span class="prov-tag pt-civil">Civil</span></td>
+      </tr>
+      <tr>
+        <td>S.66</td>
+        <td>Computer-Related Offences (Hacking)</td>
+        <td>Dishonestly or fraudulently doing any act covered under S.43. The same act as S.43 but with criminal intent — this makes it a crime, not just a civil wrong.</td>
+        <td>Up to 3 years imprisonment + fine up to ₹5 lakh</td>
+        <td><span class="prov-tag pt-criminal">Criminal</span></td>
+      </tr>
+      <tr>
+        <td>S.66A</td>
+        <td>Offensive Messages (STRUCK DOWN)</td>
+        <td>Sending offensive or menacing messages electronically. This section was declared unconstitutional by the Supreme Court in <em>Shreya Singhal v. Union of India</em> (2015) for violating Article 19(1)(a) — freedom of speech.</td>
+        <td>Struck down — no longer operative</td>
+        <td><span class="prov-tag pt-criminal">⚠ Void</span></td>
+      </tr>
+      <tr>
+        <td>S.66B</td>
+        <td>Receiving Stolen Computer Resources</td>
+        <td>Dishonestly receiving or retaining any stolen computer resource or communication device — knowing it to be stolen.</td>
+        <td>Up to 3 years + ₹1 lakh fine</td>
+        <td><span class="prov-tag pt-criminal">Criminal</span></td>
+      </tr>
+      <tr>
+        <td>S.66C</td>
+        <td>Identity Theft</td>
+        <td>Fraudulently or dishonestly using someone else's electronic signature, password, or unique identification feature.</td>
+        <td>Up to 3 years + ₹1 lakh fine</td>
+        <td><span class="prov-tag pt-criminal">Criminal</span></td>
+      </tr>
+      <tr>
+        <td>S.66D</td>
+        <td>Cheating by Personation Using Computer</td>
+        <td>Cheating someone by impersonating another person using a computer resource or communication device — e.g., fake customer service calls, phishing, fake social media profiles.</td>
+        <td>Up to 3 years + ₹1 lakh fine</td>
+        <td><span class="prov-tag pt-criminal">Criminal</span></td>
+      </tr>
+      <tr>
+        <td>S.66E</td>
+        <td>Violation of Privacy</td>
+        <td>Knowingly capturing, publishing, or transmitting a person's private image without their consent — specifically targeting intimate images and voyeurism.</td>
+        <td>Up to 3 years + ₹2 lakh fine</td>
+        <td><span class="prov-tag pt-criminal">Criminal</span></td>
+      </tr>
+      <tr>
+        <td>S.66F</td>
+        <td>Cyberterrorism</td>
+        <td>Threatening national unity, integrity, sovereignty, or security by accessing protected systems, introducing contaminants, or causing death/damage with intent to threaten India. The most serious cybercrime provision.</td>
+        <td>Up to life imprisonment</td>
+        <td><span class="prov-tag pt-criminal">Criminal</span></td>
+      </tr>
+      <tr>
+        <td>S.67</td>
+        <td>Obscene Content Online</td>
+        <td>Publishing, transmitting, or causing to be published obscene material in electronic form. Extended by S.67A (sexually explicit) and S.67B (child sexual abuse material — CSAM).</td>
+        <td>S.67: 3 yrs + ₹5L / S.67B: 5 yrs + ₹10L (first offence)</td>
+        <td><span class="prov-tag pt-criminal">Criminal</span></td>
+      </tr>
+      <tr>
+        <td>S.69</td>
+        <td>Interception / Monitoring / Decryption Powers</td>
+        <td>Empowers the government to intercept, monitor, decrypt any information transmitted through a computer resource in the interest of national security, sovereignty, or public order.</td>
+        <td>N/A (Power provision) — Refusal: 7 years</td>
+        <td><span class="prov-tag pt-both">State Power</span></td>
+      </tr>
+      <tr>
+        <td>S.72</td>
+        <td>Breach of Confidentiality and Privacy</td>
+        <td>Any person who has accessed electronic records in the performance of official duties and discloses that information without consent commits this offence.</td>
+        <td>Up to 2 years + ₹1 lakh fine</td>
+        <td><span class="prov-tag pt-criminal">Criminal</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="story-box">
+    <h4>🏛 A Lawyer's Story: The Section 66A Saga — When the Law Went Too Far</h4>
+    <p>Section 66A was added in the 2008 Amendment with good intentions — to protect people from offensive and menacing online messages. But it was drafted so broadly that it became a tool for political suppression. Between 2012 and 2015, people were arrested across India for Facebook posts criticizing politicians, sharing cartoons, and even "liking" a post deemed offensive by someone in power. A 21-year-old girl in Mumbai was arrested for a Facebook post questioning the shutdown of the city after a politician's death. Another student was arrested in Pondicherry for a post about the same event. Both cases sparked national outrage.</p>
+    <p style="margin-top:0.75rem">Law student Shreya Singhal filed a PIL (Public Interest Litigation) before the Supreme Court. In March 2015, in one of India's most important free speech judgments, the Court struck down Section 66A entirely — holding that "vague" and "overbroad" laws that chill free speech are unconstitutional, even if they target genuinely offensive content. The Court specifically said a law restricting speech must be narrowly tailored to a legitimate aim — this one was not.</p>
+    <div class="legal-punchline">The lesson: Laws written in haste, without careful drafting, do not just fail to catch criminals — they catch innocent people instead. And the courts must undo the damage.</div>
+  </div>
+</div>
+
+<!-- DIVIDER -->
+<div class="section-divider">
+  <span>Section 03 → The Anatomy Explorer — Five Crime Categories</span>
+  <span>● ● ● ○ ○ ○</span>
+</div>
+
+<!-- ── SECTION 3: ANATOMY EXPLORER ── -->
+<div class="section-wrap" id="courtroom">
+  <div class="section-rule">03 · Courtroom Stories</div>
+  <h2 class="section-title">Anatomy of Each Crime Category — Through the Courtroom</h2>
+  <p class="section-lead">Each category of cybercrime has a distinct legal anatomy — different elements the prosecution must prove, different defences available, and different forensic evidence required. We examine each through real cases.</p>
+
+  <div class="anatomy-box">
+    <div class="anatomy-tabs">
+      <button class="a-tab active" onclick="showATab('persons')">Against Persons</button>
+      <button class="a-tab" onclick="showATab('property')">Against Property</button>
+      <button class="a-tab" onclick="showATab('state')">Against the State</button>
+      <button class="a-tab" onclick="showATab('financial')">Financial Crimes</button>
+      <button class="a-tab" onclick="showATab('content')">Content Crimes</button>
+    </div>
+
+    <!-- AGAINST PERSONS -->
+    <div class="a-panel active" id="ap-persons">
+      <h3>Crimes Against Persons in Cyberspace</h3>
+      <p class="lead">These crimes use digital tools to target, harm, or violate individual human beings — their dignity, identity, reputation, or physical safety. They are extensions of old crimes wearing new digital clothing.</p>
+
+      <div class="col-2">
+        <div>
+          <div class="callout burgun">
+            <div class="callout-title">What the Prosecution Must Prove</div>
+            <p>
+              <strong>Cyberstalking:</strong> (1) repeated electronic communication; (2) which caused fear or distress; (3) the accused knew or should have known this would be the effect.<br><br>
+              <strong>Online Defamation:</strong> (1) a false statement of fact; (2) communicated to third parties; (3) identifying the complainant; (4) causing reputational harm. The digital element: proving authorship of the post/message.<br><br>
+              <strong>Identity Theft (S.66C):</strong> (1) use of another's electronic identifier (password, signature); (2) fraudulently or dishonestly; (3) with resultant harm.
+            </p>
+          </div>
+        </div>
+        <div>
+          <div class="callout terra">
+            <div class="callout-title">The Forensic Evidence Required</div>
+            <p>
+              <strong>Account attribution:</strong> proving the account sending the messages belongs to the accused — IP logs, device fingerprints, login patterns.<br><br>
+              <strong>Content preservation:</strong> screenshots alone are inadmissible without Section 65B certificate; the actual server data or device extraction is required.<br><br>
+              <strong>Timeline:</strong> proving the communication was repeated, ongoing, and directed at a specific person — not a single outburst.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="story-box">
+        <h4>🏛 A Lawyer's Story: The Fake Profile Problem</h4>
+        <p>A young woman in Bengaluru discovered that someone had created a fake Facebook profile using her photographs and name, posting obscene content and her phone number with an invitation for men to contact her. She received hundreds of harassing calls. When she approached police, they were initially unsure which section applied — was it defamation (IPC 499), IT Act Section 66E (privacy violation), or Section 66D (impersonation)? The case illustrates a recurring problem: cybercrime against persons often straddles multiple legal provisions, and the choice of which section to apply can determine whether bail is granted, which court has jurisdiction, and ultimately, whether the case succeeds.</p>
+        <p style="margin-top:0.75rem">Facebook (now Meta) initially refused to reveal the account creator's details without a court order. The police obtained a court order; Meta provided the IP address. The IP traced to a cybercafé. CCTV from the cybercafé identified the person — an ex-colleague. He was convicted under Section 66D (personation) and Section 67 (obscene material).</p>
+        <div class="legal-punchline">The lesson: Choosing the right legal provision is as important as collecting the right evidence. Wrong section = wrong court = wrong procedure = case dismissed.</div>
+      </div>
+    </div>
+
+    <!-- AGAINST PROPERTY -->
+    <div class="a-panel" id="ap-property">
+      <h3>Crimes Against Property — Digital Trespass and Theft</h3>
+      <p class="lead">The concept of "property" expanded in the digital age to include data, software, access credentials, intellectual property, and system resources. The law struggled to keep up.</p>
+
+      <div class="col-2">
+        <div>
+          <div class="callout burgun">
+            <div class="callout-title">The Legal Challenge: What is Digital Property?</div>
+            <p>
+              Traditional property law protected things you could touch. The courts had to grapple with whether data — which can be copied without being "taken" — can be stolen.<br><br>
+              In <em>R v. Oxford</em> (UK, 1979), a court held that a purely intangible item could not be "stolen" under the Theft Act. This gap forced legislatures worldwide to create specific computer crime laws — because the existing theft statutes couldn't handle data theft.<br><br>
+              In India, S.43 IT Act fills this gap: "downloading" data from a computer without permission is treated as causing "unauthorized access" — a form of property violation even without physical removal.
+            </p>
+          </div>
+        </div>
+        <div>
+          <div class="callout teal">
+            <div class="callout-title">Key Offences and Their Legal Elements</div>
+            <p>
+              <strong>Unauthorized Access (S.43/S.66):</strong> Entry into a computer system without permission — even if nothing is taken.<br><br>
+              <strong>Data Theft:</strong> Copying, downloading, or transmitting another's data — proving "wrongful gain" (benefit to accused) or "wrongful loss" (harm to victim).<br><br>
+              <strong>Intellectual Property:</strong> Software piracy is governed by the Copyright Act 1957 + IT Act — different courts, different procedures.<br><br>
+              <strong>Domain Squatting / Cybersquatting:</strong> Registering a domain in bad faith to profit from another's trademark — Trade Marks Act applies.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="story-box">
+        <h4>🏛 A Lawyer's Story: The Employee Who "Took" Nothing</h4>
+        <p>A senior database administrator at a large Pune IT firm resigned after a dispute over his appraisal. Before leaving, he copied the company's entire customer database — 300,000 records — to his personal encrypted drive. He took nothing physically. He did not delete anything. He simply copied. His new employer, a competitor, began approaching these customers within weeks.</p>
+        <p style="margin-top:0.75rem">The company filed a complaint. The defence argued: he accessed the database legitimately (he was the DBA — it was his job). He copied it, not stole it. The company's data still existed — he didn't take it, he duplicated it. Was there a crime? The court held: yes. Under Section 43(b), "downloading" data without authorization constitutes an offence. The moment he copied the data for purposes outside his employment scope, the authorization ceased. The fact that the original data was intact was irrelevant — the wrongful gain to the competitor and wrongful loss of competitive advantage to the company were sufficient.</p>
+        <div class="legal-punchline">The lesson: "Taking without removing" is still theft in the digital world. The law has evolved to recognize that copying data can be more damaging than stealing the physical hardware it lives on.</div>
+      </div>
+    </div>
+
+    <!-- AGAINST STATE -->
+    <div class="a-panel" id="ap-state">
+      <h3>Crimes Against the State — Where Cybercrime Meets National Security</h3>
+      <p class="lead">These are the most serious cybercrimes. They include cyberterrorism, attacks on critical infrastructure, and state-sponsored cyber espionage. The legal framework here overlaps with national security law, anti-terror legislation, and international law.</p>
+
+      <div class="callout burgun">
+        <div class="callout-title">⚠ Section 66F — Cyberterrorism: India's Most Severe Cyber Provision</div>
+        <p>
+          Section 66F was introduced in the 2008 Amendment, directly inspired by the Mumbai attacks, where investigators discovered that the attackers used satellite phones and internet communication to coordinate in real time. The provision criminalises acts that:<br><br>
+          (a) threaten the unity, integrity, security, or sovereignty of India, <strong>OR</strong><br>
+          (b) strike terror in the people or any section of the people,<br><br>
+          by accessing protected systems, introducing malicious code, or causing death, damage, or disruption to critical infrastructure.<br><br>
+          <strong>The legal consequence: Life imprisonment.</strong> This is equivalent to the most serious provisions of the Unlawful Activities Prevention Act (UAPA) — India's primary anti-terror legislation.
+        </p>
+      </div>
+
+      <div class="story-box">
+        <h4>🏛 A Lawyer's Story: The Power Grid Threat</h4>
+        <p>In October 2020, Mumbai experienced one of its worst power outages — 12 hours of darkness across large parts of the city, disrupting hospitals, stock exchanges, and rail services. A subsequent investigation by Recorded Future (a US cybersecurity firm) and Maharashtra state authorities found evidence of malware from a group linked to China's state-sponsored hackers in the Transmission Servers of India's power grid. The malware was designed not to simply disrupt, but to remain dormant — capable of being activated remotely at a strategic moment.</p>
+        <p style="margin-top:0.75rem">This case highlighted the intersection of cybercrime and geopolitics. Who prosecutes a state-sponsored cyberattack? How does Section 66F apply when the perpetrators are on foreign soil, potentially operating under the direction of a foreign government? The case remains one of the most significant unsolved episodes in Indian cyber-security history — not because investigators don't know who did it, but because the perpetrators are beyond the reach of Indian law.</p>
+        <div class="legal-punchline">The lesson: Law follows geography. The most powerful cybercrime statute is useless when the perpetrator is a foreign state actor. This is why international diplomacy, not just prosecution, is the real tool against state-sponsored cybercrime.</div>
+      </div>
+    </div>
+
+    <!-- FINANCIAL -->
+    <div class="a-panel" id="ap-financial">
+      <h3>Financial Cybercrimes — The Epidemic of the Digital Age</h3>
+      <p class="lead">Financial cybercrime is the single largest category of cybercrime in India by volume. The National Cyber Crime Reporting Portal received over 15 lakh (1.5 million) complaints in 2023 — the vast majority were financial frauds. Understanding their legal anatomy is essential for any legal or technical professional.</p>
+
+      <div class="col-2">
+        <div>
+          <div class="callout burgun">
+            <div class="callout-title">The Legal Building Blocks of Financial Cybercrime</div>
+            <p>
+              Most financial cybercrimes combine multiple legal provisions:<br><br>
+              <strong>IT Act S.66C:</strong> Identity theft (using another's credentials)<br>
+              <strong>IT Act S.66D:</strong> Cheating by personation (fake bank calls)<br>
+              <strong>IPC S.420:</strong> Cheating (dishonest inducement to deliver property)<br>
+              <strong>IPC S.406:</strong> Criminal breach of trust<br>
+              <strong>IPC S.120B:</strong> Criminal conspiracy (for organised gangs)<br>
+              <strong>PMLA 2002:</strong> Prevention of Money Laundering Act (for following the money through mule accounts and crypto)<br><br>
+              The choice of which sections to invoke determines the bail conditions, the trial court, the period of investigation, and the severity of punishment.
+            </p>
+          </div>
+        </div>
+        <div>
+          <div class="callout terra">
+            <div class="callout-title">The Fraud Triangle — Why Financial Cybercrime is So Prevalent</div>
+            <p>
+              Criminologists use the "Fraud Triangle" to explain why financial crimes happen. Three conditions must exist simultaneously:<br><br>
+              <strong>1. Pressure/Motive:</strong> Financial need, greed, or debt.<br>
+              <strong>2. Opportunity:</strong> Access to the system, victim, or resource being targeted.<br>
+              <strong>3. Rationalization:</strong> The perpetrator convinces themselves the act is justified — "the bank is insured," "the victim is rich," "I'll pay it back."<br><br>
+              Digital technology has dramatically expanded "Opportunity" for financial crime — anyone with a smartphone and internet access can attempt OTP fraud, phishing, or SIM swapping. The barrier to entry is almost zero.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="story-box">
+        <h4>🏛 A Lawyer's Story: The ₹4 Crore OTP Fraud and the Mule Account Chain</h4>
+        <p>In 2022, a retired teacher in Chandigarh received a call from someone claiming to be a KYC official from her bank. She was told her account would be blocked unless she immediately provided her OTP. She did. Within minutes, ₹4.8 lakh was transferred from her account. Her case was one of 840 complaints filed in the same week in the same city, all linked to the same mobile number cluster. The financial forensic trail showed: victim accounts → 14 "mule accounts" (accounts opened with forged IDs by paid individuals) → cryptocurrency exchange → withdrawal in a city in Rajasthan.</p>
+        <p style="margin-top:0.75rem">The prosecution faced a critical challenge: the people who actually opened the mule accounts were poor, semi-literate individuals paid ₹500 to open accounts with their real IDs. Were they criminals (accessories to fraud) or victims (exploited by the actual perpetrators)? The court convicted the masterminds under IPC 420 and PMLA, and the mule account holders under IT Act S.66B (receiving stolen resources), but with significantly reduced sentences given their limited understanding of the scheme.</p>
+        <div class="legal-punchline">The lesson: Financial cybercrime is rarely committed by one person. It is a supply chain — from the caller, to the mule account holder, to the cryptocurrency trader, to the withdrawer. Each link has different culpability. The law must find and punish each link proportionately.</div>
+      </div>
+    </div>
+
+    <!-- CONTENT CRIMES -->
+    <div class="a-panel" id="ap-content">
+      <h3>Content-Based Crimes — When Speech Becomes Criminal</h3>
+      <p class="lead">These are among the most contested crimes in digital law, because they sit at the intersection of freedom of expression and the state's interest in preventing harm. Drawing the line between protected speech and criminal content is one of the hardest tasks in any legal system.</p>
+
+      <div class="callout gold">
+        <div class="callout-title">The Constitutional Tension: Article 19 vs Criminal Content Law</div>
+        <p>
+          Article 19(1)(a) of the Indian Constitution guarantees the right to freedom of speech and expression. But Article 19(2) permits "reasonable restrictions" in the interests of sovereignty, public order, decency, or morality.<br><br>
+          The Supreme Court has held that any restriction on speech must pass a three-part test:<br>
+          <strong>(i)</strong> It must be prescribed by law — not arbitrary.<br>
+          <strong>(ii)</strong> It must pursue a legitimate aim (from the list in Art. 19(2)).<br>
+          <strong>(iii)</strong> It must be necessary and proportionate — not broader than required.<br><br>
+          This is the test that killed Section 66A. It is also the test that governs every prosecution for online speech — from hate speech to obscenity.
+        </p>
+      </div>
+
+      <div class="story-box">
+        <h4>🏛 A Lawyer's Story: The Deepfake Dilemma — 2024's Hardest Question</h4>
+        <p>In late 2023, a prominent Indian actress discovered that AI-generated videos depicting her in sexually explicit scenarios had been distributed across Telegram channels and adult websites without her consent. The videos were generated using publicly available photos and an open-source AI tool. The woman herself was not present; her likeness was.</p>
+        <p style="margin-top:0.75rem">Which law applies? The IT Act Section 67 (obscene content)? Section 66E (privacy violation)? The IPC Section 354C (voyeurism — but does it apply to AI-generated content where no actual photographing or filming occurred)? The answer was unclear. Police filed an FIR under multiple sections. The case exposed a critical gap: Indian law was not designed for AI-generated content. The face in the video was real; the body was not. The suffering of the victim was entirely real; but the legal framework for addressing it was almost entirely absent.</p>
+        <div class="legal-punchline">The lesson: Technology always outruns law. The deepfake problem is today's version of the problem the IT Act was designed to solve in 2000. India needs, as it did then, new legislation designed specifically for the AI era. The courts cannot wait for perfect laws — they must work with imperfect ones, and that is where creative legal argument becomes crucial.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DIVIDER -->
+<div class="section-divider">
+  <span>Section 04 → Landmark Cases & Crime Spectrum</span>
+  <span>● ● ● ● ○ ○</span>
+</div>
+
+<!-- ── SECTION 4: LANDMARK CASE + SPECTRUM ── -->
+<div class="section-wrap" id="landmark">
+  <div class="section-rule">04 · Landmark Cases</div>
+  <h2 class="section-title">Landmark Cases That Shaped Indian Cyber Law</h2>
+  <p class="section-lead">Law is not made only in Parliament. It is made in courtrooms, through argument and judgment, case by case. These decisions are the true architecture of Indian cybercrime law.</p>
+
+  <!-- VERDICT CARDS -->
+  <div class="verdict-grid">
+    <div class="verdict-card" onclick="this.classList.toggle('open')">
+      <div class="vc-header">
+        <div class="vc-tag">Supreme Court of India · 2015 · Constitutional Law</div>
+        <div class="vc-title">Shreya Singhal v. Union of India</div>
+      </div>
+      <div class="vc-body">
+        <p>A PIL challenging Section 66A of the IT Act as unconstitutional. Filed by a law student after a wave of arrests for social media posts criticizing politicians. The Supreme Court heard the case as a fundamental rights challenge under Article 19(1)(a).</p>
+        <div class="vc-ruling"><strong>Held:</strong> Section 66A struck down entirely as unconstitutional. The terms "grossly offensive," "menacing," and "causing annoyance" were held to be impermissibly vague — a law must be certain enough that citizens can know what is prohibited.</div>
+      </div>
+      <div class="vc-expand"><div class="vc-expand-inner">
+        <strong>Why this matters for your career:</strong> This is the most important cybercrime judgment in Indian legal history. It established that the right to dissent, criticise, and even offend online is constitutionally protected. Law enforcement cannot arrest someone for speech that is "offensive" — offence is not a legal standard. The judgment is essential reading for anyone working in cyber law, because it defines the outer boundary of permissible restriction on digital speech.<br><br>
+        <strong>The lesson for forensics:</strong> Evidence of "offensive" speech is not, by itself, evidence of a crime. The investigator must identify the specific prohibited act — not the offended feeling.
+      </div></div>
+    </div>
+
+    <div class="verdict-card" onclick="this.classList.toggle('open')">
+      <div class="vc-header">
+        <div class="vc-tag">Supreme Court of India · 2020 · Electronic Evidence</div>
+        <div class="vc-title">Arjun Panditrao Khotkar v. Kailash Kushanrao Gorantyal</div>
+      </div>
+      <div class="vc-body">
+        <p>A civil election dispute where video evidence of a voting machine tampering was relied upon. The question: is a Section 65B certificate mandatory, or can electronic records be proved by other means?</p>
+        <div class="vc-ruling"><strong>Held:</strong> Section 65B certificate is mandatory — not optional — for electronic records to be admissible as primary evidence. Without it, the electronic record cannot be admitted. The certificate must be obtained at the time the record is produced, not as an afterthought.</div>
+      </div>
+      <div class="vc-expand"><div class="vc-expand-inner">
+        <strong>Why this matters:</strong> This judgment reversed earlier confusion caused by the Anvar P.V. judgment and definitively settled the question. Every digital forensic investigator in India must understand this: the moment you propose to use any electronic record as evidence — a WhatsApp message, a CCTV clip, a call record, a log file — you must obtain a Section 65B certificate. Without it, the evidence is legally non-existent.<br><br>
+        <strong>The practical consequence:</strong> In criminal trials, the prosecution's digital evidence is sometimes rejected not because it's fake, but because a certificate was not obtained. Cases are lost on procedure, not facts. This is why legal knowledge is indispensable for forensic investigators.
+      </div></div>
+    </div>
+
+    <div class="verdict-card" onclick="this.classList.toggle('open')">
+      <div class="vc-header">
+        <div class="vc-tag">Supreme Court of India · 2017 · Privacy & Data</div>
+        <div class="vc-title">Justice K.S. Puttaswamy v. Union of India</div>
+      </div>
+      <div class="vc-body">
+        <p>A challenge to the Aadhaar biometric identity system. Former Justice K.S. Puttaswamy argued that the mandatory collection of biometric data violated a fundamental right to privacy. The government argued privacy was not a fundamental right under the Indian Constitution.</p>
+        <div class="vc-ruling"><strong>Held (9-0):</strong> Privacy is a fundamental right guaranteed under Articles 14, 19, and 21 of the Constitution. The State cannot intrude upon personal data, communications, or digital life without a proportionate justification under law.</div>
+      </div>
+      <div class="vc-expand"><div class="vc-expand-inner">
+        <strong>Why this is the most important non-cyber judgment for cybercrime law:</strong> This decision created the constitutional foundation for data protection in India. It means that any government surveillance, any interception of private communications, any mandatory data collection must satisfy three tests: legality (authorised by law), legitimate aim (valid government purpose), and proportionality (minimum necessary intrusion).<br><br>
+        <strong>The forensic implication:</strong> When investigators access private communications under S.69 IT Act, they are operating under this constitutional framework. Violations can result not just in inadmissible evidence, but in the investigators themselves being held accountable for constitutional violations.
+      </div></div>
+    </div>
+
+    <div class="verdict-card" onclick="this.classList.toggle('open')">
+      <div class="vc-header">
+        <div class="vc-tag">High Court · 2019 · Cyberstalking</div>
+        <div class="vc-title">Manish Kathuria Case — India's First Cyberstalking Prosecution</div>
+      </div>
+      <div class="vc-body">
+        <p>In 1999 (before the IT Act), a woman named Ritu Kohli discovered that Manish Kathuria had been impersonating her in an online chat room, posting her real phone number and inviting men to contact her for sexual purposes. She received hundreds of obscene calls. No specific cyber law existed at the time — police filed a case under IPC Section 509 (words or gestures intended to insult modesty of a woman).</p>
+        <div class="vc-ruling"><strong>Significance:</strong> This case directly accelerated the passage of the IT Act 2000, demonstrating that existing law was wholly inadequate for online harassment. It became the case legislators cited when drafting cybercrime provisions.</div>
+      </div>
+      <div class="vc-expand"><div class="vc-expand-inner">
+        <strong>The legislative impact:</strong> When Parliament debated the IT Act, this case was cited repeatedly. It demonstrated that a woman could be harassed thousands of times through one man's action online — a scale impossible in the physical world — and the law had no response. The IT Act's provisions on privacy (S.66E) and personation (S.66D) were direct responses to this case.<br><br>
+        <strong>The lesson:</strong> Law is reactive, not proactive. Every major cybercrime provision you will encounter was written in response to a specific case or incident that exposed a gap. Understanding the gap each law fills helps you understand why it is worded the way it is — and where its edges are.
+      </div></div>
+    </div>
+  </div>
+
+  <!-- CRIME SPECTRUM SLIDER -->
+  <div class="section-rule" style="margin-top:3rem" id="spectrum">04b · Crime Spectrum</div>
+  <h3 style="font-family:'Libre Baskerville',serif;font-size:1.4rem;margin-bottom:0.5rem">The Cybercrime Severity Spectrum</h3>
+  <p style="font-style:italic;color:var(--dim);font-size:0.95rem;margin-bottom:1.5rem">Move the slider to explore how legal severity, punishment, and jurisdictional complexity change across the spectrum of cybercrime.</p>
+
+  <div class="spectrum-box">
+    <div class="spectrum-title">Drag the slider to explore the spectrum</div>
+    <div class="spectrum-track">
+      <input type="range" class="spectrum-slider" id="spectrum-slider" min="0" max="4" step="1" value="0" oninput="updateSpectrum(this.value)">
+    </div>
+    <div class="spectrum-labels">
+      <span>Civil / Minor</span>
+      <span>Property Crime</span>
+      <span>Serious Crime</span>
+      <span>Organised Crime</span>
+      <span>Cyberterrorism</span>
+    </div>
+    <div class="spectrum-result" id="spectrum-result">
+      <h4>Civil Wrong / Minor Offence</h4>
+      <p>Accidental unauthorized access, minor privacy breaches, spam. At this level, intent may be absent or minimal — civil remedies (compensation under S.43) are more appropriate than criminal prosecution. The burden of proof is lower (balance of probabilities), the court is civil, and the outcome is financial compensation, not imprisonment.</p>
+      <div class="sr-law">⚖ Legal: IT Act S.43 (civil) | IPC S.268 (public nuisance) | No criminal conviction</div>
+    </div>
+  </div>
+
+  <!-- COURT DRAMA TIMELINE — how a real case moves through the system -->
+  <h3 style="font-family:'Libre Baskerville',serif;font-size:1.4rem;margin:3rem 0 0.5rem">A Case Through the System: From FIR to Verdict</h3>
+  <p style="font-style:italic;color:var(--dim);font-size:0.95rem;margin-bottom:2rem">Understanding how a cybercrime case actually moves through the Indian justice system — the stages, the delays, the decision points.</p>
+
+  <div class="court-timeline" id="court-timeline">
+    <div class="ct-item">
+      <div class="ct-dot"></div>
+      <div class="ct-label">Stage 1 · Police</div>
+      <div class="ct-title">Filing the FIR (First Information Report)</div>
+      <div class="ct-text">The victim approaches the Cyber Crime Cell or the nearest police station. In India, a cognizable offence (like hacking under S.66) must be registered as an FIR — the police cannot refuse. Once the FIR is filed, the investigation begins. Challenge: many cyber crime cells are understaffed and undertrained. The first 48 hours are critical — digital evidence degrades or is deleted.</div>
+    </div>
+    <div class="ct-item">
+      <div class="ct-dot"></div>
+      <div class="ct-label">Stage 2 · Investigation</div>
+      <div class="ct-title">Technical Investigation + Evidence Collection</div>
+      <div class="ct-text">The investigating officer (ideally from a specialised cyber cell) identifies and seizes devices, obtains logs from ISPs and platforms (with court orders if necessary), creates forensic images, and follows the digital trail. This is where the forensics we have studied come into play. The investigation must be completed within a time limit set by the Magistrate — though extensions are routinely granted in complex cyber cases.</div>
+    </div>
+    <div class="ct-item">
+      <div class="ct-dot"></div>
+      <div class="ct-label">Stage 3 · Charge Sheet</div>
+      <div class="ct-title">Filing the Charge Sheet (Challan)</div>
+      <div class="ct-text">Within 60 days (or 90 days for offences carrying 10+ years' imprisonment), the police must file a charge sheet — a formal document laying out the evidence, the witnesses, the accused, and the specific legal sections under which they are being charged. This is a critical moment: the charge sheet sets the frame for the entire trial. Evidence not in the charge sheet is harder to introduce later.</div>
+    </div>
+    <div class="ct-item">
+      <div class="ct-dot warning"></div>
+      <div class="ct-label warning">Stage 4 · Bail</div>
+      <div class="ct-title">The Bail Battle — Often the Most Contested Stage</div>
+      <div class="ct-text">The accused applies for bail. For cyber crimes, the question of bail hinges on: (a) whether they might tamper with digital evidence if released (e.g., remotely wipe a server), (b) their flight risk, and (c) the seriousness of the offence. Courts have become sophisticated about conditions — confiscation of devices, restrictions on internet use, and surrendering of passports are common bail conditions in cyber cases.</div>
+    </div>
+    <div class="ct-item">
+      <div class="ct-dot"></div>
+      <div class="ct-label">Stage 5 · Trial</div>
+      <div class="ct-title">The Trial — Where Forensic Evidence Meets Cross-Examination</div>
+      <div class="ct-text">The forensic expert appears as a witness. The defence will challenge: (a) the integrity of the evidence (chain of custody), (b) the methodology (how was the imaging done?), (c) the interpretation (could someone else have done this?), and (d) the expert's qualifications. The trial can take years — most cyber crime trials in India are pending for 3–7 years. Digital evidence must remain secured in evidence custody throughout this period.</div>
+    </div>
+    <div class="ct-item">
+      <div class="ct-dot outcome"></div>
+      <div class="ct-label outcome">Stage 6 · Judgment</div>
+      <div class="ct-title">Verdict — Conviction or Acquittal</div>
+      <div class="ct-text">If convicted, the court imposes sentence. For complex cyber frauds, courts increasingly impose concurrent sentences (multiple crimes, sentences running simultaneously) rather than consecutive ones. Appeals to the High Court and Supreme Court are common. The Supreme Court has noted that the conviction rate for cybercrime cases in India is concerningly low — partly because of evidentiary problems that well-trained digital forensics professionals could prevent.</div>
+    </div>
+  </div>
+</div>
+
+<!-- DIVIDER -->
+<div class="section-divider">
+  <span>Section 05 → Glossary & Knowledge Check</span>
+  <span>● ● ● ● ● ○</span>
+</div>
+
+<!-- ── SECTION 5: GLOSSARY ── -->
+<div class="section-wrap" id="glossary">
+  <div class="section-rule">05 · Glossary</div>
+  <h2 class="section-title">Legal & Technical Terms — Lecture 3</h2>
+  <p class="section-lead">The vocabulary of the courtroom and the vocabulary of the server room, united.</p>
+
+  <div class="glossary">
+    <div class="gloss-item">
+      <button class="gloss-trigger" onclick="toggleGloss(this.parentElement)">
+        <span><span class="gloss-term">Actus Reus</span><span class="gloss-domain">Criminal Law</span></span>
+        <span class="gloss-chevron">▼</span>
+      </button>
+      <div class="gloss-body"><div class="gloss-body-inner">
+        Latin for "guilty act." The physical act or omission that constitutes the external element of a criminal offence. Without proof of the actus reus, there can be no conviction. In cybercrime: the actus reus is the specific action — the unauthorized login, the sending of the fraudulent email, the downloading of the victim's data.
+        <div class="gloss-example">Example: In a hacking prosecution, the actus reus is the moment of unauthorized access to the target system — which must be proved by log evidence showing the accused's IP, credentials, and the specific access event.</div>
+      </div></div>
+    </div>
+    <div class="gloss-item">
+      <button class="gloss-trigger" onclick="toggleGloss(this.parentElement)">
+        <span><span class="gloss-term">Mens Rea</span><span class="gloss-domain">Criminal Law</span></span>
+        <span class="gloss-chevron">▼</span>
+      </button>
+      <div class="gloss-body"><div class="gloss-body-inner">
+        Latin for "guilty mind." The mental element of a crime — the intention, knowledge, recklessness, or (in some offences) negligence of the accused at the time of the act. The IT Act requires "dishonestly or fraudulently" for most criminal offences — these are the mens rea words.
+        <div class="gloss-example">Example: For identity theft (S.66C), the prosecution must prove the accused used another's password "fraudulently" — not by accident. Search history ("how to get someone's password"), communication records, and motive evidence all help establish the mental element.</div>
+      </div></div>
+    </div>
+    <div class="gloss-item">
+      <button class="gloss-trigger" onclick="toggleGloss(this.parentElement)">
+        <span><span class="gloss-term">FIR (First Information Report)</span><span class="gloss-domain">Indian Procedure</span></span>
+        <span class="gloss-chevron">▼</span>
+      </button>
+      <div class="gloss-body"><div class="gloss-body-inner">
+        The first document registered by police when a cognizable offence is reported. Once an FIR is filed, the police have a legal duty to investigate — they cannot refuse. In cybercrime cases, the FIR defines the scope of the investigation and lists the sections under which the case will be prosecuted.
+        <div class="gloss-example">Example: If a cybercrime victim files an FIR citing only IPC 420 (cheating) but the investigator discovers the offence also involves identity theft (IT Act S.66C), additional sections can be added — but this requires court permission and may delay the trial.</div>
+      </div></div>
+    </div>
+    <div class="gloss-item">
+      <button class="gloss-trigger" onclick="toggleGloss(this.parentElement)">
+        <span><span class="gloss-term">Cognizable vs Non-Cognizable Offence</span><span class="gloss-domain">Criminal Procedure</span></span>
+        <span class="gloss-chevron">▼</span>
+      </button>
+      <div class="gloss-body"><div class="gloss-body-inner">
+        A cognizable offence is one where police can arrest without a warrant and investigate without prior judicial permission (e.g., hacking under S.66, cyberterrorism under S.66F). A non-cognizable offence requires police to obtain a warrant before arrest and a Magistrate's permission before investigation.
+        <div class="gloss-example">Example: Hacking (S.66 IT Act) is cognizable — police can arrest immediately if they have sufficient grounds. A minor privacy violation may be non-cognizable, requiring the victim to approach a Magistrate for a direction to investigate.</div>
+      </div></div>
+    </div>
+    <div class="gloss-item">
+      <button class="gloss-trigger" onclick="toggleGloss(this.parentElement)">
+        <span><span class="gloss-term">PIL (Public Interest Litigation)</span><span class="gloss-domain">Indian Constitutional Law</span></span>
+        <span class="gloss-chevron">▼</span>
+      </button>
+      <div class="gloss-body"><div class="gloss-body-inner">
+        A petition filed before the Supreme Court or High Courts by any citizen in the public interest — not necessarily the directly aggrieved party. PIL is unique to India and is used to challenge laws, policies, or practices that affect large sections of society. The Shreya Singhal case (which struck down S.66A) was a PIL.
+        <div class="gloss-example">Example: You need not be the victim of cyberstalking to file a PIL challenging a cybercrime law as unconstitutional. Any citizen who can demonstrate a public interest can approach the Supreme Court directly under Article 32.</div>
+      </div></div>
+    </div>
+    <div class="gloss-item">
+      <button class="gloss-trigger" onclick="toggleGloss(this.parentElement)">
+        <span><span class="gloss-term">Charge Sheet (Challan)</span><span class="gloss-domain">Criminal Procedure</span></span>
+        <span class="gloss-chevron">▼</span>
+      </button>
+      <div class="gloss-body"><div class="gloss-body-inner">
+        The formal document filed by the police in court after investigation, containing: the names of the accused, the sections of law they are charged with, the evidence against them, and the list of prosecution witnesses. In cyber cases, the charge sheet must include the forensic report as an annexure.
+        <div class="gloss-example">Example: If a forensic investigator's report is not attached to the charge sheet, the court may not accept the digital evidence at trial. The charge sheet is effectively the prosecution's legal commitment — it cannot be easily changed once filed.</div>
+      </div></div>
+    </div>
+    <div class="gloss-item">
+      <button class="gloss-trigger" onclick="toggleGloss(this.parentElement)">
+        <span><span class="gloss-term">Mule Account</span><span class="gloss-domain">Financial Crime</span></span>
+        <span class="gloss-chevron">▼</span>
+      </button>
+      <div class="gloss-body"><div class="gloss-body-inner">
+        A bank account opened by an unwitting or paid third party (the "mule") through which stolen funds are transferred to distance the actual criminal from the crime. Mule accounts are a critical part of financial cybercrime infrastructure — they create layers of transactions that make tracing the ultimate beneficiary difficult.
+        <div class="gloss-example">Example: ₹5 lakh stolen in a phishing attack is immediately split into 8 transfers to 8 mule accounts. Each mule withdraws cash within minutes. The cash is aggregated and handed to the criminal organiser. Each layer of transaction adds time and complexity to the forensic trace.</div>
+      </div></div>
+    </div>
+    <div class="gloss-item">
+      <button class="gloss-trigger" onclick="toggleGloss(this.parentElement)">
+        <span><span class="gloss-term">PMLA (Prevention of Money Laundering Act, 2002)</span><span class="gloss-domain">Financial Law · India</span></span>
+        <span class="gloss-chevron">▼</span>
+      </button>
+      <div class="gloss-body"><div class="gloss-body-inner">
+        India's primary law against money laundering — the process of making illegally obtained money appear legitimate. In cybercrime cases, PMLA is invoked when stolen funds are converted and layered through multiple accounts, cryptocurrencies, or businesses. PMLA is enforced by the Enforcement Directorate (ED), separate from the police, and carries severe provisions including attachment of property.
+        <div class="gloss-example">Example: In the Nirav Modi bank fraud case, both the CBI (for the underlying fraud) and the ED (for money laundering) filed separate proceedings. A person can be acquitted of the fraud but still convicted of money laundering — they are separate offences.</div>
+      </div></div>
+    </div>
+  </div>
+
+  <!-- TAKEAWAY -->
+  <div class="takeaway">
+    <div class="takeaway-label">🧵 Lecture 3 — Closing Thread</div>
+    <h3>"The law does not punish bad people — it punishes provable acts." What we learned today.</h3>
+    <ul>
+      <li>Every cybercrime requires two elements to be proven: the act (actus reus) and the guilty mind (mens rea). Digital forensics must supply evidence for both.</li>
+      <li>The IT Act 2000 was designed primarily for e-commerce — its criminal provisions were secondary, and the 2008 Amendment was reactive, not proactive.</li>
+      <li>Section 66A's death teaches us that a law drafted too broadly does not catch more criminals — it catches innocent people, and courts strike it down.</li>
+      <li>Choosing the correct legal provision at the FIR stage determines the court, the bail conditions, the period of custody, and ultimately the sentence. It is not a bureaucratic decision — it is strategic.</li>
+      <li>The conviction rate for cybercrime in India is low — not because criminals are acquitted for lack of evidence, but because evidence is collected, preserved, and certified incorrectly. Procedure is substance in criminal law.</li>
+      <li>Technology always outruns legislation. The deepfake problem of 2024 is the S.66A problem of 2008 — a new reality that existing law was not designed to address. The answer, as always, is creative legal argument and eventual legislative reform.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ── QUIZ ── -->
+<div class="section-wrap" id="quiz" style="padding-top:0">
+  <div class="section-rule">06 · Knowledge Check</div>
+  <h2 class="section-title">Assessment — Lecture 3</h2>
+  <div class="quiz-box">
+    <div class="quiz-label">⚖ Legal Reasoning Assessment · Unit I · Lecture 3</div>
+    <div id="quiz-container">
+      <div class="quiz-q active" id="q0">
+        <div class="quiz-question">1. A person accidentally discovers an unprotected government database through a web search, browses it out of curiosity for 30 minutes, downloads nothing, reports it to authorities the same day, and is subsequently prosecuted under S.66 IT Act. The strongest defence argument is — ?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="answerQ(0,0,'wrong')">The accused did not damage the system, so no offence occurred</button>
+          <button class="quiz-opt" onclick="answerQ(0,1,'correct')">The actus reus (unauthorized access) may exist, but the mens rea (dishonest or fraudulent intent) required by S.66 is absent — the accused acted from curiosity, not criminal purpose, and voluntarily reported the vulnerability</button>
+          <button class="quiz-opt" onclick="answerQ(0,2,'wrong')">The government database was public since it was accessible through a web search</button>
+          <button class="quiz-opt" onclick="answerQ(0,3,'wrong')">S.66 does not apply to databases, only to computer systems</button>
+        </div>
+        <div class="quiz-feedback" id="fb0"></div>
+        <div class="quiz-nav"><button class="quiz-nav-btn" id="next0" onclick="nextQ(1)">Next →</button></div>
+      </div>
+      <div class="quiz-q" id="q1">
+        <div class="quiz-question">2. The Supreme Court struck down Section 66A of the IT Act in Shreya Singhal (2015). On what constitutional ground was it struck down?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="answerQ(1,0,'wrong')">It violated Article 21 (Right to Life) by imposing disproportionate prison sentences</button>
+          <button class="quiz-opt" onclick="answerQ(1,1,'wrong')">It violated Article 14 (Equality) by applying different rules to online and offline speech</button>
+          <button class="quiz-opt" onclick="answerQ(1,2,'correct')">It violated Article 19(1)(a) (Freedom of Speech) — the terms used were impermissibly vague and overbroad, chilling legitimate speech and exceeding the permitted restrictions under Article 19(2)</button>
+          <button class="quiz-opt" onclick="answerQ(1,3,'wrong')">It violated Article 20(3) by compelling self-incrimination</button>
+        </div>
+        <div class="quiz-feedback" id="fb1"></div>
+        <div class="quiz-nav"><button class="quiz-nav-btn" id="next1" onclick="nextQ(2)">Next →</button></div>
+      </div>
+      <div class="quiz-q" id="q2">
+        <div class="quiz-question">3. A database administrator copies his employer's customer database to a personal drive before resigning, without deleting anything from the company's servers. When charged under the IT Act, the defence argues "nothing was stolen — the company's data still exists in full." What is the legally correct response to this argument?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="answerQ(2,0,'wrong')">The defence is correct — theft requires physical removal, and since the data was copied not removed, no theft occurred</button>
+          <button class="quiz-opt" onclick="answerQ(2,1,'wrong')">The case can only proceed under the Indian Copyright Act, not the IT Act</button>
+          <button class="quiz-opt" onclick="answerQ(2,2,'correct')">Under S.43(b) IT Act, "downloading" or copying data without authorization constitutes an offence — the test is wrongful gain to the accused and wrongful loss to the victim, not physical removal of the original</button>
+          <button class="quiz-opt" onclick="answerQ(2,3,'wrong')">The case fails because the DBA had legitimate access to the database as part of his employment</button>
+        </div>
+        <div class="quiz-feedback" id="fb2"></div>
+        <div class="quiz-nav"><button class="quiz-nav-btn" id="next2" onclick="nextQ(3)">Next →</button></div>
+      </div>
+      <div class="quiz-q" id="q3">
+        <div class="quiz-question">4. A prosecution presents WhatsApp chat screenshots as evidence of criminal conspiracy. The defence objects. What is the procedurally correct objection, and under what authority?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="answerQ(3,0,'wrong')">The objection is that WhatsApp messages are private and constitutionally protected under the Puttaswamy judgment</button>
+          <button class="quiz-opt" onclick="answerQ(3,1,'correct')">The objection is that screenshots of electronic records are inadmissible without a Section 65B certificate under the Indian Evidence Act — as mandated by the Supreme Court in Arjun Panditrao Khotkar (2020)</button>
+          <button class="quiz-opt" onclick="answerQ(3,2,'wrong')">The objection is that only the platform (WhatsApp/Meta) can authenticate its own messages, not the investigating officer</button>
+          <button class="quiz-opt" onclick="answerQ(3,3,'wrong')">Screenshots are admissible as secondary evidence under Section 63 of the Indian Evidence Act</button>
+        </div>
+        <div class="quiz-feedback" id="fb3"></div>
+        <div class="quiz-nav"><button class="quiz-nav-btn" id="next3" onclick="nextQ(4)">Next →</button></div>
+      </div>
+      <div class="quiz-q" id="q4">
+        <div class="quiz-question">5. A cybercrime case involving a financial fraud of ₹50 lakh is filed. The police choose to invoke only IPC Section 420 (cheating) and not the IT Act. What is the most significant practical consequence of this choice?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="answerQ(4,0,'wrong')">There is no significant difference — both laws provide equivalent remedies for financial fraud</button>
+          <button class="quiz-opt" onclick="answerQ(4,1,'wrong')">The accused cannot be arrested without a warrant if only IPC is invoked</button>
+          <button class="quiz-opt" onclick="answerQ(4,2,'wrong')">The case automatically transfers to the Enforcement Directorate under PMLA</button>
+          <button class="quiz-opt" onclick="answerQ(4,3,'correct')">The IT Act provisions (S.66C, 66D) specifically address digital identity theft and computer-aided cheating with tailored evidentiary standards and punishments — invoking only IPC 420 may result in lower sentences, inapplicable evidentiary rules, and a court unfamiliar with cyber evidence standards</button>
+        </div>
+        <div class="quiz-feedback" id="fb4"></div>
+        <div class="quiz-nav"><button class="quiz-nav-btn" id="next4" onclick="showScore()">See Results →</button></div>
+      </div>
+      <div class="quiz-score" id="quiz-score">
+        <div class="score-big" id="score-num">0/5</div>
+        <div style="font-family:'Source Serif 4',serif;font-style:italic;color:var(--dim);margin-top:1rem;font-size:1rem" id="score-msg"></div>
+        <button class="quiz-nav-btn" style="display:inline-block;margin-top:1.5rem" onclick="resetQuiz()">Retake Quiz</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ROADMAP -->
+<div class="roadmap-outer">
+  <div style="max-width:1100px;margin:0 auto">
+    <div style="font-family:'Inconsolata',monospace;font-size:9px;letter-spacing:0.25em;color:var(--terra);text-transform:uppercase;margin-bottom:0.4rem">Full Course Roadmap</div>
+    <div style="font-family:'Libre Baskerville',serif;font-size:1.6rem;color:rgba(247,242,233,0.85);font-weight:700">CYT-112 · Digital Forensics — 20 Lectures</div>
+  </div>
+  <div class="roadmap-grid">
+    <div class="rm-unit current">
+      <div class="rm-num">Unit I · 8hrs</div>
+      <div class="rm-title">Digital Forensics Science & Computer Crime</div>
+      <div class="rm-lectures">
+        <div class="rm-lec done">L1: Philosophy of Evidence ✓</div>
+        <div class="rm-lec done">L2: Criminalistics ✓</div>
+        <div class="rm-lec active">L3: Anatomy of Crime ← Here</div>
+        <div class="rm-lec">L4: Holistic Cyber-Forensics</div>
+      </div>
+    </div>
+    <div class="rm-unit">
+      <div class="rm-num">Unit II · 8hrs</div>
+      <div class="rm-title">Cyber Crime Scene Analysis</div>
+      <div class="rm-lectures">
+        <div class="rm-lec">L5: Court Orders & Warrants</div>
+        <div class="rm-lec">L6: Search & Seizure</div>
+        <div class="rm-lec">L7: Electronic Communications</div>
+        <div class="rm-lec">L8: Investigation Docs</div>
+      </div>
+    </div>
+    <div class="rm-unit">
+      <div class="rm-num">Unit III · 8hrs</div>
+      <div class="rm-title">Evidence Management & Presentation</div>
+      <div class="rm-lectures">
+        <div class="rm-lec">L9: Forensic Mindset</div>
+        <div class="rm-lec">L10: Evidence Gathering</div>
+        <div class="rm-lec">L11: Probable Cause</div>
+        <div class="rm-lec">L12: OS Forensic Tools</div>
+      </div>
+    </div>
+    <div class="rm-unit">
+      <div class="rm-num">Unit IV · 8hrs</div>
+      <div class="rm-title">Computer & Network Forensics</div>
+      <div class="rm-lectures">
+        <div class="rm-lec">L13: Preparing a Case</div>
+        <div class="rm-lec">L14: Workstations & Tools</div>
+        <div class="rm-lec">L15: Network Forensics</div>
+        <div class="rm-lec">L16: Case Review</div>
+      </div>
+    </div>
+    <div class="rm-unit">
+      <div class="rm-num">Unit V · 8hrs</div>
+      <div class="rm-title">Mobile Forensics & Legal Aspects</div>
+      <div class="rm-lectures">
+        <div class="rm-lec">L17: Mobile Techniques</div>
+        <div class="rm-lec">L18: Mobile Tools</div>
+        <div class="rm-lec">L19: IT Act 2000 & 2008</div>
+        <div class="rm-lec">L20: Recent Trends</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer style="background:var(--burgun-d);color:rgba(247,242,233,0.4);padding:1.75rem 5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem">
+  <div style="font-family:'Inconsolata',monospace;font-size:10px;letter-spacing:0.1em"><span style="color:#e8c87a">CYT·112</span> · Unit I · Lecture 3 — Anatomy of Digital Crime</div>
+  <div style="font-family:'Inconsolata',monospace;font-size:10px;letter-spacing:0.08em">VMSBUT Dehradun · B.Tech Cyber Security · 2024–25</div>
+  <div style="font-family:'Inconsolata',monospace;font-size:10px;letter-spacing:0.08em">Next → Lecture 4: Holistic Cyber-Forensics</div>
+</footer>
+
+<script>
+// PROGRESS
+window.addEventListener('scroll', () => {
+  const pct = (window.scrollY / (document.body.scrollHeight - window.innerHeight)) * 100;
+  document.getElementById('progress-bar').style.width = pct + '%';
+});
+
+// CRIME ANATOMY CATEGORIES
+const crimeData = [
+  {
+    title: 'Crimes Against Persons — Full Legal Anatomy',
+    cols: [
+      { h:'Key Offences', p:'Cyberstalking, online harassment, defamation, identity theft (S.66C), impersonation (S.66D), privacy violation (S.66E), sexual harassment online' },
+      { h:'Prosecution Must Prove', p:'Actus reus: the specific communication or act. Mens rea: intent to harm, harass, or defraud. Attribution: linking the account/device to the accused. Effect: actual harm or fear caused to the victim.' },
+      { h:'Critical Legal Tension', p:'These crimes occur across borders — a victim in Delhi, a perpetrator in another state or country. Jurisdiction follows where the crime was "committed" — but online, this is contested. Where the message was sent? Received? Or where the servers are?' }
+    ]
+  },
+  {
+    title: 'Crimes Against Property — Full Legal Anatomy',
+    cols: [
+      { h:'Key Offences', p:'Unauthorized access (S.43/S.66), data theft, software piracy (Copyright Act), domain squatting, website defacement, ransomware (can also be blackmail under IPC)' },
+      { h:'Prosecution Must Prove', p:'That the accused accessed/copied/modified/deleted data without authorization. That this access was "dishonest or fraudulent" (for criminal S.66). The specific wrongful gain or wrongful loss resulting.' },
+      { h:'The "Authorization" Question', p:'The most contested element: what does "authorized" mean? An employee authorized to use a database for work — but who copies it for personal gain — did they have "authorization"? The Supreme Court held: authorization is contextual, not binary.' }
+    ]
+  },
+  {
+    title: 'Crimes Against the State — Full Legal Anatomy',
+    cols: [
+      { h:'Key Offences', p:'Cyberterrorism (S.66F), attacks on "protected systems" notified by government (S.70), espionage through digital means, attacking critical infrastructure (power, banking, defence)' },
+      { h:'Special Legal Regime', p:'S.66F carries life imprisonment — the highest penalty in the IT Act. Cases under S.70 (protected systems) are tried by specially designated courts. The UAPA (anti-terror law) may run concurrently.' },
+      { h:'The Attribution Problem', p:'State-sponsored attacks are the hardest to prosecute. Technical attribution (identifying the source) is possible — legal attribution (proving it in court against a foreign state) is nearly impossible. Diplomacy, not courts, is the primary remedy.' }
+    ]
+  },
+  {
+    title: 'Financial Cybercrimes — Full Legal Anatomy',
+    cols: [
+      { h:'Key Offences', p:'OTP fraud, phishing, SIM swapping, online banking fraud, investment scams, ransomware payments, cryptocurrency fraud, Business Email Compromise (BEC)' },
+      { h:'The Multi-Law Challenge', p:'Financial cybercrimes invoke IT Act + IPC + Banking Regulation Act + PMLA + Foreign Exchange Management Act (FEMA) simultaneously. Each law has its own investigating agency, court, and standard of proof. Coordination failures are common.' },
+      { h:'Why These Cases Are Hard', p:'Evidence is distributed across multiple banks, telecom providers, and technology platforms — each requiring separate legal processes to access. The money moves faster than any legal process. Cryptocurrency adds a near-irreversible layer of complexity.' }
+    ]
+  },
+  {
+    title: 'Content-Based Crimes — Full Legal Anatomy',
+    cols: [
+      { h:'Key Offences', p:'Online obscenity (S.67), child sexual abuse material / CSAM (S.67B), hate speech (S.153A/295A IPC), disinformation, deepfakes, incitement to violence online' },
+      { h:'The Free Speech Boundary', p:'After Shreya Singhal, Indian courts apply a strict test: any restriction on online content must be (i) legally authorised, (ii) pursuing a legitimate constitutional aim, and (iii) proportionate. "Offensive" alone is never sufficient.' },
+      { h:'The Intermediary Problem', p:'Platforms like Meta, Google, and WhatsApp are "intermediaries." Under S.79 IT Act, they have immunity from content they host unless they are notified and fail to take down illegal content. This liability regime shapes how quickly harmful content is removed.' }
+    ]
+  }
+];
+
+let activeCrime = 0;
+function selectCrime(i) {
+  activeCrime = i;
+  document.querySelectorAll('.ca-cell').forEach((c,j) => c.classList.toggle('active', j===i));
+  const d = crimeData[i];
+  const det = document.getElementById('ca-detail');
+  det.classList.add('visible');
+  det.innerHTML = `
+    <h4>${d.title}</h4>
+    <div class="ca-detail-grid">
+      ${d.cols.map(c => `<div class="ca-dg-item"><h5>${c.h}</h5><p>${c.p}</p></div>`).join('')}
+    </div>
+  `;
+}
+selectCrime(0);
+
+// ANATOMY TABS
+function showATab(id) {
+  document.querySelectorAll('.a-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.a-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('ap-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// SPECTRUM SLIDER
+const spectrumData = [
+  {
+    h: 'Civil Wrong / Minor Offence',
+    p: 'Accidental unauthorized access, minor privacy breaches, spam. At this level, intent may be absent or minimal — civil remedies (compensation under S.43) are more appropriate than criminal prosecution. The burden of proof is lower (balance of probabilities), the court is civil, and the outcome is financial compensation, not imprisonment.',
+    law: '⚖ Legal: IT Act S.43 (civil) | IPC S.268 (public nuisance) | No criminal conviction',
+    color: 'var(--teal)'
+  },
+  {
+    h: 'Property / Data Crime',
+    p: 'Deliberate unauthorized access, data theft, software piracy. Criminal intent (dishonesty) is present. These are cognizable offences under S.66 — police can arrest without warrant. Maximum sentence: 3 years. These cases are tried in the Court of Judicial Magistrate First Class.',
+    law: '⚖ Legal: IT Act S.66 + S.43 | Copyright Act (piracy) | Bail usually granted | 3 yrs max',
+    color: 'var(--gold)'
+  },
+  {
+    h: 'Serious Cybercrime',
+    p: 'Identity theft, financial fraud, online harassment causing significant harm. Multiple IPC and IT Act sections apply. These cases attract media attention, stronger bail opposition, and longer investigation periods. Sentences range from 3–5 years. May require cyber court designation.',
+    law: '⚖ Legal: IT Act S.66C, 66D, 66E | IPC S.420, 406 | PMLA (if financial) | 5 yrs max',
+    color: 'var(--terra)'
+  },
+  {
+    h: 'Organised / Transnational Cybercrime',
+    p: 'Organised fraud syndicates, international ransomware groups, dark web operations. Multiple accused, multiple jurisdictions, multiple agencies (Police + ED + CERT-In + Interpol). MLAT requests required. These cases can take 5–10 years to complete trial. Bail is strongly opposed. PMLA attachment of assets is common.',
+    law: '⚖ Legal: IT Act S.66 + PMLA + IPC S.120B (conspiracy) | Multiple courts | Interpol Red Notice possible',
+    color: 'var(--burgun)'
+  },
+  {
+    h: 'Cyberterrorism — Maximum Severity',
+    p: 'Attacks on critical infrastructure, national security systems, acts threatening sovereignty or causing mass casualties through digital means. Life imprisonment under S.66F. May also attract UAPA provisions. Investigated by National Investigation Agency (NIA). Bail is almost never granted. The accused is tried before a Special NIA Court.',
+    law: '⚖ Legal: IT Act S.66F | UAPA | IT Act S.70 (protected systems) | Life imprisonment | NIA Court',
+    color: 'var(--burgun-d)'
+  }
+];
+
+function updateSpectrum(val) {
+  const d = spectrumData[val];
+  const res = document.getElementById('spectrum-result');
+  res.style.borderLeftColor = d.color;
+  res.innerHTML = `<h4>${d.h}</h4><p>${d.p}</p><div class="sr-law">${d.law}</div>`;
+}
+updateSpectrum(0);
+
+// TIMELINE OBSERVER
+const tlObserver = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.15 });
+document.querySelectorAll('.ct-item').forEach(i => tlObserver.observe(i));
+
+// VERDICT CARDS
+// (handled by onclick toggle in HTML)
+
+// GLOSSARY
+function toggleGloss(item) {
+  const isOpen = item.classList.contains('open');
+  document.querySelectorAll('.gloss-item').forEach(i => {
+    i.classList.remove('open');
+    i.querySelector('.gloss-body').style.maxHeight = '0';
+  });
+  if (!isOpen) {
+    item.classList.add('open');
+    const body = item.querySelector('.gloss-body');
+    body.style.maxHeight = body.scrollHeight + 'px';
+  }
+}
+
+// QUIZ
+const feedback = {
+  fb0: {
+    correct: 'Exactly right. This is a textbook mens rea defence. Section 66 requires the act to be done "dishonestly or fraudulently" — words that import intent. An accidental discovery, immediate reporting, and no harmful use of the data are powerful arguments that the required mental element is absent. The High Court in similar cases has been sympathetic to this argument.',
+    wrong: 'The physical act of accessing the system (actus reus) is present — but S.66 IT Act requires more: the act must be done "dishonestly or fraudulently." These words define the mens rea. The absence of harmful intent, combined with voluntary reporting, creates a strong argument that S.66\'s criminal element is not satisfied — even if S.43\'s civil element (mere access) might be.'
+  },
+  fb1: {
+    correct: 'Correct. The court held that the terms "grossly offensive," "menacing," "causing annoyance or inconvenience" were so vague that they failed the constitutional standard of certainty. A law restricting speech under Art. 19(2) must be specific enough that an ordinary person knows what is prohibited. Section 66A failed this test entirely.',
+    wrong: 'The ground was Article 19(1)(a) — freedom of speech and expression. The court applied the test from Art. 19(2): a restriction on speech must (i) be prescribed by clear law, (ii) serve a legitimate constitutional purpose, and (iii) be proportionate. Section 66A\'s vague language ("grossly offensive," "causing annoyance") failed the first test — the law itself was too uncertain.'
+  },
+  fb2: {
+    correct: 'Precisely right. The IT Act specifically addresses this gap that traditional theft law created. S.43(b) treats "downloading" as a covered act — the test is not physical removal but rather: (a) was there authorization? and (b) was there wrongful gain/loss? Once employment ended, the DBA\'s authorization to use the data for competitor purposes ceased — making the copy unauthorized.',
+    wrong: 'The defence argument fails legally. S.43(b) IT Act specifically includes "downloading" as a covered act — precisely because legislatures recognised that data can be "taken" by copying without removal of the original. The wrongful gain to the competitor and competitive harm to the employer satisfy the requirement of wrongful loss/gain. Authorization also ended at the point of misuse.'
+  },
+  fb3: {
+    correct: 'This is the correct procedural objection. The Arjun Panditrao Khotkar judgment (2020) is unambiguous: a Section 65B certificate is mandatory — not optional — for electronic records. Without it, the screenshots are inadmissible as primary evidence. Defence counsel in any Indian cybercrime case should always check whether this certificate was obtained and filed correctly.',
+    wrong: 'The strongest procedural objection is under the Indian Evidence Act — specifically S.65B and the Supreme Court\'s interpretation in Arjun Panditrao Khotkar (2020). Screenshots of electronic records are inadmissible without a certificate from a responsible official certifying their authenticity. This is a technical procedural requirement that, if not met, makes the evidence legally non-existent regardless of its content.'
+  },
+  fb4: {
+    correct: 'Exactly right. The choice of legal provisions is strategic, not merely administrative. IT Act sections are tailored for digital crimes — they anticipate electronic evidence, set appropriate punishments for digital wrongs, and are heard by courts (especially designated cyber courts) with relevant experience. IPC 420 alone means: lower awareness of digital evidentiary standards, potentially lower sentences, and losing access to IT Act-specific investigative powers.',
+    wrong: 'The choice of section has profound practical consequences. IT Act provisions (S.66C, 66D) specify offences in terms of electronic means — courts and investigators understand the context. IPC 420 (cheating) was written for physical fraud and must be stretched to fit digital facts. Additionally, IT Act offences carry specific evidentiary standards (S.65B certificates) that courts familiar with cyber cases apply correctly — this expertise may be absent in courts applying only IPC.'
+  }
+};
+
+let score = 0;
+function answerQ(qNum, optIdx, result) {
+  const q = document.getElementById('q' + qNum);
+  const opts = q.querySelectorAll('.quiz-opt');
+  opts.forEach(o => o.disabled = true);
+  opts[optIdx].classList.add(result);
+  const isCorrect = result === 'correct';
+  if (isCorrect) score++;
+  const fb = document.getElementById('fb' + qNum);
+  fb.innerHTML = (isCorrect ? '✅ ' : '❌ ') + feedback['fb' + qNum][isCorrect ? 'correct' : 'wrong'];
+  fb.style.display = 'block';
+  fb.style.background = isCorrect ? 'rgba(26,107,107,0.07)' : 'var(--burgun-l)';
+  fb.style.border = `1px solid ${isCorrect ? 'rgba(26,107,107,0.2)' : 'rgba(110,20,35,0.2)'}`;
+  fb.style.borderRadius = '1px';
+  fb.style.padding = '0.85rem 1.1rem';
+  document.getElementById('next' + qNum).style.display = 'inline-block';
+}
+function nextQ(n) {
+  document.querySelectorAll('.quiz-q').forEach(q => q.classList.remove('active'));
+  document.getElementById('q' + n).classList.add('active');
+}
+function showScore() {
+  document.querySelectorAll('.quiz-q').forEach(q => q.classList.remove('active'));
+  document.getElementById('quiz-score').style.display = 'block';
+  document.getElementById('score-num').textContent = score + '/5';
+  const msgs = [
+    'Review the legal foundations — focus especially on mens rea, the IT Act sections, and Shreya Singhal.',
+    'Good start. Return to the IT Act provisions table and the section on Section 65B admissibility.',
+    'Reasonable legal reasoning. Revisit the spectrum of offences and their procedural consequences.',
+    'Strong legal thinking. A minor gap — perhaps in the procedural consequences of section choice.',
+    'Excellent. You have grasped the legal anatomy of cybercrime at a level any practitioner would be proud of.'
+  ];
+  document.getElementById('score-msg').textContent = msgs[score];
+}
+function resetQuiz() {
+  score = 0;
+  document.querySelectorAll('.quiz-q').forEach((q,i) => {
+    q.classList.toggle('active', i===0);
+    q.querySelectorAll('.quiz-opt').forEach(o => { o.disabled = false; o.className = 'quiz-opt'; });
+    const fb = q.querySelector('.quiz-feedback');
+    if (fb) { fb.style.display='none'; fb.innerHTML=''; }
+  });
+  document.querySelectorAll('.quiz-nav-btn').forEach(b => b.style.display='none');
+  document.getElementById('quiz-score').style.display = 'none';
+  document.getElementById('q0').classList.add('active');
+}
+</script>
+</body>
+</html>

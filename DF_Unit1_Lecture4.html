@@ -1,0 +1,2211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Forensics | Unit I · Lecture 4 | Holistic Cyber-Forensics</title>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,700;1,400;1,500&family=Rajdhani:wght@400;500;600;700&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:          #f4f1eb;
+    --surface:     #ffffff;
+    --surface2:    #edeae2;
+    --surface3:    #e4e0d6;
+    --border:      rgba(60,70,50,0.13);
+    --border2:     rgba(60,70,50,0.28);
+    --gold:        #7a5c1e;
+    --gold-dim:    rgba(122,92,30,0.09);
+    --gold-mid:    rgba(122,92,30,0.18);
+    --gold-bright: #5a4010;
+    --green:       #1e5c3a;
+    --green-dim:   rgba(30,92,58,0.1);
+    --green-bright:#14422a;
+    --red:         #7a1a1a;
+    --red-dim:     rgba(122,26,26,0.09);
+    --slate:       #2d4a5e;
+    --slate-dim:   rgba(45,74,94,0.1);
+    --text:        #1a1a14;
+    --text-dim:    #3d3a30;
+    --text-muted:  #7a7060;
+    --shadow:      0 2px 16px rgba(0,0,0,0.1);
+    --shadow-lg:   0 8px 40px rgba(0,0,0,0.16);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'EB Garamond', serif;
+    font-size: 17px;
+    line-height: 1.8;
+    overflow-x: hidden;
+  }
+
+  /* Subtle ruled texture */
+  body::before {
+    content:'';
+    position:fixed; inset:0;
+    background-image:
+      repeating-linear-gradient(
+        transparent 0px, transparent 31px,
+        rgba(60,70,50,0.04) 31px, rgba(60,70,50,0.04) 32px
+      );
+    pointer-events:none;
+    z-index:0;
+  }
+
+  /* PROGRESS */
+  #progress-bar {
+    position:fixed; top:0; left:0;
+    height:2px;
+    background:linear-gradient(90deg, var(--green), var(--gold));
+    width:0%; z-index:1001;
+    box-shadow: 0 0 6px var(--gold);
+  }
+
+  /* NAV */
+  nav {
+    position:fixed; top:0; left:0; right:0;
+    z-index:200;
+    background: rgba(244,241,235,0.96);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    height:50px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 3rem;
+  }
+  .nav-brand {
+    font-family:'Courier Prime', monospace;
+    font-size:11px;
+    letter-spacing:0.18em;
+    color:var(--text-muted);
+    text-transform:uppercase;
+  }
+  .nav-brand span { color:var(--green); }
+  .nav-links { display:flex; gap:1.5rem; list-style:none; }
+  .nav-links a {
+    font-family:'Rajdhani', sans-serif;
+    font-size:11px;
+    font-weight:500;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--text-muted);
+    text-decoration:none;
+    transition:color 0.2s;
+  }
+  .nav-links a:hover { color:var(--green); }
+  .nav-badge {
+    font-family:'Courier Prime', monospace;
+    font-size:10px;
+    padding:3px 10px;
+    border:1px solid rgba(30,92,58,0.35);
+    color:var(--green);
+    letter-spacing:0.1em;
+    border-radius:1px;
+    background:var(--green-dim);
+  }
+
+  /* HERO */
+  .hero {
+    min-height:100vh;
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    padding:8rem 5rem 5rem;
+    overflow:hidden;
+    background: linear-gradient(160deg, #f4f1eb 60%, #e8e4d8 100%);
+  }
+  .hero-bg-circle {
+    position:absolute;
+    width:700px; height:700px;
+    border-radius:50%;
+    border:1px solid rgba(30,92,58,0.07);
+    right:-200px; top:50%;
+    transform:translateY(-50%);
+    pointer-events:none;
+  }
+  .hero-bg-circle::before {
+    content:'';
+    position:absolute;
+    inset:60px;
+    border-radius:50%;
+    border:1px solid rgba(30,92,58,0.05);
+  }
+  .hero-bg-circle::after {
+    content:'';
+    position:absolute;
+    inset:120px;
+    border-radius:50%;
+    border:1px solid rgba(30,92,58,0.04);
+  }
+  .hero-watermark {
+    position:absolute;
+    right:5rem; top:50%;
+    transform:translateY(-50%);
+    opacity:0.05;
+    font-size:18rem;
+    line-height:1;
+    color:var(--green);
+    pointer-events:none;
+    user-select:none;
+    font-family:'EB Garamond', serif;
+  }
+  .hero-eyebrow {
+    font-family:'Courier Prime', monospace;
+    font-size:10px;
+    letter-spacing:0.3em;
+    text-transform:uppercase;
+    color:var(--green);
+    margin-bottom:1.5rem;
+    display:flex;
+    align-items:center;
+    gap:1rem;
+  }
+  .hero-eyebrow::before { content:'§'; font-size:1rem; opacity:0.5; }
+  h1.hero-title {
+    font-family:'EB Garamond', serif;
+    font-size:clamp(2.8rem,6vw,5.5rem);
+    font-weight:700;
+    line-height:1.06;
+    color:var(--text);
+    max-width:14ch;
+    margin-bottom:1.25rem;
+  }
+  h1.hero-title em { font-style:italic; color:var(--green); }
+  .hero-deck {
+    font-family:'EB Garamond', serif;
+    font-size:clamp(1rem,1.8vw,1.3rem);
+    font-style:italic;
+    color:var(--text-dim);
+    max-width:56ch;
+    margin-bottom:2.5rem;
+    line-height:1.65;
+    border-left:2px solid rgba(30,92,58,0.3);
+    padding-left:1.25rem;
+  }
+  .hero-meta {
+    display:flex;
+    flex-wrap:wrap;
+    gap:1rem;
+  }
+  .hero-chip {
+    font-family:'Rajdhani', sans-serif;
+    font-size:11px;
+    font-weight:600;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    padding:5px 14px;
+    border:1px solid var(--border2);
+    color:var(--text-dim);
+    border-radius:1px;
+    background:var(--surface);
+  }
+  .hero-chip.accent { border-color:rgba(30,92,58,0.4); color:var(--green); background:var(--green-dim); }
+
+  /* PHILOSOPHICAL THREAD */
+  .thread-banner {
+    background: var(--green);
+    border-top:1px solid rgba(0,0,0,0.1);
+    border-bottom:1px solid rgba(0,0,0,0.1);
+    padding:3rem 5rem;
+    position:relative;
+  }
+  .thread-banner::before {
+    content:'';
+    position:absolute;
+    left:0; top:0; bottom:0;
+    width:4px;
+    background:linear-gradient(to bottom, #e8c87a, #c9a84c);
+  }
+  .thread-label {
+    font-family:'Courier Prime', monospace;
+    font-size:9px;
+    letter-spacing:0.3em;
+    text-transform:uppercase;
+    color:rgba(255,255,255,0.6);
+    margin-bottom:0.75rem;
+  }
+  .thread-quote {
+    font-family:'EB Garamond', serif;
+    font-size:clamp(1.1rem,2.2vw,1.55rem);
+    font-style:italic;
+    color:#ffffff;
+    line-height:1.6;
+    max-width:82ch;
+  }
+  .thread-author {
+    margin-top:0.75rem;
+    font-family:'Courier Prime', monospace;
+    font-size:10px;
+    color:rgba(255,255,255,0.5);
+    letter-spacing:0.08em;
+  }
+
+  /* SECTION LAYOUT */
+  .sw {
+    max-width:1120px;
+    margin:0 auto;
+    padding:5rem 4rem;
+    position:relative;
+    z-index:1;
+  }
+  .sec-rule {
+    font-family:'Courier Prime', monospace;
+    font-size:9px;
+    letter-spacing:0.3em;
+    text-transform:uppercase;
+    color:var(--green);
+    margin-bottom:0.75rem;
+    display:flex;
+    align-items:center;
+    gap:0.75rem;
+  }
+  .sec-rule::after {
+    content:'';
+    flex:1;
+    height:1px;
+    background:linear-gradient(to right, rgba(30,92,58,0.4), transparent);
+  }
+  h2.sec-title {
+    font-family:'EB Garamond', serif;
+    font-size:clamp(1.8rem,3.2vw,2.6rem);
+    font-weight:700;
+    color:var(--text);
+    line-height:1.2;
+    margin-bottom:0.35rem;
+  }
+  .sec-lead {
+    font-style:italic;
+    font-size:1rem;
+    color:var(--text-muted);
+    max-width:66ch;
+    margin-bottom:2.5rem;
+  }
+
+  /* CALLOUTS */
+  .callout {
+    padding:1.25rem 1.6rem;
+    margin-bottom:1.75rem;
+    font-size:0.92rem;
+    line-height:1.78;
+    border-radius:1px;
+  }
+  .callout.gold {
+    background:#fdf8ee;
+    border:1px solid rgba(122,92,30,0.25);
+    border-left:4px solid var(--gold);
+  }
+  .callout.green {
+    background:#eef6f1;
+    border:1px solid rgba(30,92,58,0.2);
+    border-left:4px solid var(--green);
+  }
+  .callout.red {
+    background:#fdf0f0;
+    border:1px solid rgba(122,26,26,0.2);
+    border-left:4px solid var(--red);
+  }
+  .callout.slate {
+    background:#f0f4f8;
+    border:1px solid rgba(45,74,94,0.2);
+    border-left:4px solid var(--slate);
+  }
+  .callout-title {
+    font-family:'Rajdhani', sans-serif;
+    font-weight:700;
+    font-size:0.95rem;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    margin-bottom:0.5rem;
+    color:var(--text);
+  }
+  .callout p { color:var(--text-dim); }
+  .callout strong { color:var(--text); }
+
+  /* PULL QUOTE */
+  .pull {
+    border-top:1px solid rgba(30,92,58,0.3);
+    border-bottom:1px solid var(--border);
+    padding:2rem 2.5rem;
+    margin:2.5rem 0;
+    font-family:'EB Garamond', serif;
+    font-size:1.25rem;
+    font-style:italic;
+    font-weight:500;
+    color:var(--green);
+    line-height:1.5;
+    text-align:center;
+    position:relative;
+    background: #eef6f1;
+  }
+  .pull::before {
+    content:'\201C';
+    position:absolute;
+    left:1rem; top:0.5rem;
+    font-size:5rem;
+    color:rgba(30,92,58,0.08);
+    line-height:1;
+  }
+
+  /* STORY BOX */
+  .story {
+    background:#fdf8ee;
+    border:1px solid rgba(122,92,30,0.2);
+    border-left:5px solid var(--gold);
+    padding:2rem 2.25rem;
+    margin-bottom:2rem;
+    position:relative;
+  }
+  .story::before {
+    content:'COUNSEL\'S NOTE';
+    position:absolute;
+    top:-1px; left:-1px;
+    font-family:'Courier Prime', monospace;
+    font-size:8px;
+    letter-spacing:0.2em;
+    background:var(--gold);
+    color:#ffffff;
+    padding:2px 8px;
+    font-weight:700;
+  }
+  .story h4 {
+    font-family:'EB Garamond', serif;
+    font-size:1.15rem;
+    font-weight:700;
+    color:var(--text);
+    margin-bottom:0.6rem;
+    margin-top:0.85rem;
+  }
+  .story p {
+    font-size:0.92rem;
+    color:var(--text-dim);
+    line-height:1.8;
+    margin-bottom:0.75rem;
+  }
+  .story .punchline {
+    font-style:italic;
+    color:var(--gold);
+    font-size:0.9rem;
+    border-top:1px solid rgba(122,92,30,0.2);
+    padding-top:0.85rem;
+    margin-top:0.5rem;
+    line-height:1.65;
+  }
+
+  /* GRID */
+  .g2 { display:grid; grid-template-columns:1fr 1fr; gap:2.5rem; margin-bottom:2rem; }
+  .g3 { display:grid; grid-template-columns:repeat(3,1fr); gap:1.5rem; margin-bottom:2rem; }
+
+  /* THE FOUR PILLARS — holistic model */
+  .pillars-outer {
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:2px;
+    overflow:hidden;
+    margin-bottom:2rem;
+    box-shadow:var(--shadow);
+  }
+  .pillars-header {
+    background:var(--surface3);
+    border-bottom:1px solid var(--border);
+    padding:1.25rem 2rem;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .pillars-header-title {
+    font-family:'Courier Prime', monospace;
+    font-size:10px;
+    letter-spacing:0.2em;
+    text-transform:uppercase;
+    color:var(--green);
+  }
+  .pillars-grid {
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:1px;
+    background:var(--border);
+  }
+  .pillar-cell {
+    background:var(--surface);
+    padding:2.5rem 1.75rem;
+    cursor:pointer;
+    border-bottom:3px solid transparent;
+    transition:all 0.25s;
+    position:relative;
+  }
+  .pillar-cell:hover, .pillar-cell.active {
+    background:var(--surface2);
+    border-bottom-color:var(--green);
+  }
+  .pillar-roman {
+    font-family:'EB Garamond', serif;
+    font-size:4rem;
+    font-weight:700;
+    color:rgba(30,92,58,0.08);
+    line-height:1;
+    margin-bottom:0.5rem;
+  }
+  .pillar-tag {
+    font-family:'Courier Prime', monospace;
+    font-size:8px;
+    letter-spacing:0.2em;
+    text-transform:uppercase;
+    color:var(--green);
+    margin-bottom:0.4rem;
+  }
+  .pillar-cell h3 {
+    font-family:'EB Garamond', serif;
+    font-size:1.2rem;
+    font-weight:700;
+    color:var(--text);
+    margin-bottom:0.6rem;
+    line-height:1.3;
+  }
+  .pillar-cell p {
+    font-size:0.85rem;
+    color:var(--text-dim);
+    line-height:1.65;
+  }
+  .pillar-detail {
+    border-top:1px solid var(--border);
+    display:none;
+    padding:2rem;
+    background:var(--surface2);
+  }
+  .pillar-detail.visible { display:grid; grid-template-columns:1fr 1fr; gap:2rem; }
+  .pd-col h4 {
+    font-family:'Rajdhani', sans-serif;
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:0.15em;
+    text-transform:uppercase;
+    color:var(--green);
+    margin-bottom:0.75rem;
+  }
+  .pd-col p {
+    font-size:0.88rem;
+    color:var(--text-dim);
+    line-height:1.75;
+    margin-bottom:0.75rem;
+  }
+  .pd-col strong { color:var(--text); }
+
+  /* SYNTHESIS WHEEL — interactive */
+  .synth-container {
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:2px;
+    padding:3rem;
+    margin-bottom:2rem;
+    text-align:center;
+    box-shadow:var(--shadow);
+  }
+  .synth-label {
+    font-family:'Courier Prime', monospace;
+    font-size:9px;
+    letter-spacing:0.25em;
+    text-transform:uppercase;
+    color:var(--text-muted);
+    margin-bottom:2rem;
+  }
+  canvas#synthCanvas {
+    max-width:540px;
+    width:100%;
+    cursor:pointer;
+    background: #f8f6f0;
+    border-radius:4px;
+  }
+  .synth-info {
+    margin-top:2rem;
+    background:var(--surface2);
+    border:1px solid var(--border);
+    border-left:4px solid var(--green);
+    padding:1.25rem 1.5rem;
+    text-align:left;
+    min-height:100px;
+  }
+  .synth-info h4 {
+    font-family:'EB Garamond', serif;
+    font-size:1.1rem;
+    font-weight:700;
+    color:var(--text);
+    margin-bottom:0.35rem;
+  }
+  .synth-info p {
+    font-size:0.88rem;
+    color:var(--text-dim);
+    line-height:1.7;
+  }
+
+  .ethics-outer {
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:2px;
+    overflow:hidden;
+    margin-bottom:2rem;
+    box-shadow:var(--shadow);
+  }
+  .ethics-tabs {
+    display:flex;
+    border-bottom:1px solid var(--border);
+    overflow-x:auto;
+    background:var(--surface2);
+  }
+  .e-tab {
+    padding:1rem 1.5rem;
+    font-family:'Rajdhani', sans-serif;
+    font-size:11px;
+    font-weight:600;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    background:none;
+    border:none;
+    cursor:pointer;
+    color:var(--text-muted);
+    white-space:nowrap;
+    border-bottom:2px solid transparent;
+    margin-bottom:-1px;
+    transition:all 0.2s;
+  }
+  .e-tab.active { color:var(--green); border-bottom-color:var(--green); background:rgba(30,92,58,0.05); }
+  .e-tab:hover { color:var(--text); }
+  .e-panel { display:none; padding:2.5rem; }
+  .e-panel.active { display:block; }
+  .e-panel h3 {
+    font-family:'EB Garamond', serif;
+    font-size:1.5rem;
+    font-weight:700;
+    color:var(--text);
+    margin-bottom:0.4rem;
+  }
+  .e-panel > p.lead {
+    font-style:italic;
+    color:var(--text-muted);
+    font-size:0.95rem;
+    margin-bottom:1.75rem;
+    max-width:72ch;
+    line-height:1.7;
+  }
+
+  .code-grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(220px,1fr));
+    gap:1rem;
+    margin-bottom:2rem;
+  }
+  .code-card {
+    background:var(--surface2);
+    border:1px solid var(--border);
+    border-radius:2px;
+    padding:1.6rem;
+    transition:all 0.2s;
+    cursor:pointer;
+  }
+  .code-card:hover {
+    border-color:rgba(30,92,58,0.3);
+    background:var(--surface3);
+    transform:translateY(-2px);
+    box-shadow:var(--shadow);
+  }
+  .code-icon { font-size:1.8rem; margin-bottom:0.65rem; }
+  .code-num {
+    font-family:'Courier Prime', monospace;
+    font-size:8px;
+    letter-spacing:0.2em;
+    text-transform:uppercase;
+    color:var(--green);
+    margin-bottom:0.3rem;
+  }
+  .code-card h4 {
+    font-family:'EB Garamond', serif;
+    font-size:1.05rem;
+    font-weight:700;
+    color:var(--text);
+    margin-bottom:0.5rem;
+    line-height:1.3;
+  }
+  .code-card p {
+    font-size:0.85rem;
+    color:var(--text-dim);
+    line-height:1.65;
+  }
+  .code-expand { display:none; margin-top:1rem; padding-top:1rem; border-top:1px solid var(--border); font-size:0.82rem; color:var(--text-muted); line-height:1.7; }
+  .code-card.open .code-expand { display:block; }
+
+  .landmark-table {
+    width:100%;
+    border-collapse:collapse;
+    margin-bottom:2rem;
+    box-shadow:var(--shadow);
+    font-size:0.88rem;
+  }
+  .landmark-table th {
+    background:var(--green);
+    color:#ffffff;
+    padding:0.9rem 1.25rem;
+    text-align:left;
+    font-family:'Courier Prime', monospace;
+    font-size:9px;
+    letter-spacing:0.15em;
+    text-transform:uppercase;
+    border-bottom:none;
+  }
+  .landmark-table td {
+    padding:0.9rem 1.25rem;
+    border-bottom:1px solid var(--border);
+    background:var(--surface);
+    vertical-align:top;
+    line-height:1.65;
+    color:var(--text-dim);
+  }
+  .landmark-table tr:nth-child(even) td { background:var(--surface2); }
+  .landmark-table td:first-child {
+    font-family:'EB Garamond', serif;
+    font-weight:700;
+    font-size:0.95rem;
+    color:var(--text);
+  }
+  .lt-badge {
+    display:inline-block;
+    font-family:'Courier Prime', monospace;
+    font-size:8px;
+    letter-spacing:0.08em;
+    padding:2px 6px;
+    border-radius:1px;
+    text-transform:uppercase;
+    font-weight:700;
+    margin-top:4px;
+  }
+  .lt-legal  { background:rgba(122,92,30,0.12); color:var(--gold); }
+  .lt-tech   { background:rgba(30,92,58,0.1); color:var(--green); }
+  .lt-both   { background:rgba(45,74,94,0.1); color:var(--slate); }
+
+  .horizon-grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(260px,1fr));
+    gap:1.25rem;
+    margin-bottom:2rem;
+  }
+  .horizon-card {
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:2px;
+    overflow:hidden;
+    transition:all 0.25s;
+    box-shadow:var(--shadow);
+  }
+  .horizon-card:hover {
+    transform:translateY(-3px);
+    box-shadow:var(--shadow-lg);
+    border-color:rgba(30,92,58,0.3);
+  }
+  .horizon-header {
+    padding:1.5rem 1.75rem 1rem;
+    border-bottom:1px solid var(--border);
+    background:var(--surface2);
+  }
+  .horizon-icon { font-size:2rem; margin-bottom:0.5rem; }
+  .horizon-tag {
+    font-family:'Courier Prime', monospace;
+    font-size:8px;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--green);
+    margin-bottom:0.35rem;
+  }
+  .horizon-card h3 {
+    font-family:'EB Garamond', serif;
+    font-size:1.1rem;
+    font-weight:700;
+    color:var(--text);
+    line-height:1.3;
+  }
+  .horizon-body { padding:1.25rem 1.75rem 1.75rem; }
+  .horizon-body p {
+    font-size:0.87rem;
+    color:var(--text-dim);
+    line-height:1.7;
+    margin-bottom:0.85rem;
+  }
+  .horizon-law {
+    font-family:'Courier Prime', monospace;
+    font-size:0.79rem;
+    color:var(--green);
+    background:var(--green-dim);
+    border-left:3px solid var(--green);
+    padding:0.6rem 0.9rem;
+    line-height:1.55;
+  }
+
+  .closing {
+    background:var(--surface);
+    border:1px solid var(--border2);
+    border-top:3px solid var(--green);
+    padding:3rem;
+    margin-bottom:2rem;
+    position:relative;
+    box-shadow:var(--shadow-lg);
+  }
+  .closing::before {
+    content:'CLOSING ARGUMENT';
+    position:absolute;
+    top:0; left:3rem;
+    transform:translateY(-50%);
+    font-family:'Courier Prime', monospace;
+    font-size:9px;
+    letter-spacing:0.3em;
+    background:var(--surface);
+    color:var(--green);
+    padding:0 0.75rem;
+    text-transform:uppercase;
+  }
+  .closing-title {
+    font-family:'EB Garamond', serif;
+    font-size:1.6rem;
+    font-weight:700;
+    color:var(--text);
+    margin-bottom:1rem;
+    line-height:1.3;
+  }
+  .closing p {
+    font-size:0.95rem;
+    color:var(--text-dim);
+    line-height:1.85;
+    margin-bottom:1rem;
+    max-width:76ch;
+  }
+  .closing strong { color:var(--text); }
+  .closing .verdict {
+    margin-top:2rem;
+    padding:1.5rem 2rem;
+    background:#eef6f1;
+    border:1px solid rgba(30,92,58,0.25);
+    font-family:'EB Garamond', serif;
+    font-size:1.05rem;
+    font-style:italic;
+    color:var(--green);
+    line-height:1.6;
+  }
+
+  .synth-table-outer {
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:2px;
+    overflow:hidden;
+    margin-bottom:2rem;
+    box-shadow:var(--shadow);
+  }
+  .synth-table-header {
+    background:var(--surface3);
+    padding:1.25rem 2rem;
+    border-bottom:1px solid var(--border);
+    font-family:'Courier Prime', monospace;
+    font-size:10px;
+    letter-spacing:0.2em;
+    text-transform:uppercase;
+    color:var(--green);
+  }
+  .synth-table {
+    width:100%;
+    border-collapse:collapse;
+    font-size:0.87rem;
+  }
+  .synth-table th {
+    padding:0.75rem 1.25rem;
+    text-align:left;
+    font-family:'Courier Prime', monospace;
+    font-size:8px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--text-muted);
+    border-bottom:1px solid var(--border);
+    background:var(--surface2);
+  }
+  .synth-table td {
+    padding:0.85rem 1.25rem;
+    border-bottom:1px solid var(--border);
+    color:var(--text-dim);
+    vertical-align:top;
+    line-height:1.6;
+  }
+  .synth-table tr:last-child td { border-bottom:none; }
+  .synth-table td:first-child {
+    font-family:'EB Garamond', serif;
+    font-weight:700;
+    font-size:0.95rem;
+    color:var(--text);
+    white-space:nowrap;
+  }
+  .synth-table td.legal { color:var(--green); font-family:'Courier Prime', monospace; font-size:0.8rem; }
+
+  .divider {
+    background:var(--surface2);
+    border-top:1px solid var(--border);
+    border-bottom:1px solid var(--border);
+    padding:1.1rem 5rem;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:1rem;
+  }
+  .divider span {
+    font-family:'Courier Prime', monospace;
+    font-size:9px;
+    letter-spacing:0.2em;
+    text-transform:uppercase;
+    color:var(--text-muted);
+  }
+
+  .glossary { margin-bottom:2rem; }
+  .gloss-item { border-bottom:1px solid var(--border); }
+  .gloss-trigger {
+    width:100%; padding:1rem 0; background:none; border:none;
+    cursor:pointer; display:flex; align-items:center;
+    justify-content:space-between; text-align:left;
+  }
+  .gloss-term {
+    font-family:'EB Garamond', serif;
+    font-size:1.05rem;
+    font-weight:700;
+    color:var(--text);
+  }
+  .gloss-domain {
+    font-family:'Courier Prime', monospace;
+    font-size:8px;
+    letter-spacing:0.15em;
+    padding:2px 7px;
+    background:var(--green-dim);
+    color:var(--green);
+    text-transform:uppercase;
+    margin-left:0.75rem;
+    border-radius:1px;
+  }
+  .gloss-chevron { color:var(--green); transition:transform 0.2s; font-size:0.75rem; }
+  .gloss-item.open .gloss-chevron { transform:rotate(180deg); }
+  .gloss-body { max-height:0; overflow:hidden; transition:max-height 0.4s ease; }
+  .gloss-body-inner {
+    padding:0 0 1.25rem;
+    font-size:0.9rem;
+    color:var(--text-dim);
+    line-height:1.8;
+  }
+  .gloss-example {
+    margin-top:0.65rem;
+    font-style:italic;
+    color:var(--text-muted);
+    font-size:0.85rem;
+    border-left:2px solid var(--green);
+    padding-left:0.75rem;
+  }
+
+  .quiz-box {
+    background:var(--surface);
+    border:1px solid var(--border);
+    box-shadow:var(--shadow);
+    padding:2.5rem;
+    margin-bottom:2rem;
+    border-radius:2px;
+  }
+  .quiz-label {
+    font-family:'Courier Prime', monospace;
+    font-size:9px;
+    letter-spacing:0.3em;
+    text-transform:uppercase;
+    color:var(--green);
+    margin-bottom:1.5rem;
+    border-bottom:1px solid var(--border);
+    padding-bottom:0.75rem;
+    display:flex;
+    align-items:center;
+    gap:0.5rem;
+  }
+  .quiz-q { display:none; }
+  .quiz-q.active { display:block; }
+  .quiz-question {
+    font-family:'EB Garamond', serif;
+    font-size:1.15rem;
+    color:var(--text);
+    margin-bottom:1.5rem;
+    line-height:1.6;
+  }
+  .quiz-options { display:flex; flex-direction:column; gap:0.6rem; }
+  .quiz-opt {
+    padding:0.9rem 1.25rem;
+    background:var(--surface2);
+    border:1px solid var(--border);
+    cursor:pointer;
+    font-size:0.9rem;
+    color:var(--text-dim);
+    text-align:left;
+    transition:all 0.2s;
+    font-family:'EB Garamond', serif;
+    border-radius:1px;
+    line-height:1.5;
+  }
+  .quiz-opt:hover { background:var(--green-dim); border-color:rgba(30,92,58,0.35); color:var(--text); }
+  .quiz-opt.correct { background:#eef6f1; border-color:rgba(30,92,58,0.4); color:var(--green); }
+  .quiz-opt.wrong { background:#fdf0f0; border-color:rgba(122,26,26,0.3); color:var(--red); }
+  .quiz-feedback {
+    margin-top:1rem;
+    padding:1rem 1.25rem;
+    font-size:0.88rem;
+    display:none;
+    line-height:1.72;
+    color:var(--text-dim);
+    border-radius:1px;
+  }
+  .quiz-nav-btn {
+    margin-top:1.25rem;
+    padding:8px 24px;
+    background:var(--green);
+    color:#ffffff;
+    border:none;
+    font-family:'Rajdhani', sans-serif;
+    font-size:12px;
+    letter-spacing:0.15em;
+    text-transform:uppercase;
+    cursor:pointer;
+    font-weight:700;
+    display:none;
+    transition:background 0.2s;
+    border-radius:1px;
+  }
+  .quiz-nav-btn:hover { background:var(--green-bright); }
+  .quiz-score { display:none; text-align:center; padding:2rem; }
+  .score-big {
+    font-family:'EB Garamond', serif;
+    font-size:5.5rem;
+    font-weight:700;
+    color:var(--green);
+    line-height:1;
+  }
+  .score-msg {
+    font-style:italic;
+    color:var(--text-dim);
+    margin-top:1rem;
+    font-size:1rem;
+    max-width:50ch;
+    margin-left:auto;
+    margin-right:auto;
+  }
+
+  .unit-complete {
+    background:linear-gradient(135deg, var(--surface2), var(--surface));
+    border:1px solid rgba(30,92,58,0.25);
+    border-top:3px solid var(--green);
+    padding:3rem;
+    text-align:center;
+    margin-bottom:2rem;
+    box-shadow:var(--shadow);
+  }
+  .uc-badge {
+    display:inline-block;
+    font-family:'Courier Prime', monospace;
+    font-size:9px;
+    letter-spacing:0.3em;
+    text-transform:uppercase;
+    color:var(--green);
+    border:1px solid rgba(30,92,58,0.35);
+    padding:5px 16px;
+    margin-bottom:1.5rem;
+    background:var(--green-dim);
+  }
+  .uc-title {
+    font-family:'EB Garamond', serif;
+    font-size:2rem;
+    font-weight:700;
+    color:var(--text);
+    margin-bottom:0.75rem;
+  }
+  .uc-desc {
+    font-style:italic;
+    color:var(--text-muted);
+    font-size:1rem;
+    max-width:60ch;
+    margin:0 auto 2rem;
+    line-height:1.7;
+  }
+  .uc-grid {
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:1px;
+    background:var(--border);
+    border:1px solid var(--border);
+    margin-top:2rem;
+  }
+  .uc-cell {
+    background:var(--surface);
+    padding:1.25rem;
+    text-align:left;
+  }
+  .uc-lec {
+    font-family:'Courier Prime', monospace;
+    font-size:8px;
+    letter-spacing:0.15em;
+    text-transform:uppercase;
+    color:var(--green);
+    margin-bottom:0.35rem;
+  }
+  .uc-cell p {
+    font-size:0.85rem;
+    color:var(--text-dim);
+    line-height:1.55;
+  }
+  .uc-cell .check {
+    display:inline-block;
+    width:16px; height:16px;
+    background:var(--green);
+    color:white;
+    font-size:10px;
+    text-align:center;
+    line-height:16px;
+    border-radius:50%;
+    margin-right:0.4rem;
+  }
+
+  .roadmap-outer { background:var(--green); border-top:1px solid rgba(0,0,0,0.1); padding:4rem 5rem; }
+  .roadmap-grid {
+    max-width:1120px;
+    margin:2rem auto 0;
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:1px;
+    background:rgba(255,255,255,0.15);
+    border:1px solid rgba(255,255,255,0.15);
+    border-radius:2px;
+    overflow:hidden;
+  }
+  .rm-unit {
+    background:var(--green);
+    padding:1.5rem 1.25rem;
+    border-top:3px solid transparent;
+  }
+  .rm-unit.current { border-top-color:#e8c87a; background:rgba(0,0,0,0.15); }
+  .rm-num {
+    font-family:'Courier Prime', monospace;
+    font-size:8px;
+    letter-spacing:0.2em;
+    color:rgba(255,255,255,0.6);
+    text-transform:uppercase;
+    margin-bottom:0.4rem;
+  }
+  .rm-title {
+    font-family:'EB Garamond', serif;
+    font-size:0.9rem;
+    color:rgba(255,255,255,0.8);
+    margin-bottom:0.75rem;
+    line-height:1.3;
+  }
+  .rm-lectures { display:flex; flex-direction:column; gap:4px; }
+  .rm-lec {
+    font-family:'Courier Prime', monospace;
+    font-size:8px;
+    color:rgba(255,255,255,0.4);
+    letter-spacing:0.05em;
+    padding:3px 5px;
+    background:rgba(255,255,255,0.05);
+    border-radius:1px;
+  }
+  .rm-lec.done { color:rgba(255,255,255,0.7); background:rgba(255,255,255,0.1); }
+  .rm-lec.active { color:#ffffff; background:rgba(255,255,255,0.18); border:1px solid rgba(255,255,255,0.3); }
+
+  footer {
+    background:var(--text);
+    border-top:1px solid rgba(0,0,0,0.2);
+    padding:2rem 5rem;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:1rem;
+  }
+  footer div {
+    font-family:'Courier Prime', monospace;
+    font-size:10px;
+    letter-spacing:0.08em;
+    color:rgba(255,255,255,0.45);
+  }
+  footer .brand span { color:#e8c87a; }
+
+  /* ANIMATIONS */
+  @keyframes fadeInUp {
+    from { opacity:0; transform:translateY(20px); }
+    to { opacity:1; transform:translateY(0); }
+  }
+  .anim { animation:fadeInUp 0.65s ease both; }
+  .d1 { animation-delay:0.1s; } .d2 { animation-delay:0.2s; } .d3 { animation-delay:0.3s; }
+
+  /* TL OBSERVER */
+  .tl-fade { opacity:0; transform:translateX(-16px); transition:all 0.55s ease; }
+  .tl-fade.visible { opacity:1; transform:none; }
+
+  @media(max-width:900px) {
+    .pillars-grid { grid-template-columns:1fr 1fr; }
+    .pillar-detail.visible { grid-template-columns:1fr; }
+    .g2,.g3 { grid-template-columns:1fr; }
+    .roadmap-grid { grid-template-columns:1fr 1fr; }
+    .uc-grid { grid-template-columns:1fr 1fr; }
+    .hero { padding:6rem 2rem 3rem; }
+    .hero-watermark { display:none; }
+    .thread-banner,.roadmap-outer,.divider,.sw { padding-left:2rem; padding-right:2rem; }
+  }
+  @media(max-width:600px) {
+    .nav-links { display:none; }
+    .roadmap-grid,.uc-grid { grid-template-columns:1fr; }
+    footer,.roadmap-outer { padding:1.5rem; }
+    .pillars-grid { grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div id="progress-bar"></div>
+
+<nav>
+  <div class="nav-brand"><span>CYT·112</span> · Digital Forensics</div>
+  <ul class="nav-links">
+    <li><a href="#holistic">Holistic Model</a></li>
+    <li><a href="#ethics">Ethics & Codes</a></li>
+    <li><a href="#synthesis">Synthesis</a></li>
+    <li><a href="#future">Future Horizons</a></li>
+    <li><a href="#closing">Closing</a></li>
+    <li><a href="#glossary">Glossary</a></li>
+    <li><a href="#quiz">Quiz</a></li>
+  </ul>
+  <div class="nav-badge">Unit I · Lecture 4 of 4</div>
+</nav>
+
+<!-- ── HERO ── -->
+<div class="hero">
+  <div class="hero-bg-circle"></div>
+  <div class="hero-watermark">⚖</div>
+  <div class="hero-eyebrow anim">Unit I · Lecture 4 · The Capstone — 2 Hours</div>
+  <h1 class="hero-title anim d1">The <em>Holistic</em><br>Mind in<br>Cyber-Forensics</h1>
+  <p class="hero-deck anim d2">
+    Science without ethics is dangerous. Ethics without law is powerless. Law without science is blind. Today, in our final lecture of Unit I, we learn to hold all three simultaneously — and understand why no case is ever just one of them.
+  </p>
+  <div class="hero-meta anim d3">
+    <div class="hero-chip accent">⚖ Law · Ethics · Science</div>
+    <div class="hero-chip accent">🧩 Unit I Synthesis</div>
+    <div class="hero-chip">📜 Codes of Conduct</div>
+    <div class="hero-chip">🔭 Future of the Field</div>
+    <div class="hero-chip">🏛 Landmark Case Analysis</div>
+  </div>
+</div>
+
+<!-- THREAD BANNER -->
+<div class="thread-banner">
+  <div class="thread-label">🧵 Lecture 4 — The Final Philosophical Thread of Unit I</div>
+  <div class="thread-quote">
+    "A forensic investigator who knows everything about hard drives but nothing about the law is a technician. A lawyer who knows every provision of the IT Act but cannot read a log file is helpless. A truly holistic practitioner of cyber-forensics is neither — they are the person who sits at the junction of both worlds, and who the courts trust to speak the truth about what actually happened."
+  </div>
+  <div class="thread-author">— The ambition this course is designed to instil in you</div>
+</div>
+
+<!-- ── SECTION 1: WHAT HOLISTIC ACTUALLY MEANS ── -->
+<div class="sw" id="holistic">
+  <div class="sec-rule">01 · The Holistic Framework</div>
+  <h2 class="sec-title">What "Holistic" Means — and Why It Is Not Optional</h2>
+  <p class="sec-lead">The word "holistic" is used loosely in many disciplines. In cyber-forensics, it has a precise, non-negotiable meaning — and its absence has sent innocent people to prison and allowed guilty ones to walk free.</p>
+
+  <div class="g2">
+    <div>
+      <div class="callout gold">
+        <div class="callout-title">The Core Argument</div>
+        <p>
+          Every digital crime investigation touches at least three distinct domains simultaneously:<br><br>
+          <strong>1. The Technical Domain</strong> — What happened on the systems? What does the data show?<br><br>
+          <strong>2. The Legal Domain</strong> — Is the evidence collected lawfully? Is it admissible? Which provisions apply? What must be proved?<br><br>
+          <strong>3. The Human Domain</strong> — Who are the people involved? What were their motivations? What does the context mean?<br><br>
+          A failure in any one domain collapses the investigation — no matter how strong the other two are. A technically perfect forensic image obtained without a warrant is legally worthless. A legally sound warrant executed on the wrong device tells you nothing. Brilliant legal arguments built on misunderstood technical evidence collapse under cross-examination. All three must function together. That is what holistic means.
+        </p>
+      </div>
+    </div>
+    <div>
+      <div class="callout green">
+        <div class="callout-title">A Lawyer's Framing: The Three Failures</div>
+        <p>
+          In practice, most failed cybercrime prosecutions fail in one of three ways:<br><br>
+          <strong>Failure Type 1 — Technical without Legal:</strong> The investigator recovers the smoking gun — the exact log proving the accused's login at the moment of the crime — but collected it without a warrant, or without a Section 65B certificate, or by logging in to a foreign server without MLAT authorization. The evidence is excluded. The accused walks free.<br><br>
+          <strong>Failure Type 2 — Legal without Technical:</strong> The warrant is perfectly drafted. The FIR is flawlessly worded. But the investigating officer seized the wrong hard drive, or failed to create a forensic image before analysis, or examined the live device and changed timestamps. The technical foundation is rotten. The legal structure collapses.<br><br>
+          <strong>Failure Type 3 — Both, without Human Context:</strong> Technical and legal are sound — but the investigator never understood the motive, the relationship, the business context. The defence presents an alternative explanation for every piece of evidence. Without a human narrative, forensic evidence is just a collection of facts with no story.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="story">
+    <h4>🏛 Counsel's Note: The Wrongful Conviction That Changed How India Thinks About Digital Evidence</h4>
+    <p>In 2008, Suresh (name changed), a mid-level IT manager at a Bangalore company, was arrested for allegedly stealing proprietary source code and selling it to a competitor. The evidence: server logs showing his credentials were used to access and download the codebase at 11 PM on a Saturday — a time when, he insisted, he was in another city attending a family function. The company's internal security team had examined the live server without forensic imaging, potentially altering timestamps. No independent forensic expert was involved. The FIR was filed under IPC 379 (theft) — not the IT Act — because the investigating officer was unfamiliar with cyber provisions.</p>
+    <p>Suresh spent 14 months in custody before a High Court, on bail appeal, noted: (a) the absence of a forensic image meant the original evidence was potentially contaminated; (b) IPC 379 does not apply to data; (c) the hotel receipt and function photographs provided a credible alibi that the trial court had entirely ignored. The High Court granted bail and ultimately, after a three-year trial, the case collapsed — largely because the technical evidence had been collected and preserved in a manner that could not withstand legal scrutiny.</p>
+    <div class="punchline">The three failures appeared simultaneously in one case: a technically contaminated investigation, an incorrectly filed FIR, and a failure to understand the human alibi. Holistic thinking would have prevented every one of them — before the arrest, not after the damage was done.</div>
+  </div>
+
+  <!-- THE FOUR PILLARS -->
+  <h3 style="font-family:'EB Garamond',serif;font-size:1.4rem;color:var(--text);margin-bottom:0.5rem;margin-top:2.5rem">The Four Pillars of Holistic Cyber-Forensics</h3>
+  <p style="font-style:italic;color:var(--text-dim);font-size:0.95rem;margin-bottom:1.25rem">Click any pillar to examine its legal, technical, and human dimensions in detail.</p>
+
+  <div class="pillars-outer">
+    <div class="pillars-header">
+      <div class="pillars-header-title">The Holistic Framework — Four Pillars</div>
+      <div style="font-family:'Courier Prime',monospace;font-size:9px;color:var(--text-muted)">Click any pillar to expand</div>
+    </div>
+    <div class="pillars-grid">
+      <div class="pillar-cell active" onclick="selectPillar(0)">
+        <div class="pillar-roman">I</div>
+        <div class="pillar-tag">Pillar One</div>
+        <h3>Legal Grounding</h3>
+        <p>Every investigative action must be rooted in legal authority. No authority, no evidence — regardless of what the data shows.</p>
+      </div>
+      <div class="pillar-cell" onclick="selectPillar(1)">
+        <div class="pillar-roman">II</div>
+        <div class="pillar-tag">Pillar Two</div>
+        <h3>Scientific Integrity</h3>
+        <p>Evidence must be collected, preserved, and analyzed using methods that are repeatable, documented, and defensible.</p>
+      </div>
+      <div class="pillar-cell" onclick="selectPillar(2)">
+        <div class="pillar-roman">III</div>
+        <div class="pillar-tag">Pillar Three</div>
+        <h3>Ethical Conduct</h3>
+        <p>The investigator holds immense power over individuals' lives. That power is bounded by professional ethics and constitutional rights.</p>
+      </div>
+      <div class="pillar-cell" onclick="selectPillar(3)">
+        <div class="pillar-roman">IV</div>
+        <div class="pillar-tag">Pillar Four</div>
+        <h3>Contextual Intelligence</h3>
+        <p>Data without context is noise. Understanding the human, organizational, and business context transforms data into narrative.</p>
+      </div>
+    </div>
+    <div class="pillar-detail" id="pillar-detail"></div>
+  </div>
+</div>
+
+<!-- DIVIDER -->
+<div class="divider">
+  <span>Section 02 → Codes of Ethics & Professional Conduct</span>
+  <span>● ● ○ ○ ○ ○</span>
+</div>
+
+<!-- ── SECTION 2: ETHICS & CODES ── -->
+<div class="sw" id="ethics">
+  <div class="sec-rule">02 · Ethics & Professional Conduct</div>
+  <h2 class="sec-title">Relevant Legislation, Codes of Ethics, and Professional Standards</h2>
+  <p class="sec-lead">The first course outcome of this syllabus is to "understand relevant legislation and codes of ethics." This section addresses that directly — because ethics is not a soft subject. In this field, ethical violations are criminal violations.</p>
+
+  <div class="callout gold">
+    <div class="callout-title">Why Ethics Has the Force of Law in Digital Forensics</div>
+    <p>
+      In most professions, an ethics violation results in professional consequences — a censure, a suspension, a termination. In digital forensics, an ethics violation frequently constitutes a criminal offence simultaneously.<br><br>
+      An investigator who plants evidence violates professional ethics <strong>and</strong> commits the offences of fabricating evidence (IPC S.192), giving false evidence (IPC S.191), and potentially conspiracy (IPC S.120B). A public official who uses surveillance access under S.69 IT Act for personal purposes violates professional ethics <strong>and</strong> commits an offence under S.72 IT Act (breach of confidentiality). The ethical code is not separate from the legal code — it is its moral foundation.
+    </p>
+  </div>
+
+  <div class="ethics-outer">
+    <div class="ethics-tabs">
+      <button class="e-tab active" onclick="showETab('codes')">Professional Codes</button>
+      <button class="e-tab" onclick="showETab('legislation')">Relevant Legislation</button>
+      <button class="e-tab" onclick="showETab('rights')">Constitutional Rights</button>
+      <button class="e-tab" onclick="showETab('dilemmas')">Ethical Dilemmas</button>
+    </div>
+
+    <div class="e-panel active" id="ep-codes">
+      <h3>Professional Codes of Conduct</h3>
+      <p class="lead">Several international bodies govern professional conduct in digital forensics. Although India does not yet have a statutory licensing body for forensic examiners, these codes form the professional standard against which investigators are measured in court.</p>
+      <div class="code-grid">
+        <div class="code-card" onclick="this.classList.toggle('open')">
+          <div class="code-icon">🔬</div>
+          <div class="code-num">Code 01</div>
+          <h4>SWGDE — Scientific Working Group on Digital Evidence</h4>
+          <p>The US-based standard-setting body for digital forensics. Their guidelines on best practices for evidence collection, imaging, and analysis are referenced by courts globally.</p>
+          <div class="code-expand"><strong>Key principle:</strong> "All digital evidence must be handled in a manner that preserves the original evidence and maintains an accurate record of all actions taken." Any deviation from this must be documented and justified. Undocumented deviation is presumptively improper.</div>
+        </div>
+        <div class="code-card" onclick="this.classList.toggle('open')">
+          <div class="code-icon">🌐</div>
+          <div class="code-num">Code 02</div>
+          <h4>ACPO (UK) — Principles of Digital Evidence</h4>
+          <p>Four foundational principles adopted by courts worldwide, including Indian courts that cite international best practice in the absence of specific Indian standards.</p>
+          <div class="code-expand"><strong>Principle 1:</strong> No action should change data held on a device.<br><strong>Principle 2:</strong> If it's necessary to access original data, the person doing so must be competent to do so.<br><strong>Principle 3:</strong> An audit trail of all processes applied to digital evidence must be created and preserved.<br><strong>Principle 4:</strong> The person in charge of the investigation has overall responsibility for ensuring these principles are adhered to.</div>
+        </div>
+        <div class="code-card" onclick="this.classList.toggle('open')">
+          <div class="code-icon">⚖</div>
+          <div class="code-num">Code 03</div>
+          <h4>ISFCE — International Society of Forensic Computer Examiners</h4>
+          <p>Issues the Certified Computer Examiner (CCE) credential. Their code of ethics governs the conduct of certified examiners worldwide.</p>
+          <div class="code-expand"><strong>Key provisions:</strong> (i) Never alter or destroy original evidence. (ii) Never perform work outside your competence. (iii) Never allow personal or professional bias to influence findings. (iv) Report findings truthfully — including findings that exonerate the accused. (v) Maintain confidentiality of all client information. Note item (iv): the forensic examiner is not the prosecutor's hired gun — they are an officer of truth.</div>
+        </div>
+        <div class="code-card" onclick="this.classList.toggle('open')">
+          <div class="code-icon">🇮🇳</div>
+          <div class="code-num">Code 04</div>
+          <h4>CFSL / CBI Lab Standards — India</h4>
+          <p>The Central Forensic Science Laboratory (CFSL) under the Ministry of Home Affairs sets operational standards for forensic labs in India.</p>
+          <div class="code-expand"><strong>Key requirements:</strong> All CFSL labs must be accredited under NABL (National Accreditation Board for Testing and Calibration Laboratories) using ISO/IEC 17025 standards. Digital evidence examination must follow documented SOPs (Standard Operating Procedures). Reports must be signed by the examining scientist and countersigned by the head of the division. These reports are the primary form of expert evidence in Indian criminal trials.</div>
+        </div>
+        <div class="code-card" onclick="this.classList.toggle('open')">
+          <div class="code-icon">🏛</div>
+          <div class="code-num">Code 05</div>
+          <h4>The Expert Witness — Duties to the Court</h4>
+          <p>Under Indian Evidence Act Section 45, experts owe their primary duty to the court — not to the party who retained them. This is a foundational ethical principle.</p>
+          <div class="code-expand"><strong>What this means:</strong> A forensic expert appointed by the prosecution must disclose findings that help the defence — if the data is exculpatory, it must be disclosed. Concealing findings is not just unethical — it is potentially a criminal offence (IPC S.218: framing incorrect record). In practice, this duty is honoured more in theory than in practice. Courts have repeatedly criticised forensic experts for becoming "prosecution witnesses" rather than neutral officers of truth.</div>
+        </div>
+        <div class="code-card" onclick="this.classList.toggle('open')">
+          <div class="code-icon">🔐</div>
+          <div class="code-num">Code 06</div>
+          <h4>Data Privacy & Investigator's Limits</h4>
+          <p>The Digital Personal Data Protection Act, 2023 (DPDPA) creates new constraints on how investigators — including forensic examiners — may handle personal data.</p>
+          <div class="code-expand"><strong>The emerging framework:</strong> Under the DPDPA, personal data has specific protections even in investigative contexts. Law enforcement retains certain exemptions — but these exemptions are not unlimited. The Act signals that India is moving toward a data rights framework similar to Europe's GDPR. Forensic investigators must increasingly be aware that the data they collect belongs — in a legally meaningful sense — to the people it describes.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="e-panel" id="ep-legislation">
+      <h3>The Constellation of Relevant Legislation</h3>
+      <p class="lead">Digital forensics in India operates within a complex web of statutes. Understanding which law governs which action — and when they conflict — is the mark of a sophisticated practitioner.</p>
+      <table class="landmark-table">
+        <thead>
+          <tr>
+            <th>Statute</th>
+            <th>What It Governs</th>
+            <th>Forensic Relevance</th>
+            <th>Type</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>IT Act 2000 (as amended 2008)</td>
+            <td>Cybercrimes, electronic records, digital signatures, intermediary liability, government interception powers</td>
+            <td>Primary statute for most digital evidence and cybercrime prosecution. S.65B governs admissibility of all electronic records.</td>
+            <td><span class="lt-badge lt-both">Central</span></td>
+          </tr>
+          <tr>
+            <td>Indian Evidence Act 1872 (S.65A, 65B)</td>
+            <td>Admissibility of electronic records as evidence in court</td>
+            <td>Section 65B certificate is mandatory for any electronic record to be admitted as evidence. Without it, digital evidence is legally non-existent.</td>
+            <td><span class="lt-badge lt-legal">Legal</span></td>
+          </tr>
+          <tr>
+            <td>CrPC 1973 (S.91–100)</td>
+            <td>Search and seizure, summons for documents, arrest powers</td>
+            <td>Governs how digital devices may be lawfully seized. S.100 requires witnesses for any premises search. Violations make seized evidence inadmissible.</td>
+            <td><span class="lt-badge lt-legal">Legal</span></td>
+          </tr>
+          <tr>
+            <td>PMLA 2002</td>
+            <td>Money laundering — the process of making criminal proceeds appear legitimate</td>
+            <td>Financial forensics in cybercrime cases must track fund flows in a manner satisfying PMLA standards. ED investigators have separate powers of attachment and arrest.</td>
+            <td><span class="lt-badge lt-legal">Legal</span></td>
+          </tr>
+          <tr>
+            <td>Digital Personal Data Protection Act 2023</td>
+            <td>Rights of data principals; obligations of data fiduciaries; government exemptions</td>
+            <td>New statute creating personal data rights. Investigators must be aware that collecting personal data — even of suspects — may engage DPDPA obligations and potential constitutional privacy claims (Puttaswamy).</td>
+            <td><span class="lt-badge lt-legal">Legal</span></td>
+          </tr>
+          <tr>
+            <td>Telegraph Act 1885 (as amended)</td>
+            <td>Interception of communications — telephones and increasingly internet</td>
+            <td>Call records, SMS content, and telecom metadata are accessed under this Act. Must be paired with IT Act S.69 for internet communications. Different agencies have different powers.</td>
+            <td><span class="lt-badge lt-both">Central</span></td>
+          </tr>
+          <tr>
+            <td>Indian Copyright Act 1957</td>
+            <td>Software piracy, digital content theft, intellectual property online</td>
+            <td>Software piracy prosecutions under this Act — not the IT Act. Different courts, different evidentiary standards. Forensic imaging of pirated software must establish date of copying and quantity.</td>
+            <td><span class="lt-badge lt-tech">Technical</span></td>
+          </tr>
+          <tr>
+            <td>UAPA 1967 (as amended)</td>
+            <td>Unlawful activities, terrorism, sedition — including cyber dimensions</td>
+            <td>State-sponsored cyberattacks, cyber-terror, and online incitement to violence may attract UAPA alongside IT Act S.66F. UAPA investigations have special procedural rules — NIA jurisdiction, special courts, extended custody.</td>
+            <td><span class="lt-badge lt-both">Central</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="e-panel" id="ep-rights">
+      <h3>Constitutional Rights That Constrain Cyber Investigations</h3>
+      <p class="lead">Every forensic investigation operates within a constitutional cage — a set of fundamental rights that cannot be violated regardless of what the crime is or how guilty the suspect appears. These are not procedural technicalities. They are the architecture of a just state.</p>
+      <div class="g2">
+        <div>
+          <div class="callout gold">
+            <div class="callout-title">Article 20(3) — Right Against Self-Incrimination</div>
+            <p>
+              "No person accused of any offence shall be compelled to be a witness against himself."<br><br>
+              In digital forensics: Can an accused person be compelled to give their phone's password or unlock their encrypted laptop? The Supreme Court (Selvi v. State of Karnataka, 2010) held that compelling testimonial self-incrimination — including revealing a password — violates Article 20(3). <strong>However:</strong> compelled provision of biometric data (fingerprint to unlock Face ID) may not violate this right, because it is physical, not testimonial. This distinction is still being developed by Indian courts.<br><br>
+              <strong>The practical consequence:</strong> An investigator cannot legally force a suspect to reveal an encryption password. They must use technical means to break the encryption — or proceed without the encrypted data.
+            </p>
+          </div>
+          <div class="callout green">
+            <div class="callout-title">Article 21 — Right to Life and Personal Liberty</div>
+            <p>
+              The broadest fundamental right — interpreted to include the right to privacy (Puttaswamy, 2017), the right to digital autonomy, and the right against arbitrary surveillance.<br><br>
+              Any government intrusion into private digital communications must satisfy the test from Puttaswamy: (i) lawful — authorized by statute; (ii) legitimate aim — not arbitrary; (iii) proportionate — minimum necessary intrusion.<br><br>
+              <strong>The emerging frontier:</strong> Does an accused person have an Article 21 right to have their encrypted data remain private even during a criminal investigation? Indian courts have not definitively answered this. The answer will determine the future of encryption law in India.
+            </p>
+          </div>
+        </div>
+        <div>
+          <div class="callout slate">
+            <div class="callout-title">Article 19(1)(a) — Freedom of Speech and Expression</div>
+            <p>
+              Online speech, even controversial or offensive speech, is constitutionally protected. After Shreya Singhal (2015), investigations targeting online content must identify a specific prohibited act — not merely offensive content.<br><br>
+              <strong>For forensic investigators:</strong> Collecting evidence of online speech is not automatically collecting evidence of a crime. The investigator must understand the legal threshold between protected expression and criminal content before pursuing a case based on online communications.
+            </p>
+          </div>
+          <div class="callout gold">
+            <div class="callout-title">Article 14 — Right to Equality (Equal Protection)</div>
+            <p>
+              Investigation, prosecution, and application of cyber law must be equal — not discriminatory. A pattern of selective prosecution (investigating journalists but not government officials, targeting minority communities' speech, etc.) can be challenged as a violation of Article 14.<br><br>
+              <strong>Historical context:</strong> The misuse of Section 66A disproportionately affected political dissidents and critics of those in power. The Supreme Court's awareness of this discriminatory pattern contributed to the provision's unconstitutionality.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="story">
+        <h4>🏛 Counsel's Note: Selvi v. State of Karnataka — The Narco Test and the Digital Password</h4>
+        <p>The Selvi case (2010) arose from the state's use of "narco-analysis" (truth serum), brain mapping, and lie detectors on accused persons without their consent. The Supreme Court unanimously held that compelling a person to undergo these tests violated Article 20(3) — because they extracted information from the person's mind involuntarily, making the person a witness against themselves.</p>
+        <p>The digital parallel is direct and profound: demanding a password extracts information from a person's mind. This is why courts internationally are divided on whether compelling password disclosure is constitutionally permissible. India's position, flowing from Selvi, suggests it is not — though this has never been definitively tested against a digital encryption scenario at the Supreme Court level. The day that case is decided will fundamentally reshape how cybercrime investigations proceed in India.</p>
+        <div class="punchline">The law evolves in the gaps between what courts have decided and what technology now demands. As a lawyer in this field, you will argue cases in those gaps — and the arguments you make will shape what the law becomes.</div>
+      </div>
+    </div>
+
+    <div class="e-panel" id="ep-dilemmas">
+      <h3>Ethical Dilemmas in Digital Forensics</h3>
+      <p class="lead">Real investigations present situations where the legally correct action and the morally intuitive action diverge. The holistic practitioner must navigate these tensions — not ignore them.</p>
+      <div class="g2">
+        <div class="story" style="margin-bottom:0">
+          <h4 style="margin-top:0.35rem">Dilemma 1: The Exculpatory Evidence</h4>
+          <p>A forensic examiner, appointed by the prosecution, discovers data on the accused's laptop that definitively proves the accused was in another city at the time of the alleged cybercrime. The prosecution lawyer asks the examiner to "focus only on what's relevant to the charge."</p>
+          <p><strong>The ethical and legal answer:</strong> The examiner must disclose this finding. Under IEA Section 45, the expert's duty is to the court — not the appointing party. Concealing exculpatory evidence is not just unethical; it potentially makes the examiner an accessory to a wrongful conviction. In India, CFSL protocols specifically require that all examination findings — including those favourable to the accused — be included in the report.</p>
+          <div class="punchline">Uncomfortable truth: many forensic labs in India are attached to police organisations, creating institutional pressure to produce prosecution-favourable findings. Resisting this pressure is an ethical, professional, and legal obligation.</div>
+        </div>
+        <div class="story" style="margin-bottom:0">
+          <h4 style="margin-top:0.35rem">Dilemma 2: The Overreach Warrant</h4>
+          <p>An investigating officer presents a warrant that authorises seizure of "all computers and digital devices" in a company's office. During execution, the officer begins examining an employee's personal laptop — which belongs to the employee privately, not the company. The laptop contains sensitive personal data unrelated to the crime.</p>
+          <p><strong>The ethical and legal answer:</strong> The warrant covers the company's devices, not personal property belonging to individuals. Examining the personal laptop exceeds the warrant's scope and violates the employee's Article 21 rights. The examiner must refuse and document the refusal. Any evidence extracted from the personal laptop is inadmissible and exposes the investigators to civil liability and potential IPC Section 166 (public servant disobeying the law).</p>
+          <div class="punchline">The holistic investigator protects innocent third parties — not only the accused. The power to investigate is not the power to rummage through everyone's lives.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DIVIDER -->
+<div class="divider">
+  <span>Section 03 → Unit I Synthesis — All Four Lectures Together</span>
+  <span>● ● ● ○ ○ ○</span>
+</div>
+
+<!-- ── SECTION 3: SYNTHESIS WHEEL ── -->
+<div class="sw" id="synthesis">
+  <div class="sec-rule">03 · The Synthesis</div>
+  <h2 class="sec-title">Unit I Synthesis — Connecting All Four Lectures</h2>
+  <p class="sec-lead">Before we move to Unit II, we must consolidate what we have built across these four lectures. Click any element of the diagram to see how it connects to the whole.</p>
+
+  <div class="synth-container">
+    <div class="synth-label">The Holistic Cyber-Forensics Framework — Click any node</div>
+    <canvas id="synthCanvas" width="540" height="420"></canvas>
+    <div class="synth-info" id="synth-info">
+      <h4>Click any circle to explore a concept</h4>
+      <p>This diagram maps the interconnections between the key concepts of Unit I. Each element both depends upon and constrains the others — none can be fully understood in isolation.</p>
+    </div>
+  </div>
+
+  <!-- MASTER SYNTHESIS TABLE -->
+  <h3 style="font-family:'EB Garamond',serif;font-size:1.4rem;color:var(--text);margin-bottom:0.5rem">Unit I Master Synthesis — Four Lectures, One Framework</h3>
+  <div class="synth-table-outer">
+    <div class="synth-table-header">Cross-Lecture Reference — Unit I Complete</div>
+    <table class="synth-table">
+      <thead>
+        <tr>
+          <th>Concept</th>
+          <th>Introduced In</th>
+          <th>Legal Significance</th>
+          <th>Key Case / Authority</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Locard's Exchange Principle</td>
+          <td>Lecture 1</td>
+          <td>Every digital action leaves a trace — the foundational justification for why digital evidence is trustworthy and recoverable</td>
+          <td class="legal">Underpins all forensic evidence doctrine</td>
+        </tr>
+        <tr>
+          <td>Chain of Custody</td>
+          <td>Lecture 1 → 2</td>
+          <td>Legal integrity of evidence from seizure to court. Any gap creates reasonable doubt about tampering</td>
+          <td class="legal">Arjun Panditrao (S.65B requirement)</td>
+        </tr>
+        <tr>
+          <td>Actus Reus + Mens Rea</td>
+          <td>Lecture 3</td>
+          <td>Both elements must be proved for criminal conviction. Digital forensics must supply evidence for the mental element, not just the act</td>
+          <td class="legal">All IT Act prosecutions — S.66 requires dishonest intent</td>
+        </tr>
+        <tr>
+          <td>Order of Volatility</td>
+          <td>Lecture 2</td>
+          <td>Determines sequence of evidence collection — failure to follow it destroys the most fragile evidence first</td>
+          <td class="legal">ACPO Principle 1; SWGDE standards</td>
+        </tr>
+        <tr>
+          <td>Section 65B Certificate</td>
+          <td>Lecture 3 → 4</td>
+          <td>Mandatory for any electronic record to be admissible. Without it, the evidence does not legally exist</td>
+          <td class="legal">Arjun Panditrao Khotkar (SC 2020)</td>
+        </tr>
+        <tr>
+          <td>Holistic Approach</td>
+          <td>Lecture 4</td>
+          <td>Technical + legal + ethical + contextual — all four pillars must be sound. Failure in any one collapses the case</td>
+          <td class="legal">General doctrine — no single case defines it</td>
+        </tr>
+        <tr>
+          <td>Article 20(3) — Self-Incrimination</td>
+          <td>Lecture 4</td>
+          <td>Suspects cannot be compelled to reveal passwords — limits technical access to encrypted evidence</td>
+          <td class="legal">Selvi v. State of Karnataka (SC 2010)</td>
+        </tr>
+        <tr>
+          <td>Right to Privacy</td>
+          <td>Lecture 3 → 4</td>
+          <td>Constitutional foundation for data protection. All surveillance, interception, and data collection must satisfy the proportionality test</td>
+          <td class="legal">Puttaswamy v. Union of India (SC 2017)</td>
+        </tr>
+        <tr>
+          <td>Free Speech Boundary</td>
+          <td>Lecture 3</td>
+          <td>Online speech is constitutionally protected; restrictions must be specific, lawful, and proportionate. Vagueness is fatal</td>
+          <td class="legal">Shreya Singhal v. Union of India (SC 2015)</td>
+        </tr>
+        <tr>
+          <td>Expert Witness Duty</td>
+          <td>Lecture 4</td>
+          <td>The forensic expert's duty is to the court — not the appointing party. Exculpatory findings must be disclosed</td>
+          <td class="legal">Indian Evidence Act S.45; IPC S.218</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- DIVIDER -->
+<div class="divider">
+  <span>Section 04 → Future Horizons — Where This Field is Going</span>
+  <span>● ● ● ● ○ ○</span>
+</div>
+
+<!-- ── SECTION 4: FUTURE HORIZONS ── -->
+<div class="sw" id="future">
+  <div class="sec-rule">04 · Future Horizons</div>
+  <h2 class="sec-title">Where Holistic Cyber-Forensics is Heading — What You Must Prepare For</h2>
+  <p class="sec-lead">This field will look dramatically different in five years. Understanding the direction of change is not optional for professionals who will spend thirty years in this domain.</p>
+
+  <div class="pull">
+    "The law you are learning today is the law of yesterday's crimes. The crimes of tomorrow are already being committed. Your professional challenge is to be useful in the gap between what the law says and what technology does."
+  </div>
+
+  <div class="horizon-grid">
+    <div class="horizon-card">
+      <div class="horizon-header">
+        <div class="horizon-icon">🤖</div>
+        <div class="horizon-tag">Emerging · AI Era</div>
+        <h3>AI-Generated Evidence — The Authentication Crisis</h3>
+      </div>
+      <div class="horizon-body">
+        <p>Courts are beginning to encounter deepfake videos, AI-cloned voice recordings, and AI-generated text presented as evidence — or offered by defendants to challenge genuine evidence. The question "is this real?" has become a forensic question, not just a perceptual one.</p>
+        <p>In 2024, a UK court admitted expert testimony analysing metadata and compression artifacts to distinguish an AI-generated image from a genuine photograph. Indian courts have no specific framework for this yet.</p>
+        <div class="horizon-law">⚖ Legal Gap: No specific Indian statute governs AI-generated evidence. Courts must rely on general admissibility principles and expert testimony. The Digital Personal Data Protection Act 2023 is silent on AI-generated content. Legislative reform is urgently needed.</div>
+      </div>
+    </div>
+
+    <div class="horizon-card">
+      <div class="horizon-header">
+        <div class="horizon-icon">☁️</div>
+        <div class="horizon-tag">Emerging · Cloud Era</div>
+        <h3>Cloud Evidence — When the Crime Scene Has No Address</h3>
+      </div>
+      <div class="horizon-body">
+        <p>Increasingly, evidence does not live on any device — it lives in cloud servers distributed across countries. An email on Gmail lives on Google's servers in multiple data centres globally. A WhatsApp message may be stored on servers in Ireland. A crypto transaction is recorded on a blockchain maintained by thousands of nodes.</p>
+        <p>India's courts are still developing jurisprudence on compelling foreign cloud providers to produce evidence without MLAT delay — some have moved toward direct orders to local offices of multinational platforms.</p>
+        <div class="horizon-law">⚖ Legal Tension: IT Act S.69A allows blocking of content hosted abroad. But compelling foreign providers to produce data — as opposed to merely blocking it — requires treaty-based cooperation that Indian investigators often cannot obtain in time to preserve evidence before it is overwritten.</div>
+      </div>
+    </div>
+
+    <div class="horizon-card">
+      <div class="horizon-header">
+        <div class="horizon-icon">🔐</div>
+        <div class="horizon-tag">Emerging · Encryption Wars</div>
+        <h3>The Encryption Debate — Law vs Mathematics</h3>
+      </div>
+      <div class="horizon-body">
+        <p>End-to-end encryption (E2EE) means that even the platform operator cannot read message content. Law enforcement globally is pushing for "lawful access" mechanisms — backdoors that allow government access with court orders. The technology community argues that a backdoor for governments is a backdoor for criminals too.</p>
+        <p>In India, the IT Rules 2021 required "significant social media intermediaries" to trace the first originator of messages — effectively requiring WhatsApp to break E2EE. WhatsApp challenged this in the Delhi High Court. The matter remains unresolved.</p>
+        <div class="horizon-law">⚖ Constitutional Tension: Mandatory E2EE backdoors potentially violate Article 19(1)(a) (chilling free speech) and Article 21 (privacy). The government argues national security under Art. 19(2). This will reach the Supreme Court — and the judgment will define the boundaries of privacy in India for a generation.</div>
+      </div>
+    </div>
+
+    <div class="horizon-card">
+      <div class="horizon-header">
+        <div class="horizon-icon">🧬</div>
+        <div class="horizon-tag">Emerging · Biometrics</div>
+        <h3>Biometric Evidence — The Body as Password</h3>
+      </div>
+      <div class="horizon-body">
+        <p>Devices increasingly use biometrics — fingerprint, face, iris, voice — as authentication. When a phone is seized, can investigators compel the accused to use their biometric to unlock it? Courts in the US have split on whether this is testimonial (protected) or physical (not protected). India has not decided.</p>
+        <p>The Aadhaar biometric database — holding fingerprints and iris scans of over 1.3 billion people — represents both a powerful investigative resource and an enormous privacy risk. Its use in criminal investigation contexts is legally and constitutionally contested.</p>
+        <div class="horizon-law">⚖ Legal Question: If biometric authentication is "physical" rather than "testimonial," compelling its use does not violate Article 20(3). But if the biometric is also the encryption key (as in iPhones with Secure Enclave), compelling the biometric IS compelling access to encrypted content. This distinction will be the next great constitutional question in Indian digital law.</div>
+      </div>
+    </div>
+
+    <div class="horizon-card">
+      <div class="horizon-header">
+        <div class="horizon-icon">🌐</div>
+        <div class="horizon-tag">Emerging · IoT Era</div>
+        <h3>The Internet of Things — Every Object as Witness</h3>
+      </div>
+      <div class="horizon-body">
+        <p>Smart speakers (Alexa, Google Home) record ambient audio. Smart TVs log viewing habits. Fitness trackers record location and heart rate — including spike patterns that might indicate physical exertion at a crime scene. Connected cars log speed, location, and door-opening events. Each of these is a potential witness.</p>
+        <p>In 2015, an Amazon Echo was subpoenaed in a US murder case — raising the question of whether ambient voice recordings made in a home are protected by the Fourth Amendment. Similar questions will arise in India under Article 21.</p>
+        <div class="horizon-law">⚖ Legal Gap: Indian law has no specific provision governing IoT device evidence. Each device type raises distinct questions: Who owns the data — the manufacturer, the platform, or the user? Where is it stored? What constitutes "access" — examining the device, or querying the cloud database? Courts will spend the next decade answering these questions case by case.</div>
+      </div>
+    </div>
+
+    <div class="horizon-card">
+      <div class="horizon-header">
+        <div class="horizon-icon">⛓</div>
+        <div class="horizon-tag">Emerging · Blockchain</div>
+        <h3>Blockchain & Cryptocurrency — The Immutable Ledger</h3>
+      </div>
+      <div class="horizon-body">
+        <p>Cryptocurrency transactions are permanently and publicly recorded on a blockchain — an immutable ledger that no one controls. This is simultaneously a gift and a challenge for forensic investigators. Every transaction is permanently provable — but tracing the real-world identity behind a wallet address requires exchange KYC records, which are privately held and often held abroad.</p>
+        <p>Blockchain forensics firms like Chainalysis and Elliptic have developed sophisticated tools to trace funds across thousands of transactions and wallets — and have successfully been used to recover ransomware payments and identify dark web operators.</p>
+        <div class="horizon-law">⚖ Indian Legal Position: Cryptocurrency is currently neither legal tender nor illegal in India. It occupies a regulatory grey zone. The Virtual Digital Assets (VDA) framework under Finance Act 2022 taxes crypto gains but does not comprehensively regulate the underlying assets. Criminal proceeds in crypto are attached under PMLA — but the procedure for doing so is still being developed by the ED through case-by-case precedent.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DIVIDER -->
+<div class="divider">
+  <span>Section 05 → Closing Arguments — The Unit I Verdict</span>
+  <span>● ● ● ● ● ○</span>
+</div>
+
+<!-- ── SECTION 5: CLOSING + UNIT COMPLETE ── -->
+<div class="sw" id="closing">
+  <div class="sec-rule">05 · Closing Arguments</div>
+  <h2 class="sec-title">The Verdict on Unit I — What You Now Know</h2>
+  <p class="sec-lead">A barrister ends with a closing argument — not a summary, but a synthesis. Here is the closing argument for Unit I.</p>
+
+  <div class="closing">
+    <div class="closing-title">Closing Argument: The Indivisibility of Law, Science, and Ethics in Cyber-Forensics</div>
+    <p>We began this unit by asking: what is forensic science? We learned that the word "forensic" itself — from the Latin forum, the court — tells us that science in this domain is never free-standing. It is always science <strong>in service of law</strong>. That relationship is not a constraint on the science. It is what gives the science its purpose.</p>
+    <p>We learned that Locard's Exchange Principle — every contact leaves a trace — applies with equal force in the digital world. The criminal who believes they left no trace has usually left dozens. The forensic investigator's task is to find them, preserve them correctly, and present them truthfully.</p>
+    <p>We learned that the Indian legal system has developed — sometimes brilliantly, sometimes inadequately — a framework for governing digital crime. The IT Act 2000, amended in 2008, is a living document that courts and legislatures continue to shape through judgment after judgment. Section 66A was struck down. Section 65B was clarified. Privacy was elevated to a fundamental right. These are not distant legal abstractions — they are the rules that will govern your professional conduct every day.</p>
+    <p>We learned, most importantly, that a forensic investigation is a <strong>reconstruction of the truth</strong> — structured, documented, legally accountable, and ethically bounded. It is not a search for what we want to find. It is a disciplined inquiry whose conclusions must withstand the most hostile scrutiny that adversarial legal proceedings can provide.</p>
+    <p>And we learned, above all, that this field belongs equally to lawyers and technologists — and that those who can speak both languages fluently, who can read both a log file and a legal provision, who can stand in a witness box and explain digital evidence to a judge in terms that are both technically accurate and legally comprehensible — <strong>those are the people this field desperately needs.</strong></p>
+    <div class="verdict">
+      "The verdict on Unit I: you now possess the foundation. What you build on it — through Units II through V, through years of practice, and through the cases you will one day argue or investigate — is the structure of your professional life in this extraordinary field."
+    </div>
+  </div>
+
+  <!-- UNIT COMPLETE -->
+  <div class="unit-complete">
+    <div class="uc-badge">✓ Unit I Complete</div>
+    <div class="uc-title">Digital Forensics Science & Computer Crime</div>
+    <p class="uc-desc">All four lectures of Unit I are complete. You have covered the foundations on which all subsequent units are built. Carry these four threads forward into every unit that follows.</p>
+    <div class="uc-grid">
+      <div class="uc-cell">
+        <div class="uc-lec"><span class="check">✓</span>Lecture 1</div>
+        <p>The Philosophy of Evidence — Locard, chain of custody, digital vs physical evidence, the three sciences</p>
+      </div>
+      <div class="uc-cell">
+        <div class="uc-lec"><span class="check">✓</span>Lecture 2</div>
+        <p>Criminalistics & The Investigative Process — the six stages, order of volatility, cybercriminalistics challenges</p>
+      </div>
+      <div class="uc-cell">
+        <div class="uc-lec"><span class="check">✓</span>Lecture 3</div>
+        <p>Anatomy of Digital Crime — actus reus & mens rea, IT Act provisions, landmark cases, crime spectrum</p>
+      </div>
+      <div class="uc-cell">
+        <div class="uc-lec"><span class="check">✓</span>Lecture 4</div>
+        <p>Holistic Cyber-Forensics — the four pillars, codes of ethics, constitutional rights, future horizons</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DIVIDER -->
+<div class="divider">
+  <span>Section 06 → Glossary & Final Assessment</span>
+  <span>● ● ● ● ● ●</span>
+</div>
+
+<!-- ── GLOSSARY ── -->
+<div class="sw" id="glossary">
+  <div class="sec-rule">06 · Glossary</div>
+  <h2 class="sec-title">New Terms from Lecture 4</h2>
+  <p class="sec-lead">The vocabulary of professional ethics, constitutional law, and the emerging frontier — defined precisely.</p>
+
+  <div class="glossary">
+    <div class="gloss-item">
+      <button class="gloss-trigger" onclick="toggleGloss(this.parentElement)">
+        <span><span class="gloss-term">Holistic Approach (to Cyber-Forensics)</span><span class="gloss-domain">Framework</span></span>
+        <span class="gloss-chevron">▼</span>
+      </button>
+      <div class="gloss-body"><div class="gloss-body-inner">
+        An investigative philosophy that requires simultaneous integration of the technical domain (what the evidence shows), the legal domain (how it was collected and what it proves), the ethical domain (whether the investigator's conduct was proper), and the contextual domain (what the evidence means in human terms). A case that is strong in three domains but weak in one will fail.
+        <div class="gloss-example">Example: A technically perfect forensic image, obtained without proper authorization, presented by an expert who failed to disclose exculpatory findings, in a context the investigator misunderstood — fails holistically despite technical strength.</div>
+      </div></div>
+    </div>
+    <div class="gloss-item">
+      <button class="gloss-trigger" onclick="toggleGloss(this.parentElement)">
+        <span><span class="gloss-term">Selvi v. State of Karnataka (2010)</span><span class="gloss-domain">Landmark Case · India</span></span>
+        <span class="gloss-chevron">▼</span>
+      </button>
+      <div class="gloss-body"><div class="gloss-body-inner">
+        A Supreme Court of India judgment holding that narco-analysis, brain mapping, and lie detector tests administered without the accused's consent violate Article 20(3) (right against self-incrimination). The reasoning applies to any procedure that compels an accused to provide information from their own mind — including, arguably, compelling disclosure of a digital password.
+        <div class="gloss-example">Practical implication: Indian investigators cannot legally force a suspect to reveal a password or encryption key. They must use technical decryption methods or proceed without the encrypted data. This creates a significant tension with the investigation of encrypted devices.</div>
+      </div></div>
+    </div>
+    <div class="gloss-item">
+      <button class="gloss-trigger" onclick="toggleGloss(this.parentElement)">
+        <span><span class="gloss-term">SWGDE — Scientific Working Group on Digital Evidence</span><span class="gloss-domain">Professional Standard</span></span>
+        <span class="gloss-chevron">▼</span>
+      </button>
+      <div class="gloss-body"><div class="gloss-body-inner">
+        A US-based body that establishes best practice standards for digital evidence handling. Their guidelines, while not legally binding in India, represent internationally accepted professional standards that Indian courts reference when evaluating whether an investigation was conducted properly.
+        <div class="gloss-example">Courtroom relevance: A defence lawyer can challenge forensic findings by asking whether the examiner followed SWGDE guidelines. If they deviated from accepted international standards without documented justification, this creates grounds to challenge the reliability of the evidence.</div>
+      </div></div>
+    </div>
+    <div class="gloss-item">
+      <button class="gloss-trigger" onclick="toggleGloss(this.parentElement)">
+        <span><span class="gloss-term">Digital Personal Data Protection Act 2023 (DPDPA)</span><span class="gloss-domain">Indian Legislation</span></span>
+        <span class="gloss-chevron">▼</span>
+      </button>
+      <div class="gloss-body"><div class="gloss-body-inner">
+        India's first comprehensive personal data protection legislation, enacted in August 2023. It creates rights for "data principals" (individuals whose data is processed) and obligations for "data fiduciaries" (those who process data). Law enforcement retains certain exemptions — but the Act signals that personal data has legally recognised value and protection even in investigative contexts.
+        <div class="gloss-example">For forensic investigators: Even when collecting a suspect's personal data, investigators operate within a legal framework that recognises the data subject's rights. The exemptions for law enforcement are not unlimited. Collecting data beyond what is necessary for the investigation may engage DPDPA obligations and Article 21 privacy rights.</div>
+      </div></div>
+    </div>
+    <div class="gloss-item">
+      <button class="gloss-trigger" onclick="toggleGloss(this.parentElement)">
+        <span><span class="gloss-term">End-to-End Encryption (E2EE)</span><span class="gloss-domain">Technical · Legal Battleground</span></span>
+        <span class="gloss-chevron">▼</span>
+      </button>
+      <div class="gloss-body"><div class="gloss-body-inner">
+        A communication security method in which only the communicating parties can read the messages — not the platform operator, not the internet service provider, and not the government, even with a court order. WhatsApp, Signal, and iMessage use E2EE. The encryption keys exist only on the sender's and recipient's devices.
+        <div class="gloss-example">Legal significance: When Indian law enforcement seeks communication content from WhatsApp via court order, WhatsApp legally cannot provide it — because WhatsApp itself does not hold the decryption key. It can only provide metadata (who spoke to whom, when, for how long). This is why device seizure and forensic examination of the actual handset is essential in E2EE cases.</div>
+      </div></div>
+    </div>
+    <div class="gloss-item">
+      <button class="gloss-trigger" onclick="toggleGloss(this.parentElement)">
+        <span><span class="gloss-term">Exculpatory Evidence</span><span class="gloss-domain">Legal · Ethical</span></span>
+        <span class="gloss-chevron">▼</span>
+      </button>
+      <div class="gloss-body"><div class="gloss-body-inner">
+        Evidence that tends to show the accused did not commit the alleged crime, or that reduces their culpability. In Indian law, there is no explicit Brady-like rule (as in US law) requiring prosecution to automatically disclose exculpatory evidence — but the Expert's duty under IEA Section 45 to be truthful effectively creates this obligation for forensic examiners.
+        <div class="gloss-example">Example: A forensic examiner finds that the accused's device shows it was switched off at the time of the alleged crime, as evidenced by battery status logs and cell tower data gaps. This is exculpatory. The examiner must include it in their report — even if the appointing prosecutor would prefer they did not.</div>
+      </div></div>
+    </div>
+    <div class="gloss-item">
+      <button class="gloss-trigger" onclick="toggleGloss(this.parentElement)">
+        <span><span class="gloss-term">Blockchain Forensics</span><span class="gloss-domain">Emerging Technical Field</span></span>
+        <span class="gloss-chevron">▼</span>
+      </button>
+      <div class="gloss-body"><div class="gloss-body-inner">
+        The application of forensic analysis techniques to blockchain transactions — tracing the flow of cryptocurrency across wallets, identifying clustering patterns that suggest common ownership, and linking wallet addresses to real-world identities through exchange KYC records. The public, permanent, and pseudonymous nature of blockchain records makes this possible.
+        <div class="gloss-example">Example: In a ransomware case, the attacker demanded Bitcoin payment. Blockchain forensics traced the payment through 14 intermediate wallets to a final withdrawal address linked to an account on a cryptocurrency exchange. The exchange's KYC records — obtained through MLAT — identified the account holder. The permanent blockchain record made the transaction trail impossible to erase or deny.</div>
+      </div></div>
+    </div>
+  </div>
+
+  <!-- TAKEAWAY -->
+  <div style="background:#eef6f1;border:1px solid rgba(30,92,58,0.25);border-left:5px solid var(--green);padding:2rem 2.5rem;margin-bottom:2rem">
+    <div style="font-family:'Courier Prime',monospace;font-size:9px;letter-spacing:0.3em;text-transform:uppercase;color:var(--green);margin-bottom:0.75rem">🧵 Unit I — Final Thread</div>
+    <h3 style="font-family:'EB Garamond',serif;font-size:1.3rem;font-weight:700;color:var(--text);margin-bottom:1rem">"Science, law, and ethics are one fabric in this field — pull any thread and the whole unravels."</h3>
+    <ul style="list-style:none;display:flex;flex-direction:column;gap:0.55rem">
+      <li style="font-size:0.9rem;color:var(--text-dim);padding-left:1.5rem;position:relative;line-height:1.65"><span style="position:absolute;left:0;color:var(--green)">—</span>The holistic model requires legal grounding, scientific integrity, ethical conduct, and contextual intelligence — all four, always simultaneously</li>
+      <li style="font-size:0.9rem;color:var(--text-dim);padding-left:1.5rem;position:relative;line-height:1.65"><span style="position:absolute;left:0;color:var(--green)">—</span>Professional codes (SWGDE, ACPO, CFSL) are not optional standards — they are the benchmark against which investigators are judged in court</li>
+      <li style="font-size:0.9rem;color:var(--text-dim);padding-left:1.5rem;position:relative;line-height:1.65"><span style="position:absolute;left:0;color:var(--green)">—</span>Constitutional rights — Articles 20(3), 21, 19(1)(a) — constrain every investigation. They are not obstacles to justice; they are its definition</li>
+      <li style="font-size:0.9rem;color:var(--text-dim);padding-left:1.5rem;position:relative;line-height:1.65"><span style="position:absolute;left:0;color:var(--green)">—</span>The forensic expert's duty is to the court and to truth — not to the prosecution, not to the defence, and not to their own convenience</li>
+      <li style="font-size:0.9rem;color:var(--text-dim);padding-left:1.5rem;position:relative;line-height:1.65"><span style="position:absolute;left:0;color:var(--green)">—</span>The future of this field — AI evidence, cloud forensics, encryption law, IoT witnesses, blockchain — will be defined by the professionals you are becoming now</li>
+      <li style="font-size:0.9rem;color:var(--text-dim);padding-left:1.5rem;position:relative;line-height:1.65"><span style="position:absolute;left:0;color:var(--green)">—</span>Unit II begins the operational phase: how courts actually order evidence to be produced, how crime scenes are legally defined, and how the law of search and seizure shapes every investigation from the first minute</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ── QUIZ ── -->
+<div class="sw" id="quiz" style="padding-top:0">
+  <div class="sec-rule">07 · Final Assessment</div>
+  <h2 class="sec-title">Unit I Final Assessment — Lecture 4</h2>
+  <div class="quiz-box">
+    <div class="quiz-label">⚖ Capstone Assessment · Unit I Complete</div>
+    <div id="quiz-container">
+      <div class="quiz-q active" id="q0">
+        <div class="quiz-question">1. A forensic examiner, appointed by the prosecution, discovers that a device's battery logs show it was powered off for the entire period during which the cybercrime allegedly occurred. The appointing prosecutor asks the examiner to "not mention" this in their report. What must the examiner do, and why?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="answerQ(0,0,'wrong')">Comply with the prosecutor's request — the examiner works for the prosecution and must follow their instructions on what to include</button>
+          <button class="quiz-opt" onclick="answerQ(0,1,'wrong')">Omit the finding from the official report but inform the defence lawyer separately and informally</button>
+          <button class="quiz-opt" onclick="answerQ(0,2,'correct')">Include the finding in the report regardless — the examiner's duty under Indian Evidence Act S.45 is to the court, not the appointing party; concealing exculpatory evidence potentially constitutes an offence under IPC S.218</button>
+          <button class="quiz-opt" onclick="answerQ(0,3,'wrong')">Withdraw from the case and refuse to provide any report at all</button>
+        </div>
+        <div class="quiz-feedback" id="fb0"></div>
+        <div class="quiz-nav"><button class="quiz-nav-btn" id="next0" onclick="nextQ(1)">Next →</button></div>
+      </div>
+      <div class="quiz-q" id="q1">
+        <div class="quiz-question">2. Based on the Selvi v. State of Karnataka judgment, which of the following actions by an investigating officer is constitutionally problematic under Article 20(3)?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="answerQ(1,0,'wrong')">Photographing the accused's laptop screen as found at the scene of arrest</button>
+          <button class="quiz-opt" onclick="answerQ(1,1,'wrong')">Compelling the accused to provide a blood sample for DNA testing</button>
+          <button class="quiz-opt" onclick="answerQ(1,2,'correct')">Compelling the accused — under threat of contempt — to verbally disclose the password to their encrypted hard drive</button>
+          <button class="quiz-opt" onclick="answerQ(1,3,'wrong')">Seizing the accused's phone and creating a forensic image of its contents</button>
+        </div>
+        <div class="quiz-feedback" id="fb1"></div>
+        <div class="quiz-nav"><button class="quiz-nav-btn" id="next1" onclick="nextQ(2)">Next →</button></div>
+      </div>
+      <div class="quiz-q" id="q2">
+        <div class="quiz-question">3. During a search, an officer seizes a laptop that belongs personally to an employee (not the company under investigation) because it "might contain relevant data." This action violates which legal principle, and what is the likely consequence for any evidence extracted from it?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="answerQ(2,0,'wrong')">It violates the IT Act Section 43 — and the evidence may still be used if important enough</button>
+          <button class="quiz-opt" onclick="answerQ(2,1,'correct')">It exceeds the scope of the warrant (which covered company devices, not personal property), violating Article 21 privacy rights — and any evidence extracted is likely inadmissible and exposes the officers to liability under IPC S.166</button>
+          <button class="quiz-opt" onclick="answerQ(2,2,'wrong')">It is permissible because all items at the premises of an investigation are covered by any warrant authorising a search of those premises</button>
+          <button class="quiz-opt" onclick="answerQ(2,3,'wrong')">It violates the employee's employment contract but not any criminal law provision</button>
+        </div>
+        <div class="quiz-feedback" id="fb2"></div>
+        <div class="quiz-nav"><button class="quiz-nav-btn" id="next2" onclick="nextQ(3)">Next →</button></div>
+      </div>
+      <div class="quiz-q" id="q3">
+        <div class="quiz-question">4. An investigator seeks WhatsApp message content for a criminal conspiracy case. WhatsApp informs them that they cannot provide message content because of end-to-end encryption — they do not hold the decryption key. What is the investigator's most legally effective next step?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="answerQ(3,0,'wrong')">Apply to court for an order compelling WhatsApp to break its encryption for this specific case</button>
+          <button class="quiz-opt" onclick="answerQ(3,1,'wrong')">Request the content through an MLAT from Ireland, where WhatsApp's servers are located</button>
+          <button class="quiz-opt" onclick="answerQ(3,2,'wrong')">Abandon the WhatsApp evidence and rely entirely on other sources</button>
+          <button class="quiz-opt" onclick="answerQ(3,3,'correct')">Seize the actual devices of the accused and communication partners, create forensic images, and extract the messages directly from the devices — where the decryption keys and decrypted message databases reside</button>
+        </div>
+        <div class="quiz-feedback" id="fb3"></div>
+        <div class="quiz-nav"><button class="quiz-nav-btn" id="next3" onclick="nextQ(4)">Next →</button></div>
+      </div>
+      <div class="quiz-q" id="q4">
+        <div class="quiz-question">5. Which of the following best captures the meaning of "holistic cyber-forensics" as developed across all four lectures of Unit I?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="answerQ(4,0,'wrong')">Using as many different forensic tools as possible to maximise evidence recovery from every device</button>
+          <button class="quiz-opt" onclick="answerQ(4,1,'wrong')">Combining both computer forensics and mobile forensics in the same investigation</button>
+          <button class="quiz-opt" onclick="answerQ(4,2,'wrong')">Involving both police and civilian forensic experts in a single case team</button>
+          <button class="quiz-opt" onclick="answerQ(4,3,'correct')">Integrating legal authority, scientific integrity, ethical conduct, and contextual intelligence simultaneously — recognising that failure in any one of these domains collapses the investigation regardless of how strong the others are</button>
+        </div>
+        <div class="quiz-feedback" id="fb4"></div>
+        <div class="quiz-nav"><button class="quiz-nav-btn" id="next4" onclick="showScore()">See Final Results →</button></div>
+      </div>
+      <div class="quiz-score" id="quiz-score">
+        <div class="score-big" id="score-num">0/5</div>
+        <div class="score-msg" id="score-msg"></div>
+        <button class="quiz-nav-btn" style="display:inline-block;margin-top:1.5rem" onclick="resetQuiz()">Retake</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ROADMAP -->
+<div class="roadmap-outer">
+  <div style="max-width:1120px;margin:0 auto">
+    <div style="font-family:'Courier Prime',monospace;font-size:9px;letter-spacing:0.25em;color:var(--gold);text-transform:uppercase;margin-bottom:0.4rem">Full Course Roadmap</div>
+    <div style="font-family:'EB Garamond',serif;font-size:1.6rem;color:var(--text);font-weight:700">CYT-112 · Digital Forensics — 20 Lectures</div>
+  </div>
+  <div class="roadmap-grid">
+    <div class="rm-unit current">
+      <div class="rm-num">Unit I · 8hrs ✓</div>
+      <div class="rm-title">Digital Forensics Science & Computer Crime</div>
+      <div class="rm-lectures">
+        <div class="rm-lec done">L1: Philosophy of Evidence ✓</div>
+        <div class="rm-lec done">L2: Criminalistics ✓</div>
+        <div class="rm-lec done">L3: Anatomy of Crime ✓</div>
+        <div class="rm-lec active">L4: Holistic Forensics ← Complete</div>
+      </div>
+    </div>
+    <div class="rm-unit">
+      <div class="rm-num">Unit II · 8hrs</div>
+      <div class="rm-title">Cyber Crime Scene Analysis</div>
+      <div class="rm-lectures">
+        <div class="rm-lec">L5: Court Orders & Warrants</div>
+        <div class="rm-lec">L6: Search & Seizure Law</div>
+        <div class="rm-lec">L7: Electronic Communications</div>
+        <div class="rm-lec">L8: Investigation Documents</div>
+      </div>
+    </div>
+    <div class="rm-unit">
+      <div class="rm-num">Unit III · 8hrs</div>
+      <div class="rm-title">Evidence Management & Presentation</div>
+      <div class="rm-lectures">
+        <div class="rm-lec">L9: Forensic Mindset</div>
+        <div class="rm-lec">L10: Evidence Gathering</div>
+        <div class="rm-lec">L11: Probable Cause</div>
+        <div class="rm-lec">L12: OS Forensic Tools</div>
+      </div>
+    </div>
+    <div class="rm-unit">
+      <div class="rm-num">Unit IV · 8hrs</div>
+      <div class="rm-title">Computer & Network Forensics</div>
+      <div class="rm-lectures">
+        <div class="rm-lec">L13: Preparing a Case</div>
+        <div class="rm-lec">L14: Workstations & Tools</div>
+        <div class="rm-lec">L15: Network Forensics</div>
+        <div class="rm-lec">L16: Case Review</div>
+      </div>
+    </div>
+    <div class="rm-unit">
+      <div class="rm-num">Unit V · 8hrs</div>
+      <div class="rm-title">Mobile Forensics & Legal Aspects</div>
+      <div class="rm-lectures">
+        <div class="rm-lec">L17: Mobile Techniques</div>
+        <div class="rm-lec">L18: Mobile Tools</div>
+        <div class="rm-lec">L19: IT Act 2000 & 2008</div>
+        <div class="rm-lec">L20: Recent Trends & Future</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="brand"><span>CYT·112</span> · Unit I · Lecture 4 — Holistic Cyber-Forensics</div>
+  <div>VMSBUT Dehradun · B.Tech Cyber Security · 2024–25</div>
+  <div>Next → Unit II, Lecture 5: Court Orders, Warrants & Cyber Crime Scene Analysis</div>
+</footer>
+
+<script>
+// PROGRESS
+window.addEventListener('scroll', () => {
+  document.getElementById('progress-bar').style.width =
+    (window.scrollY / (document.body.scrollHeight - window.innerHeight) * 100) + '%';
+});
+
+// FOUR PILLARS DATA
+const pillarData = [
+  {
+    cols: [
+      { h:'What Legal Grounding Means', p:'Every investigative action — seizure, imaging, analysis, interception — must be preceded by proper legal authority. A warrant, a court order, a statutory provision, or informed consent. Action without authority produces inadmissible evidence and potentially makes the investigator criminally liable.' },
+      { h:'When It Fails — and What Happens', p:'The most common legal grounding failure: investigators seize devices they were not authorised to seize, or examine data beyond their warrant\'s scope. In <em>State of Maharashtra v. Praful Desai</em> (2003), the Supreme Court held that evidence collected in breach of constitutional rights can be excluded. While Indian courts do not apply exclusionary rules as strictly as US courts, the trend is toward stricter enforcement as the privacy jurisprudence post-Puttaswamy develops.' }
+    ]
+  },
+  {
+    cols: [
+      { h:'What Scientific Integrity Means', p:'Every step of the forensic examination must be documented, reproducible, and performed using validated methods. Another qualified examiner, given the same evidence and the same instructions, should reach the same conclusions. If they cannot, the methodology is scientifically unsound — and will not survive cross-examination.' },
+      { h:'The Documentation Standard', p:'Scientific integrity is demonstrated through documentation: the hash values taken at each stage (proving the evidence was not changed), the tool versions used (so findings can be replicated), the chain of custody log (accounting for every minute the evidence was in anyone\'s possession), and the examination notes (showing every step taken, in sequence, before any conclusions were drawn). A finding without documentation is an opinion, not evidence.' }
+    ]
+  },
+  {
+    cols: [
+      { h:'What Ethical Conduct Means in Practice', p:'The investigator must never: plant, alter, or suppress evidence; exceed their authorisation; allow personal bias to influence findings; claim expertise they do not possess; perform work for parties with conflicting interests; or allow the pressures of the investigation to compromise the truthfulness of their report. These are not platitudes — violations of each constitute specific criminal offences in Indian law.' },
+      { h:'The Institutional Challenge', p:'Most Indian forensic labs are attached to state police forces — the same forces whose cases depend on the labs\' findings. This structural conflict of interest creates institutional pressure toward prosecution-favourable findings. The remedy, widely recommended but not yet implemented in India, is independent forensic laboratories with no institutional relationship to investigating agencies.' }
+    ]
+  },
+  {
+    cols: [
+      { h:'What Contextual Intelligence Means', p:'Data is not self-interpreting. The same log entry can mean different things in different contexts. A login at 3 AM from an unusual location might mean a criminal accessing a victim\'s account — or a legitimate remote employee working across time zones. Without understanding the business context, the technical context, and the human context, the forensic investigator cannot correctly interpret what they find.' },
+      { h:'The Human Narrative', p:'Every successful criminal prosecution tells a human story: motive, opportunity, method, and consequence. Digital evidence supplies the method and sometimes the opportunity — but the motive and the human consequence require the investigator to understand the people involved. The holistic investigator interviews witnesses, understands the organizational structure of the accused\'s workplace, researches the relationship between parties, and builds a contextual framework before drawing forensic conclusions from data.' }
+    ]
+  }
+];
+let activePillar = 0;
+function selectPillar(i) {
+  activePillar = i;
+  document.querySelectorAll('.pillar-cell').forEach((c,j) => c.classList.toggle('active', j===i));
+  const d = pillarData[i];
+  const det = document.getElementById('pillar-detail');
+  det.className = 'pillar-detail visible';
+  det.innerHTML = d.cols.map(c => `<div class="pd-col"><h4>${c.h}</h4><p>${c.p}</p></div>`).join('');
+}
+selectPillar(0);
+
+// ETHICS TABS
+function showETab(id) {
+  document.querySelectorAll('.e-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.e-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('ep-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// SYNTHESIS CANVAS
+const nodes = [
+  { x:270, y:210, r:54, label:'Holistic\nCyber-\nForensics', color:'rgba(30,92,58,0.9)', fill:'rgba(30,92,58,0.1)',
+    info:{ h:'Holistic Cyber-Forensics', p:'The integration point of all four pillars. No element can be strong while another is weak — the framework is only as strong as its least-attended pillar. This is the professional standard all four lectures of Unit I have been building toward.' }},
+  { x:270, y:75, r:38, label:'Legal\nGrounding', color:'rgba(122,92,30,0.9)', fill:'rgba(122,92,30,0.08)',
+    info:{ h:'Legal Grounding', p:'Authority before action. Every investigative step must be rooted in a warrant, court order, statutory provision, or consent. Unauthorised investigation produces inadmissible evidence and exposes investigators to criminal liability under IPC S.166 and civil suits for constitutional violations.' }},
+  { x:430, y:165, r:38, label:'Scientific\nIntegrity', color:'rgba(45,74,94,0.9)', fill:'rgba(45,74,94,0.08)',
+    info:{ h:'Scientific Integrity', p:'Documentation, reproducibility, and validated methodology. The forensic process must be so thoroughly documented that another qualified examiner can repeat every step and reach the same conclusions. Hash values, chain of custody logs, and tool version records are the infrastructure of scientific integrity.' }},
+  { x:390, y:320, r:38, label:'Ethical\nConduct', color:'rgba(122,26,26,0.9)', fill:'rgba(122,26,26,0.08)',
+    info:{ h:'Ethical Conduct', p:'The investigator\'s duty to truth over outcome. Never suppress exculpatory findings. Never exceed authorisation. Never claim expertise you lack. In this field, ethical violations are frequently criminal violations — the codes of conduct and the criminal code run in parallel.' }},
+  { x:150, y:320, r:38, label:'Contextual\nIntelligence', color:'rgba(180,100,30,0.9)', fill:'rgba(180,100,30,0.08)',
+    info:{ h:'Contextual Intelligence', p:'Data without context is noise. Understanding the human, organisational, and business context transforms recovered data into a comprehensible narrative — which is what courts require. Technical findings must be interpreted against the reality of the people and situations they describe.' }},
+  { x:110, y:165, r:38, label:'Constitutional\nRights', color:'rgba(45,74,94,0.9)', fill:'rgba(45,74,94,0.08)',
+    info:{ h:'Constitutional Rights as Constraints', p:'Articles 20(3), 21, and 19(1)(a) form a constitutional cage around every investigation. They are not obstacles to justice — they are its definition. Selvi (2010) on self-incrimination, Puttaswamy (2017) on privacy, and Shreya Singhal (2015) on speech define the outer boundary of lawful investigative conduct.' }},
+];
+
+const canvas = document.getElementById('synthCanvas');
+const ctx2 = canvas.getContext('2d');
+let hoveredNode = null;
+
+function drawSynth() {
+  ctx2.clearRect(0, 0, canvas.width, canvas.height);
+  // Draw connecting lines from centre
+  nodes.slice(1).forEach(n => {
+    ctx2.beginPath();
+    ctx2.moveTo(nodes[0].x, nodes[0].y);
+    ctx2.lineTo(n.x, n.y);
+    ctx2.strokeStyle = 'rgba(30,92,58,0.1)';
+    ctx2.lineWidth = 1.5;
+    ctx2.setLineDash([4, 6]);
+    ctx2.stroke();
+    ctx2.setLineDash([]);
+  });
+  // Draw nodes
+  nodes.forEach((n, i) => {
+    const isHovered = hoveredNode === i;
+    ctx2.beginPath();
+    ctx2.arc(n.x, n.y, n.r + (isHovered ? 4 : 0), 0, Math.PI * 2);
+    ctx2.fillStyle = isHovered ? n.color.replace('0.9','0.25') : n.fill;
+    ctx2.fill();
+    ctx2.strokeStyle = n.color;
+    ctx2.lineWidth = isHovered ? 2.5 : 1.5;
+    ctx2.stroke();
+    // Label
+    ctx2.fillStyle = isHovered ? '#e8e2d4' : n.color;
+    ctx2.font = `${i===0 ? 'bold ' : ''}${i===0?13:11}px "Rajdhani", sans-serif`;
+    ctx2.textAlign = 'center';
+    const lines = n.label.split('\n');
+    const lineH = i===0 ? 15 : 13;
+    lines.forEach((l, li) => {
+      ctx2.fillText(l, n.x, n.y - (lines.length-1)*lineH/2 + li*lineH + 4);
+    });
+  });
+}
+drawSynth();
+
+canvas.addEventListener('mousemove', e => {
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  const mx = (e.clientX - rect.left) * scaleX;
+  const my = (e.clientY - rect.top) * scaleY;
+  let found = null;
+  nodes.forEach((n, i) => {
+    const dist = Math.sqrt((mx-n.x)**2 + (my-n.y)**2);
+    if (dist < n.r + 6) found = i;
+  });
+  if (found !== hoveredNode) {
+    hoveredNode = found;
+    canvas.style.cursor = found !== null ? 'pointer' : 'default';
+    drawSynth();
+  }
+});
+
+canvas.addEventListener('click', e => {
+  if (hoveredNode !== null) {
+    const n = nodes[hoveredNode];
+    const si = document.getElementById('synth-info');
+    si.innerHTML = `<h4>${n.info.h}</h4><p>${n.info.p}</p>`;
+    si.style.borderLeftColor = n.color;
+  }
+});
+
+// GLOSSARY
+function toggleGloss(item) {
+  const isOpen = item.classList.contains('open');
+  document.querySelectorAll('.gloss-item').forEach(i => {
+    i.classList.remove('open');
+    i.querySelector('.gloss-body').style.maxHeight = '0';
+  });
+  if (!isOpen) {
+    item.classList.add('open');
+    const body = item.querySelector('.gloss-body');
+    body.style.maxHeight = body.scrollHeight + 'px';
+  }
+}
+
+// QUIZ
+const feedback = {
+  fb0: {
+    correct: 'Exactly right. The forensic expert\'s overriding duty is to the court — not the appointing party. This is established by IEA Section 45 (expert opinions) and underscored by IPC Section 218, which criminalises framing incorrect records to benefit a party. The CFSL protocol explicitly requires all findings, including exculpatory ones, to be included in the report. Compliance with the prosecutor\'s request would make the examiner complicit in a potential wrongful conviction.',
+    wrong: 'The examiner\'s duty flows from IEA Section 45 — it is a duty to the court, not to the prosecution. Concealing exculpatory evidence violates this duty and potentially constitutes an offence under IPC Section 218. Informal disclosure is insufficient — the finding must appear in the official report, where it is discoverable by the defence. Withdrawing is evasion, not resolution.'
+  },
+  fb1: {
+    correct: 'Correct. The Selvi judgment rests on the distinction between testimonial and physical evidence. Compelling verbal disclosure of a password extracts information that exists only in the accused\'s mind — this is quintessentially testimonial. It compels the accused to become a witness against themselves. Photography, blood samples, and forensic imaging of already-unlocked devices do not implicate this right in the same way.',
+    wrong: 'Article 20(3) protects against compelled testimonial self-incrimination — specifically, being forced to provide information from one\'s own mind. A password exists only in the accused\'s mind. Compelling its verbal disclosure is therefore testimonial compulsion. Photography is observational, not testimonial. Blood samples are physical, not testimonial. Seizing and imaging an already accessible phone does not compel the accused to provide any information from their mind.'
+  },
+  fb2: {
+    correct: 'Precisely right. A warrant defines its own scope — it is not a general licence to search everything in the vicinity. The personal laptop, belonging to an employee rather than the target company, falls outside any warrant directed at company devices. Examining it violates the employee\'s Article 21 privacy rights and potentially exposes the officers to liability under IPC Section 166 (public servant disobeying law in relation to persons in their custody). Any evidence extracted is likely inadmissible.',
+    wrong: 'A warrant\'s scope is defined precisely by its terms. "Company devices" does not include personal property of employees — these are legally distinct even if physically co-located. Examining the personal laptop exceeds the warrant\'s scope, violates Article 21 of the Constitution, and potentially constitutes an offence under IPC Section 166. The "everything at the premises" interpretation would make constitutional protections against unreasonable search meaningless.'
+  },
+  fb3: {
+    correct: 'Correct — and this is the key operational insight about E2EE. WhatsApp genuinely cannot provide message content because it does not hold the decryption key. The keys, and the decrypted message database, exist on the devices themselves. Device seizure and forensic examination is therefore the only lawful technical path to message content. Compelling WhatsApp to break its encryption would likely be constitutionally unsound (Article 19(1)(a) implications), and an Irish MLAT for content would face the same technical impossibility.',
+    wrong: 'E2EE means the encryption keys exist only on the endpoint devices — WhatsApp itself cannot decrypt the messages even with a court order. An MLAT to Ireland would encounter the same technical barrier. The only viable path to E2EE message content is device seizure and forensic examination — because the decrypted messages are stored locally on the devices, accessible to forensic tools that can read the message database files.'
+  },
+  fb4: {
+    correct: 'Excellent — this is precisely the definition developed across all four lectures. "Holistic" is not about using many tools, or involving many experts, or covering many devices. It means that legal authority, scientific method, ethical conduct, and contextual understanding must all be present simultaneously — and that the entire investigation collapses if any one of these is absent, no matter how strong the others are.',
+    wrong: 'The holistic approach as defined in this unit is specifically about the integration of four domains: legal authority, scientific integrity, ethical conduct, and contextual intelligence. Using many tools is a technical choice, not a holistic philosophy. Combining different forensic types is breadth, not holism. Holism specifically refers to the simultaneous operation of all four pillars, with the understanding that weakness in any one collapses the whole.'
+  }
+};
+
+let score = 0;
+function answerQ(qNum, optIdx, result) {
+  const q = document.getElementById('q' + qNum);
+  const opts = q.querySelectorAll('.quiz-opt');
+  opts.forEach(o => o.disabled = true);
+  opts[optIdx].classList.add(result);
+  const isCorrect = result === 'correct';
+  if (isCorrect) score++;
+  const fb = document.getElementById('fb' + qNum);
+  fb.innerHTML = (isCorrect ? '✅ ' : '❌ ') + feedback['fb' + qNum][isCorrect ? 'correct' : 'wrong'];
+  fb.style.display = 'block';
+  fb.style.background = isCorrect ? 'rgba(46,125,82,0.08)' : 'rgba(139,32,32,0.1)';
+  fb.style.border = `1px solid ${isCorrect ? 'rgba(46,125,82,0.25)' : 'rgba(139,32,32,0.2)'}`;
+  fb.style.borderRadius = '1px';
+  fb.style.padding = '0.9rem 1.2rem';
+  document.getElementById('next' + qNum).style.display = 'inline-block';
+}
+function nextQ(n) {
+  document.querySelectorAll('.quiz-q').forEach(q => q.classList.remove('active'));
+  document.getElementById('q' + n).classList.add('active');
+}
+function showScore() {
+  document.querySelectorAll('.quiz-q').forEach(q => q.classList.remove('active'));
+  document.getElementById('quiz-score').style.display = 'block';
+  document.getElementById('score-num').textContent = score + '/5';
+  const msgs = [
+    'Return to the four pillars and the constitutional rights sections — the foundations need strengthening.',
+    'Good effort — revisit the Selvi judgment, expert witness duties, and the holistic definition.',
+    'Solid legal reasoning — refine your understanding of the expert\'s duty to the court and E2EE limitations.',
+    'Strong performance — only minor gaps. You are thinking like a cyber-law practitioner.',
+    'Outstanding. You have fully internalised Unit I. You are ready for the operational phase — Unit II begins now.'
+  ];
+  document.getElementById('score-msg').textContent = msgs[score];
+}
+function resetQuiz() {
+  score = 0;
+  document.querySelectorAll('.quiz-q').forEach((q,i) => {
+    q.classList.toggle('active', i===0);
+    q.querySelectorAll('.quiz-opt').forEach(o => { o.disabled=false; o.className='quiz-opt'; });
+    const fb = q.querySelector('.quiz-feedback');
+    if (fb) { fb.style.display='none'; fb.innerHTML=''; }
+  });
+  document.querySelectorAll('.quiz-nav-btn').forEach(b => b.style.display='none');
+  document.getElementById('quiz-score').style.display='none';
+  document.getElementById('q0').classList.add('active');
+}
+
+// TL OBSERVER (for any tl-fade elements)
+const obs = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); }), { threshold:0.15 });
+document.querySelectorAll('.tl-fade').forEach(i => obs.observe(i));
+</script>
+</body>
+</html>

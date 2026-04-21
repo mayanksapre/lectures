@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Forensics | Unit II · Lecture 7 | Electronic Communications Law & E-Evidence</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500;600&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:         #f6f3ee;
+    --surface:    #ffffff;
+    --surface2:   #eeebe4;
+    --surface3:   #e4e0d8;
+    --plum:       #3d1a5c;
+    --plum-dim:   rgba(61,26,92,0.07);
+    --plum-mid:   rgba(61,26,92,0.18);
+    --plum-light: #6b3d94;
+    --indigo:     #1a2f6b;
+    --ind-dim:    rgba(26,47,107,0.08);
+    --ind-mid:    rgba(26,47,107,0.2);
+    --teal:       #0f5c5c;
+    --teal-dim:   rgba(15,92,92,0.08);
+    --teal-mid:   rgba(15,92,92,0.2);
+    --sienna:     #7a3b1e;
+    --sie-dim:    rgba(122,59,30,0.08);
+    --sie-mid:    rgba(122,59,30,0.2);
+    --slate:      #2c3e50;
+    --border:     rgba(61,26,92,0.1);
+    --border2:    rgba(61,26,92,0.22);
+    --text:       #111111;
+    --text-dim:   #2d2d2d;
+    --text-mid:   #555555;
+    --text-muted: #888888;
+    --shadow:     0 2px 16px rgba(61,26,92,0.09);
+    --shadow-lg:  0 8px 40px rgba(61,26,92,0.16);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 16px;
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+
+  /* Subtle wavy telegraph lines */
+  body::before {
+    content:'';
+    position:fixed; inset:0;
+    background-image:
+      repeating-linear-gradient(
+        0deg, transparent 0, transparent 44px,
+        rgba(61,26,92,0.03) 44px, rgba(61,26,92,0.03) 45px
+      );
+    pointer-events:none; z-index:0;
+  }
+
+  #progress-bar {
+    position:fixed; top:0; left:0; height:3px;
+    background: linear-gradient(90deg, var(--plum), var(--plum-light), #9b59b6);
+    width:0%; z-index:1001;
+    box-shadow: 0 0 8px rgba(107,61,148,0.5);
+  }
+
+  /* NAV */
+  nav {
+    position:fixed; top:0; left:0; right:0; z-index:200;
+    background: var(--plum);
+    height:50px; display:flex; align-items:center;
+    justify-content:space-between; padding:0 3rem;
+  }
+  .nav-brand { font-family:'Space Mono',monospace; font-size:10px; letter-spacing:0.16em; color:rgba(255,255,255,0.45); text-transform:uppercase; }
+  .nav-brand span { color:#c39bd3; }
+  .nav-links { display:flex; gap:1.5rem; list-style:none; }
+  .nav-links a { font-family:'Space Mono',monospace; font-size:9px; letter-spacing:0.1em; text-transform:uppercase; color:rgba(255,255,255,0.3); text-decoration:none; transition:color 0.2s; }
+  .nav-links a:hover { color:#c39bd3; }
+  .nav-badge { font-family:'Space Mono',monospace; font-size:9px; padding:3px 10px; border:1px solid rgba(195,155,211,0.3); color:#c39bd3; letter-spacing:0.1em; border-radius:1px; background:rgba(195,155,211,0.07); }
+
+  /* HERO */
+  .hero {
+    min-height:100vh; background: var(--plum);
+    position:relative; overflow:hidden;
+    display:flex; flex-direction:column; justify-content:center;
+    padding:8rem 5rem 5rem;
+  }
+  /* Concentric circle watermark */
+  .hero-rings {
+    position:absolute; right:-5rem; top:50%; transform:translateY(-50%);
+    width:600px; height:600px; pointer-events:none;
+  }
+  .hero-ring {
+    position:absolute; border-radius:50%; border:1px solid rgba(195,155,211,0.06);
+    top:50%; left:50%; transform:translate(-50%,-50%);
+  }
+  .hero-content { position:relative; z-index:2; max-width:60%; }
+  .hero-eyebrow { font-family:'Space Mono',monospace; font-size:10px; letter-spacing:0.3em; text-transform:uppercase; color:#c39bd3; margin-bottom:1.5rem; display:flex; align-items:center; gap:0.75rem; }
+  .hero-eyebrow::before { content:'07'; opacity:0.4; }
+  h1.hero-title { font-family:'Lora',serif; font-size:clamp(2.4rem,5vw,4.8rem); font-weight:700; line-height:1.06; color:#ffffff; max-width:14ch; margin-bottom:1.25rem; }
+  h1.hero-title em { font-style:italic; color:#c39bd3; }
+  .hero-deck { font-family:'Lora',serif; font-size:clamp(0.95rem,1.6vw,1.15rem); font-style:italic; color:rgba(255,255,255,0.5); max-width:56ch; line-height:1.7; border-left:2px solid rgba(195,155,211,0.3); padding-left:1.25rem; margin-bottom:2rem; }
+  .hero-chips { display:flex; flex-wrap:wrap; gap:0.65rem; }
+  .hchip { font-family:'Space Mono',monospace; font-size:9px; letter-spacing:0.08em; text-transform:uppercase; padding:4px 11px; border:1px solid rgba(255,255,255,0.1); color:rgba(255,255,255,0.4); border-radius:1px; }
+  .hchip.accent { border-color:rgba(195,155,211,0.4); color:#c39bd3; background:rgba(195,155,211,0.06); }
+
+  /* THREAD BANNER */
+  .thread { background:var(--indigo); color:#fff; padding:2.5rem 5rem; position:relative; }
+  .thread::before { content:''; position:absolute; left:0; top:0; bottom:0; width:4px; background:linear-gradient(to bottom,#c39bd3,#7da8f0); }
+  .thread-lbl { font-family:'Space Mono',monospace; font-size:9px; letter-spacing:0.3em; text-transform:uppercase; color:rgba(255,255,255,0.4); margin-bottom:0.6rem; }
+  .thread-q { font-family:'Lora',serif; font-size:clamp(1rem,2vw,1.45rem); font-style:italic; color:#fff; line-height:1.6; max-width:84ch; }
+  .thread-auth { margin-top:0.65rem; font-family:'Space Mono',monospace; font-size:9px; color:rgba(255,255,255,0.3); letter-spacing:0.08em; }
+
+  /* SECTIONS */
+  .sw { max-width:1120px; margin:0 auto; padding:5rem 4rem; position:relative; z-index:1; }
+  .sec-rule { font-family:'Space Mono',monospace; font-size:9px; letter-spacing:0.3em; text-transform:uppercase; color:var(--plum); margin-bottom:0.75rem; display:flex; align-items:center; gap:0.75rem; }
+  .sec-rule::after { content:''; flex:1; height:1px; background:linear-gradient(to right, var(--plum-mid), transparent); }
+  h2.sec-title { font-family:'Lora',serif; font-size:clamp(1.7rem,3vw,2.5rem); font-weight:700; color:var(--text); line-height:1.2; margin-bottom:0.35rem; }
+  .sec-lead { font-style:italic; font-size:0.93rem; color:var(--text-muted); max-width:66ch; margin-bottom:2.5rem; }
+
+  /* CALLOUTS */
+  .callout { padding:1.2rem 1.5rem; margin-bottom:1.75rem; font-size:0.9rem; line-height:1.78; border-radius:1px; }
+  .callout.plum   { background:var(--plum-dim); border:1px solid var(--plum-mid); border-left:4px solid var(--plum); }
+  .callout.indigo { background:var(--ind-dim);  border:1px solid var(--ind-mid);  border-left:4px solid var(--indigo); }
+  .callout.teal   { background:var(--teal-dim); border:1px solid var(--teal-mid); border-left:4px solid var(--teal); }
+  .callout.sienna { background:var(--sie-dim);  border:1px solid var(--sie-mid);  border-left:4px solid var(--sienna); }
+  .callout-title { font-weight:700; font-size:0.88rem; letter-spacing:0.05em; text-transform:uppercase; margin-bottom:0.4rem; color:var(--text); }
+  .callout p { color:var(--text-dim); }
+  .callout strong { color:var(--text); }
+
+  /* GRID */
+  .g2 { display:grid; grid-template-columns:1fr 1fr; gap:2rem; margin-bottom:2rem; }
+  .g3 { display:grid; grid-template-columns:repeat(3,1fr); gap:1.5rem; margin-bottom:2rem; }
+
+  /* STORY BOX */
+  .story { background:#fdf8f2; border:1px solid var(--sie-mid); border-left:5px solid var(--sienna); padding:2rem 2.25rem; margin-bottom:2rem; position:relative; }
+  .story::before { content:"COUNSEL'S STORY"; position:absolute; top:-1px; left:-1px; font-family:'Space Mono',monospace; font-size:8px; letter-spacing:0.2em; background:var(--sienna); color:#fff; padding:2px 8px; font-weight:700; }
+  .story h4 { font-family:'Lora',serif; font-size:1.1rem; font-weight:700; color:var(--text); margin-top:0.85rem; margin-bottom:0.5rem; }
+  .story p { font-size:0.9rem; color:var(--text-dim); line-height:1.78; margin-bottom:0.65rem; }
+  .story .punchline { font-style:italic; color:var(--sienna); font-size:0.88rem; border-top:1px solid var(--sie-mid); padding-top:0.8rem; margin-top:0.5rem; line-height:1.65; }
+
+  /* PULL */
+  .pull { background:var(--plum); color:#fff; padding:2rem 3rem; margin:2.5rem 0; font-family:'Lora',serif; font-size:1.2rem; font-style:italic; font-weight:600; line-height:1.5; border-left:5px solid #c39bd3; position:relative; }
+  .pull::before { content:'\201C'; position:absolute; left:1.5rem; top:0.25rem; font-size:4rem; color:rgba(195,155,211,0.15); line-height:1; }
+
+  /* COMMUNICATION FLOW — animated diagram */
+  .comm-flow {
+    background:var(--surface); border:1px solid var(--border);
+    box-shadow:var(--shadow); margin-bottom:2rem; overflow:hidden;
+  }
+  .cf-header { background:var(--plum); padding:1.1rem 2rem; display:flex; align-items:center; justify-content:space-between; }
+  .cf-title { font-family:'Space Mono',monospace; font-size:10px; letter-spacing:0.18em; text-transform:uppercase; color:#c39bd3; }
+  .cf-body { padding:2.5rem; }
+  .cf-nodes { display:flex; align-items:center; justify-content:space-between; gap:0; margin-bottom:2rem; flex-wrap:wrap; }
+  .cf-node { text-align:center; flex:1; min-width:80px; cursor:pointer; }
+  .cf-node-icon { font-size:2.2rem; margin-bottom:0.5rem; display:block; transition:transform 0.2s; }
+  .cf-node:hover .cf-node-icon { transform:scale(1.15); }
+  .cf-node-label { font-family:'Space Mono',monospace; font-size:8px; letter-spacing:0.12em; text-transform:uppercase; color:var(--text-muted); margin-bottom:0.25rem; }
+  .cf-node-name { font-family:'Lora',serif; font-size:0.85rem; font-weight:600; color:var(--text); }
+  .cf-arrow { color:var(--plum-mid); font-size:1.4rem; flex-shrink:0; align-self:center; padding:0 0.25rem; }
+  .cf-stage-badge { display:inline-block; font-family:'Space Mono',monospace; font-size:8px; letter-spacing:0.1em; padding:2px 6px; border-radius:1px; text-transform:uppercase; font-weight:700; margin-top:3px; }
+  .cf-stage-1 { background:rgba(61,26,92,0.12); color:var(--plum); }
+  .cf-stage-2 { background:rgba(26,47,107,0.1); color:var(--indigo); }
+  .cf-stage-3 { background:rgba(15,92,92,0.1); color:var(--teal); }
+  .cf-stage-4 { background:rgba(122,59,30,0.1); color:var(--sienna); }
+  .cf-info { background:var(--surface2); border-left:4px solid var(--plum); padding:1.25rem 1.5rem; min-height:80px; transition:all 0.3s; }
+  .cf-info h4 { font-family:'Lora',serif; font-size:1.05rem; font-weight:700; color:var(--text); margin-bottom:0.3rem; }
+  .cf-info p { font-size:0.87rem; color:var(--text-dim); line-height:1.7; }
+  .cf-info .law-note { margin-top:0.6rem; font-family:'Space Mono',monospace; font-size:0.78rem; color:var(--plum); background:var(--plum-dim); padding:0.4rem 0.7rem; border-radius:1px; line-height:1.5; display:inline-block; }
+
+  /* EVIDENCE TYPE TABS */
+  .ev-box { background:var(--surface); border:1px solid var(--border); margin-bottom:2rem; overflow:hidden; box-shadow:var(--shadow); }
+  .ev-tabs { display:flex; border-bottom:2px solid var(--border); background:var(--surface2); overflow-x:auto; }
+  .ev-tab { padding:0.9rem 1.5rem; font-family:'Space Mono',monospace; font-size:9px; letter-spacing:0.1em; text-transform:uppercase; background:none; border:none; cursor:pointer; color:var(--text-muted); white-space:nowrap; border-bottom:3px solid transparent; margin-bottom:-2px; transition:all 0.2s; }
+  .ev-tab.active { color:var(--plum); border-bottom-color:var(--plum); background:var(--surface); font-weight:700; }
+  .ev-tab:hover { color:var(--text); }
+  .ev-panel { display:none; padding:2.5rem; }
+  .ev-panel.active { display:block; }
+  .ev-panel h3 { font-family:'Lora',serif; font-size:1.45rem; font-weight:700; color:var(--text); margin-bottom:0.4rem; }
+  .ev-panel > p.lead { font-style:italic; color:var(--text-muted); font-size:0.92rem; margin-bottom:1.5rem; max-width:68ch; line-height:1.7; }
+
+  /* PROVISION CARDS — IT Act sections */
+  .prov-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:1.25rem; margin-bottom:2rem; }
+  .prov-card { background:var(--surface); border:1px solid var(--border); border-top:3px solid var(--plum); padding:0; box-shadow:var(--shadow); overflow:hidden; transition:transform 0.2s, box-shadow 0.2s; cursor:pointer; }
+  .prov-card:hover { transform:translateY(-3px); box-shadow:var(--shadow-lg); }
+  .prov-card.ind-top { border-top-color:var(--indigo); }
+  .prov-card.teal-top { border-top-color:var(--teal); }
+  .prov-card.sie-top { border-top-color:var(--sienna); }
+  .pc-head { padding:1.1rem 1.5rem 0.65rem; border-bottom:1px solid var(--border); background:rgba(61,26,92,0.02); }
+  .pc-sec { font-family:'Space Mono',monospace; font-size:9px; letter-spacing:0.15em; text-transform:uppercase; color:var(--plum); margin-bottom:0.25rem; }
+  .pc-title { font-family:'Lora',serif; font-size:1rem; font-weight:700; color:var(--text); line-height:1.3; }
+  .pc-body { padding:1.1rem 1.5rem; }
+  .pc-body p { font-size:0.86rem; color:var(--text-dim); line-height:1.7; margin-bottom:0.65rem; }
+  .pc-penalty { font-family:'Space Mono',monospace; font-size:0.79rem; background:var(--plum-dim); border-left:3px solid var(--plum); padding:0.5rem 0.75rem; color:var(--plum); line-height:1.55; border-radius:0 2px 2px 0; }
+  .pc-expand { max-height:0; overflow:hidden; transition:max-height 0.45s ease; }
+  .prov-card.open .pc-expand { max-height:400px; }
+  .pc-expand-inner { padding:0 1.5rem 1.5rem; border-top:1px dashed var(--border); padding-top:1rem; font-size:0.84rem; color:var(--text-muted); line-height:1.75; }
+  .pc-expand-inner strong { color:var(--text-dim); }
+
+  /* ADMISSIBILITY LADDER — visual scale */
+  .adm-ladder {
+    background:var(--surface); border:1px solid var(--border);
+    box-shadow:var(--shadow); margin-bottom:2rem; overflow:hidden;
+  }
+  .adm-header { background:var(--plum); padding:1.1rem 2rem; font-family:'Space Mono',monospace; font-size:10px; letter-spacing:0.18em; text-transform:uppercase; color:#c39bd3; }
+  .adm-body { padding:2.5rem; }
+  .adm-rung { display:flex; align-items:stretch; gap:1.5rem; margin-bottom:1px; position:relative; }
+  .adm-level { width:120px; flex-shrink:0; display:flex; align-items:center; justify-content:center; padding:1rem 0.5rem; text-align:center; border-radius:2px; }
+  .adm-level-label { font-family:'Space Mono',monospace; font-size:8px; letter-spacing:0.1em; text-transform:uppercase; font-weight:700; }
+  .adm-rung.gold .adm-level { background:rgba(184,140,20,0.12); }
+  .adm-rung.gold .adm-level-label { color:#7a6010; }
+  .adm-rung.silver .adm-level { background:rgba(100,100,120,0.1); }
+  .adm-rung.silver .adm-level-label { color:#555; }
+  .adm-rung.bronze .adm-level { background:rgba(139,80,40,0.1); }
+  .adm-rung.bronze .adm-level-label { color:#7a4020; }
+  .adm-rung.red .adm-level { background:rgba(139,26,26,0.1); }
+  .adm-rung.red .adm-level-label { color:#8b1a1a; }
+  .adm-content { flex:1; padding:1rem 1.25rem; border:1px solid var(--border); border-left:3px solid; background:var(--surface); border-radius:0 2px 2px 0; }
+  .adm-rung.gold .adm-content { border-left-color:#b88c14; }
+  .adm-rung.silver .adm-content { border-left-color:#888; }
+  .adm-rung.bronze .adm-content { border-left-color:#8b5028; }
+  .adm-rung.red .adm-content { border-left-color:#8b1a1a; }
+  .adm-content h4 { font-family:'Lora',serif; font-size:0.95rem; font-weight:700; color:var(--text); margin-bottom:0.25rem; }
+  .adm-content p { font-size:0.84rem; color:var(--text-dim); line-height:1.65; }
+
+  /* S.65B INTERACTIVE EXPLAINER */
+  .s65b-box { background:var(--surface); border:1px solid var(--border); box-shadow:var(--shadow); margin-bottom:2rem; overflow:hidden; }
+  .s65b-header { background:var(--indigo); padding:1.1rem 2rem; display:flex; align-items:center; justify-content:space-between; }
+  .s65b-title { font-family:'Space Mono',monospace; font-size:10px; letter-spacing:0.18em; text-transform:uppercase; color:#7da8f0; }
+  .s65b-steps { display:flex; border-bottom:1px solid var(--border); background:var(--surface2); }
+  .s65b-step { flex:1; padding:0.85rem 0.5rem; text-align:center; cursor:pointer; border-bottom:3px solid transparent; transition:all 0.2s; }
+  .s65b-step.active { border-bottom-color:var(--indigo); background:var(--surface); }
+  .s65b-step-num { font-family:'Space Mono',monospace; font-size:8px; color:var(--text-muted); margin-bottom:0.2rem; }
+  .s65b-step-name { font-size:0.72rem; font-weight:600; color:var(--text-dim); }
+  .s65b-step.active .s65b-step-name { color:var(--indigo); }
+  .s65b-body { display:grid; grid-template-columns:1fr 1fr; min-height:320px; }
+  .s65b-left { padding:2.5rem; border-right:1px solid var(--border); }
+  .s65b-right { padding:2.5rem; background:rgba(0,0,0,0.015); }
+  .s65b-stage-title { font-family:'Lora',serif; font-size:1.4rem; font-weight:700; color:var(--text); margin-bottom:0.3rem; }
+  .s65b-stage-sub { font-family:'Space Mono',monospace; font-size:8px; letter-spacing:0.15em; text-transform:uppercase; color:var(--indigo); margin-bottom:1.1rem; }
+  .s65b-desc { font-size:0.9rem; color:var(--text-dim); line-height:1.75; margin-bottom:1rem; }
+  .s65b-legal { background:var(--plum-dim); border:1px solid var(--plum-mid); border-left:3px solid var(--plum); padding:0.8rem 1rem; font-size:0.82rem; color:var(--text-dim); line-height:1.6; border-radius:0 2px 2px 0; }
+  .s65b-right-title { font-family:'Space Mono',monospace; font-size:8px; letter-spacing:0.18em; text-transform:uppercase; color:var(--text-muted); margin-bottom:0.85rem; }
+  .s65b-checklist { list-style:none; display:flex; flex-direction:column; gap:0.5rem; margin-bottom:1.25rem; }
+  .s65b-check-item { display:flex; align-items:flex-start; gap:0.65rem; font-size:0.86rem; color:var(--text-dim); cursor:pointer; padding:4px 0; transition:color 0.15s; }
+  .s65b-check-item:hover { color:var(--text); }
+  .s65b-chkbox { width:15px; height:15px; border:1.5px solid var(--text-muted); border-radius:2px; flex-shrink:0; margin-top:2px; display:flex; align-items:center; justify-content:center; font-size:9px; transition:all 0.2s; }
+  .s65b-check-item.chkd .s65b-chkbox { background:var(--teal); border-color:var(--teal); color:#fff; }
+  .s65b-note { background:var(--ind-dim); border:1px solid var(--ind-mid); border-radius:2px; padding:0.8rem 1rem; font-family:'Space Mono',monospace; font-size:0.77rem; color:var(--indigo); line-height:1.6; }
+  .s65b-nav { display:flex; gap:1rem; padding:1.25rem 2.5rem; border-top:1px solid var(--border); background:var(--surface2); }
+  .s65b-btn { padding:7px 18px; font-family:'Space Mono',monospace; font-size:9px; letter-spacing:0.1em; text-transform:uppercase; border:1px solid var(--plum-mid); background:transparent; color:var(--plum); cursor:pointer; border-radius:1px; transition:all 0.2s; }
+  .s65b-btn:hover { background:var(--plum-dim); }
+  .s65b-btn.primary { background:var(--plum); color:#fff; border-color:var(--plum); font-weight:700; }
+  .s65b-btn.primary:hover { background:var(--plum-light); border-color:var(--plum-light); }
+
+  /* CASE COMPARISON */
+  .case-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:1.25rem; margin-bottom:2rem; }
+  .case-card { background:var(--surface); border:1px solid var(--border); border-top:3px solid var(--plum); overflow:hidden; box-shadow:var(--shadow); transition:transform 0.2s; cursor:pointer; }
+  .case-card:hover { transform:translateY(-3px); }
+  .case-card.ind { border-top-color:var(--indigo); }
+  .case-card.teal { border-top-color:var(--teal); }
+  .cc-head { padding:1.1rem 1.5rem 0.65rem; border-bottom:1px solid var(--border); }
+  .cc-tag { font-family:'Space Mono',monospace; font-size:8px; letter-spacing:0.15em; text-transform:uppercase; color:var(--plum); margin-bottom:0.25rem; }
+  .cc-title { font-family:'Lora',serif; font-size:0.98rem; font-weight:700; color:var(--text); line-height:1.3; }
+  .cc-body { padding:1.1rem 1.5rem; }
+  .cc-body p { font-size:0.86rem; color:var(--text-dim); line-height:1.7; margin-bottom:0.65rem; }
+  .cc-ruling { font-family:'Space Mono',monospace; font-size:0.79rem; background:var(--plum-dim); border-left:3px solid var(--plum); padding:0.5rem 0.75rem; color:var(--plum); line-height:1.55; border-radius:0 2px 2px 0; }
+  .cc-expand { max-height:0; overflow:hidden; transition:max-height 0.45s ease; }
+  .case-card.open .cc-expand { max-height:350px; }
+  .cc-expand-inner { padding:0 1.5rem 1.5rem; border-top:1px dashed var(--border); padding-top:1rem; font-size:0.84rem; color:var(--text-muted); line-height:1.75; }
+
+  /* TABLE */
+  .leg-table { width:100%; border-collapse:collapse; margin-bottom:2rem; box-shadow:var(--shadow); font-size:0.87rem; }
+  .leg-table th { background:var(--plum); color:#fff; padding:0.85rem 1.2rem; text-align:left; font-family:'Space Mono',monospace; font-size:8px; letter-spacing:0.12em; text-transform:uppercase; }
+  .leg-table td { padding:0.85rem 1.2rem; border-bottom:1px solid var(--border); background:var(--surface); vertical-align:top; line-height:1.65; color:var(--text-dim); }
+  .leg-table tr:nth-child(even) td { background:var(--surface2); }
+  .leg-table td:first-child { font-weight:700; color:var(--text); font-family:'Space Mono',monospace; font-size:0.8rem; white-space:nowrap; }
+
+  /* DIVIDER */
+  .divider { border-top:1px solid var(--border); background:var(--surface2); padding:1rem 5rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; }
+  .divider span { font-family:'Space Mono',monospace; font-size:9px; letter-spacing:0.2em; text-transform:uppercase; color:var(--text-muted); }
+
+  /* GLOSSARY */
+  .glossary { margin-bottom:2rem; }
+  .gloss-item { border-bottom:1px solid var(--border); }
+  .gloss-trigger { width:100%; padding:1rem 0; background:none; border:none; cursor:pointer; display:flex; align-items:center; justify-content:space-between; text-align:left; }
+  .gloss-term { font-family:'Lora',serif; font-size:1rem; font-weight:700; color:var(--text); }
+  .gloss-dom { font-family:'Space Mono',monospace; font-size:8px; letter-spacing:0.12em; padding:2px 6px; background:var(--plum-dim); color:var(--plum); text-transform:uppercase; margin-left:0.65rem; border-radius:1px; }
+  .gloss-chev { color:var(--plum); transition:transform 0.2s; font-size:0.7rem; }
+  .gloss-item.open .gloss-chev { transform:rotate(180deg); }
+  .gloss-body { max-height:0; overflow:hidden; transition:max-height 0.4s ease; }
+  .gloss-body-inner { padding:0 0 1.2rem; font-size:0.88rem; color:var(--text-dim); line-height:1.8; }
+  .gloss-eg { margin-top:0.6rem; font-style:italic; color:var(--text-muted); font-size:0.84rem; border-left:2px solid var(--plum); padding-left:0.7rem; }
+
+  /* TAKEAWAY */
+  .takeaway { background:var(--plum); color:#fff; border-left:5px solid #c39bd3; padding:2rem 2.5rem; margin-bottom:2rem; }
+  .takeaway-lbl { font-family:'Space Mono',monospace; font-size:9px; letter-spacing:0.3em; text-transform:uppercase; color:#c39bd3; margin-bottom:0.75rem; }
+  .takeaway h3 { font-family:'Lora',serif; font-size:1.25rem; font-weight:700; color:#fff; margin-bottom:1rem; }
+  .takeaway ul { list-style:none; display:flex; flex-direction:column; gap:0.5rem; }
+  .takeaway li { font-size:0.88rem; color:rgba(255,255,255,0.75); padding-left:1.5rem; position:relative; line-height:1.65; }
+  .takeaway li::before { content:'→'; position:absolute; left:0; color:#c39bd3; }
+
+  /* QUIZ */
+  .quiz-box { background:var(--surface); border:1px solid var(--border); box-shadow:var(--shadow); padding:2.5rem; margin-bottom:2rem; }
+  .quiz-lbl { font-family:'Space Mono',monospace; font-size:9px; letter-spacing:0.3em; text-transform:uppercase; color:var(--plum); margin-bottom:1.5rem; border-bottom:1px solid var(--border); padding-bottom:0.75rem; }
+  .quiz-q { display:none; }
+  .quiz-q.active { display:block; }
+  .quiz-question { font-family:'Lora',serif; font-size:1.1rem; color:var(--text); margin-bottom:1.5rem; line-height:1.6; }
+  .quiz-options { display:flex; flex-direction:column; gap:0.6rem; }
+  .quiz-opt { padding:0.85rem 1.2rem; background:var(--surface2); border:1px solid var(--border); cursor:pointer; font-size:0.88rem; color:var(--text-dim); text-align:left; transition:all 0.2s; font-family:'Inter',sans-serif; border-radius:1px; line-height:1.5; }
+  .quiz-opt:hover { background:var(--plum-dim); border-color:var(--plum-mid); color:var(--text); }
+  .quiz-opt.correct { background:var(--teal-dim); border-color:var(--teal-mid); color:var(--teal); }
+  .quiz-opt.wrong { background:rgba(139,26,26,0.07); border-color:rgba(139,26,26,0.22); color:#8b1a1a; }
+  .quiz-fb { margin-top:1rem; padding:0.9rem 1.1rem; font-size:0.87rem; display:none; line-height:1.7; color:var(--text-dim); border-radius:1px; }
+  .quiz-next { margin-top:1.25rem; padding:8px 22px; background:var(--plum); color:#fff; border:none; font-family:'Space Mono',monospace; font-size:9px; letter-spacing:0.12em; text-transform:uppercase; cursor:pointer; font-weight:700; display:none; transition:background 0.2s; border-radius:1px; }
+  .quiz-next:hover { background:var(--plum-light); }
+  .quiz-score { display:none; text-align:center; padding:2rem; }
+  .score-big { font-family:'Lora',serif; font-size:5rem; font-weight:700; color:var(--plum); line-height:1; }
+  .score-msg { font-style:italic; color:var(--text-muted); margin-top:1rem; font-size:0.95rem; max-width:48ch; margin-left:auto; margin-right:auto; }
+
+  /* ROADMAP */
+  .roadmap-outer { background:var(--plum); padding:4rem 5rem; }
+  .roadmap-grid { max-width:1120px; margin:2rem auto 0; display:grid; grid-template-columns:repeat(5,1fr); gap:1px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.08); border-radius:1px; overflow:hidden; }
+  .rm-unit { background:var(--plum); padding:1.5rem 1.25rem; border-top:3px solid transparent; }
+  .rm-unit.current { border-top-color:#c39bd3; background:rgba(195,155,211,0.08); }
+  .rm-num { font-family:'Space Mono',monospace; font-size:8px; letter-spacing:0.2em; color:rgba(195,155,211,0.55); text-transform:uppercase; margin-bottom:0.4rem; }
+  .rm-title { font-family:'Lora',serif; font-size:0.9rem; color:rgba(255,255,255,0.6); margin-bottom:0.75rem; line-height:1.3; }
+  .rm-lec { font-family:'Space Mono',monospace; font-size:8px; color:rgba(255,255,255,0.22); letter-spacing:0.04em; padding:3px 5px; background:rgba(255,255,255,0.03); border-radius:1px; margin-bottom:4px; display:block; }
+  .rm-lec.done { color:rgba(195,155,211,0.6); background:rgba(195,155,211,0.05); }
+  .rm-lec.active { color:#c39bd3; background:rgba(195,155,211,0.1); border:1px solid rgba(195,155,211,0.22); }
+
+  footer { background:#1a0a28; border-top:1px solid rgba(255,255,255,0.07); padding:1.75rem 5rem; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem; }
+  footer div { font-family:'Space Mono',monospace; font-size:9px; letter-spacing:0.08em; color:rgba(255,255,255,0.28); }
+  footer .brand span { color:#c39bd3; }
+
+  @keyframes fadeInUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+  .anim { animation:fadeInUp 0.6s ease both; }
+  .d1{animation-delay:0.1s;} .d2{animation-delay:0.2s;} .d3{animation-delay:0.3s;}
+  .fadein { opacity:0; transform:translateY(12px); transition:all 0.5s ease; }
+  .fadein.visible { opacity:1; transform:none; }
+
+  @media(max-width:900px) {
+    .s65b-body { grid-template-columns:1fr; }
+    .g2,.g3 { grid-template-columns:1fr; }
+    .roadmap-grid { grid-template-columns:1fr 1fr; }
+    .sw { padding:3rem 2rem; }
+    .thread,.divider,.roadmap-outer,footer { padding-left:2rem; padding-right:2rem; }
+    .hero { padding:6rem 2rem 3rem; }
+    .hero-content { max-width:100%; }
+    .hero-rings { display:none; }
+    .cf-nodes { gap:0.5rem; }
+    .cf-arrow { font-size:1rem; padding:0; }
+  }
+  @media(max-width:600px) { .nav-links { display:none; } .roadmap-grid { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div id="progress-bar"></div>
+
+<nav>
+  <div class="nav-brand"><span>CYT·112</span> · Digital Forensics</div>
+  <ul class="nav-links">
+    <li><a href="#comm-law">Communications Law</a></li>
+    <li><a href="#s65b">S.65B Deep Dive</a></li>
+    <li><a href="#evidence-types">Evidence Types</a></li>
+    <li><a href="#provisions">IT Act Provisions</a></li>
+    <li><a href="#cases">Case Studies</a></li>
+    <li><a href="#glossary">Glossary</a></li>
+    <li><a href="#quiz">Quiz</a></li>
+  </ul>
+  <div class="nav-badge">Unit II · Lecture 7 of 20</div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-rings">
+    <div class="hero-ring" style="width:580px;height:580px;"></div>
+    <div class="hero-ring" style="width:420px;height:420px;"></div>
+    <div class="hero-ring" style="width:260px;height:260px;"></div>
+    <div class="hero-ring" style="width:120px;height:120px;"></div>
+  </div>
+  <div class="hero-content">
+    <div class="hero-eyebrow anim">Unit II · Lecture 7 · Electronic Communications & E-Evidence</div>
+    <h1 class="hero-title anim d1">When the<br>Message<br>Becomes<br><em>Evidence</em></h1>
+    <p class="hero-deck anim d2">
+      Every email sent, every message read, every call made leaves a legal trace. This lecture examines the complete lifecycle of electronic communication evidence — from transmission to courtroom, and every legal gate it must pass through.
+    </p>
+    <div class="hero-chips anim d3">
+      <div class="hchip accent">📡 Comm. Law</div>
+      <div class="hchip accent">📜 S.65B Mastery</div>
+      <div class="hchip">🔐 E-Evidence Rules</div>
+      <div class="hchip">📱 App Evidence</div>
+      <div class="hchip">🌐 Cross-Border</div>
+      <div class="hchip">⚖ Admissibility</div>
+    </div>
+  </div>
+</div>
+
+<!-- THREAD -->
+<div class="thread">
+  <div class="thread-lbl">🧵 Lecture 7 — Philosophical Thread</div>
+  <div class="thread-q">"A message is not evidence the moment it is sent. It becomes evidence only when it is correctly preserved, properly authenticated, lawfully obtained, and formally certified. Each of these conditions is a separate legal gate. A message that fails even one gate is not evidence — it is a story without proof."</div>
+  <div class="thread-auth">— The four conditions of admissible electronic communication evidence in Indian courts</div>
+</div>
+
+<!-- SECTION 1: THE LEGAL LIFECYCLE OF A COMMUNICATION -->
+<div class="sw" id="comm-law">
+  <div class="sec-rule">01 · The Legal Lifecycle of Electronic Communications</div>
+  <h2 class="sec-title">How a Message Becomes — or Fails to Become — Evidence</h2>
+  <p class="sec-lead">Electronic communications travel through a legally complex journey from composition to courtroom. At each stage, different legal rules apply, different authorities have power, and different risks of evidence loss exist. Click any node to explore.</p>
+
+  <div class="callout plum">
+    <div class="callout-title">The Central Legal Framework</div>
+    <p>
+      Electronic communications in India are governed by a patchwork of three overlapping laws:<br><br>
+      <strong>1. Indian Telegraph Act 1885</strong> — Governs interception of telephone and telegraph communications. Still applicable to voice calls and SMS despite its Victorian-era origin. Section 5(2) permits interception in the interest of public safety.<br><br>
+      <strong>2. Information Technology Act 2000 (as amended 2008)</strong> — Governs computer-based communications: email, internet messaging, VoIP, social media. Section 69 provides the interception power for digital communications. Section 69A enables blocking. Section 67C mandates preservation.<br><br>
+      <strong>3. Indian Evidence Act 1872 (Sections 65A and 65B)</strong> — Governs how electronic records are admitted in court. S.65B is the single most important provision — its certificate requirement is the gateway through which all electronic communication evidence must pass to become admissible.
+    </p>
+  </div>
+
+  <!-- COMMUNICATION FLOW DIAGRAM -->
+  <div class="comm-flow">
+    <div class="cf-header">
+      <div class="cf-title">⬛ The Journey of a Message — Click Any Stage</div>
+    </div>
+    <div class="cf-body">
+      <div class="cf-nodes">
+        <div class="cf-node" onclick="showCF(0)">
+          <span class="cf-node-icon">✍️</span>
+          <div class="cf-node-label">Stage 1</div>
+          <div class="cf-node-name">Composition</div>
+          <span class="cf-stage-badge cf-stage-1">Device Only</span>
+        </div>
+        <div class="cf-arrow">→</div>
+        <div class="cf-node" onclick="showCF(1)">
+          <span class="cf-node-icon">📡</span>
+          <div class="cf-node-label">Stage 2</div>
+          <div class="cf-node-name">Transmission</div>
+          <span class="cf-stage-badge cf-stage-2">In Transit</span>
+        </div>
+        <div class="cf-arrow">→</div>
+        <div class="cf-node" onclick="showCF(2)">
+          <span class="cf-node-icon">🖥️</span>
+          <div class="cf-node-label">Stage 3</div>
+          <div class="cf-node-name">Server Storage</div>
+          <span class="cf-stage-badge cf-stage-3">Platform</span>
+        </div>
+        <div class="cf-arrow">→</div>
+        <div class="cf-node" onclick="showCF(3)">
+          <span class="cf-node-icon">📥</span>
+          <div class="cf-node-label">Stage 4</div>
+          <div class="cf-node-name">Receipt</div>
+          <span class="cf-stage-badge cf-stage-4">Recipient</span>
+        </div>
+        <div class="cf-arrow">→</div>
+        <div class="cf-node" onclick="showCF(4)">
+          <span class="cf-node-icon">🗑️</span>
+          <div class="cf-node-label">Stage 5</div>
+          <div class="cf-node-name">Deletion</div>
+          <span class="cf-stage-badge cf-stage-1">Recoverable</span>
+        </div>
+        <div class="cf-arrow">→</div>
+        <div class="cf-node" onclick="showCF(5)">
+          <span class="cf-node-icon">⚖️</span>
+          <div class="cf-node-label">Stage 6</div>
+          <div class="cf-node-name">Courtroom</div>
+          <span class="cf-stage-badge cf-stage-2">S.65B Required</span>
+        </div>
+      </div>
+      <div class="cf-info" id="cf-info">
+        <h4>Click any stage above to explore its legal significance</h4>
+        <p>Each stage of a communication's journey has different legal rules governing access, preservation, and admissibility. Understanding which stage a communication is at when it is discovered determines which legal authority is needed to access it — and what the evidence will look like in court.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout indigo">
+    <div class="callout-title">The Telegraph Act 1885 — Still Alive and Still Powerful</div>
+    <p>
+      It may seem absurd that a law written in 1885 — before email, before mobile phones, before the internet — still governs communications in India. But the Indian Telegraph Act 1885 remains operative and is interpreted expansively to cover modern telecommunications.<br><br>
+      <strong>Section 5(2):</strong> Permits the Central or State Government to order the interception of communications "in the interests of the sovereignty and integrity of India, the security of the State, friendly relations with foreign States or public order, or for preventing incitement to the commission of an offence." This provision is constitutional — upheld by the Supreme Court in PUCL v. Union of India (1997) subject to procedural safeguards.<br><br>
+      <strong>Why it matters today:</strong> Call detail records, SMS content, and voice call intercepts are obtained under the Telegraph Act. When CDRs (Call Detail Records) are produced in court, the certification requirements flow from both the Telegraph Act and IEA S.65B. Understanding both is required to properly handle telecom evidence.
+    </p>
+  </div>
+
+  <div class="story">
+    <h4>🏛 Counsel's Story: The SMS That Wasn't There — and the CDR That Proved It</h4>
+    <p>In a 2019 extortion case in Pune, the accused claimed he had never contacted the victim. The victim alleged a series of threatening SMS messages. The accused's defence was simple: produce the SMS messages — they don't exist. The investigating officer had only a screenshot of one message on the victim's phone.</p>
+    <p>The defence challenged the screenshot's admissibility — no Section 65B certificate. The court agreed: the screenshot was inadmissible as primary electronic evidence. However, the prosecution had also obtained Call Detail Records from the telecom operator through a court order. The CDRs showed 14 calls and 22 SMS transmissions from the accused's number to the victim's number over a three-week period. The CDRs came with the telecom operator's own certification — prepared under the operator's statutory record-keeping obligations.</p>
+    <p>The court admitted the CDRs. The accused was convicted not on the basis of the screenshot (which had no certificate) but on the CDR metadata — which proved the communications occurred, even without the actual message content. The content of the SMS messages was never admitted. But the fact of their transmission, volume, and pattern was enough to support the extortion charge.</p>
+    <div class="punchline">The lesson: Different types of electronic evidence have different paths to admissibility. CDRs certified by telecom operators are easier to admit than screenshots. A prosecution that understands what evidence will hold up — and pursues that evidence early — is far stronger than one that relies on uncertified screenshots produced at the last moment.</div>
+  </div>
+</div>
+
+<!-- DIVIDER -->
+<div class="divider">
+  <span>Section 02 → Section 65B — The Gateway to Electronic Evidence</span>
+  <span>● ● ○ ○ ○ ○</span>
+</div>
+
+<!-- SECTION 2: S.65B DEEP DIVE -->
+<div class="sw" id="s65b">
+  <div class="sec-rule">02 · Section 65B — The Complete Legal Analysis</div>
+  <h2 class="sec-title">Section 65B of the Indian Evidence Act — Mastery Required</h2>
+  <p class="sec-lead">This is the single most litigated provision in Indian cyber law. It is the gateway that all electronic evidence must pass through. Understanding it completely — every element, every requirement, every exception — is not optional. It is the difference between a case that stands and one that falls.</p>
+
+  <div class="callout sienna">
+    <div class="callout-title">The Historical Journey of S.65B — Why It Was Needed</div>
+    <p>
+      The Indian Evidence Act 1872 was written in a world of paper. It distinguished between "original" documents (the actual paper) and "secondary" evidence (copies). Electronic records fit neither category cleanly — a printout of an email is not the email; the email on a screen is not a physical document.<br><br>
+      The Information Technology Act 2000 inserted Sections 65A and 65B into the Indian Evidence Act to address this gap. Section 65A declares that electronic records are admissible subject to S.65B's conditions. Section 65B specifies those conditions — essentially creating a regime by which a certified copy of an electronic record (not the original, since "originals" don't exist in the digital world) can be treated as if it were the original document.<br><br>
+      <strong>The practical genius of S.65B:</strong> It recognised that courts can never truly examine the "original" electronic record — they will always be examining a representation of it (a printout, a screen display, an extracted file). The certificate regime creates a documented, auditable link between the evidence produced in court and the underlying electronic data, with a responsible person standing behind that link with their signature.
+    </p>
+  </div>
+
+  <!-- S.65B INTERACTIVE EXPLAINER -->
+  <div class="s65b-box">
+    <div class="s65b-header">
+      <div class="s65b-title">⬛ Section 65B — Step-by-Step Mastery</div>
+      <div style="font-family:'Space Mono',monospace;font-size:9px;color:rgba(125,168,240,0.5)" id="s65b-prog">Step 1 of 5</div>
+    </div>
+    <div class="s65b-steps">
+      <div class="s65b-step active" onclick="selS65b(0)"><div class="s65b-step-num">01</div><div class="s65b-step-name">The Text</div></div>
+      <div class="s65b-step" onclick="selS65b(1)"><div class="s65b-step-num">02</div><div class="s65b-step-name">Conditions</div></div>
+      <div class="s65b-step" onclick="selS65b(2)"><div class="s65b-step-num">03</div><div class="s65b-step-name">The Certificate</div></div>
+      <div class="s65b-step" onclick="selS65b(3)"><div class="s65b-step-num">04</div><div class="s65b-step-name">Khotkar (2020)</div></div>
+      <div class="s65b-step" onclick="selS65b(4)"><div class="s65b-step-num">05</div><div class="s65b-step-name">Practical Guide</div></div>
+    </div>
+    <div class="s65b-body">
+      <div class="s65b-left">
+        <div class="s65b-stage-title" id="s65b-title">What Section 65B Actually Says</div>
+        <div class="s65b-stage-sub" id="s65b-sub">The Statutory Text — Understood</div>
+        <div class="s65b-desc" id="s65b-desc">Section 65B of the Indian Evidence Act states that a computer output — that is, any document produced by a computer — is admissible as evidence of any fact stated in it if four conditions are satisfied. The section was designed to allow printouts, screenshots, exported files, and other computer outputs to be used in court without producing the original computer on which the data was generated.</div>
+        <div class="s65b-legal" id="s65b-legal">⚖ Key phrase: "computer output" — this is broader than most people think. It includes any statement or information produced by a computer system: a printed email, a displayed WhatsApp chat, an exported bank statement, a forensic examiner's extracted file list, a CCTV recording saved to a DVR. All require S.65B certification to be admissible as primary evidence.</div>
+      </div>
+      <div class="s65b-right">
+        <div class="s65b-right-title" id="s65b-rt-title">Key Points to Remember</div>
+        <ul class="s65b-checklist" id="s65b-checklist"></ul>
+        <div class="s65b-note" id="s65b-note">📌 Click each point above to mark it as understood. These will form the basis of your quiz questions.</div>
+      </div>
+    </div>
+    <div class="s65b-nav">
+      <button class="s65b-btn" onclick="prevS65b()">← Previous</button>
+      <button class="s65b-btn primary" onclick="nextS65b()">Next Step →</button>
+    </div>
+  </div>
+
+  <!-- ADMISSIBILITY LADDER -->
+  <h3 style="font-family:'Lora',serif;font-size:1.35rem;color:var(--text);margin-bottom:0.5rem">The Admissibility Ladder — How Strong Is Your Electronic Evidence?</h3>
+  <p style="font-style:italic;color:var(--text-muted);font-size:0.92rem;margin-bottom:1.25rem">Electronic evidence exists on a spectrum of legal strength. Understanding where specific evidence falls helps prosecutors decide what to rely on — and defence counsel decide what to challenge.</p>
+  <div class="adm-ladder">
+    <div class="adm-header">⬛ Electronic Evidence Admissibility Strength Spectrum</div>
+    <div class="adm-body">
+      <div class="adm-rung gold fadein">
+        <div class="adm-level"><div class="adm-level-label">Gold Standard</div></div>
+        <div class="adm-content">
+          <h4>Original records with institutional S.65B certification</h4>
+          <p>Bank transaction records certified by a bank officer, CDRs certified by a telecom operator, court records produced by the court itself. The certifying institution is legally accountable, the records were generated in the ordinary course of business, and the chain of custody from record generation to court is institutional rather than investigative.</p>
+        </div>
+      </div>
+      <div class="adm-rung silver fadein">
+        <div class="adm-level"><div class="adm-level-label">Strong</div></div>
+        <div class="adm-content">
+          <h4>Forensic image with CFSL examiner's S.65B certificate + chain of custody</h4>
+          <p>A forensic image of a seized device, created with documented methodology (write-blocker, hash verification), examined by a qualified examiner, with a complete chain of custody log, and accompanied by a proper S.65B certificate from the examining officer. This is the standard for device-based evidence.</p>
+        </div>
+      </div>
+      <div class="adm-rung bronze fadein">
+        <div class="adm-level"><div class="adm-level-label">Moderate</div></div>
+        <div class="adm-content">
+          <h4>Platform-produced records with S.65B certificate from platform officer</h4>
+          <p>Records produced by a digital platform (email headers from Google, account logs from Facebook) in response to a production order, accompanied by a certification from the platform's authorised officer. The chain of custody is less visible than institutional records and depends on the platform's internal processes being reliable.</p>
+        </div>
+      </div>
+      <div class="adm-rung red fadein">
+        <div class="adm-level"><div class="adm-level-label">Vulnerable</div></div>
+        <div class="adm-content">
+          <h4>Screenshots / printouts without S.65B certificate</h4>
+          <p>Screenshots taken on a phone, printouts of emails, photographs of a screen. These lack the S.65B certificate that the Supreme Court in Arjun Panditrao Khotkar (2020) has held is mandatory. They may be admitted as secondary evidence in some contexts but cannot be primary evidence. They are highly vulnerable to challenge and should never be the primary basis of a prosecution.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DIVIDER -->
+<div class="divider">
+  <span>Section 03 → Types of Electronic Evidence & Their Legal Treatment</span>
+  <span>● ● ● ○ ○ ○</span>
+</div>
+
+<!-- SECTION 3: EVIDENCE TYPES -->
+<div class="sw" id="evidence-types">
+  <div class="sec-rule">03 · Electronic Evidence Types — The Complete Taxonomy</div>
+  <h2 class="sec-title">Every Type of E-Evidence — How to Obtain, Preserve, and Present It</h2>
+  <p class="sec-lead">Different types of electronic evidence have different legal regimes, different challenges, and different paths to admissibility. A lawyer must know all of them.</p>
+
+  <div class="ev-box">
+    <div class="ev-tabs">
+      <button class="ev-tab active" onclick="showEV('email')">Email Evidence</button>
+      <button class="ev-tab" onclick="showEV('messaging')">Messaging Apps</button>
+      <button class="ev-tab" onclick="showEV('social')">Social Media</button>
+      <button class="ev-tab" onclick="showEV('financial')">Financial Records</button>
+      <button class="ev-tab" onclick="showEV('telecom')">Telecom Records</button>
+      <button class="ev-tab" onclick="showEV('location')">Location Data</button>
+    </div>
+
+    <!-- EMAIL -->
+    <div class="ev-panel active" id="evp-email">
+      <h3>Email Evidence — The Most Legally Mature Category</h3>
+      <p class="lead">Email is the oldest form of digital communication evidence and the one for which Indian courts have the most developed jurisprudence. It is also the one where mistakes are most common — because email appears deceptively straightforward.</p>
+      <div class="g2">
+        <div>
+          <div class="callout plum">
+            <div class="callout-title">What Makes an Email Legally Authentic</div>
+            <p>
+              An email is not simply its visible content — it contains metadata that is often more important than the message itself:<br><br>
+              <strong>Email headers:</strong> Show the entire routing path of the message — every server it passed through, timestamps at each server, the sender's IP address, the mail client used, and digital signatures. Headers cannot be faked without sophisticated effort that leaves its own traces.<br><br>
+              <strong>MIME structure:</strong> The email's raw format reveals attachments, encoding, and the technical details of how it was constructed — which can reveal whether an email was human-authored or auto-generated, and whether attachments were added later.<br><br>
+              <strong>Server logs:</strong> The sending and receiving mail servers log every message they process. These logs — obtained by court order from the server operator — provide independent corroboration of the email's authenticity.
+            </p>
+          </div>
+          <div class="callout indigo">
+            <div class="callout-title">How to Obtain Email Evidence Legally</div>
+            <p>
+              <strong>Option 1 — From the device:</strong> If the suspect's or victim's device is seized, email clients (Outlook, Thunderbird, iOS Mail) store emails in local databases. Forensic extraction creates a preserved copy. Requires S.65B certificate from the forensic examiner.<br><br>
+              <strong>Option 2 — From the provider:</strong> Production order under CrPC S.91 to the email provider (Google for Gmail, Microsoft for Outlook). Foreign providers require MLAT or cooperation through Indian subsidiary. Provider's own certification accompanies the records.<br><br>
+              <strong>Option 3 — From corporate servers:</strong> In corporate investigations, email servers may be on-premises. These can be seized directly or a production order issued to the IT administrator to produce specific records.
+            </p>
+          </div>
+        </div>
+        <div>
+          <div class="callout teal">
+            <div class="callout-title">The Email Forgery Problem</div>
+            <p>
+              Email "From" fields can be spoofed — it is technically possible to send an email that appears to be from any address. Defence counsel regularly argue that a critical email could have been forged. The response:<br><br>
+              <strong>Header analysis:</strong> Server hop timestamps and digital signatures (DKIM, SPF, DMARC) reveal whether the email genuinely passed through the claimed servers. A spoofed email typically fails DKIM verification — its cryptographic signature doesn't match the sending domain's key.<br><br>
+              <strong>Log corroboration:</strong> The receiving server's log shows the actual sending IP address — which may contradict the "From" field. If the sending IP is the accused's own internet connection, the spoofing argument collapses.<br><br>
+              <strong>Counsel's note:</strong> Any prosecution relying on email evidence should obtain and present header analysis and server log corroboration — not just the visible email content.
+            </p>
+          </div>
+          <div class="callout sienna">
+            <div class="callout-title">Counsel's Story: The BEC Attack and the Spoofed CEO Email</div>
+            <p>In a Business Email Compromise (BEC) attack on a Hyderabad manufacturing company in 2021, an attacker sent the finance director an email appearing to come from the company's CEO, instructing an urgent wire transfer of ₹78 lakh to a "new vendor account." The finance director complied. The money was gone within hours.</p>
+            <p>Investigation revealed: the email's From field showed the CEO's real address, but the email had originated from a server in Ukraine. The company's email server logs showed the CEO's real account had not sent the email. DKIM verification failed. The attacker had spoofed the From address while using their own server for sending.</p>
+            <p style="margin-top:0.5rem">The forensic evidence — server logs, DKIM failure, IP geolocation — proved the spoofing. But recovering the money required tracing the receiving account through the bank, which cooperated with a court order. The attacker was never identified — operating from behind layers of anonymisation. The case illustrates both the power of email forensics to prove a crime occurred and its limits when the criminal is an anonymous, overseas attacker.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MESSAGING APPS -->
+    <div class="ev-panel" id="evp-messaging">
+      <h3>Messaging App Evidence — The Hardest Category</h3>
+      <p class="lead">WhatsApp, Signal, Telegram, iMessage, Snapchat — each of these platforms presents different evidentiary challenges based on their encryption model, data retention policies, and cooperation posture with law enforcement.</p>
+      <div class="g2">
+        <div>
+          <div class="callout plum">
+            <div class="callout-title">The Encryption Matrix</div>
+            <p>
+              <strong>WhatsApp:</strong> End-to-end encrypted. Platform cannot produce message content — only metadata (who talked to whom, when). Message content must be obtained from the device. Media (photos/videos) may be stored on WhatsApp's servers unencrypted after upload — accessible with legal process.<br><br>
+              <strong>Signal:</strong> End-to-end encrypted, minimal metadata retained. When Signal has received US government legal process requests, they have produced only: the date the account was created and the date it last connected to Signal's servers. Nothing more — because they retain nothing more.<br><br>
+              <strong>Telegram:</strong> Default chats are not E2EE — server-side storage with Telegram holding decryption keys. "Secret Chats" are E2EE. Cloud backups of WhatsApp chats may not be encrypted (Google Drive backup) — these can be accessed through the cloud provider.<br><br>
+              <strong>Snapchat:</strong> Ephemeral by design — messages delete after viewing. However, Snapchat's servers retain some data for law enforcement purposes for a limited period (typically 30 days). Received but unread snaps may be accessible longer.
+            </p>
+          </div>
+        </div>
+        <div>
+          <div class="callout indigo">
+            <div class="callout-title">How to Legally Obtain Messaging Evidence</div>
+            <p>
+              <strong>Step 1 — The device first:</strong> For any E2EE app, the device is the primary source. Forensic extraction using Cellebrite UFED or MSAB XRY extracts the app's local database (for WhatsApp: the msgstore.db file, which contains decrypted message history).<br><br>
+              <strong>Step 2 — Cloud backups:</strong> WhatsApp backs up to Google Drive (Android) or iCloud (iOS). These backups are NOT end-to-end encrypted by default. A production order to Google or Apple can produce these backups.<br><br>
+              <strong>Step 3 — Platform metadata:</strong> Even where content is unavailable, metadata (timestamps, phone numbers, message frequency, group memberships) is powerful evidence. Obtain through court order to the platform.<br><br>
+              <strong>Step 4 — The other person's device:</strong> In a conspiracy case, messages on co-conspirators' devices may be accessible even where the primary suspect's device is encrypted or destroyed.
+            </p>
+          </div>
+          <div class="callout teal">
+            <div class="callout-title">The WhatsApp Traceability Case (2021)</div>
+            <p>The Indian government issued IT Rules 2021 requiring "significant social media intermediaries" (including WhatsApp) to be able to identify the "first originator" of any message upon court order — effectively requiring a traceability mechanism that WhatsApp argued would break E2EE. WhatsApp challenged this in the Delhi High Court. The case remains pending. This is the central unresolved legal tension between government surveillance powers and the technical architecture of encrypted messaging in India.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SOCIAL MEDIA -->
+    <div class="ev-panel" id="evp-social">
+      <h3>Social Media Evidence — The Volume Problem</h3>
+      <p class="lead">Facebook, Twitter/X, Instagram, LinkedIn — social media platforms generate enormous volumes of evidence. The legal challenges are different from messaging apps: less encryption, more public content, but jurisdiction and preservation issues remain acute.</p>
+      <div class="g2">
+        <div>
+          <div class="callout plum">
+            <div class="callout-title">Public vs Private Social Media Content</div>
+            <p>
+              <strong>Public posts:</strong> Content visible to all users is publicly accessible — no warrant needed to view and preserve it. However, even screenshots of public content require S.65B certification to be admissible in court. The content may also be deleted by the user before the court date — preservation is critical even for public content.<br><br>
+              <strong>Private messages (DMs):</strong> Direct messages on social platforms are stored on the platform's servers (often without E2EE) and are accessible through a court order. Most major platforms have cooperation mechanisms for law enforcement requests from Indian courts, though foreign platforms require MLAT or India-specific processes.<br><br>
+              <strong>Deleted content:</strong> After deletion, platforms may retain content for varying periods (Facebook: up to 90 days). A preservation order issued promptly after a complaint can freeze content before it is permanently deleted.
+            </p>
+          </div>
+        </div>
+        <div>
+          <div class="callout sienna">
+            <div class="callout-title">Social Media Evidence — Common Legal Challenges</div>
+            <p>
+              <strong>Authentication:</strong> Whose account is it? Unlike a phone with an IMEI, a social media account can be created with false information. The prosecution must prove the accused controlled the account — through IP logs, device fingerprinting, corroborating evidence of account activity patterns, and witness testimony.<br><br>
+              <strong>Screenshot inadmissibility:</strong> Screenshots of social media posts are the most commonly challenged form of electronic evidence in Indian courts — they are almost never accompanied by a proper S.65B certificate. Courts have increasingly declined to admit uncertified screenshots.<br><br>
+              <strong>Account impersonation:</strong> The accused may claim the account was a fake profile created by someone else to frame them. Counter-evidence: how long the account existed, the level of personal detail it contained, whether the accused acknowledged the account in any communication.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FINANCIAL RECORDS -->
+    <div class="ev-panel" id="evp-financial">
+      <h3>Financial Records — The Most Reliable Category</h3>
+      <p class="lead">Bank statements, payment gateway records, UPI logs, cryptocurrency transaction records — financial electronic records are among the easiest to admit and the hardest to challenge. They come with institutional certification built in.</p>
+      <div class="g2">
+        <div>
+          <div class="callout teal">
+            <div class="callout-title">Why Financial Records Are the Gold Standard</div>
+            <p>
+              Banks and financial institutions are legally required to maintain accurate records under the Banking Regulation Act, RBI guidelines, and the Prevention of Money Laundering Act. These records are:<br><br>
+              <strong>Generated automatically</strong> — by the bank's own systems, not by an investigator. There is no question of investigator error in their creation.<br><br>
+              <strong>Contemporaneous</strong> — created at the time of the transaction, not retrospectively.<br><br>
+              <strong>Institutionally certified</strong> — the bank produces certified copies, accompanied by an authorised officer's certificate. This certificate can function as the S.65B certification, since the bank is the computer's responsible person.<br><br>
+              <strong>Independently corroborable</strong> — the same transaction appears in multiple records: the sending bank, the receiving bank, the payment network, and (for UPI) the NPCI.
+            </p>
+          </div>
+        </div>
+        <div>
+          <div class="callout indigo">
+            <div class="callout-title">Cryptocurrency Transaction Evidence — The New Frontier</div>
+            <p>
+              Bitcoin and other cryptocurrency transactions are permanently recorded on the public blockchain — they cannot be altered or deleted. This makes them paradoxically very strong evidence: every transaction is provable forever. The challenge is attribution — linking a wallet address to a real person.<br><br>
+              <strong>Attribution pathway:</strong> Blockchain forensics (Chainalysis, Elliptic) traces fund flows. Funds typically flow: crime wallet → mixing service → exchange. The exchange holds KYC records. A court order to the exchange (MLAT if foreign) produces the account holder's identity.<br><br>
+              <strong>Indian position:</strong> ED (Enforcement Directorate) has successfully attached cryptocurrency as proceeds of crime under PMLA. Courts have accepted blockchain transaction records as evidence when accompanied by expert testimony explaining the blockchain's operation and the forensic analysis methodology.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TELECOM RECORDS -->
+    <div class="ev-panel" id="evp-telecom">
+      <h3>Telecom Records — CDRs, Tower Data, and IMEI Logs</h3>
+      <p class="lead">Call Detail Records (CDRs) are the backbone of most criminal investigations in India — digital or otherwise. They are ubiquitous, legally reliable, and hard to challenge. Understanding their limitations is as important as understanding their strengths.</p>
+      <div class="g2">
+        <div>
+          <div class="callout plum">
+            <div class="callout-title">What CDRs Contain — and What They Don't</div>
+            <p>
+              <strong>CDRs record:</strong> Phone numbers called/received, call duration, date and time, IMEI of the handset used, cell tower ID (approximate location), SMS transmission records (not content, just the fact of transmission).<br><br>
+              <strong>CDRs do NOT record:</strong> The content of calls (voices), the content of SMS messages (text), WhatsApp or internet communications (separate data records), the precise location (only the tower — which may cover several kilometres), or the identity of who was physically holding the phone.<br><br>
+              <strong>The gap:</strong> A CDR proves a specific handset (IMEI) made a call from a cell tower area at a specific time. It does not prove the accused was the person holding that handset. Defence counsel always explore who else might have had access to the phone.
+            </p>
+          </div>
+        </div>
+        <div>
+          <div class="callout teal">
+            <div class="callout-title">Obtaining CDRs — Legal Procedure</div>
+            <p>
+              <strong>Standard procedure:</strong> Application by investigating officer to Jurisdictional Magistrate → order under CrPC S.91 directed to the telecom operator → operator produces certified CDRs within the specified time window.<br><br>
+              <strong>Emergency procedure:</strong> In urgent cases, senior police officers can request CDRs directly from telecom operators under licensing conditions — the formal court order follows. This is common in urgent cases where the 24–48 hour delay for a court order matters.<br><br>
+              <strong>Retention window:</strong> Indian telecom operators are required to retain CDRs for 1 year under TRAI regulations. After one year, records may be deleted. In investigations that begin more than a year after the communications, CDR evidence may be permanently unavailable — making early action on evidence preservation critical.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LOCATION DATA -->
+    <div class="ev-panel" id="evp-location">
+      <h3>Location Data — Digital Alibi and Digital Presence</h3>
+      <p class="lead">Digital location data can both prove and disprove alibis. It is among the most powerful — and most misunderstood — forms of electronic evidence. Its use requires both technical understanding and careful legal argument.</p>
+      <div class="g2">
+        <div>
+          <div class="callout plum">
+            <div class="callout-title">Types of Location Evidence</div>
+            <p>
+              <strong>Cell tower records:</strong> From CDRs — shows which tower the phone connected to. Accuracy: typically 0.5km–several km depending on tower density. Proves presence in a general area, not a specific building or address.<br><br>
+              <strong>GPS coordinates:</strong> Photos taken on a smartphone embed GPS coordinates in EXIF metadata. Apps like Google Maps, Uber, and food delivery apps record precise location history. This data is far more accurate than tower data.<br><br>
+              <strong>IP geolocation:</strong> Approximate location derived from IP address — accuracy ranges from city-level (usually correct) to street-level (often wrong). Should be treated as corroborative, not primary location evidence.<br><br>
+              <strong>Wi-Fi association logs:</strong> Routers log the MAC addresses and timestamps of every device that connects. Corporate and hotel Wi-Fi systems are particularly well-documented and can place a device (and therefore, with other evidence, a person) at a specific location at a specific time.
+            </p>
+          </div>
+        </div>
+        <div>
+          <div class="callout indigo">
+            <div class="callout-title">The Digital Alibi — and Its Limits</div>
+            <p>
+              Location data is increasingly used to establish or disprove alibis. A phone's location history showing it was 400km away from a crime scene at the time of the crime is powerful alibi evidence.<br><br>
+              <strong>The phone is not the person:</strong> Defence counsel always note that location data proves where the phone was — not where the accused was. Someone else could have been carrying the phone. For location evidence to establish alibi, it must be corroborated by other evidence (CCTV, witnesses, hotel check-in records, etc.).<br><br>
+              <strong>Google Location History:</strong> Google stores detailed location history for Android users (unless opted out). This data — accessible through a court order to Google — has been used in multiple Indian cases to establish both presence and alibi. The data is granular and timestamped to the second.
+            </p>
+          </div>
+          <div class="callout sienna">
+            <div class="callout-title">Counsel's Story: The GPS That Destroyed an Alibi</div>
+            <p>In a 2020 murder case in Kerala, the accused claimed to have been at a wedding in Thrissur at the time of the murder in Kochi — 80km away. He produced photographs of himself at the wedding as proof. The investigating team obtained his Google Location History through a production order. The data showed his phone had been in Kochi — at the murder scene — for two hours during the afternoon, and then in Thrissur in the evening. The wedding photographs had been taken in the evening, after the murder, not during it. The alibi collapsed. The GPS data became the central evidence establishing his presence at the scene.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DIVIDER -->
+<div class="divider">
+  <span>Section 04 → IT Act Provisions for E-Evidence & Case Studies</span>
+  <span>● ● ● ● ○ ○</span>
+</div>
+
+<!-- SECTION 4: IT ACT PROVISIONS + CASES -->
+<div class="sw" id="provisions">
+  <div class="sec-rule">04 · IT Act Provisions Governing Electronic Evidence</div>
+  <h2 class="sec-title">The Statutory Framework — Every Provision You Need to Know</h2>
+  <p class="sec-lead">The IT Act 2000 (as amended 2008) contains multiple provisions relevant to electronic evidence collection, preservation, and admissibility. Each has a specific purpose, specific requirements, and specific consequences for non-compliance.</p>
+
+  <div class="prov-cards">
+    <div class="prov-card" onclick="this.classList.toggle('open')">
+      <div class="pc-head">
+        <div class="pc-sec">IT Act S.67C</div>
+        <div class="pc-title">Preservation and Retention of Information by Intermediaries</div>
+      </div>
+      <div class="pc-body">
+        <p>Requires intermediaries (websites, apps, platforms) to preserve and retain specified information and records as prescribed by the government. The Intermediary Guidelines 2021 require significant social media intermediaries to maintain records for 180 days.</p>
+        <div class="pc-penalty">Non-compliance: Intermediary loses safe harbour protection under S.79 and may face prosecution. Officer in default: up to 3 years imprisonment.</div>
+      </div>
+      <div class="pc-expand"><div class="pc-expand-inner">
+        <strong>Why this matters for investigators:</strong> S.67C is the Indian equivalent of a "data hold" mechanism. When investigators notify a platform under S.67C to preserve a specific account's data, the platform is legally obligated to freeze that data — preventing auto-deletion — while the formal production order is being obtained. Used correctly, S.67C can bridge the evidence preservation gap during the time between investigation commencement and formal court order.<br><br>
+        <strong>Limitation:</strong> S.67C applies to Indian intermediaries. Foreign-registered platforms operating in India occupy contested legal territory — their Indian offices may receive the notice but have no technical control over foreign servers.
+      </div></div>
+    </div>
+
+    <div class="prov-card ind-top" onclick="this.classList.toggle('open')">
+      <div class="pc-head">
+        <div class="pc-sec">IT Act S.69 / S.69A / S.69B</div>
+        <div class="pc-title">Interception, Blocking, and Monitoring Powers</div>
+      </div>
+      <div class="pc-body">
+        <p>A triad of executive surveillance powers. S.69 authorises interception and monitoring of digital communications. S.69A authorises blocking of online content. S.69B authorises monitoring of traffic data (who is communicating with whom, volumes of data).</p>
+        <div class="pc-penalty" style="border-left-color:var(--indigo);background:var(--ind-dim);color:var(--indigo);">Refusal to assist under S.69: Up to 7 years imprisonment. S.69A blocking orders upheld as constitutional in Shreya Singhal (2015).</div>
+      </div>
+      <div class="pc-expand"><div class="pc-expand-inner">
+        <strong>The constitutional question around S.69:</strong> Unlike most investigative powers, S.69 orders are issued by executive government officials (not judges), without prior judicial oversight. The Puttaswamy judgment (2017) confirmed privacy as a fundamental right and imposed a proportionality requirement — any surveillance must be lawful, pursue a legitimate aim, and be the minimum necessary intrusion. Whether executive-issued S.69 orders satisfy these requirements is actively contested. The Pegasus case brought this tension to a head: the Supreme Court noted that surveillance without judicial oversight raises "serious questions" of constitutional compliance.<br><br>
+        <strong>The S.69B monitoring distinction:</strong> S.69B allows monitoring of traffic data — who is communicating with whom, when, and how much data — without intercepting the content. This is constitutionally less invasive than content interception but still raises privacy concerns when applied at mass scale.
+      </div></div>
+    </div>
+
+    <div class="prov-card teal-top" onclick="this.classList.toggle('open')">
+      <div class="pc-head">
+        <div class="pc-sec">IT Act S.79</div>
+        <div class="pc-title">Safe Harbour for Intermediaries — The Carrot Behind S.67C</div>
+      </div>
+      <div class="pc-body">
+        <p>Provides immunity to intermediaries for third-party content they host — they are not liable for content posted by users if they comply with due diligence requirements. Compliance with S.67C preservation requirements is part of the due diligence framework.</p>
+        <div class="pc-penalty" style="border-left-color:var(--teal);background:var(--teal-dim);color:var(--teal);">Loss of S.79 protection exposes the intermediary to civil and criminal liability for all user-generated content on their platform — a potentially unlimited liability.</div>
+      </div>
+      <div class="pc-expand"><div class="pc-expand-inner">
+        <strong>The compliance incentive:</strong> S.79 creates a powerful incentive for Indian platforms to cooperate with law enforcement — cooperate and retain protection; refuse and lose it. This is why Indian platforms generally comply with S.67C notices promptly. Foreign platforms, which may not have Indian operations, do not face the same incentive structure and require MLAT or diplomatic pressure.<br><br>
+        <strong>The Intermediary Guidelines 2021:</strong> These rules add significant obligations for "Significant Social Media Intermediaries" (SSMIs — platforms with over 5 million registered users in India): monthly compliance reporting, appointment of a Grievance Officer, Chief Compliance Officer, and Nodal Contact Person in India, and the contested traceability requirement (WhatsApp challenge). These requirements increase the ability of Indian law enforcement to engage directly with major platforms.
+      </div></div>
+    </div>
+
+    <div class="prov-card sie-top" onclick="this.classList.toggle('open')">
+      <div class="pc-head">
+        <div class="pc-sec">IT Act S.78 / IPC</div>
+        <div class="pc-title">Investigation Powers and the "Responsible Person"</div>
+      </div>
+      <div class="pc-body">
+        <p>S.78 specifies who may investigate offences under the IT Act — only police officers not below the rank of Inspector (for most offences). This is higher than the general CrPC standard and reflects the technical complexity of cyber investigations.</p>
+        <div class="pc-penalty" style="border-left-color:var(--sienna);background:var(--sie-dim);color:var(--sienna);">Investigation by an officer below the specified rank makes the investigation procedurally defective — and all evidence collected during it potentially challengeable.</div>
+      </div>
+      <div class="pc-expand"><div class="pc-expand-inner">
+        <strong>The "responsible person" for S.65B:</strong> The S.65B certificate must be issued by a "responsible official" in relation to the computer system that produced the electronic record. In the context of law enforcement, this is typically the forensic examiner or the officer in charge of the investigating agency's technical unit. For bank records, it is the bank's authorised officer. For telco records, the telecom operator's designated officer.<br><br>
+        <strong>Who is NOT the responsible person:</strong> A police officer who simply received digital evidence from someone else cannot issue the S.65B certificate — they must be the person responsible for the computer system that produced the record, or someone delegated that responsibility by such a person. This is why the forensic examiner — not the investigating officer — must typically issue the certificate for device-extracted evidence.
+      </div></div>
+    </div>
+  </div>
+
+  <!-- KEY CASES -->
+  <div class="sec-rule" id="cases" style="margin-top:3rem">Cases · Electronic Evidence Jurisprudence</div>
+  <h3 style="font-family:'Lora',serif;font-size:1.5rem;font-weight:700;color:var(--text);margin-bottom:0.4rem">Cases That Shaped the Law of E-Evidence in India</h3>
+  <p class="sec-lead">Click any case to expand the full analysis.</p>
+
+  <div class="case-grid">
+    <div class="case-card" onclick="this.classList.toggle('open')">
+      <div class="cc-head">
+        <div class="cc-tag">Supreme Court · 2005 · First Major Ruling</div>
+        <div class="cc-title">Navjot Sandhu v. State of NCT Delhi — The Parliament Attack Case</div>
+      </div>
+      <div class="cc-body">
+        <p>One of India's first major cases to grapple with electronic evidence — specifically, call records and CDRs relating to the 2001 Parliament attack. The Supreme Court held that CDRs could be admitted as secondary evidence under IEA S.63 even without S.65B certification — a position that was later significantly modified.</p>
+        <div class="cc-ruling">Historical significance: established that electronic records could be evidence, though the S.65B framework was not yet rigidly applied. The case opened the door for digital evidence while leaving the admissibility standards unclear.</div>
+      </div>
+      <div class="cc-expand"><div class="cc-expand-inner">
+        <strong>Why this case matters today:</strong> The Navjot Sandhu approach — admitting electronic records without strict S.65B compliance — was the dominant practice for years. Defence counsel regularly used the absence of proper certificates to challenge evidence, with varying success. The trajectory from Navjot Sandhu (2005) through Anvar P.V. (2014) to Arjun Panditrao Khotkar (2020) shows the courts progressively tightening the S.65B requirement. Understanding this trajectory helps lawyers appreciate why the current mandatory requirement exists — and why courts take it seriously.
+      </div></div>
+    </div>
+
+    <div class="case-card ind" onclick="this.classList.toggle('open')">
+      <div class="cc-head">
+        <div class="cc-tag">Supreme Court · 2014 · The Turning Point</div>
+        <div class="cc-title">Anvar P.V. v. P.K. Basheer — Section 65B Made Mandatory</div>
+      </div>
+      <div class="cc-body">
+        <p>A Kerala election petition case involving electronic evidence. The Supreme Court held — overruling Navjot Sandhu — that electronic records can only be admitted as primary evidence if accompanied by a S.65B certificate. They cannot be admitted as secondary evidence under S.65 without the certificate.</p>
+        <div class="cc-ruling" style="border-left-color:var(--indigo);color:var(--indigo);background:var(--ind-dim);">Held: A certificate under S.65B(4) is a condition precedent to the admissibility of electronic records as evidence. Without it, the record cannot be admitted even as secondary evidence.</div>
+      </div>
+      <div class="cc-expand"><div class="cc-expand-inner">
+        <strong>What this changed:</strong> After Anvar P.V., every prosecutor across India had to revisit their pending cases and check whether electronic evidence had been properly certified. Many cases were impacted. The judgment created immediate panic in investigating agencies — leading to a period of uncertainty about exactly what the certificate must contain and who could issue it.<br><br>
+        <strong>The ambiguity created:</strong> Anvar P.V. held the certificate was mandatory but left some questions open — could the certificate be filed at any point before judgment, or must it be filed with the evidence? Could an oral examination substitute for the certificate? These questions were answered definitively by Khotkar in 2020.
+      </div></div>
+    </div>
+
+    <div class="case-card teal" onclick="this.classList.toggle('open')">
+      <div class="cc-head">
+        <div class="cc-tag">Supreme Court · 2020 · The Definitive Ruling</div>
+        <div class="cc-title">Arjun Panditrao Khotkar v. Kailash Kushanrao Gorantyal — S.65B Finalised</div>
+      </div>
+      <div class="cc-body">
+        <p>A 5-judge Constitutional Bench revisited the law of electronic evidence. The court clarified Anvar P.V., resolving all outstanding ambiguities. The S.65B certificate requirement was confirmed as mandatory and its procedural requirements detailed with precision.</p>
+        <div class="cc-ruling" style="border-left-color:var(--teal);color:var(--teal);background:var(--teal-dim);">Held: (1) S.65B certificate is mandatory — there is no alternative path to primary electronic evidence. (2) The certificate must accompany the electronic record when it is produced — not filed as an afterthought. (3) The Magistrate must be given the opportunity to call for the certificate under S.65B(4) where it has not been produced.</div>
+      </div>
+      <div class="cc-expand"><div class="cc-expand-inner">
+        <strong>The three critical clarifications:</strong><br>
+        (1) <strong>Timing:</strong> The certificate must be filed when the electronic record is produced as evidence — not after the trial has progressed or just before judgment. Late filing is not permitted as a matter of right.<br><br>
+        (2) <strong>The Magistrate's power:</strong> A Magistrate who sees that electronic evidence has been produced without a S.65B certificate can call for it to be produced — but this is a discretionary power, not a cure for the prosecution's failure.<br><br>
+        (3) <strong>No oral substitute:</strong> The oral examination of a witness about the contents of an electronic record is NOT a substitute for the S.65B certificate. You cannot simply put a witness on the stand to describe what the email said — the email itself, with its certificate, must be produced.<br><br>
+        <strong>The lasting consequence:</strong> Every investigation that intends to use electronic evidence in court must plan the S.65B certificate from the moment of evidence collection — not as a courtroom afterthought. This is why forensic examiners in India are now trained to issue their reports in a format that doubles as the S.65B certificate.
+      </div></div>
+    </div>
+
+    <div class="case-card" onclick="this.classList.toggle('open')">
+      <div class="cc-head">
+        <div class="cc-tag">Supreme Court · 2017 · Privacy Foundation</div>
+        <div class="cc-title">Puttaswamy v. Union of India — Privacy and the Communications Surveillance Framework</div>
+      </div>
+      <div class="cc-body">
+        <p>The landmark 9-judge bench ruling holding privacy to be a fundamental right under the Constitution. While not a case about electronic evidence directly, its impact on the entire framework of electronic communications surveillance is profound and ongoing.</p>
+        <div class="cc-ruling">Held: Privacy is a fundamental right under Articles 14, 19, and 21. Any state intrusion on privacy must satisfy: (i) existence of law; (ii) legitimate aim; (iii) proportionality (necessity and balancing). This test applies to all surveillance, interception, and data collection by the state.</div>
+      </div>
+      <div class="cc-expand"><div class="cc-expand-inner">
+        <strong>The post-Puttaswamy landscape:</strong> Every power exercised under IT Act S.69 (interception), S.69A (blocking), and S.69B (monitoring) must now be assessed against the Puttaswamy proportionality test. Broad surveillance — like mass interception of communications without specific targets — is constitutionally suspect.<br><br>
+        <strong>The pending questions:</strong> (1) Is executive-issued S.69 surveillance (without judicial pre-authorization) constitutional after Puttaswamy? (2) Does the state's bulk collection of metadata (who talks to whom) require the same justification as content interception? (3) Does the Aadhaar biometric database's use in criminal investigations require case-specific judicial sanction?<br><br>
+        These questions are working their way through the courts and will define the legal landscape for electronic communications evidence over the next decade.
+      </div></div>
+    </div>
+  </div>
+
+  <div class="pull">"The law of electronic evidence in India is not settled — it is evolving in real time. The Khotkar judgment settled S.65B. The next landmark case will settle something we haven't yet identified as unclear. The lawyer who stays current with this jurisprudence holds a structural advantage."</div>
+
+  <!-- CROSS-BORDER TABLE -->
+  <h3 style="font-family:'Lora',serif;font-size:1.35rem;color:var(--text);margin-bottom:0.75rem">Cross-Border Electronic Evidence — Mechanisms and Their Limitations</h3>
+  <table class="leg-table">
+    <thead>
+      <tr><th>Mechanism</th><th>What It Is</th><th>Timeline</th><th>Strengths</th><th>Limitations</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>MLAT Request</td>
+        <td>Formal treaty-based request from India's MHA/MEA to foreign government for evidence held in their jurisdiction</td>
+        <td>6–24 months (typically)</td>
+        <td>Legally unimpeachable; produces evidence that is certified by foreign authority; accepted in Indian courts</td>
+        <td>Extremely slow; evidence may be deleted during the wait; requires bilateral treaty; not available for all countries</td>
+      </tr>
+      <tr>
+        <td>Law Enforcement Request Portal</td>
+        <td>Platforms like Google, Meta, Apple have dedicated portals for law enforcement requests</td>
+        <td>Days to weeks (emergency); weeks to months (standard)</td>
+        <td>Fast for genuine emergencies; no treaty required; most major platforms participate</td>
+        <td>Platforms decide what they produce; content typically not provided for E2EE apps; subject to platform's terms and policies; may not produce chain of custody documentation adequate for Indian courts</td>
+      </tr>
+      <tr>
+        <td>Order to Indian Subsidiary</td>
+        <td>Indian court orders the Indian-registered office of a foreign platform to produce data</td>
+        <td>Days to weeks (order); compliance uncertain</td>
+        <td>Faster than MLAT; uses Indian court process; legally enforceable against Indian company</td>
+        <td>Indian subsidiary may not have technical access to foreign parent's data; compliance uncertain; foreign parent may instruct Indian subsidiary not to comply; evidence's chain of custody may be challenged</td>
+      </tr>
+      <tr>
+        <td>Informal Cooperation</td>
+        <td>CERT-In, CBI, or Interpol liaison working informally with foreign counterpart agencies</td>
+        <td>Hours to days</td>
+        <td>Fastest mechanism; useful for urgent preservation; leverages inter-agency relationships</td>
+        <td>Produces no admissible evidence on its own; results must be formalised through one of the above mechanisms to be used in court; depends on relationship quality</td>
+      </tr>
+      <tr>
+        <td>Budapest Convention (if India ratifies)</td>
+        <td>Treaty mechanism enabling 24-hour emergency preservation requests directly to service providers in member countries</td>
+        <td>24 hours (preservation); MLAT still needed for production</td>
+        <td>Addresses the critical evidence loss gap; widely adopted (76 countries as of 2024); bridging mechanism while MLAT runs</td>
+        <td>India has not ratified; member country service providers may still challenge requests; production still requires MLAT for non-member countries</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- GLOSSARY -->
+<div class="sw" id="glossary" style="padding-top:0">
+  <div class="sec-rule">05 · Glossary</div>
+  <h2 class="sec-title">Key Terms from Lecture 7</h2>
+  <p class="sec-lead">Every new legal and technical term introduced in this lecture — defined for precise use in professional and examination contexts.</p>
+
+  <div class="glossary">
+    <div class="gloss-item">
+      <button class="gloss-trigger" onclick="tG(this.parentElement)"><span><span class="gloss-term">Section 65B Certificate</span><span class="gloss-dom">Indian Evidence Act · Mandatory</span></span><span class="gloss-chev">▼</span></button>
+      <div class="gloss-body"><div class="gloss-body-inner">
+        A certificate issued by a "responsible official" in relation to a computer system, certifying that: (1) the computer was used in the ordinary course of activities; (2) the computer was operating properly during the relevant period; (3) the electronic record was produced from information fed into the computer in the ordinary course of activities; and (4) the electronic record reproduces the stored information accurately. Mandatory for primary electronic evidence in Indian courts since Anvar P.V. (2014), confirmed by Khotkar (2020).
+        <div class="gloss-eg">Who can issue it: The responsible official of the computer system — a bank officer for bank records, a forensic examiner for forensically extracted device data, a telco officer for CDRs, a platform official for platform-produced records. The investigating police officer cannot issue it for evidence they merely received; they must be the person responsible for the system that produced the record.</div>
+      </div></div>
+    </div>
+    <div class="gloss-item">
+      <button class="gloss-trigger" onclick="tG(this.parentElement)"><span><span class="gloss-term">Email Headers (SMTP Headers)</span><span class="gloss-dom">Technical · Authentication</span></span><span class="gloss-chev">▼</span></button>
+      <div class="gloss-body"><div class="gloss-body-inner">
+        The technical metadata attached to every email — invisible in normal email clients but accessible by viewing the "raw" or "source" of the email. Headers record: the email's routing path through servers (each adding a "Received:" header with timestamp and IP address), the sender's actual IP address, the email client used, digital signatures (DKIM), spam filter verdicts, and message IDs. Headers are the forensic spine of email evidence — they corroborate or refute authenticity claims about the visible email.
+        <div class="gloss-eg">Example: A suspect claims an incriminating email was not sent from their account. Header analysis reveals the email's actual originating IP address — traced to the suspect's home internet connection. The DKIM signature verifies the email genuinely passed through the claimed email provider. The spoofing claim collapses.</div>
+      </div></div>
+    </div>
+    <div class="gloss-item">
+      <button class="gloss-trigger" onclick="tG(this.parentElement)"><span><span class="gloss-term">DKIM (DomainKeys Identified Mail)</span><span class="gloss-dom">Technical · Email Authentication</span></span><span class="gloss-chev">▼</span></button>
+      <div class="gloss-body"><div class="gloss-body-inner">
+        A cryptographic email authentication standard that allows receiving mail servers to verify that an email claiming to come from a specific domain was indeed authorised by that domain's owner. The sending domain signs each outgoing email with a private key; the receiving server verifies the signature using the domain's publicly available public key. A DKIM verification failure is powerful evidence of email spoofing.
+        <div class="gloss-eg">In court: A forensic expert presenting email evidence should always include DKIM verification results. A DKIM pass confirms the email's origin domain is authentic. A DKIM fail, combined with a spoofed From address, is key evidence of deliberate forgery — as in the BEC attack story in this lecture.</div>
+      </div></div>
+    </div>
+    <div class="gloss-item">
+      <button class="gloss-trigger" onclick="tG(this.parentElement)"><span><span class="gloss-term">CDR (Call Detail Record)</span><span class="gloss-dom">Telecom Evidence</span></span><span class="gloss-chev">▼</span></button>
+      <div class="gloss-body"><div class="gloss-body-inner">
+        Records maintained by mobile network operators of every call made or received and every SMS sent or received through their network. Includes: calling and called numbers, call duration, date and time, cell tower ID and location, IMEI of the device, and (separately) data usage records. Does NOT include call content or SMS text. Retained for 1 year under TRAI regulations. Produced through CrPC S.91 court order to the telecom operator.
+        <div class="gloss-eg">Evidentiary value: CDRs establish a pattern of communication — who contacted whom, how frequently, at what hours, and from what general locations. In conspiracy cases, CDRs showing frequent, recent communication between accused persons — especially at times correlated with criminal events — are powerful circumstantial evidence even without call content.</div>
+      </div></div>
+    </div>
+    <div class="gloss-item">
+      <button class="gloss-trigger" onclick="tG(this.parentElement)"><span><span class="gloss-term">EXIF Metadata</span><span class="gloss-dom">Technical · Photo Evidence</span></span><span class="gloss-chev">▼</span></button>
+      <div class="gloss-body"><div class="gloss-body-inner">
+        Exchangeable Image File Format — metadata embedded in digital photographs and videos by the capturing device. Includes: date and time of capture (from the device's clock), GPS coordinates (if location services were enabled), camera make and model, camera settings (aperture, shutter speed, ISO), and a unique device identifier. EXIF data can prove when and where a photograph was taken — or reveal that a photograph's apparent time has been altered.
+        <div class="gloss-eg">Legal use: An alibi photograph ("I was in Delhi, not Mumbai") is challenged by EXIF analysis. If the phone's clock was manually changed before taking the photograph, EXIF may still reveal inconsistencies — the camera settings may be inconsistent with the claimed lighting conditions, or the GPS coordinates may contradict the claimed location.</div>
+      </div></div>
+    </div>
+    <div class="gloss-item">
+      <button class="gloss-trigger" onclick="tG(this.parentElement)"><span><span class="gloss-term">Intermediary (IT Act Definition)</span><span class="gloss-dom">Indian Statute</span></span><span class="gloss-chev">▼</span></button>
+      <div class="gloss-body"><div class="gloss-body-inner">
+        Under IT Act Section 2(w), an intermediary is any person who on behalf of another person receives, stores, or transmits electronic records — or provides any service with respect to electronic records. This includes telecom operators, internet service providers, social media platforms, messaging apps, cloud storage providers, e-commerce platforms, and search engines. Intermediaries have specific obligations (S.67C, Intermediary Guidelines 2021) and conditional immunity (S.79) in Indian law.
+        <div class="gloss-eg">Significance: Determining whether an entity is an "intermediary" under the IT Act determines: (1) what data preservation and production obligations it has; (2) what liability protection it enjoys for user-generated content; (3) what powers Indian law enforcement has to direct it. A foreign entity with no Indian operations may argue it is not subject to Indian intermediary obligations — a contested position that courts are still resolving.</div>
+      </div></div>
+    </div>
+    <div class="gloss-item">
+      <button class="gloss-trigger" onclick="tG(this.parentElement)"><span><span class="gloss-term">Business Email Compromise (BEC)</span><span class="gloss-dom">Cybercrime Category</span></span><span class="gloss-chev">▼</span></button>
+      <div class="gloss-body"><div class="gloss-body-inner">
+        A sophisticated fraud where attackers impersonate executives, vendors, or trusted contacts through email — either by hacking a real email account or by spoofing the email address — to trick employees into making unauthorised wire transfers or disclosing sensitive information. One of the highest-value cybercrime categories globally, with losses in the billions of dollars annually. In India, large corporate fraud cases increasingly involve BEC elements.
+        <div class="gloss-eg">Forensic evidence in BEC cases: Email header analysis (to prove spoofing or account compromise), server access logs (to identify the attacker's IP), financial records (to trace the fraudulent transfer), and communication records with the impersonated party (to establish the legitimate person had no knowledge of the transaction).</div>
+      </div></div>
+    </div>
+  </div>
+
+  <!-- TAKEAWAY -->
+  <div class="takeaway">
+    <div class="takeaway-lbl">🧵 Lecture 7 — Thread Closing</div>
+    <h3>"A message becomes evidence only when correctly preserved, properly authenticated, lawfully obtained, and formally certified."</h3>
+    <ul>
+      <li>Electronic communications are governed by three overlapping laws: Telegraph Act 1885, IT Act 2000, and Indian Evidence Act — each applying to different stages of the communication lifecycle</li>
+      <li>Section 65B certification is mandatory — confirmed definitively in Khotkar (2020). No alternative path to primary electronic evidence exists. The certificate must accompany the evidence when produced, not filed later</li>
+      <li>Different communication types require different strategies: email evidence benefits from header analysis; messaging apps require device extraction for content; CDRs establish communication patterns even without content; financial records are the gold standard of electronic evidence</li>
+      <li>Cross-border evidence collection is the most challenging area: MLAT is slow (6–24 months), platform cooperation is discretionary, and India's non-ratification of the Budapest Convention leaves a critical preservation gap</li>
+      <li>Location data is powerful evidence — but proves where the phone was, not necessarily where the accused was. Corroboration is always needed</li>
+      <li>The Puttaswamy proportionality test applies to all state surveillance — every S.69 interception, every mass data collection, every monitoring programme must be assessed against it</li>
+      <li>S.65B begins at evidence collection, not at trial. A forensic examiner who does not prepare for the certificate from the moment of extraction will find the certificate impossible to issue truthfully later</li>
+    </ul>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div class="sw" id="quiz" style="padding-top:0">
+  <div class="sec-rule">06 · Assessment</div>
+  <h2 class="sec-title">Knowledge Check — Lecture 7</h2>
+  <div class="quiz-box">
+    <div class="quiz-lbl">⚖ Assessment · Unit II · Lecture 7 — Electronic Communications Law & E-Evidence</div>
+    <div id="quiz-container">
+      <div class="quiz-q active" id="q0">
+        <div class="quiz-question">1. A prosecution relies on screenshots of WhatsApp messages to prove criminal conspiracy. The defence objects on grounds of inadmissibility. The prosecution argues: "The screenshots are authentic — they show exactly what was on the phone." What is the correct legal response to the prosecution's argument?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="ansQ(0,0,'wrong')">The prosecution is correct — authenticity of content is the only requirement for admissibility of electronic records</button>
+          <button class="quiz-opt" onclick="ansQ(0,1,'correct')">The prosecution is wrong — under Arjun Panditrao Khotkar (2020), a Section 65B certificate is mandatory regardless of apparent authenticity. Authenticity without certification does not create admissibility. The screenshots, without a certificate from the responsible official, cannot be admitted as primary evidence</button>
+          <button class="quiz-opt" onclick="ansQ(0,2,'wrong')">The prosecution can have the police officer who took the screenshot testify orally about the message content — oral testimony substitutes for the certificate</button>
+          <button class="quiz-opt" onclick="ansQ(0,3,'wrong')">Screenshots are admissible as secondary evidence under Section 63 of the Indian Evidence Act even without S.65B certification</button>
+        </div>
+        <div class="quiz-fb" id="fb0"></div>
+        <div><button class="quiz-next" id="next0" onclick="nextQ(1)">Next →</button></div>
+      </div>
+      <div class="quiz-q" id="q1">
+        <div class="quiz-question">2. An investigating officer wants to prove that a suspect's email — which the suspect claims was never sent — was in fact transmitted. The suspect's email account is on Gmail. What is the most legally reliable approach?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="ansQ(1,0,'wrong')">Present the email as shown in the victim's inbox — the victim's testimony about receiving it is sufficient</button>
+          <button class="quiz-opt" onclick="ansQ(1,1,'wrong')">Log in to the suspect's Gmail account using recovered credentials to take screenshots of their Sent folder</button>
+          <button class="quiz-opt" onclick="ansQ(1,2,'correct')">Obtain a production order under CrPC S.91 directed at Google for the full email including SMTP headers, server logs, and DKIM verification data — then have a forensic expert analyse the headers to prove transmission origin and authenticity, accompanying all records with proper S.65B certification</button>
+          <button class="quiz-opt" onclick="ansQ(1,3,'wrong')">The email's visible content and "From" field are self-authenticating — no further proof of transmission is needed</button>
+        </div>
+        <div class="quiz-fb" id="fb1"></div>
+        <div><button class="quiz-next" id="next1" onclick="nextQ(2)">Next →</button></div>
+      </div>
+      <div class="quiz-q" id="q2">
+        <div class="quiz-question">3. In a murder case, the suspect claims to have been in another city at the time of the crime. Police obtain the suspect's Google Location History through a court order — it shows the phone was at the crime scene. The defence argues: "This only proves the phone was there, not the accused." How should the prosecution respond?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="ansQ(2,0,'wrong')">The defence is entirely correct — location data can never prove the accused's presence and should not be admitted</button>
+          <button class="quiz-opt" onclick="ansQ(2,1,'correct')">The prosecution should corroborate the location data with other evidence — CCTV, witness testimony, toll records, hotel check-ins — that independently places the accused (not just the phone) at the location. Location data is powerful circumstantial evidence that, combined with corroboration, creates a compelling case. The defence argument is valid but does not negate the evidence — it raises a factual issue for the court to weigh</button>
+          <button class="quiz-opt" onclick="ansQ(2,2,'wrong')">Location data from Google is legally equivalent to direct testimony that the accused was present — no corroboration needed</button>
+          <button class="quiz-opt" onclick="ansQ(2,3,'wrong')">The defence argument means the location data is inadmissible and should be excluded</button>
+        </div>
+        <div class="quiz-fb" id="fb2"></div>
+        <div><button class="quiz-next" id="next2" onclick="nextQ(3)">Next →</button></div>
+      </div>
+      <div class="quiz-q" id="q3">
+        <div class="quiz-question">4. A criminal investigation requires accessing the WhatsApp message content between two suspects. WhatsApp cannot provide this content due to end-to-end encryption. One suspect's phone is seized. What is the correct forensic and legal approach to obtaining the message content?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="ansQ(3,0,'wrong')">Apply to the Supreme Court to order WhatsApp to build a backdoor for this specific case</button>
+          <button class="quiz-opt" onclick="ansQ(3,1,'wrong')">The messages are permanently inaccessible — E2EE means no one can read them once the conversation is over</button>
+          <button class="quiz-opt" onclick="ansQ(3,2,'correct')">Use a mobile forensic tool (Cellebrite UFED or MSAB XRY) to extract the WhatsApp message database (msgstore.db) from the seized phone — the messages are stored decrypted locally on the device. Also check whether WhatsApp cloud backups to Google Drive/iCloud exist and are unencrypted — these may be accessible through a separate production order. Certify all extracted records with a S.65B certificate from the forensic examiner</button>
+          <button class="quiz-opt" onclick="ansQ(3,3,'wrong')">Request the messages from the other suspect's phone by obtaining a court order for them to unlock and produce the phone</button>
+        </div>
+        <div class="quiz-fb" id="fb3"></div>
+        <div><button class="quiz-next" id="next3" onclick="nextQ(4)">Next →</button></div>
+      </div>
+      <div class="quiz-q" id="q4">
+        <div class="quiz-question">5. A financial fraud investigation requires bank transaction records from 18 months ago and Call Detail Records from 14 months ago. Both are beyond the standard 1-year retention window. What should the investigating team have done at the outset of the investigation to prevent this loss?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="ansQ(4,0,'wrong')">Nothing — data retention periods are fixed and investigators cannot change them</button>
+          <button class="quiz-opt" onclick="ansQ(4,1,'correct')">At the earliest stage of the investigation, issue preservation notices under IT Act S.67C to the relevant intermediaries (telecom operator, bank) directing them to preserve and retain all records for the relevant accounts and periods — before the records reach the end of their retention window. TRAI regulations require CDR retention for 1 year; beyond this, the records may be legally deleted. A preservation notice issued in time freezes the data regardless of the standard retention schedule</button>
+          <button class="quiz-opt" onclick="ansQ(4,2,'wrong')">Apply to the court for a retroactive order extending the retention period — courts can direct companies to restore already-deleted records</button>
+          <button class="quiz-opt" onclick="ansQ(4,3,'wrong')">The bank and telecom operator are legally required to maintain records indefinitely for regulatory purposes — no specific action was needed</button>
+        </div>
+        <div class="quiz-fb" id="fb4"></div>
+        <div><button class="quiz-next" id="next4" onclick="showScore()">See Results →</button></div>
+      </div>
+      <div class="quiz-score" id="quiz-score">
+        <div class="score-big" id="score-num">0/5</div>
+        <div class="score-msg" id="score-msg"></div>
+        <button class="quiz-next" style="display:inline-block;margin-top:1.5rem" onclick="resetQuiz()">Retake</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ROADMAP -->
+<div class="roadmap-outer">
+  <div style="max-width:1120px;margin:0 auto">
+    <div style="font-family:'Space Mono',monospace;font-size:9px;letter-spacing:0.25em;color:rgba(195,155,211,0.55);text-transform:uppercase;margin-bottom:0.4rem">Course Roadmap — 20 Lectures</div>
+    <div style="font-family:'Lora',serif;font-size:1.6rem;color:#fff;font-weight:700">CYT-112 · Digital Forensics</div>
+  </div>
+  <div class="roadmap-grid">
+    <div class="rm-unit">
+      <div class="rm-num">Unit I ✓</div>
+      <div class="rm-title">Digital Forensics Science & Computer Crime</div>
+      <span class="rm-lec done">L1: Philosophy of Evidence ✓</span>
+      <span class="rm-lec done">L2: Criminalistics ✓</span>
+      <span class="rm-lec done">L3: Anatomy of Crime ✓</span>
+      <span class="rm-lec done">L4: Holistic Forensics ✓</span>
+    </div>
+    <div class="rm-unit current">
+      <div class="rm-num">Unit II · Active</div>
+      <div class="rm-title">Cyber Crime Scene Analysis</div>
+      <span class="rm-lec done">L5: Court Orders ✓</span>
+      <span class="rm-lec done">L6: Search & Seizure ✓</span>
+      <span class="rm-lec active">L7: E-Communications ← Here</span>
+      <span class="rm-lec">L8: Investigation Documents</span>
+    </div>
+    <div class="rm-unit">
+      <div class="rm-num">Unit III</div>
+      <div class="rm-title">Evidence Management & Presentation</div>
+      <span class="rm-lec">L9: Forensic Mindset</span>
+      <span class="rm-lec">L10: Evidence Gathering</span>
+      <span class="rm-lec">L11: Probable Cause</span>
+      <span class="rm-lec">L12: OS Forensic Tools</span>
+    </div>
+    <div class="rm-unit">
+      <div class="rm-num">Unit IV</div>
+      <div class="rm-title">Computer & Network Forensics</div>
+      <span class="rm-lec">L13: Preparing a Case</span>
+      <span class="rm-lec">L14: Workstations & Tools</span>
+      <span class="rm-lec">L15: Network Forensics</span>
+      <span class="rm-lec">L16: Case Review</span>
+    </div>
+    <div class="rm-unit">
+      <div class="rm-num">Unit V</div>
+      <div class="rm-title">Mobile Forensics & Legal Aspects</div>
+      <span class="rm-lec">L17: Mobile Techniques</span>
+      <span class="rm-lec">L18: Mobile Tools</span>
+      <span class="rm-lec">L19: IT Act 2000 & 2008</span>
+      <span class="rm-lec">L20: Recent Trends</span>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="brand"><span>CYT·112</span> · Unit II · Lecture 7 — Electronic Communications Law & E-Evidence</div>
+  <div>VMSBUT Dehradun · B.Tech Cyber Security · 2024–25</div>
+  <div>Next → Lecture 8: Criminal Investigation Documents & Case Management</div>
+</footer>
+
+<script>
+// PROGRESS
+window.addEventListener('scroll', () => {
+  document.getElementById('progress-bar').style.width =
+    (window.scrollY / (document.body.scrollHeight - window.innerHeight) * 100) + '%';
+});
+
+// COMMUNICATION FLOW
+const cfData = [
+  { h:'Stage 1: Composition — On the Sender\'s Device Only', p:'The message exists only in the sender\'s device — in RAM while being typed, then in draft storage. No transmission has occurred. A search warrant for the sender\'s device will capture draft messages. No interception authority is required. EXIF metadata may already be embedded if the message includes a photograph.', law:'Legal authority: Device search warrant (CrPC S.93). No additional authority needed.' },
+  { h:'Stage 2: Transmission — The Most Protected Stage', p:'The message is in transit — travelling through network infrastructure. This is the highest-protection stage. Intercepting a message in transit is equivalent to wiretapping. It requires IT Act S.69 or Telegraph Act S.5(2) authority — executive-level interception order. Standard search warrants do not authorise interception at this stage.', law:'Legal authority: IT Act S.69 interception order or Telegraph Act S.5(2). Judicial review: executive-issued order without prior judicial authorisation — constitutionally contested post-Puttaswamy.' },
+  { h:'Stage 3: Server Storage — Contested Territory', p:'The message has arrived at the recipient\'s server but has not yet been read. Legal treatment varies: some courts treat this as still "in communication" (high protection); others treat it as stored data (lower protection). A court order under CrPC S.91 to the platform is the standard approach for server-stored messages, with the nature of the order depending on whether content or only metadata is sought.', law:'Legal authority: CrPC S.91 production order to the platform (for stored messages). IT Act S.69 (if interception characterisation applies). MLAT required if platform is foreign.' },
+  { h:'Stage 4: Receipt — Now a Stored Document', p:'The message has been read and sits in the recipient\'s inbox or messaging app. At this stage it is treated like any stored document — accessible through a device search warrant for the recipient\'s device. For platform-held copies, a production order under S.91. The interception threshold no longer applies. A Section 65B certificate is required for court admission.', law:'Legal authority: Device search warrant (CrPC S.93) for device-stored messages. S.91 production order for platform copies. S.65B certificate mandatory for court admission.' },
+  { h:'Stage 5: Deletion — Not Gone, Just Hidden', p:'The message has been deleted. On most platforms and devices, deletion does not immediately erase data — it marks storage space as available for overwriting. Forensic tools can recover deleted messages from device unallocated space. Server-side, platforms may retain deleted messages for 30–90 days (varies by platform). The act of deletion is itself admissible evidence — it shows the sender/recipient knew the messages were significant.', law:'Legal authority: Device search warrant covers deleted message recovery (file carving from unallocated space). S.67C preservation order can freeze platform server copies before they are permanently purged. The deletion event itself is evidence — logged in file system metadata.' },
+  { h:'Stage 6: Courtroom — The Final Gate', p:'The message must pass through all admissibility requirements to become evidence: (1) relevance; (2) proper chain of custody from seizure to court; (3) Section 65B certificate from the responsible official; (4) expert witness to explain how the message was extracted and why it is authentic. Without all four, the message is not evidence — it is a story.', law:'Legal requirement: S.65B certificate — mandatory per Khotkar (2020). Chain of custody documentation. Forensic examiner as expert witness (IEA S.45). All certified under Section 65B before production — not as an afterthought.' }
+];
+function showCF(i) {
+  const d = cfData[i];
+  document.getElementById('cf-info').innerHTML = `<h4>${d.h}</h4><p>${d.p}</p><div class="law-note">${d.law}</div>`;
+}
+
+// S.65B STEPS DATA
+const s65bData = [
+  {
+    title:"What Section 65B Actually Says",
+    sub:"The Statutory Text — Understood",
+    desc:"Section 65B of the Indian Evidence Act states that a computer output — any document produced by a computer — is admissible as evidence of any fact stated in it if four conditions are satisfied. The section applies to all computer outputs: printouts, screenshots, forensically extracted files, exported databases, CCTV recordings, bank statements, and CDRs.",
+    legal:"⚖ Key phrase: 'computer output' — broader than most realise. Any statement or information produced by a computer system requires S.65B to be admissible as primary evidence in an Indian court.",
+    checks:["S.65B applies to ALL electronic records — not just digital messages", "It covers printouts, files, images, videos, databases, and logs", "'Computer output' means any output from any computer system", "The section was inserted by the IT Act 2000 into the Indian Evidence Act 1872", "Without S.65B compliance, electronic records cannot be primary evidence"],
+    note:"📌 S.65B does NOT apply where the electronic record is directly produced by the computer at the direction of the court — e.g., a court-directed live demonstration. It applies to records produced in advance and presented as exhibits."
+  },
+  {
+    title:"The Four Conditions",
+    sub:"What Must Be Satisfied for Admissibility",
+    desc:"Section 65B(2) specifies four conditions that must be met for a computer output to be admissible. ALL four must be satisfied — not just some. Any failure to satisfy any one of the four conditions means the electronic record is inadmissible.",
+    legal:"⚖ The four conditions collectively ensure that: (1) the computer was used regularly in ordinary activities (not set up specifically to create the evidence); (2) it was functioning properly; (3) the information came from regular data entry; and (4) the output is accurate. These conditions are designed to ensure reliability.",
+    checks:["Condition 1: The computer was used regularly in the period of activity", "Condition 2: The information was supplied to the computer in the ordinary course of activity", "Condition 3: The computer was operating properly during the relevant period (or any malfunction did not affect the evidence)", "Condition 4: The information in the output reproduces the stored information accurately", "All four conditions must be simultaneously satisfied — failure of any one is fatal to admissibility"],
+    note:"📌 Condition 3 — 'properly operating' — does not require the computer to have been perfect. A computer that had some faults but those faults did not affect the production of the electronic record in question still satisfies this condition."
+  },
+  {
+    title:"The Certificate — Format and Content",
+    sub:"What the S.65B Certificate Must Contain",
+    desc:"Section 65B(4) specifies that the certificate must identify the electronic record, describe the manner in which it was produced, give the particulars of the device involved, deal with the conditions set out in S.65B(2), and be signed by a 'responsible official' in relation to the device or computer. The certificate does not have to use any specific form — but must address each required element.",
+    legal:"⚖ Khotkar (2020) confirmed: the certificate must be filed when the electronic record is produced as evidence — not later. The Magistrate has discretionary power to call for the certificate if it has not been produced, but this is not a routine fix for prosecution failures.",
+    checks:["Certificate must identify the specific electronic record it covers", "Must describe how the electronic record was produced from the computer system", "Must give particulars of the device (type, serial number, or other identifier)", "Must certify that each of the four conditions in S.65B(2) is satisfied", "Must be signed by the 'responsible official' — not just any authorised person", "Must accompany the electronic record when produced — not filed separately later"],
+    note:"📌 The 'responsible official' is the person responsible for the operation of the computer system. For a bank's records — the bank's authorised officer. For forensically extracted data — the forensic examiner. For WhatsApp messages extracted from a phone — the examiner who extracted them using the forensic tool."
+  },
+  {
+    title:"Arjun Panditrao Khotkar (2020)",
+    sub:"The Supreme Court's Definitive Ruling — 5 Judge Bench",
+    desc:"A constitutional bench of five judges settled all remaining uncertainty about S.65B. The case involved video evidence from an election dispute in Maharashtra. The Supreme Court overruled the ambiguity left by earlier cases and delivered a clear, unambiguous ruling on the mandatory nature of the S.65B certificate.",
+    legal:"⚖ Ratio of the case: The S.65B certificate is a condition precedent to the admissibility of electronic records. No alternative path exists. The certificate must be filed contemporaneously with the production of evidence. Oral testimony does not substitute for the certificate.",
+    checks:["S.65B certificate is mandatory — confirmed 5-0 by Supreme Court", "Must accompany the electronic record when it is produced — not later", "Oral testimony about electronic record contents does NOT substitute for certificate", "Magistrate has power to call for certificate — but this is discretionary, not automatic", "Absence of certificate = evidence inadmissible as primary evidence", "This ruling supersedes all earlier conflicting decisions including Navjot Sandhu (2005)"],
+    note:"📌 The practical consequence: Every investigation team must have a plan for the S.65B certificate from Day 1. If the forensic examiner who extracts data from a device leaves the force or becomes unavailable, obtaining the certificate later may be legally difficult or impossible."
+  },
+  {
+    title:"The Practical Checklist",
+    sub:"How to Ensure S.65B Compliance in Every Investigation",
+    desc:"A step-by-step practical guide for ensuring that all electronic evidence collected during an investigation will be admissible in court — starting from evidence collection, not from the courtroom.",
+    legal:"⚖ The chain of S.65B compliance: collection methodology → hash verification → forensic report → certificate preparation → accompanying the evidence when tendered. Each link in this chain must be unbroken for the certificate to be truthfully issued.",
+    checks:["At collection: Document exactly which computer system produced the evidence", "Verify the computer was in regular use during the relevant period (not set up for this purpose)", "Confirm the computer was functioning properly — document any exceptions", "Create the forensic image with hash verification — this proves accuracy of reproduction", "The forensic examiner prepares a report covering all four S.65B(2) conditions", "The responsible official signs the certificate at the time of producing the evidence", "File the certificate with the electronic record when it is tendered as an exhibit"],
+    note:"📌 A forensic examiner's CFSL report, properly drafted, should double as the S.65B certificate — it should address all four conditions, be signed by the responsible examiner, and accompany the evidence when produced. Examiners should draft reports with this dual purpose in mind from the beginning."
+  }
+];
+
+let s65bStep = 0;
+function selS65b(i) {
+  s65bStep = i;
+  document.querySelectorAll('.s65b-step').forEach((s,j) => s.classList.toggle('active', j===i));
+  document.getElementById('s65b-prog').textContent = `Step ${i+1} of 5`;
+  const d = s65bData[i];
+  document.getElementById('s65b-title').textContent = d.title;
+  document.getElementById('s65b-sub').textContent = d.sub;
+  document.getElementById('s65b-desc').textContent = d.desc;
+  document.getElementById('s65b-legal').textContent = d.legal;
+  document.getElementById('s65b-note').textContent = d.note;
+  const cl = document.getElementById('s65b-checklist');
+  cl.innerHTML = d.checks.map((c,ci) => `
+    <li class="s65b-check-item" onclick="this.classList.toggle('chkd');this.querySelector('.s65b-chkbox').textContent=this.classList.contains('chkd')?'✓':''">
+      <div class="s65b-chkbox"></div><span>${c}</span>
+    </li>`).join('');
+}
+function nextS65b() { if(s65bStep<4) selS65b(s65bStep+1); }
+function prevS65b() { if(s65bStep>0) selS65b(s65bStep-1); }
+selS65b(0);
+
+// EV TABS
+function showEV(id) {
+  document.querySelectorAll('.ev-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.ev-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('evp-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// FADEIN OBSERVER
+const fi = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); }), { threshold:0.15 });
+document.querySelectorAll('.fadein').forEach(el => fi.observe(el));
+
+// GLOSSARY
+function tG(item) {
+  const isOpen = item.classList.contains('open');
+  document.querySelectorAll('.gloss-item').forEach(i => { i.classList.remove('open'); i.querySelector('.gloss-body').style.maxHeight='0'; });
+  if(!isOpen) { item.classList.add('open'); const b=item.querySelector('.gloss-body'); b.style.maxHeight=b.scrollHeight+'px'; }
+}
+
+// QUIZ
+const fb = {
+  fb0:{
+    correct:'Exactly right. The Khotkar judgment (2020) is unambiguous: authenticity of content is a separate question from legal admissibility. An electronic record that is genuinely authentic but lacks a S.65B certificate is still inadmissible as primary evidence in an Indian court. The certificate is a condition precedent — not a mere technicality. Oral testimony about the message content does not substitute for the certificate. The defence objection succeeds.',
+    wrong:'Authenticity of content is not sufficient for admissibility of electronic records under Indian law. The Supreme Court in Arjun Panditrao Khotkar (2020) confirmed that a S.65B certificate is a condition precedent — without it, the electronic record cannot be admitted as primary evidence, regardless of how authentic its content appears. Oral testimony about the message content is explicitly not a substitute for the certificate.'
+  },
+  fb1:{
+    correct:'Correct — and this approach produces the strongest evidence. A production order to Google produces authenticated records with complete metadata including SMTP headers. Header analysis by a forensic expert can establish the actual originating IP address, DKIM verification (proving the email passed through the claimed servers), and routing timestamps. This is far stronger than the visible email content alone and directly addresses potential spoofing arguments.',
+    wrong:'The victim\'s testimony about receiving the email cannot prove it was sent from the suspect\'s account — the "From" address can be spoofed. Logging in with recovered credentials is itself potentially unlawful and produces uncertified evidence. The visible "From" field is not self-authenticating — email addresses can be forged. The legally reliable approach is a court-ordered production from Google combined with forensic header analysis.'
+  },
+  fb2:{
+    correct:'This is exactly the correct analysis. Location data is powerful circumstantial evidence — but it proves where the phone was, not where the accused was. The defence argument is legally valid and technically correct. The prosecution\'s response must be corroboration through independent evidence that places the accused (not just the phone) at the location. Courts weigh location data together with corroborating evidence — it rarely stands alone as direct proof of presence.',
+    wrong:'Location data proving phone location is not inadmissible — it is admissible circumstantial evidence. But the defence argument is legally valid: phone location proves phone location, not necessarily accused location. The evidence is not excluded; it is weighed by the court. The prosecution must corroborate location data with evidence that ties the accused personally to the phone at the relevant time and location.'
+  },
+  fb3:{
+    correct:'This is the key operational insight. E2EE means WhatsApp cannot produce message content — but the messages are stored decrypted on the device itself. Mobile forensic tools extract the WhatsApp database (msgstore.db), which contains the complete decrypted message history. Additionally, WhatsApp backups to Google Drive (Android) or iCloud (iOS) may not be end-to-end encrypted — these can be accessed through a separate court order to the cloud provider. Both require S.65B certification of the extracted records.',
+    wrong:'E2EE prevents WhatsApp from producing message content — but does not prevent access to the local device copy. The messages are stored decrypted in the WhatsApp database on the phone itself (msgstore.db). Mobile forensic tools designed for legal investigations extract this database without requiring WhatsApp\'s cooperation. The other suspect\'s phone might also be a source, but requires separate legal process and cannot substitute for extraction from the seized phone.'
+  },
+  fb4:{
+    correct:'This is exactly right — and this failure is among the most common causes of evidence loss in long-running investigations. S.67C preservation notices must be issued at the earliest possible stage to freeze data before it reaches the end of its retention window. TRAI requires CDR retention for 1 year. Beyond that, records are legally deleted. Banks and telcos are not obligated to hold records beyond their regulatory retention period without a specific preservation direction. Early action is not optional — it is the investigation\'s first and most time-sensitive obligation.',
+    wrong:'Retention periods are fixed by regulation — but preservation notices under IT Act S.67C can extend them. S.67C places a specific legal obligation on the intermediary to preserve data beyond its standard retention period when directed. TRAI\'s 1-year CDR retention window means CDRs from 14 months ago are gone unless a preservation notice was issued before they reached the end of that window. Courts cannot retroactively restore already-deleted records. Early preservation action is the only solution.'
+  }
+};
+
+let score = 0;
+function ansQ(qNum, optIdx, result) {
+  const q = document.getElementById('q'+qNum);
+  q.querySelectorAll('.quiz-opt').forEach(o => o.disabled=true);
+  q.querySelectorAll('.quiz-opt')[optIdx].classList.add(result);
+  const isC = result==='correct'; if(isC) score++;
+  const el = document.getElementById('fb'+qNum);
+  el.innerHTML = (isC?'✅ ':'❌ ')+fb['fb'+qNum][isC?'correct':'wrong'];
+  el.style.display='block';
+  el.style.background = isC?'var(--teal-dim)':'rgba(139,26,26,0.07)';
+  el.style.border = `1px solid ${isC?'var(--teal-mid)':'rgba(139,26,26,0.22)'}`;
+  el.style.padding='0.85rem 1.1rem';
+  document.getElementById('next'+qNum).style.display='inline-block';
+}
+function nextQ(n) {
+  document.querySelectorAll('.quiz-q').forEach(q => q.classList.remove('active'));
+  document.getElementById('q'+n).classList.add('active');
+}
+function showScore() {
+  document.querySelectorAll('.quiz-q').forEach(q => q.classList.remove('active'));
+  document.getElementById('quiz-score').style.display='block';
+  document.getElementById('score-num').textContent = score+'/5';
+  const msgs = [
+    'Review S.65B requirements, the communication lifecycle, and the device-first approach to E2EE messaging.',
+    'Good effort — focus on what Khotkar (2020) requires and when to use S.67C preservation notices.',
+    'Solid understanding — refine your analysis of location evidence corroboration and the S.65B certificate timing.',
+    'Strong performance — close to mastery. Review the preservation notice mechanism.',
+    'Excellent — complete command of electronic communications law and e-evidence admissibility.'
+  ];
+  document.getElementById('score-msg').textContent = msgs[score];
+}
+function resetQuiz() {
+  score=0;
+  document.querySelectorAll('.quiz-q').forEach((q,i) => {
+    q.classList.toggle('active', i===0);
+    q.querySelectorAll('.quiz-opt').forEach(o => { o.disabled=false; o.className='quiz-opt'; });
+    const f = q.querySelector('.quiz-fb'); if(f) { f.style.display='none'; f.innerHTML=''; }
+  });
+  document.querySelectorAll('.quiz-next').forEach(b => b.style.display='none');
+  document.getElementById('quiz-score').style.display='none';
+  document.getElementById('q0').classList.add('active');
+}
+</script>
+</body>
+</html>

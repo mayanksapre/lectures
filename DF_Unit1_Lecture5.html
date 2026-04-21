@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Forensics | Unit II · Lecture 5 | Court Orders & Cyber Crime Scene Analysis</title>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,600;0,700;0,800;1,400;1,600&family=Barlow:wght@300;400;500;600;700&family=Overpass+Mono:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #f2f4f8;
+    --surface:   #ffffff;
+    --surface2:  #eaecf2;
+    --surface3:  #dfe3ed;
+    --navy:      #1a2744;
+    --navy-dim:  rgba(26,39,68,0.08);
+    --navy-mid:  rgba(26,39,68,0.18);
+    --blue:      #2451a3;
+    --blue-dim:  rgba(36,81,163,0.09);
+    --blue-mid:  rgba(36,81,163,0.2);
+    --gold:      #8a6d1e;
+    --gold-dim:  rgba(138,109,30,0.1);
+    --red:       #8b1a1a;
+    --red-dim:   rgba(139,26,26,0.09);
+    --green:     #1a5c38;
+    --green-dim: rgba(26,92,56,0.09);
+    --border:    rgba(26,39,68,0.11);
+    --border2:   rgba(26,39,68,0.22);
+    --text:      #111827;
+    --text-dim:  #374151;
+    --text-muted:#6b7280;
+    --shadow:    0 2px 16px rgba(26,39,68,0.1);
+    --shadow-lg: 0 8px 40px rgba(26,39,68,0.18);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Barlow', sans-serif;
+    font-size: 16px;
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+
+  /* Subtle official watermark grid */
+  body::before {
+    content:'';
+    position:fixed; inset:0;
+    background-image: radial-gradient(circle, rgba(26,39,68,0.04) 1px, transparent 1px);
+    background-size: 28px 28px;
+    pointer-events:none;
+    z-index:0;
+  }
+
+  #progress-bar {
+    position:fixed; top:0; left:0;
+    height:3px;
+    background: linear-gradient(90deg, var(--navy), var(--blue));
+    width:0%; z-index:1001;
+    box-shadow: 0 0 8px rgba(36,81,163,0.4);
+  }
+
+  /* NAV */
+  nav {
+    position:fixed; top:0; left:0; right:0; z-index:200;
+    background: var(--navy);
+    height:50px;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:0 3rem;
+  }
+  .nav-brand {
+    font-family:'Overpass Mono', monospace;
+    font-size:11px; letter-spacing:0.16em; text-transform:uppercase;
+    color:rgba(255,255,255,0.5);
+  }
+  .nav-brand span { color:#7da8f0; }
+  .nav-links { display:flex; gap:1.5rem; list-style:none; }
+  .nav-links a {
+    font-family:'Overpass Mono', monospace; font-size:9px;
+    letter-spacing:0.12em; text-transform:uppercase;
+    color:rgba(255,255,255,0.35); text-decoration:none; transition:color 0.2s;
+  }
+  .nav-links a:hover { color:#7da8f0; }
+  .nav-badge {
+    font-family:'Overpass Mono', monospace; font-size:9px;
+    padding:3px 10px; border:1px solid rgba(125,168,240,0.3);
+    color:#7da8f0; letter-spacing:0.1em; border-radius:1px;
+    background:rgba(125,168,240,0.08);
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    background: var(--navy);
+    position:relative; overflow:hidden;
+    display:flex; flex-direction:column; justify-content:flex-end;
+    padding: 8rem 5rem 5rem;
+  }
+  /* Official seal watermark */
+  .hero-seal {
+    position:absolute; right:5rem; top:50%; transform:translateY(-50%);
+    width:320px; height:320px;
+    border:3px solid rgba(125,168,240,0.08);
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    pointer-events:none;
+  }
+  .hero-seal::before {
+    content:'';
+    position:absolute; inset:20px;
+    border:1px solid rgba(125,168,240,0.05);
+    border-radius:50%;
+  }
+  .hero-seal-inner {
+    font-size:7rem; opacity:0.04; color:#7da8f0;
+    user-select:none; line-height:1;
+  }
+  /* Diagonal rule lines */
+  .hero-lines {
+    position:absolute; inset:0;
+    background-image: repeating-linear-gradient(
+      -55deg, transparent 0px, transparent 60px,
+      rgba(125,168,240,0.02) 60px, rgba(125,168,240,0.02) 61px
+    );
+    pointer-events:none;
+  }
+  .hero-eyebrow {
+    font-family:'Overpass Mono', monospace;
+    font-size:10px; letter-spacing:0.3em; text-transform:uppercase;
+    color:#7da8f0; margin-bottom:1.5rem;
+    display:flex; align-items:center; gap:0.75rem;
+  }
+  .hero-eyebrow::before { content:'II'; font-size:0.7rem; opacity:0.5; }
+  h1.hero-title {
+    font-family:'Spectral', serif;
+    font-size:clamp(2.6rem,5.5vw,5rem);
+    font-weight:800; line-height:1.06;
+    color:#ffffff; max-width:15ch; margin-bottom:1.25rem;
+  }
+  h1.hero-title em { font-style:italic; color:#7da8f0; }
+  .hero-deck {
+    font-size:clamp(0.95rem,1.6vw,1.2rem);
+    color:rgba(255,255,255,0.55);
+    max-width:58ch; margin-bottom:2.5rem;
+    line-height:1.7; font-style:italic;
+    font-family:'Spectral', serif;
+    border-left:3px solid rgba(125,168,240,0.3);
+    padding-left:1.25rem;
+  }
+  .hero-chips { display:flex; flex-wrap:wrap; gap:0.75rem; }
+  .hchip {
+    font-family:'Overpass Mono', monospace; font-size:9px;
+    letter-spacing:0.1em; text-transform:uppercase;
+    padding:5px 12px; border:1px solid rgba(255,255,255,0.12);
+    color:rgba(255,255,255,0.45); border-radius:1px;
+  }
+  .hchip.accent { border-color:rgba(125,168,240,0.4); color:#7da8f0; background:rgba(125,168,240,0.06); }
+
+  /* THREAD BANNER */
+  .thread {
+    background: var(--blue);
+    padding:2.5rem 5rem;
+    border-bottom:1px solid rgba(0,0,0,0.15);
+    position:relative;
+  }
+  .thread::before {
+    content:''; position:absolute; left:0; top:0; bottom:0;
+    width:4px; background:linear-gradient(to bottom,#f0c040,#e8a020);
+  }
+  .thread-lbl {
+    font-family:'Overpass Mono', monospace; font-size:9px;
+    letter-spacing:0.3em; text-transform:uppercase;
+    color:rgba(255,255,255,0.5); margin-bottom:0.6rem;
+  }
+  .thread-q {
+    font-family:'Spectral', serif;
+    font-size:clamp(1rem,2vw,1.45rem);
+    font-style:italic; color:#fff; line-height:1.6; max-width:82ch;
+  }
+  .thread-auth {
+    margin-top:0.7rem;
+    font-family:'Overpass Mono', monospace; font-size:9px;
+    color:rgba(255,255,255,0.35); letter-spacing:0.08em;
+  }
+
+  /* SECTIONS */
+  .sw { max-width:1120px; margin:0 auto; padding:5rem 4rem; position:relative; z-index:1; }
+  .sec-rule {
+    font-family:'Overpass Mono', monospace; font-size:9px;
+    letter-spacing:0.3em; text-transform:uppercase; color:var(--blue);
+    margin-bottom:0.75rem; display:flex; align-items:center; gap:0.75rem;
+  }
+  .sec-rule::after { content:''; flex:1; height:1px; background:linear-gradient(to right,var(--blue-mid),transparent); }
+  h2.sec-title {
+    font-family:'Spectral', serif;
+    font-size:clamp(1.7rem,3vw,2.5rem); font-weight:700;
+    color:var(--text); line-height:1.2; margin-bottom:0.35rem;
+  }
+  .sec-lead {
+    font-style:italic; font-size:0.95rem;
+    color:var(--text-muted); max-width:66ch; margin-bottom:2.5rem;
+  }
+
+  /* CALLOUTS */
+  .callout {
+    padding:1.2rem 1.5rem; margin-bottom:1.75rem;
+    font-size:0.9rem; line-height:1.78; border-radius:1px;
+  }
+  .callout.navy  { background:var(--navy-dim); border:1px solid var(--navy-mid); border-left:4px solid var(--navy); }
+  .callout.blue  { background:var(--blue-dim); border:1px solid var(--blue-mid); border-left:4px solid var(--blue); }
+  .callout.gold  { background:var(--gold-dim); border:1px solid rgba(138,109,30,0.22); border-left:4px solid var(--gold); }
+  .callout.red   { background:var(--red-dim);  border:1px solid rgba(139,26,26,0.2);  border-left:4px solid var(--red); }
+  .callout.green { background:var(--green-dim);border:1px solid rgba(26,92,56,0.2);   border-left:4px solid var(--green); }
+  .callout-title { font-weight:700; font-size:0.9rem; letter-spacing:0.05em; text-transform:uppercase; margin-bottom:0.4rem; color:var(--text); font-family:'Barlow', sans-serif; }
+  .callout p { color:var(--text-dim); }
+  .callout strong { color:var(--text); }
+
+  /* GRID */
+  .g2 { display:grid; grid-template-columns:1fr 1fr; gap:2rem; margin-bottom:2rem; }
+  .g3 { display:grid; grid-template-columns:repeat(3,1fr); gap:1.5rem; margin-bottom:2rem; }
+
+  /* STORY BOX */
+  .story {
+    background:#fffdf5;
+    border:1px solid rgba(138,109,30,0.2); border-left:5px solid var(--gold);
+    padding:2rem 2.25rem; margin-bottom:2rem; position:relative;
+  }
+  .story::before {
+    content:"COUNSEL'S STORY";
+    position:absolute; top:-1px; left:-1px;
+    font-family:'Overpass Mono', monospace; font-size:8px;
+    letter-spacing:0.2em; background:var(--gold); color:#fff;
+    padding:2px 8px; font-weight:700;
+  }
+  .story h4 {
+    font-family:'Spectral', serif; font-size:1.1rem; font-weight:700;
+    color:var(--text); margin-top:0.85rem; margin-bottom:0.5rem;
+  }
+  .story p { font-size:0.91rem; color:var(--text-dim); line-height:1.78; margin-bottom:0.65rem; }
+  .story .punchline {
+    font-style:italic; color:var(--gold); font-size:0.88rem;
+    border-top:1px solid rgba(138,109,30,0.2); padding-top:0.8rem; margin-top:0.5rem; line-height:1.65;
+  }
+
+  /* PULL */
+  .pull {
+    background:var(--navy); color:#fff;
+    padding:2rem 3rem; margin:2.5rem 0;
+    font-family:'Spectral', serif;
+    font-size:1.2rem; font-style:italic; font-weight:600;
+    line-height:1.5; position:relative;
+    border-left:5px solid #7da8f0;
+  }
+  .pull::before { content:'\201C'; position:absolute; left:1.5rem; top:0.5rem; font-size:4rem; color:rgba(125,168,240,0.15); line-height:1; }
+
+  /* OFFICIAL DOCUMENT STYLE */
+  .doc-box {
+    background:#fff;
+    border:1px solid var(--border);
+    border-top:4px solid var(--navy);
+    box-shadow:var(--shadow);
+    margin-bottom:2rem;
+    overflow:hidden;
+  }
+  .doc-header {
+    background:var(--navy);
+    padding:1.1rem 2rem;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .doc-header-title {
+    font-family:'Overpass Mono', monospace; font-size:10px;
+    letter-spacing:0.2em; text-transform:uppercase; color:#7da8f0;
+  }
+  .doc-header-stamp {
+    font-family:'Overpass Mono', monospace; font-size:9px;
+    color:rgba(255,255,255,0.35); letter-spacing:0.1em;
+  }
+  .doc-body { padding:2rem; }
+
+  /* COURT ORDER BUILDER — interactive */
+  .order-builder {
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:2px;
+    overflow:hidden; margin-bottom:2rem;
+    box-shadow:var(--shadow);
+  }
+  .ob-header {
+    background:var(--navy); padding:1.25rem 2rem;
+    display:flex; align-items:center; justify-content:space-between;
+    border-bottom:1px solid rgba(255,255,255,0.05);
+  }
+  .ob-title {
+    font-family:'Overpass Mono', monospace; font-size:10px;
+    letter-spacing:0.2em; text-transform:uppercase; color:#7da8f0;
+  }
+  .ob-steps {
+    display:flex; border-bottom:1px solid var(--border);
+    background:var(--surface2); overflow-x:auto;
+  }
+  .ob-step {
+    flex:1; min-width:120px; padding:1rem 0.75rem;
+    text-align:center; cursor:pointer;
+    border-bottom:3px solid transparent;
+    transition:all 0.2s;
+  }
+  .ob-step.active { background:var(--surface); border-bottom-color:var(--navy); }
+  .ob-step:hover:not(.active) { background:var(--surface3); }
+  .obs-num {
+    font-family:'Overpass Mono', monospace; font-size:9px;
+    color:var(--text-muted); margin-bottom:0.3rem;
+  }
+  .obs-icon { font-size:1.3rem; margin-bottom:0.3rem; }
+  .obs-name { font-size:0.72rem; font-weight:600; color:var(--text-dim); letter-spacing:0.04em; }
+  .ob-step.active .obs-name { color:var(--navy); }
+  .ob-body { display:grid; grid-template-columns:1fr 1fr; min-height:340px; }
+  .ob-left { padding:2.5rem; border-right:1px solid var(--border); }
+  .ob-right { padding:2.5rem; background:rgba(0,0,0,0.02); }
+  .ob-stage-title {
+    font-family:'Spectral', serif; font-size:1.5rem; font-weight:700;
+    color:var(--text); margin-bottom:0.3rem;
+  }
+  .ob-stage-sub {
+    font-family:'Overpass Mono', monospace; font-size:9px;
+    letter-spacing:0.15em; text-transform:uppercase;
+    color:var(--blue); margin-bottom:1.25rem;
+  }
+  .ob-stage-desc { font-size:0.9rem; color:var(--text-dim); line-height:1.75; margin-bottom:1.1rem; }
+  .ob-legal {
+    background:var(--red-dim); border:1px solid rgba(139,26,26,0.2);
+    border-left:3px solid var(--red);
+    padding:0.8rem 1rem; font-size:0.82rem;
+    color:var(--text-dim); line-height:1.6; border-radius:0 2px 2px 0;
+  }
+  .ob-right-title {
+    font-family:'Overpass Mono', monospace; font-size:9px;
+    letter-spacing:0.2em; text-transform:uppercase;
+    color:var(--text-muted); margin-bottom:1rem;
+  }
+  .ob-checklist { list-style:none; display:flex; flex-direction:column; gap:0.55rem; margin-bottom:1.5rem; }
+  .ob-check {
+    display:flex; align-items:flex-start; gap:0.7rem;
+    font-size:0.86rem; color:var(--text-dim); cursor:pointer;
+    padding:5px 0; transition:color 0.15s;
+  }
+  .ob-check:hover { color:var(--text); }
+  .checkb {
+    width:16px; height:16px; border:1.5px solid var(--text-muted);
+    border-radius:2px; flex-shrink:0; margin-top:2px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:10px; transition:all 0.2s;
+  }
+  .ob-check.ticked .checkb { background:var(--blue); border-color:var(--blue); color:#fff; }
+  .ob-tech {
+    background:var(--blue-dim); border:1px solid var(--blue-mid);
+    border-radius:2px; padding:0.8rem 1rem;
+    font-family:'Overpass Mono', monospace; font-size:0.78rem;
+    color:var(--blue); line-height:1.6;
+  }
+  .ob-nav {
+    display:flex; gap:1rem; padding:1.25rem 2.5rem;
+    border-top:1px solid var(--border); background:var(--surface2);
+  }
+  .ob-btn {
+    padding:7px 18px; font-family:'Overpass Mono', monospace;
+    font-size:9px; letter-spacing:0.12em; text-transform:uppercase;
+    border:1px solid var(--navy-mid); background:transparent;
+    color:var(--navy); cursor:pointer; border-radius:1px; transition:all 0.2s;
+  }
+  .ob-btn:hover { background:var(--navy-dim); }
+  .ob-btn.primary { background:var(--navy); color:#fff; border-color:var(--navy); font-weight:700; }
+  .ob-btn.primary:hover { background:var(--blue); border-color:var(--blue); }
+
+  /* WARRANT TYPES — card grid */
+  .warrant-grid {
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+    gap:1.25rem; margin-bottom:2rem;
+  }
+  .warrant-card {
+    background:var(--surface);
+    border:1px solid var(--border); border-top:3px solid var(--navy);
+    padding:0; box-shadow:var(--shadow);
+    transition:transform 0.2s, box-shadow 0.2s; cursor:pointer; overflow:hidden;
+  }
+  .warrant-card:hover { transform:translateY(-3px); box-shadow:var(--shadow-lg); }
+  .warrant-card.blue-top { border-top-color:var(--blue); }
+  .warrant-card.gold-top { border-top-color:var(--gold); }
+  .warrant-card.red-top  { border-top-color:var(--red); }
+  .wc-head {
+    padding:1.25rem 1.5rem 0.75rem;
+    border-bottom:1px solid var(--border);
+    background:rgba(26,39,68,0.02);
+  }
+  .wc-tag { font-family:'Overpass Mono', monospace; font-size:8px; letter-spacing:0.18em; text-transform:uppercase; color:var(--navy); margin-bottom:0.3rem; }
+  .wc-title { font-family:'Spectral', serif; font-size:1rem; font-weight:700; color:var(--text); line-height:1.3; }
+  .wc-body { padding:1.25rem 1.5rem; }
+  .wc-body p { font-size:0.86rem; color:var(--text-dim); line-height:1.7; margin-bottom:0.75rem; }
+  .wc-provision {
+    font-family:'Overpass Mono', monospace; font-size:0.8rem;
+    background:var(--navy-dim); border-left:3px solid var(--navy);
+    padding:0.6rem 0.85rem; color:var(--navy); line-height:1.55; border-radius:0 2px 2px 0;
+  }
+  .wc-provision strong { color:var(--blue); }
+  .wc-expand { max-height:0; overflow:hidden; transition:max-height 0.45s ease; }
+  .warrant-card.open .wc-expand { max-height:360px; }
+  .wc-expand-inner {
+    padding:0 1.5rem 1.5rem;
+    border-top:1px dashed var(--border);
+    padding-top:1rem; margin-top:0;
+    font-size:0.84rem; color:var(--text-muted); line-height:1.75;
+  }
+  .wc-expand-inner strong { color:var(--text-dim); }
+
+  /* PROVISION TABLE */
+  .prov-table { width:100%; border-collapse:collapse; margin-bottom:2rem; box-shadow:var(--shadow); font-size:0.87rem; }
+  .prov-table th {
+    background:var(--navy); color:#fff; padding:0.85rem 1.2rem;
+    text-align:left; font-family:'Overpass Mono', monospace;
+    font-size:8px; letter-spacing:0.12em; text-transform:uppercase;
+  }
+  .prov-table td {
+    padding:0.85rem 1.2rem; border-bottom:1px solid var(--border);
+    background:var(--surface); vertical-align:top; line-height:1.65; color:var(--text-dim);
+  }
+  .prov-table tr:nth-child(even) td { background:var(--surface2); }
+  .prov-table td:first-child { font-weight:700; color:var(--navy); font-family:'Overpass Mono', monospace; font-size:0.82rem; white-space:nowrap; }
+  .pb { display:inline-block; font-family:'Overpass Mono', monospace; font-size:8px; letter-spacing:0.08em; padding:2px 5px; border-radius:1px; text-transform:uppercase; font-weight:700; margin-top:4px; }
+  .pb-c { background:rgba(26,39,68,0.1); color:var(--navy); }
+  .pb-ci { background:rgba(26,92,56,0.1); color:var(--green); }
+  .pb-j { background:rgba(138,109,30,0.12); color:var(--gold); }
+
+  /* TABBED CONTENT */
+  .tab-box { background:var(--surface); border:1px solid var(--border); margin-bottom:2rem; overflow:hidden; box-shadow:var(--shadow); }
+  .tab-nav { display:flex; border-bottom:2px solid var(--border); background:var(--surface2); overflow-x:auto; }
+  .t-tab {
+    padding:0.9rem 1.5rem;
+    font-family:'Overpass Mono', monospace; font-size:9px;
+    letter-spacing:0.1em; text-transform:uppercase;
+    background:none; border:none; cursor:pointer;
+    color:var(--text-muted); white-space:nowrap;
+    border-bottom:3px solid transparent; margin-bottom:-2px;
+    transition:all 0.2s;
+  }
+  .t-tab.active { color:var(--navy); border-bottom-color:var(--navy); background:var(--surface); font-weight:700; }
+  .t-tab:hover { color:var(--text); }
+  .t-panel { display:none; padding:2.5rem; }
+  .t-panel.active { display:block; }
+  .t-panel h3 { font-family:'Spectral', serif; font-size:1.45rem; font-weight:700; color:var(--text); margin-bottom:0.4rem; }
+  .t-panel > p.lead { font-style:italic; color:var(--text-muted); font-size:0.93rem; margin-bottom:1.5rem; max-width:68ch; line-height:1.7; }
+
+  /* ELECTRONIC EVIDENCE TIMELINE */
+  .ev-timeline { position:relative; padding-left:3.5rem; margin-bottom:2rem; }
+  .ev-timeline::before {
+    content:''; position:absolute; left:1rem; top:0; bottom:0;
+    width:2px; background:linear-gradient(to bottom, var(--navy), var(--blue));
+  }
+  .ev-item {
+    position:relative; margin-bottom:2.5rem;
+    opacity:0; transform:translateX(-16px); transition:all 0.5s ease;
+  }
+  .ev-item.visible { opacity:1; transform:none; }
+  .ev-dot {
+    position:absolute; left:-2.6rem; top:0.35rem;
+    width:14px; height:14px; border-radius:50%;
+    background:var(--navy); border:3px solid var(--bg);
+    box-shadow:0 0 0 2px var(--navy);
+  }
+  .ev-dot.blue { background:var(--blue); box-shadow:0 0 0 2px var(--blue); }
+  .ev-dot.gold { background:var(--gold); box-shadow:0 0 0 2px var(--gold); }
+  .ev-lbl { font-family:'Overpass Mono', monospace; font-size:9px; letter-spacing:0.15em; text-transform:uppercase; color:var(--blue); margin-bottom:0.2rem; }
+  .ev-title { font-family:'Spectral', serif; font-size:1rem; font-weight:700; color:var(--text); margin-bottom:0.3rem; }
+  .ev-text { font-size:0.87rem; color:var(--text-dim); line-height:1.7; }
+
+  /* DIVIDER */
+  .divider {
+    border-top:1px solid var(--border); background:var(--surface2);
+    padding:1rem 5rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;
+  }
+  .divider span { font-family:'Overpass Mono', monospace; font-size:9px; letter-spacing:0.2em; text-transform:uppercase; color:var(--text-muted); }
+
+  /* GLOSSARY */
+  .glossary { margin-bottom:2rem; }
+  .gloss-item { border-bottom:1px solid var(--border); }
+  .gloss-trigger { width:100%; padding:1rem 0; background:none; border:none; cursor:pointer; display:flex; align-items:center; justify-content:space-between; text-align:left; }
+  .gloss-term { font-family:'Spectral', serif; font-size:1rem; font-weight:700; color:var(--text); }
+  .gloss-dom { font-family:'Overpass Mono', monospace; font-size:8px; letter-spacing:0.12em; padding:2px 6px; background:var(--navy-dim); color:var(--navy); text-transform:uppercase; margin-left:0.65rem; border-radius:1px; }
+  .gloss-chev { color:var(--navy); transition:transform 0.2s; font-size:0.7rem; }
+  .gloss-item.open .gloss-chev { transform:rotate(180deg); }
+  .gloss-body { max-height:0; overflow:hidden; transition:max-height 0.4s ease; }
+  .gloss-body-inner { padding:0 0 1.2rem; font-size:0.88rem; color:var(--text-dim); line-height:1.8; }
+  .gloss-eg { margin-top:0.6rem; font-style:italic; color:var(--text-muted); font-size:0.84rem; border-left:2px solid var(--blue); padding-left:0.7rem; }
+
+  /* TAKEAWAY */
+  .takeaway {
+    background:var(--navy); color:#fff;
+    border-left:5px solid #7da8f0;
+    padding:2rem 2.5rem; margin-bottom:2rem;
+  }
+  .takeaway-lbl { font-family:'Overpass Mono', monospace; font-size:9px; letter-spacing:0.3em; text-transform:uppercase; color:#7da8f0; margin-bottom:0.75rem; }
+  .takeaway h3 { font-family:'Spectral', serif; font-size:1.25rem; font-weight:700; color:#fff; margin-bottom:1rem; }
+  .takeaway ul { list-style:none; display:flex; flex-direction:column; gap:0.5rem; }
+  .takeaway li { font-size:0.88rem; color:rgba(255,255,255,0.75); padding-left:1.5rem; position:relative; line-height:1.65; }
+  .takeaway li::before { content:'→'; position:absolute; left:0; color:#7da8f0; }
+
+  /* QUIZ */
+  .quiz-box { background:var(--surface); border:1px solid var(--border); box-shadow:var(--shadow); padding:2.5rem; margin-bottom:2rem; border-radius:1px; }
+  .quiz-lbl { font-family:'Overpass Mono', monospace; font-size:9px; letter-spacing:0.3em; text-transform:uppercase; color:var(--navy); margin-bottom:1.5rem; border-bottom:1px solid var(--border); padding-bottom:0.75rem; }
+  .quiz-q { display:none; }
+  .quiz-q.active { display:block; }
+  .quiz-question { font-family:'Spectral', serif; font-size:1.1rem; color:var(--text); margin-bottom:1.5rem; line-height:1.6; }
+  .quiz-options { display:flex; flex-direction:column; gap:0.6rem; }
+  .quiz-opt { padding:0.85rem 1.2rem; background:var(--surface2); border:1px solid var(--border); cursor:pointer; font-size:0.88rem; color:var(--text-dim); text-align:left; transition:all 0.2s; font-family:'Barlow', sans-serif; border-radius:1px; line-height:1.5; }
+  .quiz-opt:hover { background:var(--navy-dim); border-color:var(--navy-mid); color:var(--text); }
+  .quiz-opt.correct { background:var(--green-dim); border-color:rgba(26,92,56,0.3); color:var(--green); }
+  .quiz-opt.wrong { background:var(--red-dim); border-color:rgba(139,26,26,0.25); color:var(--red); }
+  .quiz-fb { margin-top:1rem; padding:0.9rem 1.1rem; font-size:0.87rem; display:none; line-height:1.7; color:var(--text-dim); border-radius:1px; }
+  .quiz-next { margin-top:1.25rem; padding:8px 22px; background:var(--navy); color:#fff; border:none; font-family:'Overpass Mono', monospace; font-size:9px; letter-spacing:0.12em; text-transform:uppercase; cursor:pointer; font-weight:700; display:none; transition:background 0.2s; border-radius:1px; }
+  .quiz-next:hover { background:var(--blue); }
+  .quiz-score { display:none; text-align:center; padding:2rem; }
+  .score-big { font-family:'Spectral', serif; font-size:5rem; font-weight:800; color:var(--navy); line-height:1; }
+  .score-msg { font-style:italic; color:var(--text-muted); margin-top:1rem; font-size:0.95rem; max-width:48ch; margin-left:auto; margin-right:auto; }
+
+  /* ROADMAP */
+  .roadmap-outer { background:var(--navy); border-top:1px solid rgba(0,0,0,0.2); padding:4rem 5rem; }
+  .roadmap-grid {
+    max-width:1120px; margin:2rem auto 0;
+    display:grid; grid-template-columns:repeat(5,1fr);
+    gap:1px; background:rgba(255,255,255,0.08);
+    border:1px solid rgba(255,255,255,0.08); border-radius:2px; overflow:hidden;
+  }
+  .rm-unit { background:var(--navy); padding:1.5rem 1.25rem; border-top:3px solid transparent; }
+  .rm-unit.current { border-top-color:#7da8f0; background:rgba(125,168,240,0.07); }
+  .rm-num { font-family:'Overpass Mono', monospace; font-size:8px; letter-spacing:0.2em; color:rgba(125,168,240,0.6); text-transform:uppercase; margin-bottom:0.4rem; }
+  .rm-title { font-family:'Spectral', serif; font-size:0.9rem; color:rgba(255,255,255,0.65); margin-bottom:0.75rem; line-height:1.3; }
+  .rm-lec { font-family:'Overpass Mono', monospace; font-size:8px; color:rgba(255,255,255,0.25); letter-spacing:0.04em; padding:3px 5px; background:rgba(255,255,255,0.03); border-radius:1px; margin-bottom:4px; display:block; }
+  .rm-lec.done { color:rgba(125,168,240,0.6); background:rgba(125,168,240,0.05); }
+  .rm-lec.active { color:#7da8f0; background:rgba(125,168,240,0.1); border:1px solid rgba(125,168,240,0.2); }
+
+  footer {
+    background:#0d1628; border-top:1px solid rgba(0,0,0,0.3);
+    padding:1.75rem 5rem; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem;
+  }
+  footer div { font-family:'Overpass Mono', monospace; font-size:9px; letter-spacing:0.08em; color:rgba(255,255,255,0.3); }
+  footer .brand span { color:#7da8f0; }
+
+  @keyframes fadeInUp { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:translateY(0); } }
+  .anim { animation:fadeInUp 0.6s ease both; }
+  .d1 { animation-delay:0.1s; } .d2 { animation-delay:0.2s; } .d3 { animation-delay:0.3s; }
+
+  @media(max-width:900px) {
+    .ob-body { grid-template-columns:1fr; }
+    .g2,.g3 { grid-template-columns:1fr; }
+    .roadmap-grid { grid-template-columns:1fr 1fr; }
+    .hero { padding:6rem 2rem 3rem; }
+    .hero-seal { display:none; }
+    .sw { padding:3rem 2rem; }
+    .thread, .divider, .roadmap-outer, footer { padding-left:2rem; padding-right:2rem; }
+  }
+  @media(max-width:600px) { .nav-links { display:none; } .roadmap-grid { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+
+<div id="progress-bar"></div>
+
+<nav>
+  <div class="nav-brand"><span>CYT·112</span> · Digital Forensics</div>
+  <ul class="nav-links">
+    <li><a href="#scene">Crime Scene</a></li>
+    <li><a href="#orders">Court Orders</a></li>
+    <li><a href="#seizure">Seizure Law</a></li>
+    <li><a href="#evidence">E-Evidence</a></li>
+    <li><a href="#stories">Case Stories</a></li>
+    <li><a href="#glossary">Glossary</a></li>
+    <li><a href="#quiz">Quiz</a></li>
+  </ul>
+  <div class="nav-badge">Unit II · Lecture 5 of 20</div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-lines"></div>
+  <div class="hero-seal">
+    <div class="hero-seal-inner">⚖</div>
+  </div>
+  <div class="hero-eyebrow anim">Unit II · Lecture 5 · Cyber Crime Scene Analysis Begins</div>
+  <h1 class="hero-title anim d1">The Law<br>of the<br><em>Digital</em><br>Crime Scene</h1>
+  <p class="hero-deck anim d2">
+    Before the forensic investigator touches a single device, a lawyer must have done their job. Court orders, warrants, and legal authority are not paperwork — they are the foundation upon which every investigation either stands or collapses in court.
+  </p>
+  <div class="hero-chips anim d3">
+    <div class="hchip accent">⚖ Court Orders</div>
+    <div class="hchip accent">🔍 Search & Seizure Law</div>
+    <div class="hchip">📜 CrPC S.91–100</div>
+    <div class="hchip">💻 Electronic Evidence Law</div>
+    <div class="hchip">🏛 Landmark Cases</div>
+    <div class="hchip">🇮🇳 Indian Legal Framework</div>
+  </div>
+</div>
+
+<!-- THREAD -->
+<div class="thread">
+  <div class="thread-lbl">🧵 Unit II · Lecture 5 — Philosophical Thread</div>
+  <div class="thread-q">
+    "A warrant is not a bureaucratic formality. It is the moment at which the state asks a judge: 'May we intrude upon this person's private life?' And the judge answers: 'Yes — but only this far, and no further.' Everything that happens in an investigation after that moment must stay within the boundary the judge drew. Cross that line, and the entire case crosses with it — into inadmissibility."
+  </div>
+  <div class="thread-auth">— The principle that makes court orders the most legally consequential documents in any criminal investigation</div>
+</div>
+
+<!-- SECTION 1: WHAT IS A CYBER CRIME SCENE -->
+<div class="sw" id="scene">
+  <div class="sec-rule">01 · The Digital Crime Scene</div>
+  <h2 class="sec-title">What Is a Cyber Crime Scene — and Who Has Authority Over It?</h2>
+  <p class="sec-lead">Before we examine court orders, we must understand what exactly they are authorising access to — because the "cyber crime scene" is unlike any crime scene in legal history.</p>
+
+  <div class="callout navy">
+    <div class="callout-title">The Traditional Crime Scene — A Lawyer's Starting Point</div>
+    <p>
+      In traditional criminal law, the crime scene is a place — a room, a vehicle, a stretch of road. It is physically bounded. It is in one jurisdiction. Police secure it with tape. Access requires a search warrant for the specific premises. The concept has been legally stable for two centuries.<br><br>
+      The legal framework is clear: <strong>CrPC Section 100</strong> governs searches of places. A Magistrate authorises the search. Two independent witnesses must be present. Items seized must be listed in a mahazar (seizure list) on the spot. The law is precise because the physical scene is precise.
+    </p>
+  </div>
+
+  <div class="callout blue">
+    <div class="callout-title">The Cyber Crime Scene — Where the Old Law Breaks Down</div>
+    <p>
+      A cyber crime scene has none of these convenient properties. It may span a laptop in Delhi, a server in Singapore, a cloud account maintained in Ireland, a cryptocurrency wallet on a blockchain that exists nowhere and everywhere simultaneously, and a messaging app whose encryption keys exist only on two specific phones in two different states.<br><br>
+      <strong>The fundamental legal questions this creates:</strong><br>
+      (1) Which court has jurisdiction to issue the search warrant?<br>
+      (2) What exactly is being "searched" — a device? An account? A cloud server?<br>
+      (3) How can a warrant be specific enough to satisfy constitutional requirements when the investigator doesn't yet know what is on the device?<br>
+      (4) When a server is in a foreign country, does an Indian court's warrant have any legal effect on it?
+    </p>
+  </div>
+
+  <div class="story">
+    <h4>🏛 Counsel's Story: The Mumbai Flat and the London Server</h4>
+    <p>In 2019, an investigating officer obtained a search warrant for the apartment of a cryptocurrency fraud suspect in Mumbai. The warrant authorised seizure of "all computers and digital devices found at the premises." The officer seized a laptop, three phones, and a USB drive. The forensic team recovered partial evidence — but the actual cryptocurrency wallet that held the stolen funds was stored in a cloud service operated from London, with servers in Frankfurt.</p>
+    <p>The officer applied for a court order to compel the UK company to produce the wallet records. The company, registered in England, replied that it was subject to UK law, not Indian law, and that an Indian court order had no legal effect on its operations in England. The officer then sought an MLAT (Mutual Legal Assistance Treaty) request — which was filed in April 2019. The UK responded in November 2020 — 19 months later. By that time, the wallet had been emptied and the cryptocurrency converted across 40 intermediate wallets.</p>
+    <div class="punchline">The lesson: A search warrant authorises what is physically present. It does not — by itself — reach across borders. The cyber crime scene's distributed, borderless nature is the single greatest practical challenge for investigators. The legal response (MLAT) is available but devastatingly slow.</div>
+  </div>
+
+  <div class="pull">
+    "The warrant tells you what you may search. The crime scene tells you what you need to find. In cybercrime, these two things frequently do not overlap — and the gap between them is where cases are lost."
+  </div>
+
+  <h3 style="font-family:'Spectral',serif;font-size:1.4rem;color:var(--text);margin-bottom:0.75rem">The Anatomy of a Cyber Crime Scene — Five Components</h3>
+  <div class="doc-box">
+    <div class="doc-header">
+      <div class="doc-header-title">Cyber Crime Scene Component Analysis</div>
+      <div class="doc-header-stamp">Legal Classification Framework</div>
+    </div>
+    <div class="doc-body">
+      <table class="prov-table" style="margin-bottom:0">
+        <thead>
+          <tr>
+            <th>Component</th>
+            <th>What It Is</th>
+            <th>Legal Authority Required</th>
+            <th>Key Challenge</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Physical Devices<br><span class="pb pb-c">Tangible</span></td>
+            <td>Laptops, phones, hard drives, USBs, routers at a specific location</td>
+            <td>CrPC S.100 search warrant for the premises; mahazar required; independent witnesses needed</td>
+            <td>Scope of warrant must specify types of devices — vague warrants ("all electronic items") are challenged by defence</td>
+          </tr>
+          <tr>
+            <td>Digital Accounts<br><span class="pb pb-j">Intangible</span></td>
+            <td>Email accounts, social media profiles, cloud storage, banking portals</td>
+            <td>Court order to the platform/intermediary under IT Act S.69 or CrPC S.91 (summons for document)</td>
+            <td>Platform may be foreign-registered; Indian court order may not bind them legally; MLAT required for foreign platforms</td>
+          </tr>
+          <tr>
+            <td>Network Data<br><span class="pb pb-j">Intangible</span></td>
+            <td>Server logs, IP connection records, router logs, ISP traffic data</td>
+            <td>Direction to ISP/telco under IT Act S.69 or Telegraph Act — government authorised agencies only</td>
+            <td>Data retention policies vary — telcos are required to retain data for 1 year in India; logs are often overwritten sooner</td>
+          </tr>
+          <tr>
+            <td>Cloud Evidence<br><span class="pb pb-j">Intangible</span></td>
+            <td>Data stored on Google Drive, AWS, Microsoft Azure, iCloud</td>
+            <td>No direct domestic authority — requires MLAT with country where servers are based, OR court order to local office of provider</td>
+            <td>Most significant practical gap in Indian cyber law — no domestic legislation specifically addresses cloud evidence access</td>
+          </tr>
+          <tr>
+            <td>Blockchain Records<br><span class="pb pb-c">Public</span></td>
+            <td>Cryptocurrency transaction records — publicly visible but pseudonymous</td>
+            <td>No warrant needed to view the public blockchain; but tracing wallet owners requires court order to cryptocurrency exchanges for KYC records</td>
+            <td>Exchanges may be foreign-registered; decentralised exchanges have no operator to serve a court order upon</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- DIVIDER -->
+<div class="divider">
+  <span>Section 02 → Court Orders — The Legal Architecture</span>
+  <span>● ● ○ ○ ○ ○</span>
+</div>
+
+<!-- SECTION 2: COURT ORDERS -->
+<div class="sw" id="orders">
+  <div class="sec-rule">02 · Court Orders</div>
+  <h2 class="sec-title">Court Orders in Cybercrime Investigations — The Complete Framework</h2>
+  <p class="sec-lead">A "court order" is not one document — it is a family of legal instruments, each with a specific purpose, a specific procedure, and specific consequences if obtained improperly. Understanding each type is essential.</p>
+
+  <div class="callout gold">
+    <div class="callout-title">The Foundational Principle: Prior Judicial Authorisation</div>
+    <p>
+      The Indian Constitution (Articles 19 and 21) and centuries of common law principle establish that the state may not intrude upon a person's private space, property, or communications without prior judicial authorisation — except in specific emergency circumstances defined by statute.<br><br>
+      This means: the police must go to a judge <strong>before</strong> conducting a search, not after. They must demonstrate to the judge: (a) that a specific offence has been or is being committed; (b) that evidence of that offence is likely to be found at the specific location; and (c) that the search is necessary and proportionate. The judge then decides — not the police.
+    </p>
+  </div>
+
+  <!-- WARRANT TYPES -->
+  <h3 style="font-family:'Spectral',serif;font-size:1.35rem;color:var(--text);margin-bottom:1rem">Types of Court Orders in Digital Investigations</h3>
+  <div class="warrant-grid">
+    <div class="warrant-card" onclick="this.classList.toggle('open')">
+      <div class="wc-head">
+        <div class="wc-tag">Order Type 01 · Most Common</div>
+        <div class="wc-title">Search Warrant — for Physical Premises and Devices</div>
+      </div>
+      <div class="wc-body">
+        <p>Authorises police to enter a specific location and search for and seize specific items of evidence. The cornerstone of the investigative toolkit — but its traditional scope struggles with digital evidence.</p>
+        <div class="wc-provision">CrPC S.93 (search warrant), S.100 (search of premises) · IT Act S.80 (search and arrest without warrant in certain cases)<br><strong>Issuing authority:</strong> Judicial Magistrate or Metropolitan Magistrate</div>
+      </div>
+      <div class="wc-expand"><div class="wc-expand-inner">
+        <strong>What the warrant must specify for digital searches:</strong><br>
+        Indian courts have increasingly required that search warrants for digital evidence specify: (i) the specific types of devices covered; (ii) whether forensic imaging on-site is authorised or whether devices must be taken to a lab; (iii) the specific time periods of data that may be examined; (iv) the types of data that are within scope (financial records, communications, location data).<br><br>
+        <strong>The particularity problem:</strong> The Fourth Amendment in the US and Article 21 in India both require that search warrants be "particular" — vague warrants are unconstitutional. But in digital investigations, investigators often don't know exactly what they're looking for before they search. Courts are navigating this tension case by case.<br><br>
+        <strong>Counsel's tip:</strong> A warrant that says "all computers and digital storage devices" is far more vulnerable to challenge than one that says "laptop computers and external hard drives used in connection with the company's financial operations during the period January 2022 to December 2023."
+      </div></div>
+    </div>
+
+    <div class="warrant-card blue-top" onclick="this.classList.toggle('open')">
+      <div class="wc-head">
+        <div class="wc-tag">Order Type 02 · Production Order</div>
+        <div class="wc-title">Production Order / Summons for Documents (CrPC S.91)</div>
+      </div>
+      <div class="wc-body">
+        <p>Compels a person or organisation to produce a specific document or record — without a physical search. The primary tool for obtaining records from banks, telecom companies, and digital platforms.</p>
+        <div class="wc-provision">CrPC S.91 (summons to produce documents) · CrPC S.92 (postal articles) · IT Act S.67C (preservation of records by intermediaries)<br><strong>Issuing authority:</strong> Any court or police officer in charge of a police station</div>
+      </div>
+      <div class="wc-expand"><div class="wc-expand-inner">
+        <strong>How it works in practice:</strong><br>
+        The investigating officer identifies that a specific platform (e.g., a bank, WhatsApp, or Google) holds records relevant to the case. They apply to the court for an order under CrPC S.91 directing the entity to produce those records. Unlike a search warrant, this does not involve physically entering the entity's premises.<br><br>
+        <strong>The response obligation:</strong> An Indian company served with a S.91 production order must comply. Foreign companies with offices in India receive these orders at their Indian offices — though whether their foreign parent is legally bound is contested. Companies can only refuse if the document is legally privileged (e.g., client-lawyer communications).<br><br>
+        <strong>Critical limitation:</strong> A S.91 order for WhatsApp messages will produce only metadata — because WhatsApp cannot produce message content due to E2EE. The order works perfectly for bank records, call detail records, and email logs.
+      </div></div>
+    </div>
+
+    <div class="warrant-card gold-top" onclick="this.classList.toggle('open')">
+      <div class="wc-head">
+        <div class="wc-tag">Order Type 03 · Interception</div>
+        <div class="wc-title">Interception Order — Real-Time Surveillance (IT Act S.69)</div>
+      </div>
+      <div class="wc-body">
+        <p>Authorises government agencies to intercept, monitor, or decrypt information being transmitted through a computer resource in real time. The most powerful — and most legally dangerous — investigative tool.</p>
+        <div class="wc-provision">IT Act S.69 · Information Technology (Procedure and Safeguards for Interception) Rules 2009 · Telegraph Act S.5<br><strong>Issuing authority:</strong> Central or State Government Secretary (not a court — an executive power)</div>
+      </div>
+      <div class="wc-expand"><div class="wc-expand-inner">
+        <strong>Why this provision is constitutionally dangerous:</strong><br>
+        Unlike most surveillance powers, IT Act S.69 interception orders are issued by executive government officials — not by judges. The order does not require prior judicial oversight. Post the Puttaswamy judgment (2017), the constitutional validity of executive-issued interception orders without judicial review is seriously questioned by constitutional lawyers.<br><br>
+        <strong>Grounds for interception:</strong> Security of India, sovereignty and integrity, friendly relations with foreign states, public order, prevention of incitement to an offence. These grounds are broad — almost any serious criminal investigation can be brought within them.<br><br>
+        <strong>The Pegasus problem:</strong> The 2021 Pegasus spyware revelation showed that S.69-style interception powers can be used to surveil journalists, judges, and opposition politicians. The Supreme Court appointed a technical committee to investigate. This case fundamentally raised the question: who oversees the overseers?<br><br>
+        <strong>Safe refusal:</strong> An intermediary that refuses to comply with a lawful S.69 order commits an offence punishable with up to 7 years imprisonment.
+      </div></div>
+    </div>
+
+    <div class="warrant-card red-top" onclick="this.classList.toggle('open')">
+      <div class="wc-head">
+        <div class="wc-tag">Order Type 04 · Blocking</div>
+        <div class="wc-title">Blocking Order — Removing Content from the Internet</div>
+      </div>
+      <div class="wc-body">
+        <p>Directs intermediaries to block public access to specific websites, URLs, or online content — without necessarily disclosing the reasons to affected parties. Controversial and frequently litigated.</p>
+        <div class="wc-provision">IT Act S.69A · Information Technology (Blocking Rules) 2009<br><strong>Issuing authority:</strong> Government designated officer (executive, not judicial) — reviewed by a committee</div>
+      </div>
+      <div class="wc-expand"><div class="wc-expand-inner">
+        <strong>The Shreya Singhal angle revisited:</strong><br>
+        The Supreme Court in Shreya Singhal (2015) upheld S.69A blocking orders as constitutional — unlike S.66A — because S.69A has procedural safeguards (a designated officer, a review committee) and clear grounds. The distinction: S.69A restricts access to content (blocking), whereas S.66A criminalised the person creating the content.<br><br>
+        <strong>The transparency problem:</strong> Blocking orders under S.69A are often kept secret — the affected website is not told why it was blocked, and the public cannot access the order. The Foundation for Media Professionals case (2021) challenged this opacity and won partial transparency — the Supreme Court said affected parties must be given a hearing where possible.<br><br>
+        <strong>The VPN problem:</strong> Blocking orders only work if ISPs enforce them. VPNs route around blocks entirely. India has responded by mandating VPN providers to log user data — but enforcement against foreign VPN providers with no Indian presence is practically impossible.
+      </div></div>
+    </div>
+
+    <div class="warrant-card" onclick="this.classList.toggle('open')">
+      <div class="wc-head">
+        <div class="wc-tag">Order Type 05 · Preservation</div>
+        <div class="wc-title">Preservation Order — Freezing Evidence Before It Disappears</div>
+      </div>
+      <div class="wc-body">
+        <p>Directs an intermediary to preserve specific data immediately — before it is overwritten, auto-deleted, or destroyed — while a formal production or search order is being obtained. Critically time-sensitive.</p>
+        <div class="wc-provision">IT Act S.67C (data preservation duty on intermediaries) · CrPC S.91 (preliminary direction) · IT Act S.79 (safe harbour conditioned on cooperation)<br><strong>Issuing authority:</strong> Court or authorised officer</div>
+      </div>
+      <div class="wc-expand"><div class="wc-expand-inner">
+        <strong>Why preservation orders exist:</strong><br>
+        Most digital evidence has a short natural lifespan. Server logs may be overwritten in 30 days. Email providers delete data after a set period. Messaging platforms may delete messages once read or after a short window. Without a preservation order, evidence disappears before the formal production order arrives.<br><br>
+        <strong>The Budapest Convention model:</strong> Under the Budapest Convention (which India has not ratified), countries can make preservation requests directly to foreign service providers for an emergency 60-day hold. India's investigators must rely on the informal goodwill of platforms — which sometimes comply quickly, sometimes don't.<br><br>
+        <strong>S.67C obligation:</strong> Indian intermediaries are required by IT Act S.67C to preserve and retain specific information and records as directed. The Intermediary Guidelines 2021 require significant social media intermediaries to retain records for 180 days for law enforcement access.
+      </div></div>
+    </div>
+
+    <div class="warrant-card blue-top" onclick="this.classList.toggle('open')">
+      <div class="wc-head">
+        <div class="wc-tag">Order Type 06 · Emergency</div>
+        <div class="wc-title">IT Act S.80 — Arrest and Search Without Warrant</div>
+      </div>
+      <div class="wc-body">
+        <p>Empowers any police officer, not below Inspector rank, to arrest and search without a warrant if they have reasonable grounds to believe a person has committed or is about to commit an offence under the IT Act.</p>
+        <div class="wc-provision">IT Act S.80 · Must be followed by presentation before Magistrate within 24 hours<br><strong>Issuing authority:</strong> Police Inspector or above — no prior judicial sanction required</div>
+      </div>
+      <div class="wc-expand"><div class="wc-expand-inner">
+        <strong>The constitutional tension:</strong><br>
+        S.80 is a significant power — it bypasses the normal warrant requirement that most constitutional lawyers consider essential to protecting Article 21 rights. The justification is practical: cybercrime evidence can be destroyed in seconds. Waiting for a warrant allows a suspect to remotely wipe their phone or delete cloud data before police arrive.<br><br>
+        <strong>The misuse risk:</strong> S.80 has historically been used to arrest bloggers, social media users, and political commentators for content-related offences — especially before Shreya Singhal struck down S.66A. Without prior judicial oversight, the power to arrest without warrant depends entirely on the police officer's good faith. Post-arrest challenge must come through bail application before a Magistrate.<br><br>
+        <strong>Safeguard:</strong> Any person arrested under S.80 must be produced before the nearest Magistrate within 24 hours of arrest — a constitutional requirement under Article 22(2). Evidence seized in a warrantless arrest under S.80 must still be preserved and documented in a mahazar.
+      </div></div>
+    </div>
+  </div>
+
+  <!-- COURT ORDER BUILDER -->
+  <h3 style="font-family:'Spectral',serif;font-size:1.35rem;color:var(--text);margin-bottom:0.5rem">Building a Court Order — Stage by Stage</h3>
+  <p style="font-style:italic;color:var(--text-muted);font-size:0.93rem;margin-bottom:1.25rem">Walk through how a search warrant application is actually built and executed in a cybercrime case. Click each stage.</p>
+
+  <div class="order-builder">
+    <div class="ob-header">
+      <div class="ob-title">⬛ Search Warrant — Application to Execution</div>
+      <div style="font-family:'Overpass Mono',monospace;font-size:9px;color:rgba(255,255,255,0.35)" id="ob-progress">Stage 1 of 6</div>
+    </div>
+    <div class="ob-steps">
+      <div class="ob-step active" onclick="selStage(0)"><div class="obs-num">01</div><div class="obs-icon">📋</div><div class="obs-name">Application</div></div>
+      <div class="ob-step" onclick="selStage(1)"><div class="obs-num">02</div><div class="obs-icon">👨‍⚖️</div><div class="obs-name">Judicial Review</div></div>
+      <div class="ob-step" onclick="selStage(2)"><div class="obs-num">03</div><div class="obs-icon">📜</div><div class="obs-name">Warrant Issued</div></div>
+      <div class="ob-step" onclick="selStage(3)"><div class="obs-num">04</div><div class="obs-icon">🚔</div><div class="obs-name">Execution</div></div>
+      <div class="ob-step" onclick="selStage(4)"><div class="obs-num">05</div><div class="obs-icon">📦</div><div class="obs-name">Seizure</div></div>
+      <div class="ob-step" onclick="selStage(5)"><div class="obs-num">06</div><div class="obs-icon">📁</div><div class="obs-name">Return</div></div>
+    </div>
+    <div class="ob-body">
+      <div class="ob-left">
+        <div class="ob-stage-title" id="ob-title">Stage 1: The Application</div>
+        <div class="ob-stage-sub" id="ob-sub">What the Investigating Officer Must Show the Magistrate</div>
+        <div class="ob-stage-desc" id="ob-desc">The investigating officer (IO) drafts an application to the Magistrate explaining: what offence has been committed, why they believe evidence is at the specific location, what specific items they expect to find, and why a search is necessary rather than a production order. This application is a sworn statement — false information makes the IO liable for perjury.</div>
+        <div class="ob-legal" id="ob-legal">⚖ Legal: The application must disclose sufficient "reasonable grounds" to justify the intrusion — vague suspicion is not enough. In cyber cases, the IO must be able to explain to the Magistrate what "digital evidence" means and why the specific devices requested are likely to contain it.</div>
+      </div>
+      <div class="ob-right">
+        <div class="ob-right-title">IO's Checklist for This Stage</div>
+        <ul class="ob-checklist" id="ob-checklist"></ul>
+        <div class="ob-tech" id="ob-tech">📋 Key document: The IO's sworn application (affidavit) — this becomes part of the court record and is available to the defence during trial. Any inaccuracy in it can be used to challenge the search's validity.</div>
+      </div>
+    </div>
+    <div class="ob-nav">
+      <button class="ob-btn" onclick="prevStage()">← Previous</button>
+      <button class="ob-btn primary" onclick="nextStage()">Next Stage →</button>
+    </div>
+  </div>
+</div>
+
+<!-- DIVIDER -->
+<div class="divider">
+  <span>Section 03 → Search & Seizure of Electronic Evidence</span>
+  <span>● ● ● ○ ○ ○</span>
+</div>
+
+<!-- SECTION 3: SEARCH & SEIZURE -->
+<div class="sw" id="seizure">
+  <div class="sec-rule">03 · Search & Seizure Law</div>
+  <h2 class="sec-title">The Law of Searching and Seizing Electronic Evidence</h2>
+  <p class="sec-lead">Execution of the warrant is where law meets forensics. How devices are searched, by whom, and with what documentation determines whether the evidence will survive challenge in court.</p>
+
+  <div class="callout red">
+    <div class="callout-title">⚠ The Most Common Mistakes — and Their Legal Consequences</div>
+    <p>
+      <strong>Mistake 1 — Seizing beyond the warrant's scope:</strong> Taking devices not specified in the warrant, or accessing data categories not authorised. Legal consequence: evidence from the overreach is inadmissible, and the officer may be personally liable.<br><br>
+      <strong>Mistake 2 — No independent witnesses:</strong> CrPC S.100 requires two independent witnesses from the locality during any premises search. Without them, the entire search can be challenged as procedurally invalid. In cybercrime raids, this is often overlooked — "no witnesses were available" is rarely accepted as a sufficient explanation.<br><br>
+      <strong>Mistake 3 — Accessing a device without a write-blocker:</strong> A device plugged directly into a forensic workstation without a write-blocker has its data modified — timestamps, access logs, cached files. This breaks the chain of custody and hands the defence a technical challenge that is very difficult to answer in court.<br><br>
+      <strong>Mistake 4 — Inadequate mahazar:</strong> The seizure list must describe every item seized with sufficient particularity — serial numbers, IMEI numbers, make, model, colour, condition. A mahazar that says "one mobile phone (black)" is legally inadequate and leaves room for a challenge that the phone produced in court is not the phone that was seized.
+    </p>
+  </div>
+
+  <div class="tab-box">
+    <div class="tab-nav">
+      <button class="t-tab active" onclick="showTab('general')">General Search Law</button>
+      <button class="t-tab" onclick="showTab('digital')">Digital-Specific Rules</button>
+      <button class="t-tab" onclick="showTab('corporate')">Corporate Premises</button>
+      <button class="t-tab" onclick="showTab('personal')">Personal Devices</button>
+      <button class="t-tab" onclick="showTab('cloud')">Cloud & Remote Data</button>
+    </div>
+
+    <div class="t-panel active" id="tp-general">
+      <h3>General Search Law — CrPC Framework</h3>
+      <p class="lead">The Code of Criminal Procedure 1973 (CrPC) — now largely replaced by BNSS 2023, but the principles are identical — provides the foundational framework for all searches in India.</p>
+      <div class="g2">
+        <div>
+          <div class="callout navy">
+            <div class="callout-title">CrPC S.100 — The Mandatory Procedural Requirements</div>
+            <p>
+              <strong>Two independent witnesses:</strong> From the locality being searched. Not police officers. Not the accused's relatives. Independent persons willing to attest to what was found and where.<br><br>
+              <strong>Mahazar (Seizure List):</strong> Prepared in the presence of witnesses. Describes every item seized. Signed by the officer, the witnesses, and where possible, the occupant.<br><br>
+              <strong>Copy to occupant:</strong> The occupant of the searched premises is entitled to a copy of the mahazar. Denial of this copy is a procedural violation.<br><br>
+              <strong>Timing:</strong> Searches should be conducted at reasonable hours — searches in the middle of the night require special justification (urgency, flight risk, etc.)
+            </p>
+          </div>
+        </div>
+        <div>
+          <div class="callout blue">
+            <div class="callout-title">CrPC S.91 — Summons for Documents</div>
+            <p>
+              Where the investigating officer believes a specific document or thing is in the possession of a specific person or organisation, they may apply for a summons (production order) rather than a search warrant.<br><br>
+              <strong>Advantages over search warrant:</strong> Does not require physical entry. Less disruptive to businesses. Can be directed at specific digital records without a physical search. Does not require witnesses.<br><br>
+              <strong>Limitations:</strong> The recipient can contest the order if they claim legal privilege. Foreign entities with no Indian office may refuse. Does not compel the simultaneous seizure of other evidence — only the specified document.<br><br>
+              <strong>Strategic choice:</strong> In many cybercrime cases, a production order under S.91 is preferable to a physical search — less invasive, faster, and produces a certified copy rather than requiring physical seizure.
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="story">
+        <h4>🏛 Counsel's Story: The Missing Witnesses — A Case That Almost Collapsed</h4>
+        <p>In a major e-commerce fraud case in Hyderabad, the Cyber Crime Cell conducted a raid on a rented office space where the fraudsters were operating. In the rush of the operation, the IO recorded only one witness on the mahazar — a junior constable from the raiding team. The defence counsel immediately challenged this: CrPC S.100 requires two independent witnesses from the locality — not police officers.</p>
+        <p>The trial court admitted the evidence with a note of the procedural irregularity. On appeal, the defence renewed the challenge. The High Court held that while the procedural lapse did not automatically render the evidence inadmissible, it significantly weakened the prosecution's case — the court could not fully rely on the mahazar's accuracy without independent witness corroboration. Three pieces of documentary evidence seized in the raid were excluded. The accused was convicted on the remaining evidence — but the sentence was reduced substantially because the strongest evidence had been compromised.</p>
+        <div class="punchline">The lesson: S.100's witness requirement is not a technicality — it is the only independent verification that what the mahazar says was seized actually was seized from that location. Without it, the mahazar is the police's own uncorroborated account of what they found.</div>
+      </div>
+    </div>
+
+    <div class="t-panel" id="tp-digital">
+      <h3>Digital-Specific Search Rules</h3>
+      <p class="lead">India has no specific statutory framework for digital searches — yet. What exists is a patchwork of IT Act provisions, CFSL guidelines, and case law. Understanding this patchwork is essential.</p>
+      <div class="callout blue">
+        <div class="callout-title">What the Law Requires Specifically for Digital Evidence Seizure</div>
+        <p>
+          <strong>Write-blocker:</strong> CFSL protocol mandates that any storage device must be accessed through a hardware write-blocker to prevent data alteration. Failure to do so is not currently a statutory violation in India — but it is an international best practice standard that courts expect to be followed, and departure from it invites defence challenges.<br><br>
+          <strong>Hashing at seizure:</strong> The forensic image must be hashed (MD5 and SHA-256) immediately after creation, and the hash values must be recorded in the mahazar. This proves the evidence was not changed between seizure and examination.<br><br>
+          <strong>No examination at the scene (general rule):</strong> Devices should be seized, imaged in the lab, and the forensic image examined — not the live device at the scene. However, where volatility requires it (a live system with an active encrypted partition), limited on-site forensics may be necessary with full documentation.<br><br>
+          <strong>Power-off procedure:</strong> For devices suspected to have E2EE apps or remote wipe capabilities — Faraday bag before powering off. For live systems with encrypted partitions — RAM capture before powering off.
+        </p>
+      </div>
+      <div class="callout gold">
+        <div class="callout-title">The BNSS 2023 — What Changed for Digital Search?</div>
+        <p>
+          The Bharatiya Nagarik Suraksha Sanhita (BNSS) 2023, which replaces the CrPC, introduced some digital-era updates. Section 105 now specifically addresses electronic records in searches — investigators must document electronic records found during searches with specificity. However, the fundamental framework (warrant → search → mahazar → custody) remains unchanged.<br><br>
+          <strong>Notable BNSS addition:</strong> Audio-video recording of searches is now permitted and encouraged — a significant modernisation that helps address the "no witnesses" problem in urgent digital raids. A time-stamped video of the search can substitute for some of the witness-corroboration function.
+        </p>
+      </div>
+    </div>
+
+    <div class="t-panel" id="tp-corporate">
+      <h3>Searching Corporate Premises — Additional Complications</h3>
+      <p class="lead">When the cyber crime scene is a company rather than an individual's home, additional legal considerations arise — many of which corporate defence lawyers are expert at exploiting.</p>
+      <div class="g2">
+        <div>
+          <div class="callout navy">
+            <div class="callout-title">The Scope Problem at Corporate Premises</div>
+            <p>A company's office may contain hundreds of computers used by dozens of employees — many of whom are entirely innocent. A search warrant authorising seizure of "all computers at XYZ Ltd's premises" potentially sweeps up the personal data of innocent employees and third parties. Courts have begun requiring investigators to justify why broad device seizure is necessary — and to have a plan for returning or segregating data of uninvolved persons.<br><br>The concept of "over-seizure" — taking more than necessary — is increasingly recognised as a constitutional problem under Article 21 (privacy) even in criminal investigations.</p>
+          </div>
+        </div>
+        <div>
+          <div class="callout blue">
+            <div class="callout-title">Legal Professional Privilege — The Lawyer's Shield</div>
+            <p>Communications between a client and their lawyer are privileged — they cannot be compelled to be produced even by a court order. In a digital search of a company's computers, the IO may encounter lawyer-client emails or documents. These cannot be seized or examined — they must be identified, separated, and returned.<br><br>In practice, this is managed through a "filter team" — forensic reviewers who are not part of the investigating team, who identify and remove privileged material before it reaches the main investigation. Failure to do this creates serious risks of the entire investigation being compromised by privilege contamination.</p>
+          </div>
+        </div>
+      </div>
+      <div class="story">
+        <h4>🏛 Counsel's Story: The IT Company Search That Went Wrong</h4>
+        <p>In a 2020 case, an investigating agency raided the Bengaluru offices of a mid-sized IT firm suspected of facilitating financial fraud. They seized 47 computers — the entire floor's worth of machines. Among the seized devices was the laptop of the company's in-house legal counsel, which contained extensive privileged communications with external lawyers about an ongoing dispute completely unrelated to the fraud investigation.</p>
+        <p>The company immediately applied for an injunction before the High Court. The court held that the seizure of the legal counsel's laptop was unlawful — legal professional privilege is not extinguished by a criminal investigation search warrant. The court ordered immediate return of the laptop and held that any investigator who had accessed its contents had done so unlawfully. The agency was reprimanded and the evidence obtained from examining that laptop was excluded. The investigation was significantly delayed as a result.</p>
+        <div class="punchline">The lesson: A search warrant is not a key that opens all locks. Legal professional privilege survives criminal investigation — and any investigator who fails to recognise and respect it risks collapsing their own case.</div>
+      </div>
+    </div>
+
+    <div class="t-panel" id="tp-personal">
+      <h3>Searching Personal Devices — The Privacy Frontier</h3>
+      <p class="lead">A personal smartphone contains more intimate information about an individual's life than any physical space — their location history, private conversations, health data, financial records, photographs, and thoughts. The law is struggling to catch up with the intimacy of this intrusion.</p>
+      <div class="callout red">
+        <div class="callout-title">The Article 21 Dimension — Smartphones as "Private Spaces"</div>
+        <p>
+          The Supreme Court of India has held (in Puttaswamy and earlier decisions) that the home is a protected private space. A smartphone is, in many senses, more private than a home — it contains the intimate architecture of a person's mental and social life.<br><br>
+          US courts have held (Riley v. California, 2014) that searching a smartphone is categorically different from searching physical items found on a person's body — it requires a specific warrant. Indian courts have not yet made an equivalent categorical ruling — but the privacy reasoning of Puttaswamy strongly suggests that a general search of a seized phone's entire contents may violate Article 21 unless the warrant specifically authorises it.
+        </p>
+      </div>
+      <div class="callout gold">
+        <div class="callout-title">The Biometric Lock Problem</div>
+        <p>
+          When a phone is locked with a fingerprint or Face ID, can the police compel the accused to unlock it? As discussed in Lecture 4, Selvi v. Karnataka (2010) suggests that compelling verbal disclosure of a password violates Article 20(3). But is compelling a fingerprint "testimonial" self-incrimination or merely "physical"?<br><br>
+          <strong>Current Indian position:</strong> Unsettled. US courts are split on this exact issue. Indian courts have not definitively ruled. In practice, investigators circumvent this through commercial mobile forensics tools (Cellebrite, MSAB) that can bypass biometric locks on many devices — raising its own questions about whether the manufacturer's security can be legally bypassed.
+        </p>
+      </div>
+    </div>
+
+    <div class="t-panel" id="tp-cloud">
+      <h3>Cloud and Remote Data — The Frontier Without a Map</h3>
+      <p class="lead">When evidence is in the cloud, investigators face the hardest legal terrain in modern criminal procedure. There is no domestic statute that directly addresses it, no clear jurisdictional rule, and no reliable timeframe for access.</p>
+      <div class="callout navy">
+        <div class="callout-title">Three Routes to Cloud Evidence — and Their Problems</div>
+        <p>
+          <strong>Route 1 — Voluntary cooperation:</strong> Some platforms (Google, Meta, Microsoft) have dedicated law enforcement response portals. In emergencies involving imminent risk to life, they may produce basic account data within hours. For non-emergency criminal investigations, they require a court order from the jurisdiction where they are registered, not just India.<br><br>
+          <strong>Route 2 — MLAT request:</strong> India has MLATs with USA, UK, EU countries and others. A formal MLAT request, routed through MHA and MEA, can compel foreign companies to produce data. The problem: it takes 6–24 months. By then, logs may be deleted, accounts deactivated, and the criminal long gone.<br><br>
+          <strong>Route 3 — Order to Indian subsidiary:</strong> Courts have experimented with ordering the Indian registered office of a foreign platform (e.g., WhatsApp India Pvt Ltd) to produce data held by its foreign parent. The legal validity of this approach is contested — the Indian subsidiary may not legally have access to data held by its foreign parent. The Delhi High Court has issued such orders; enforcement is uncertain.
+        </p>
+      </div>
+      <div class="story">
+        <h4>🏛 Counsel's Story: The 19-Month Wait and the Empty Wallet</h4>
+        <p>We return to the story from Section 1 — the cryptocurrency fraud where the suspect's wallets were on a London-based platform. The MLAT request was filed in April 2019. While waiting, the investigating team could do nothing about the cloud wallets. A preservation request was informally sent to the platform — it was acknowledged but not guaranteed. In November 2020, the MLAT produced the requested records. The wallet had been emptied in June 2019 — two months after the MLAT was filed, five months before it was answered. The funds had passed through 40 wallets in 8 countries. Most were unrecoverable.</p>
+        <p>Had India ratified the Budapest Convention, the investigating officer could have made an emergency preservation request directly to the platform for a 60-day hold — within hours of filing the case. That window would have frozen the evidence until the formal MLAT process completed. Instead, the gap in India's international legal framework cost the victims their chance at restitution.</p>
+        <div class="punchline">The lesson: The Budapest Convention is not an abstract international law instrument. It is a practical tool that would have preserved evidence in this specific case. India's non-ratification has real consequences for real victims of cybercrime every day.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DIVIDER -->
+<div class="divider">
+  <span>Section 04 → Retrieved & Un-Retrieved Communications</span>
+  <span>● ● ● ● ○ ○</span>
+</div>
+
+<!-- SECTION 4: COMMUNICATIONS LAW -->
+<div class="sw" id="evidence">
+  <div class="sec-rule">04 · Electronic Communications</div>
+  <h2 class="sec-title">Retrieved vs Un-Retrieved Communications — A Critical Legal Distinction</h2>
+  <p class="sec-lead">Not all electronic communications are treated equally by the law. A message that has been read is treated differently from one that has not. An email stored on a server has a different legal status from one stored only on your device. These distinctions determine which authority can order access — and under what conditions.</p>
+
+  <div class="g2">
+    <div>
+      <div class="callout blue">
+        <div class="callout-title">Retrieved Communications — Lower Protection</div>
+        <p>
+          A "retrieved" communication is one that has already been accessed by the intended recipient — an email that has been read and is sitting in an inbox, a WhatsApp message that has been opened and read on the recipient's phone, a document that has been downloaded and saved.<br><br>
+          In many legal systems, retrieved communications stored on a device are treated like any other document at that location — accessible through a standard search warrant for that device. The communication has left the "transmission" stage and entered "storage" — different rules apply.<br><br>
+          <strong>Indian position:</strong> Once a message is on a device in the accused's possession, it is part of the device's contents — accessible through a warrant for that device. It does not require additional authority beyond the device search warrant.
+        </p>
+      </div>
+    </div>
+    <div>
+      <div class="callout navy">
+        <div class="callout-title">Un-Retrieved Communications — Higher Protection</div>
+        <p>
+          An "un-retrieved" communication is one still in transmission or still sitting on a server — an email in someone's inbox that they haven't yet opened, a message queued on a server awaiting delivery, a voicemail not yet listened to.<br><br>
+          These communications are more protected — because accessing them means intercepting the communication, not just examining stored data. In India, intercepting communications in transit requires the higher-threshold IT Act S.69 or Telegraph Act powers — not just a regular search warrant.<br><br>
+          <strong>The practical question:</strong> When you compel Google to produce someone's emails, are you getting retrieved emails (stored data) or un-retrieved emails (intercepted communications)? The answer determines which legal authority is required.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ELECTRONIC EVIDENCE TIMELINE -->
+  <h3 style="font-family:'Spectral',serif;font-size:1.35rem;color:var(--text);margin-bottom:0.75rem">How a Message Travels — and the Legal Status at Each Stage</h3>
+  <div class="ev-timeline" id="ev-timeline">
+    <div class="ev-item">
+      <div class="ev-dot"></div>
+      <div class="ev-lbl">Stage 1 · Composition</div>
+      <div class="ev-title">Message Drafted — Only on Sender's Device</div>
+      <div class="ev-text">The message exists only in the sender's device — RAM, draft folder, or local storage. At this stage, no transmission has occurred. A search warrant for the sender's device will capture it. No interception authority needed.</div>
+    </div>
+    <div class="ev-item">
+      <div class="ev-dot blue"></div>
+      <div class="ev-lbl">Stage 2 · Transmission</div>
+      <div class="ev-title">In Transit — Protected Communication</div>
+      <div class="ev-text">The message is in transit — travelling through networks. This is the highest-protection stage. Intercepting a message in transit requires IT Act S.69 or Telegraph Act powers. This is "wire-tapping" equivalent. Standard search warrants do not authorise interception at this stage.</div>
+    </div>
+    <div class="ev-item">
+      <div class="ev-dot blue"></div>
+      <div class="ev-lbl">Stage 3 · Server Storage — Unread</div>
+      <div class="ev-title">On Server, Awaiting Retrieval — "Un-Retrieved"</div>
+      <div class="ev-text">The message has arrived on the recipient's mail/messaging server but has not yet been read. This is legally contested territory. Some courts treat this as still "in transmission" (high protection). Others treat it as stored data (lower protection). In practice, access requires a court order to the platform — the nature of that order depends on jurisdiction.</div>
+    </div>
+    <div class="ev-item">
+      <div class="ev-dot gold"></div>
+      <div class="ev-lbl">Stage 4 · Retrieved</div>
+      <div class="ev-title">Read by Recipient — Now "Retrieved Communication"</div>
+      <div class="ev-text">The message has been read. It now sits in the recipient's inbox, on their device, or in their cloud storage. At this stage, it is treated like any other stored document — accessible through a standard search warrant for the device/account. The interception threshold no longer applies.</div>
+    </div>
+    <div class="ev-item">
+      <div class="ev-dot gold"></div>
+      <div class="ev-lbl">Stage 5 · Deleted</div>
+      <div class="ev-title">Deleted — But Not Gone</div>
+      <div class="ev-text">The message has been deleted. On most platforms and devices, deletion does not immediately erase data — it marks the space as available for overwriting. Forensic tools can often recover deleted messages from device storage, unallocated space, or platform server backups. A search warrant for the device, combined with expert forensic examination, can recover these messages — and their recovery is evidence of the sender's attempt to conceal.</div>
+    </div>
+  </div>
+
+  <div class="callout green">
+    <div class="callout-title">What Court Documents Are Required — A Decision Tree Summary</div>
+    <p>
+      <strong>To access a message on a seized device (retrieved):</strong> Search warrant for the device → mahazar → forensic image → Section 65B certificate for the extracted message.<br><br>
+      <strong>To access messages on a platform server:</strong> Production order under CrPC S.91 to the platform (for stored/retrieved messages) OR interception order under IT Act S.69 (for real-time or un-retrieved messages).<br><br>
+      <strong>To access messages on a foreign platform server:</strong> MLAT request through MHA/MEA → formal response → court order in foreign jurisdiction → platform produces records → records certified under MLAT for use in Indian court.<br><br>
+      <strong>To use any electronic record in court:</strong> Section 65B certificate from a responsible official — without exception.
+    </p>
+  </div>
+</div>
+
+<!-- DIVIDER -->
+<div class="divider">
+  <span>Section 05 → Glossary & Assessment</span>
+  <span>● ● ● ● ● ○</span>
+</div>
+
+<!-- GLOSSARY -->
+<div class="sw" id="glossary">
+  <div class="sec-rule">05 · Glossary</div>
+  <h2 class="sec-title">Legal Terms from Lecture 5</h2>
+  <p class="sec-lead">The vocabulary of court orders, search and seizure law, and electronic communications — each defined with precision.</p>
+
+  <div class="glossary">
+    <div class="gloss-item">
+      <button class="gloss-trigger" onclick="toggleGloss(this.parentElement)">
+        <span><span class="gloss-term">Mahazar (Seizure List)</span><span class="gloss-dom">Indian Criminal Procedure</span></span>
+        <span class="gloss-chev">▼</span>
+      </button>
+      <div class="gloss-body"><div class="gloss-body-inner">
+        A formal document prepared at the scene of a search listing every item seized, where it was found, and its condition. Required under CrPC S.100, signed by the IO, two independent witnesses, and (ideally) the occupant. Each item seized must be described with sufficient particularity — serial numbers, IMEI, make, model, colour. In cybercrime cases, the mahazar must list hash values taken at the scene for any storage media.
+        <div class="gloss-eg">Example: "One Apple iPhone 14 Pro, black colour, IMEI 123456789012345, cracked screen, seized from the accused's right trouser pocket. MD5 hash of full device image: [hash value]." A mahazar entry that just says "one mobile phone" is legally inadequate.</div>
+      </div></div>
+    </div>
+    <div class="gloss-item">
+      <button class="gloss-trigger" onclick="toggleGloss(this.parentElement)">
+        <span><span class="gloss-term">Prior Judicial Authorisation</span><span class="gloss-dom">Constitutional Principle</span></span>
+        <span class="gloss-chev">▼</span>
+      </button>
+      <div class="gloss-body"><div class="gloss-body-inner">
+        The constitutional requirement that the state obtain approval from a judicial officer before conducting a search or seizure that intrudes upon a person's privacy or property. Flowing from Articles 19 and 21 and the common law tradition. Exceptions exist (IT Act S.80 warrantless arrest in urgent cases) but must be narrowly interpreted.
+        <div class="gloss-eg">Practical implication: Police cannot raid a suspect's premises just because they suspect something — they must first satisfy a Magistrate that reasonable grounds exist. This is the judge's role as a check on executive power. Bypassing this step is what made many early cyber arrests (especially under S.66A) constitutionally problematic.</div>
+      </div></div>
+    </div>
+    <div class="gloss-item">
+      <button class="gloss-trigger" onclick="toggleGloss(this.parentElement)">
+        <span><span class="gloss-term">Legal Professional Privilege (LPP)</span><span class="gloss-dom">Evidence Law</span></span>
+        <span class="gloss-chev">▼</span>
+      </button>
+      <div class="gloss-body"><div class="gloss-body-inner">
+        The absolute protection afforded to confidential communications between a client and their lawyer made for the purpose of obtaining legal advice. LPP survives criminal investigation — it cannot be overridden by a search warrant or production order. In digital searches, this means identifying and quarantining lawyer-client emails, documents, and messages without examining their contents.
+        <div class="gloss-eg">Example: During a corporate fraud investigation, investigators seize a laptop. They discover folders labelled "Legal Advice." These cannot be searched without first getting a court ruling that the specific documents are not privileged — the burden is on the prosecution to displace the privilege, not on the company to prove it.</div>
+      </div></div>
+    </div>
+    <div class="gloss-item">
+      <button class="gloss-trigger" onclick="toggleGloss(this.parentElement)">
+        <span><span class="gloss-term">CrPC S.91 / BNSS S.94 — Production Order</span><span class="gloss-dom">Indian Criminal Procedure</span></span>
+        <span class="gloss-chev">▼</span>
+      </button>
+      <div class="gloss-body"><div class="gloss-body-inner">
+        A court order requiring a specific person or organisation to produce a specific document, thing, or electronic record. Unlike a search warrant, it does not authorise physical entry to premises — it is a compelled production of a specific identified item. The recipient must comply or face contempt of court.
+        <div class="gloss-eg">Example: Instead of raiding a bank's offices, investigators apply for a S.91 production order directing the bank to provide certified copies of all transactions in the accused's account between specific dates. The bank produces certified records — which come with their own institutional authentication, often stronger evidence than forensically-extracted data.</div>
+      </div></div>
+    </div>
+    <div class="gloss-item">
+      <button class="gloss-trigger" onclick="toggleGloss(this.parentElement)">
+        <span><span class="gloss-term">IT Act S.69 — Interception and Monitoring</span><span class="gloss-dom">Indian Statute · Surveillance Power</span></span>
+        <span class="gloss-chev">▼</span>
+      </button>
+      <div class="gloss-body"><div class="gloss-body-inner">
+        The IT Act provision that empowers government agencies to intercept, monitor, or decrypt any information transmitted through a computer resource. Issued by a Secretary-level government official — not a judge — on grounds of national security, sovereignty, public order, or prevention of offences. Refusal to assist attracts 7 years imprisonment.
+        <div class="gloss-eg">Constitutional concern: Because S.69 orders are issued by the executive without prior judicial review, they raise serious Article 21 (privacy) concerns after Puttaswamy. Whether an executive-issued interception order satisfies the constitutional requirement of legal process remains an open and actively litigated question in Indian courts.</div>
+      </div></div>
+    </div>
+    <div class="gloss-item">
+      <button class="gloss-trigger" onclick="toggleGloss(this.parentElement)">
+        <span><span class="gloss-term">Budapest Convention on Cybercrime (2001)</span><span class="gloss-dom">International Law</span></span>
+        <span class="gloss-chev">▼</span>
+      </button>
+      <div class="gloss-body"><div class="gloss-body-inner">
+        The only binding international treaty specifically governing cybercrime, developed by the Council of Europe. It harmonises criminal law provisions on cybercrime, provides procedures for electronic evidence collection, and critically enables direct emergency preservation requests to service providers in other member countries without waiting for MLAT processes. India has not ratified it.
+        <div class="gloss-eg">Practical gap: India's non-ratification means Indian investigators cannot use the Budapest Convention's 24-hour emergency preservation mechanism. Instead, they must rely on informal cooperation or the slow MLAT process — often meaning critical evidence is deleted before it can be secured.</div>
+      </div></div>
+    </div>
+    <div class="gloss-item">
+      <button class="gloss-trigger" onclick="toggleGloss(this.parentElement)">
+        <span><span class="gloss-term">IT Act S.67C — Preservation Duty</span><span class="gloss-dom">Indian Statute</span></span>
+        <span class="gloss-chev">▼</span>
+      </button>
+      <div class="gloss-body"><div class="gloss-body-inner">
+        A provision requiring intermediaries (websites, apps, platforms) to preserve and retain certain information and records as specified by government order. This is the Indian equivalent of a "data hold" or preservation order. The Intermediary Guidelines 2021 require significant social media intermediaries to maintain records for 180 days for law enforcement access.
+        <div class="gloss-eg">Example: When investigating a cybercrime case, investigators can notify the relevant platform under S.67C to preserve a specific account's data — preventing auto-deletion — while they prepare the formal production order. The 180-day window gives investigators time to follow formal procedures without losing evidence.</div>
+      </div></div>
+    </div>
+    <div class="gloss-item">
+      <button class="gloss-trigger" onclick="toggleGloss(this.parentElement)">
+        <span><span class="gloss-term">BNSS 2023 (Bharatiya Nagarik Suraksha Sanhita)</span><span class="gloss-dom">Indian Statute · Replaces CrPC</span></span>
+        <span class="gloss-chev">▼</span>
+      </button>
+      <div class="gloss-body"><div class="gloss-body-inner">
+        India's new criminal procedure code, enacted in 2023, replacing the 1973 Code of Criminal Procedure. For most practical purposes, the investigative and evidentiary framework is similar — warrants, mahazar, production orders, witness requirements. Key digital-era updates include: permission for audio-video recording of searches, specific provisions for electronic records in searches, and expanded provisions for trial by video conferencing.
+        <div class="gloss-eg">For this course: Where we reference CrPC section numbers, the BNSS has equivalent sections. The principles — prior judicial authorisation, mahazar, independent witnesses, chain of custody — remain identical. The numbering has changed but the substance is the same.</div>
+      </div></div>
+    </div>
+  </div>
+
+  <!-- TAKEAWAY -->
+  <div class="takeaway">
+    <div class="takeaway-lbl">🧵 Lecture 5 — Thread Closing</div>
+    <h3>"The warrant is the moment the state asks permission. Everything after it either honours or dishonours that permission."</h3>
+    <ul>
+      <li>A cyber crime scene is legally complex — it spans physical devices, digital accounts, foreign servers, and distributed networks, each requiring different legal authority to access</li>
+      <li>Court orders are a family of instruments — search warrants, production orders, interception orders, blocking orders, and preservation orders each serve different purposes and require different procedures</li>
+      <li>CrPC S.100's witness requirement and mahazar obligation are procedural foundations — failure corrupts the evidence and can collapse the case</li>
+      <li>Retrieved and un-retrieved communications are treated differently — knowing which category applies determines which authority you need</li>
+      <li>India's non-ratification of the Budapest Convention and the slowness of MLAT are the two greatest practical obstacles to investigating transnational cybercrime</li>
+      <li>Legal professional privilege survives criminal investigation — investigators must identify and quarantine privileged communications without reading them</li>
+      <li>Section 65B certificate is required for every electronic record tendered in court — this obligation begins at the moment of seizure, not at the moment of trial</li>
+    </ul>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div class="sw" id="quiz" style="padding-top:0">
+  <div class="sec-rule">06 · Assessment</div>
+  <h2 class="sec-title">Knowledge Check — Lecture 5</h2>
+  <div class="quiz-box">
+    <div class="quiz-lbl">⚖ Legal Reasoning Assessment · Unit II · Lecture 5</div>
+    <div id="quiz-container">
+      <div class="quiz-q active" id="q0">
+        <div class="quiz-question">1. A search warrant authorises seizure of "all computers" in a company's office. During the search, the IO finds an external hard drive belonging personally to a visiting consultant (not an employee). The IO seizes it. What is the legal problem and what is the likely consequence?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="ansQ(0,0,'wrong')">No problem — anything found at the premises during a lawful search is covered by the warrant</button>
+          <button class="quiz-opt" onclick="ansQ(0,1,'correct')">The warrant covers company property, not a visitor's personal property — seizure exceeds the warrant's scope, violates Article 21, and the hard drive's contents will be inadmissible; the IO may face personal liability under IPC S.166</button>
+          <button class="quiz-opt" onclick="ansQ(0,2,'wrong')">The hard drive is inadmissible but the IO faces no personal consequences — procedural irregularities have no personal consequences for officers</button>
+          <button class="quiz-opt" onclick="ansQ(0,3,'wrong')">The consultant can ask for the hard drive back but any evidence on it is still admissible since it was found during a lawful search</button>
+        </div>
+        <div class="quiz-fb" id="fb0"></div>
+        <div><button class="quiz-next" id="next0" onclick="nextQ(1)">Next →</button></div>
+      </div>
+      <div class="quiz-q" id="q1">
+        <div class="quiz-question">2. An investigating officer wishes to obtain emails from a suspect's Gmail account. The most appropriate legal mechanism — and the one that produces the strongest evidence — is which of the following?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="ansQ(1,0,'wrong')">Log in to the suspect's Gmail account using a password recovered from their seized laptop</button>
+          <button class="quiz-opt" onclick="ansQ(1,1,'wrong')">Request the emails informally from Google India's customer support team</button>
+          <button class="quiz-opt" onclick="ansQ(1,2,'correct')">Obtain a production order under CrPC S.91 (or a court order) directed at Google, seeking certified records of the account's contents for a specified period — ensuring the records come with Google's own certification and metadata intact</button>
+          <button class="quiz-opt" onclick="ansQ(1,3,'wrong')">File an IT Act S.69 interception order to monitor the account going forward</button>
+        </div>
+        <div class="quiz-fb" id="fb1"></div>
+        <div><button class="quiz-next" id="next1" onclick="nextQ(2)">Next →</button></div>
+      </div>
+      <div class="quiz-q" id="q2">
+        <div class="quiz-question">3. During a corporate office search, the IO finds a folder of documents labelled "Legal Advice — Privileged." What must the IO do?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="ansQ(2,0,'wrong')">Seize and examine the folder — a search warrant overrides all privilege claims</button>
+          <button class="quiz-opt" onclick="ansQ(2,1,'wrong')">Leave the folder entirely and document its existence in the mahazar without touching it</button>
+          <button class="quiz-opt" onclick="ansQ(2,2,'correct')">Identify and quarantine the folder without examining its contents; record it in the mahazar; return it to the company or seek a court ruling before any examination — legal professional privilege survives criminal search warrants and its violation can taint the entire investigation</button>
+          <button class="quiz-opt" onclick="ansQ(2,3,'wrong')">Photograph each document but not remove it — photographing does not constitute "seizure"</button>
+        </div>
+        <div class="quiz-fb" id="fb2"></div>
+        <div><button class="quiz-next" id="next2" onclick="nextQ(3)">Next →</button></div>
+      </div>
+      <div class="quiz-q" id="q3">
+        <div class="quiz-question">4. Evidence in a cybercrime case is stored on a cloud server in Germany. India has an MLAT with Germany. What is the practical consequence of not having an emergency preservation mechanism (like the Budapest Convention) while the MLAT process runs?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="ansQ(3,0,'wrong')">No significant consequence — MLAT responses typically arrive within 2–3 weeks</button>
+          <button class="quiz-opt" onclick="ansQ(3,1,'wrong')">The Indian court can issue a direct order to the German server operator, bypassing the MLAT</button>
+          <button class="quiz-opt" onclick="ansQ(3,2,'correct')">The evidence may be overwritten, auto-deleted, or destroyed during the 6–24 month MLAT process — without a preservation order, the platform has no legal obligation to hold the data, and by the time the MLAT response arrives, the evidence may no longer exist</button>
+          <button class="quiz-opt" onclick="ansQ(3,3,'wrong')">German data protection law (GDPR) automatically preserves all user data for 5 years, so there is no risk of loss</button>
+        </div>
+        <div class="quiz-fb" id="fb3"></div>
+        <div><button class="quiz-next" id="next3" onclick="nextQ(4)">Next →</button></div>
+      </div>
+      <div class="quiz-q" id="q4">
+        <div class="quiz-question">5. A suspect's WhatsApp messages have been forensically extracted from their seized phone and are to be presented as evidence in court. The prosecution presents only a forensic examiner's report describing the messages. The defence objects. What is the strongest legally correct objection and why?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="ansQ(4,0,'wrong')">WhatsApp messages are always inadmissible in Indian courts because of end-to-end encryption</button>
+          <button class="quiz-opt" onclick="ansQ(4,1,'correct')">The electronic records must be accompanied by a Section 65B certificate from a responsible official — without it, the records are inadmissible as primary evidence under the Indian Evidence Act, as confirmed by the Supreme Court in Arjun Panditrao Khotkar (2020)</button>
+          <button class="quiz-opt" onclick="ansQ(4,2,'wrong')">WhatsApp must itself certify the messages' authenticity — a forensic examiner cannot certify WhatsApp records</button>
+          <button class="quiz-opt" onclick="ansQ(4,3,'wrong')">The forensic examiner's report is sufficient — Section 65B only applies to records obtained from platforms, not from physical devices</button>
+        </div>
+        <div class="quiz-fb" id="fb4"></div>
+        <div><button class="quiz-next" id="next4" onclick="showScore()">See Results →</button></div>
+      </div>
+      <div class="quiz-score" id="quiz-score">
+        <div class="score-big" id="score-num">0/5</div>
+        <div class="score-msg" id="score-msg"></div>
+        <button class="quiz-next" style="display:inline-block;margin-top:1.5rem" onclick="resetQuiz()">Retake</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ROADMAP -->
+<div class="roadmap-outer">
+  <div style="max-width:1120px;margin:0 auto">
+    <div style="font-family:'Overpass Mono',monospace;font-size:9px;letter-spacing:0.25em;color:rgba(125,168,240,0.6);text-transform:uppercase;margin-bottom:0.4rem">Course Roadmap — 20 Lectures</div>
+    <div style="font-family:'Spectral',serif;font-size:1.6rem;color:#fff;font-weight:700">CYT-112 · Digital Forensics</div>
+  </div>
+  <div class="roadmap-grid">
+    <div class="rm-unit">
+      <div class="rm-num">Unit I ✓</div>
+      <div class="rm-title">Digital Forensics Science & Computer Crime</div>
+      <span class="rm-lec done">L1: Philosophy of Evidence ✓</span>
+      <span class="rm-lec done">L2: Criminalistics ✓</span>
+      <span class="rm-lec done">L3: Anatomy of Crime ✓</span>
+      <span class="rm-lec done">L4: Holistic Forensics ✓</span>
+    </div>
+    <div class="rm-unit current">
+      <div class="rm-num">Unit II · Active</div>
+      <div class="rm-title">Cyber Crime Scene Analysis</div>
+      <span class="rm-lec active">L5: Court Orders ← Here</span>
+      <span class="rm-lec">L6: Search & Seizure</span>
+      <span class="rm-lec">L7: Electronic Communications</span>
+      <span class="rm-lec">L8: Investigation Documents</span>
+    </div>
+    <div class="rm-unit">
+      <div class="rm-num">Unit III</div>
+      <div class="rm-title">Evidence Management & Presentation</div>
+      <span class="rm-lec">L9: Forensic Mindset</span>
+      <span class="rm-lec">L10: Evidence Gathering</span>
+      <span class="rm-lec">L11: Probable Cause</span>
+      <span class="rm-lec">L12: OS Forensic Tools</span>
+    </div>
+    <div class="rm-unit">
+      <div class="rm-num">Unit IV</div>
+      <div class="rm-title">Computer & Network Forensics</div>
+      <span class="rm-lec">L13: Preparing a Case</span>
+      <span class="rm-lec">L14: Workstations & Tools</span>
+      <span class="rm-lec">L15: Network Forensics</span>
+      <span class="rm-lec">L16: Case Review</span>
+    </div>
+    <div class="rm-unit">
+      <div class="rm-num">Unit V</div>
+      <div class="rm-title">Mobile Forensics & Legal Aspects</div>
+      <span class="rm-lec">L17: Mobile Techniques</span>
+      <span class="rm-lec">L18: Mobile Tools</span>
+      <span class="rm-lec">L19: IT Act 2000 & 2008</span>
+      <span class="rm-lec">L20: Recent Trends</span>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="brand"><span>CYT·112</span> · Unit II · Lecture 5 — Court Orders & Cyber Crime Scene Analysis</div>
+  <div>VMSBUT Dehradun · B.Tech Cyber Security · 2024–25</div>
+  <div>Next → Lecture 6: Methods of Search & Seizure of Electronic Evidence</div>
+</footer>
+
+<script>
+// PROGRESS
+window.addEventListener('scroll', () => {
+  document.getElementById('progress-bar').style.width =
+    (window.scrollY / (document.body.scrollHeight - window.innerHeight) * 100) + '%';
+});
+
+// COURT ORDER BUILDER DATA
+const stages = [
+  {
+    title:'Stage 1: The Application',
+    sub:'What the Investigating Officer Must Show the Magistrate',
+    desc:'The investigating officer drafts a sworn application to the Magistrate explaining: what offence has been committed, why evidence is likely at the specific location, what specific items they expect to find, and why a physical search is necessary. This application becomes part of the court record — available to the defence.',
+    legal:'⚖ Legal: The application must disclose "reasonable grounds" — vague suspicion is insufficient. In cyber cases, the IO must be able to explain digital evidence concepts to the Magistrate in plain terms. A Magistrate who doesn\'t understand what a "forensic image" is cannot properly evaluate the application.',
+    checks:['Draft sworn affidavit specifying the alleged offence and provision', 'Describe the specific location to be searched', 'Specify the devices and data types expected to be found', 'Explain why a production order is insufficient — why physical search is needed', 'Disclose any prior attempts to obtain the evidence voluntarily'],
+    tech:'📋 Key document: The IO\'s sworn application — this is the foundation of the warrant. Everything the warrant authorises flows from what this document requests. Over-requesting risks a vague warrant; under-requesting risks missing key evidence.'
+  },
+  {
+    title:'Stage 2: Judicial Review',
+    sub:'The Magistrate\'s Role — The Constitutional Checkpoint',
+    desc:'The Magistrate reviews the application. They must be satisfied that: reasonable grounds exist, the scope requested is proportionate, the specific items sought are relevant to the alleged offence, and the intrusion is justified. The Magistrate may ask questions, narrow the scope, or refuse the application. They are not a rubber stamp — they are a constitutional check.',
+    legal:'⚖ Legal: This is where the constitutional balance is struck. The Magistrate\'s role is to protect the accused\'s Article 21 rights while enabling legitimate investigation. A Magistrate who signs every warrant without scrutiny is failing their constitutional role — as is a Magistrate who refuses every warrant.',
+    checks:['Magistrate reviews application for sufficiency of grounds', 'Magistrate may query the IO on specific aspects', 'Magistrate may narrow scope before issuance', 'Magistrate records reasons for grant or refusal', 'Warrant issued with specific description of place and items'],
+    tech:'📋 For defence lawyers: The Magistrate\'s application papers are discoverable. If the warrant was obtained without sufficient grounds, a challenge to the warrant — and thus to all evidence obtained under it — can be mounted by examining those papers.'
+  },
+  {
+    title:'Stage 3: Warrant Issued',
+    sub:'Reading the Warrant — What It Authorises and What It Does Not',
+    desc:'The warrant specifies: the place to be searched, the items to be searched for, the officer authorised to execute it, and the time period within which it must be executed. Every word matters. The warrant authorises exactly what it says — nothing more. Investigators who exceed the warrant\'s scope are executing an unlawful search for that portion of the evidence.',
+    legal:'⚖ Legal: In digital cases, courts increasingly require specificity — "all laptops and external storage devices used in connection with [the company\'s] financial operations between [dates]" is preferable to "all electronic devices." The more specific the warrant, the harder it is to challenge, and the clearer the guidance for investigators.',
+    checks:['Confirm warrant specifies the correct address with full particulars', 'Verify scope includes the specific device types needed', 'Note the execution deadline — expired warrants are void', 'Confirm the authorised officer\'s name and designation', 'Prepare Section 65B certification plan before execution'],
+    tech:'📋 Practice point: Read the warrant before the raid. Do not assume it says what you need it to say. If the warrant is too narrow, return to the Magistrate for an amendment before executing.'
+  },
+  {
+    title:'Stage 4: Execution — The Raid',
+    sub:'Entering the Premises — the Procedural Requirements That Cannot Be Skipped',
+    desc:'The IO executes the warrant at the specified premises. Before entry: identify two independent witnesses from the locality. Upon entry: show the warrant to the occupant. The search must be conducted in the occupant\'s presence where possible. All rooms entered are listed. All items found are documented in situ before being moved.',
+    legal:'⚖ Legal: CrPC S.100 requirements — two independent witnesses, occupant\'s presence — are mandatory, not aspirational. Courts have held that where witnesses are available but not obtained, the search is procedurally defective. Document any genuine unavailability of witnesses and why.',
+    checks:['Identify and brief two independent local witnesses before entry', 'Produce warrant to occupant upon entry', 'Conduct search in occupant\'s presence (or explain if impossible)', 'Photograph/video each room before search begins', 'Use Faraday bags for mobile devices immediately upon discovery', 'Do not power on any device at the scene unless RAM capture is needed'],
+    tech:'📋 Technology note: Have a Faraday bag for every mobile device you expect to find. Have write-blockers ready if any on-site imaging is needed. Have hashing software ready to generate hash values of any storage media seized.'
+  },
+  {
+    title:'Stage 5: Seizure & Mahazar',
+    sub:'Documenting What Was Found — The Evidence Foundation',
+    desc:'Each item found and seized is listed in the mahazar with full particulars. For digital devices: make, model, serial number, IMEI (for phones), visible condition, storage capacity where visible, and whether the device is powered on or off at time of seizure. Items are placed in evidence bags, sealed, labelled, and signed. Witnesses sign the mahazar.',
+    legal:'⚖ Legal: The mahazar is the legal birth certificate of each piece of evidence. An item not in the mahazar does not legally exist as seized evidence. An item described inadequately can be challenged as a different item from what appears in court. Take your time with the mahazar — it will be scrutinised at trial.',
+    checks:['List every item with serial/IMEI numbers and full physical description', 'Note the exact location where each item was found', 'Have witnesses observe and sign for each item listed', 'Seal each item in an evidence bag with tamper-evident seal', 'Label each bag with case number, item number, date, time, and seizing officer', 'Give occupant a copy of the mahazar on the spot'],
+    tech:'📋 For storage media: Note whether the device is encrypted (locked screen, BitLocker indicator), whether it is powered on or off, battery level if on, and any visible data on the screen. This initial state matters for the forensic analysis strategy.'
+  },
+  {
+    title:'Stage 6: Return to Court',
+    sub:'Reporting Back — the IO\'s Obligation After Execution',
+    desc:'The IO must return the executed warrant to the issuing Magistrate, reporting what was found and seized. This report — called the "return" of the warrant — is filed with the court and becomes part of the record. Any items not found that the warrant specified must be accounted for. This stage closes the search process legally.',
+    legal:'⚖ Legal: Failure to return the executed warrant is a procedural breach. The return creates the official court record of what was seized — from this point, the chain of custody clock begins running. The evidence must be presented at every subsequent stage in the same sealed condition as at seizure.',
+    checks:['Prepare formal report of execution — what was found, what was not', 'File executed warrant and mahazar with issuing Magistrate', 'Transfer seized items to evidence custody with signed documentation', 'Brief the forensic lab on case specifics and priorities', 'File application for forensic examination of seized devices', 'Begin Section 65B certificate preparation process'],
+    tech:'📋 The chain of custody begins here: from the moment of return to court, every movement of every evidence item must be documented — who had it, where it was, and what (if anything) was done to it. This record runs all the way to trial.'
+  }
+];
+
+let curStage = 0;
+function selStage(i) {
+  curStage = i;
+  document.querySelectorAll('.ob-step').forEach((s,j) => s.classList.toggle('active', j===i));
+  document.getElementById('ob-progress').textContent = `Stage ${i+1} of 6`;
+  const s = stages[i];
+  document.getElementById('ob-title').textContent = s.title;
+  document.getElementById('ob-sub').textContent = s.sub;
+  document.getElementById('ob-desc').textContent = s.desc;
+  document.getElementById('ob-legal').textContent = s.legal;
+  document.getElementById('ob-tech').textContent = s.tech;
+  const cl = document.getElementById('ob-checklist');
+  cl.innerHTML = s.checks.map(c => `
+    <li class="ob-check" onclick="this.classList.toggle('ticked');this.querySelector('.checkb').textContent=this.classList.contains('ticked')?'✓':''">
+      <div class="checkb"></div><span>${c}</span>
+    </li>`).join('');
+}
+function nextStage() { if(curStage<5) selStage(curStage+1); }
+function prevStage() { if(curStage>0) selStage(curStage-1); }
+selStage(0);
+
+// TABS
+function showTab(id) {
+  document.querySelectorAll('.t-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.t-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tp-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// TIMELINE OBSERVER
+const tlObs = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); }), { threshold:0.15 });
+document.querySelectorAll('.ev-item').forEach(i => tlObs.observe(i));
+
+// GLOSSARY
+function toggleGloss(item) {
+  const isOpen = item.classList.contains('open');
+  document.querySelectorAll('.gloss-item').forEach(i => {
+    i.classList.remove('open');
+    i.querySelector('.gloss-body').style.maxHeight = '0';
+  });
+  if (!isOpen) {
+    item.classList.add('open');
+    const b = item.querySelector('.gloss-body');
+    b.style.maxHeight = b.scrollHeight + 'px';
+  }
+}
+
+// QUIZ
+const fb = {
+  fb0: { correct:'Correct. A warrant\'s scope is defined by its terms — it covers what is specified in the application the Magistrate approved. A visitor\'s personal property is not company property and is not covered by a warrant directed at the company. Seizing it exceeds the warrant\'s scope, violates the visitor\'s Article 21 rights, and IPC S.166 makes it an offence for a public servant to disobey the law in relation to the persons over whom they exercise authority.', wrong:'A warrant does not function as a blanket authority over everything at a location. It authorises search for the specific items listed in the specific location authorised. A visitor\'s personal property — not belonging to the company named in the warrant — falls outside the warrant\'s scope. "Found at the premises" does not mean "covered by the warrant."' },
+  fb1: { correct:'Correct. A production order under CrPC S.91 directed at Google is the proper mechanism. It produces certified records from Google\'s own systems with metadata intact — often better evidence than forensically extracted copies because it comes with the platform\'s own certification of authenticity. Logging in with a recovered password is unauthorised access (another crime). Informal requests produce uncertified data. S.69 is for real-time interception, not historical records.', wrong:'Logging in with a recovered password is itself a potential unauthorised access offence and produces uncertified, legally fragile evidence. Informal requests produce records without authentication. S.69 interception is for real-time monitoring — not for accessing historical stored emails. A production order under S.91 is the correct, legally robust mechanism for historical account records.' },
+  fb2: { correct:'Exactly right. Legal professional privilege is absolute — it survives criminal search warrants. The folder must be quarantined without examination, documented in the mahazar, and returned or held pending a court ruling. Any investigator who reads privileged documents has obtained them unlawfully, regardless of a search warrant\'s existence. This can taint the entire investigation if privileged information influences the investigation\'s direction.', wrong:'A search warrant does not override legal professional privilege — the privilege is absolute and protects against both production orders and search warrants. The IO cannot examine the folder, photograph it, or read its contents without a specific court ruling that the documents are not in fact privileged. The burden to displace privilege is on the prosecution, not on the company to prove it.' },
+  fb3: { correct:'Correct. The MLAT process typically takes 6–24 months. During that time, without a preservation order, the foreign platform has no legal obligation under Indian law to retain the data. Most platforms have auto-deletion schedules — logs are overwritten, accounts deactivated, data purged. By the time the MLAT response arrives, the evidence may simply no longer exist. The Budapest Convention\'s emergency preservation mechanism would have addressed this gap.', wrong:'MLAT responses routinely take 6–24 months — not weeks. Foreign servers are not covered by Indian preservation law. GDPR is a data protection law, not a criminal evidence preservation law — it does not require platforms to hold data for criminal investigations. The practical consequence of the MLAT delay combined with the absence of a preservation mechanism is that evidence frequently disappears before it can be formally requested.' },
+  fb4: { correct:'Exactly right. The Supreme Court in Arjun Panditrao Khotkar (2020) held definitively that a Section 65B certificate is mandatory — not optional — for electronic records to be admissible as primary evidence. The certificate must be issued by a responsible official certifying the authenticity of the record. A forensic examiner\'s report describing the content of messages is secondary analysis, not the primary electronic record — the messages themselves must be accompanied by a proper S.65B certificate.', wrong:'Section 65B applies to all electronic records tendered in evidence — including WhatsApp messages extracted from a physical device, not just records obtained from platforms. The forensic examiner\'s report is their expert opinion, not the electronic record itself. The messages as electronic records require separate S.65B certification. WhatsApp messages are admissible in Indian courts — but only with proper certification.' }
+};
+let score = 0;
+function ansQ(qNum, optIdx, result) {
+  const q = document.getElementById('q'+qNum);
+  q.querySelectorAll('.quiz-opt').forEach(o => o.disabled=true);
+  q.querySelectorAll('.quiz-opt')[optIdx].classList.add(result);
+  const isC = result==='correct'; if(isC) score++;
+  const el = document.getElementById('fb'+qNum);
+  el.innerHTML = (isC?'✅ ':'❌ ') + fb['fb'+qNum][isC?'correct':'wrong'];
+  el.style.display='block';
+  el.style.background = isC?'var(--green-dim)':'var(--red-dim)';
+  el.style.border = `1px solid ${isC?'rgba(26,92,56,0.25)':'rgba(139,26,26,0.2)'}`;
+  el.style.padding='0.85rem 1.1rem';
+  document.getElementById('next'+qNum).style.display='inline-block';
+}
+function nextQ(n) {
+  document.querySelectorAll('.quiz-q').forEach(q=>q.classList.remove('active'));
+  document.getElementById('q'+n).classList.add('active');
+}
+function showScore() {
+  document.querySelectorAll('.quiz-q').forEach(q=>q.classList.remove('active'));
+  document.getElementById('quiz-score').style.display='block';
+  document.getElementById('score-num').textContent = score+'/5';
+  const msgs=['Review court orders, warrant scope, and S.65B — these are foundational.','Good effort — focus on legal professional privilege and the S.65B requirement.','Solid understanding — refine your knowledge of the MLAT timeline problem and warrant scope.','Strong legal reasoning — minor gap in one procedural area.','Excellent — full command of Lecture 5\'s legal framework.'];
+  document.getElementById('score-msg').textContent = msgs[score];
+}
+function resetQuiz() {
+  score=0;
+  document.querySelectorAll('.quiz-q').forEach((q,i)=>{ q.classList.toggle('active',i===0); q.querySelectorAll('.quiz-opt').forEach(o=>{o.disabled=false;o.className='quiz-opt';}); const fb=q.querySelector('.quiz-fb'); if(fb){fb.style.display='none';fb.innerHTML='';} });
+  document.querySelectorAll('.quiz-next').forEach(b=>b.style.display='none');
+  document.getElementById('quiz-score').style.display='none';
+  document.getElementById('q0').classList.add('active');
+}
+</script>
+</body>
+</html>

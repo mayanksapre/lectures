@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Forensics | Unit IV · Lecture 15 | Network Forensics</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;600;700&family=Cardo:ital,wght@0,400;0,700;1,400&family=Fira+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#f4f0ec;--surface:#fff;--surface2:#ece8e2;--teal:#0a5c5c;--te-dim:rgba(10,92,92,0.08);--te-mid:rgba(10,92,92,0.2);--slate:#1a3050;--sl-dim:rgba(26,48,80,0.08);--sl-mid:rgba(26,48,80,0.2);--bronze:#7a4a1e;--br-dim:rgba(122,74,30,0.09);--br-mid:rgba(122,74,30,0.2);--crimson:#6b1a1a;--cr-dim:rgba(107,26,26,0.08);--cr-mid:rgba(107,26,26,0.2);--border:rgba(10,92,92,0.12);--text:#0a1a1a;--text-dim:#1a2a2a;--text-mid:#4a5a5a;--text-muted:#8a9a9a;--shadow:0 2px 16px rgba(10,92,92,0.1);}
+  *{margin:0;padding:0;box-sizing:border-box}html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:'Space Grotesk',sans-serif;font-size:16px;line-height:1.75;overflow-x:hidden}
+  body::before{content:'';position:fixed;inset:0;background-image:repeating-linear-gradient(0deg,transparent 0,transparent 59px,rgba(10,92,92,0.03) 59px,rgba(10,92,92,0.03) 60px);pointer-events:none;z-index:0}
+  #pb{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--teal),#0ea5a5);width:0%;z-index:1001}
+  nav{position:fixed;top:0;left:0;right:0;z-index:200;background:var(--teal);height:50px;display:flex;align-items:center;justify-content:space-between;padding:0 3rem}
+  .nb{font-family:'Fira Mono',monospace;font-size:10px;letter-spacing:.16em;color:rgba(255,255,255,.4);text-transform:uppercase}.nb span{color:#7dd8c8}
+  .nl{display:flex;gap:1.5rem;list-style:none}.nl a{font-family:'Fira Mono',monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.28);text-decoration:none;transition:color .2s}.nl a:hover{color:#7dd8c8}
+  .nbadge{font-family:'Fira Mono',monospace;font-size:9px;padding:3px 10px;border:1px solid rgba(125,216,200,.3);color:#7dd8c8;letter-spacing:.1em;border-radius:1px;background:rgba(125,216,200,.07)}
+  .hero{min-height:100vh;background:linear-gradient(160deg,#061818 0%,#0a2a2a 60%,#0a3040 100%);position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;padding:8rem 5rem 5rem}
+  .hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 70% 60% at 70% 40%,rgba(10,92,92,0.2),transparent)}
+  .hero-ey{font-family:'Fira Mono',monospace;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:#7dd8c8;margin-bottom:1.5rem;display:flex;align-items:center;gap:.75rem}.hero-ey::before{content:'15';opacity:.4}
+  h1.hero-t{font-family:'Space Grotesk',sans-serif;font-size:clamp(2.4rem,5vw,5rem);font-weight:700;line-height:1.0;color:#fff;max-width:13ch;margin-bottom:1.25rem}
+  h1.hero-t em{color:#7dd8c8;font-style:normal}
+  .hero-d{font-family:'Cardo',serif;font-size:clamp(1rem,1.7vw,1.2rem);font-style:italic;color:rgba(255,255,255,.45);max-width:54ch;line-height:1.7;border-left:2px solid rgba(125,216,200,.3);padding-left:1.25rem;margin-bottom:2rem}
+  .hero-chips{display:flex;flex-wrap:wrap;gap:.65rem}
+  .hchip{font-family:'Fira Mono',monospace;font-size:9px;letter-spacing:.08em;text-transform:uppercase;padding:4px 11px;border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.38);border-radius:1px}
+  .hchip.acc{border-color:rgba(125,216,200,.4);color:#7dd8c8;background:rgba(125,216,200,.06)}
+  .thread{background:var(--slate);color:#fff;padding:2.5rem 5rem;position:relative}
+  .thread::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(to bottom,#7dd8c8,#7da8d0)}
+  .thread-lbl{font-family:'Fira Mono',monospace;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:.6rem}
+  .thread-q{font-family:'Cardo',serif;font-size:clamp(1rem,2vw,1.4rem);font-style:italic;color:#fff;line-height:1.6;max-width:82ch}
+  .thread-auth{margin-top:.65rem;font-family:'Fira Mono',monospace;font-size:9px;color:rgba(255,255,255,.3);letter-spacing:.08em}
+  .sw{max-width:1120px;margin:0 auto;padding:5rem 4rem;position:relative;z-index:1}
+  .sr{font-family:'Fira Mono',monospace;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--teal);margin-bottom:.75rem;display:flex;align-items:center;gap:.75rem}.sr::after{content:'';flex:1;height:1px;background:linear-gradient(to right,var(--te-mid),transparent)}
+  h2.st{font-family:'Space Grotesk',sans-serif;font-size:clamp(1.6rem,2.8vw,2.4rem);font-weight:700;color:var(--text);line-height:1.15;margin-bottom:.35rem}
+  .sl{font-style:italic;font-size:.93rem;color:var(--text-muted);max-width:66ch;margin-bottom:2.5rem;font-family:'Cardo',serif}
+  .c{padding:1.2rem 1.5rem;margin-bottom:1.75rem;font-size:.9rem;line-height:1.78;border-radius:1px}
+  .c.te{background:var(--te-dim);border:1px solid var(--te-mid);border-left:4px solid var(--teal)}
+  .c.sl2{background:var(--sl-dim);border:1px solid var(--sl-mid);border-left:4px solid var(--slate)}
+  .c.br{background:var(--br-dim);border:1px solid var(--br-mid);border-left:4px solid var(--bronze)}
+  .c.cr{background:var(--cr-dim);border:1px solid var(--cr-mid);border-left:4px solid var(--crimson)}
+  .ct{font-weight:700;font-size:.88rem;letter-spacing:.05em;text-transform:uppercase;margin-bottom:.4rem;color:var(--text);font-family:'Fira Mono',monospace}
+  .c p{color:var(--text-dim)}.c strong{color:var(--text)}
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-bottom:2rem}
+  .story{background:#f5faf8;border:1px solid var(--te-mid);border-left:5px solid var(--teal);padding:2rem 2.25rem;margin-bottom:2rem;position:relative}
+  .story::before{content:"COUNSEL'S STORY";position:absolute;top:-1px;left:-1px;font-family:'Fira Mono',monospace;font-size:8px;letter-spacing:.2em;background:var(--teal);color:#fff;padding:2px 8px;font-weight:700}
+  .story h4{font-family:'Space Grotesk',sans-serif;font-size:1.05rem;font-weight:700;color:var(--text);margin-top:.85rem;margin-bottom:.5rem}
+  .story p{font-size:.9rem;color:var(--text-dim);line-height:1.78;margin-bottom:.65rem}
+  .story .pl{font-style:italic;color:var(--teal);font-size:.88rem;border-top:1px solid var(--te-mid);padding-top:.8rem;margin-top:.5rem;line-height:1.65;font-family:'Cardo',serif}
+  .pull{background:var(--teal);color:#fff;padding:2rem 3rem;margin:2.5rem 0;font-family:'Cardo',serif;font-size:1.2rem;font-style:italic;line-height:1.5;border-left:5px solid #7dd8c8;position:relative}
+  .pull::before{content:'\201C';position:absolute;left:1.5rem;top:.25rem;font-size:4rem;color:rgba(125,216,200,.15);line-height:1}
+  /* OSI LAYERS */
+  .layers{display:flex;flex-direction:column;gap:2px;margin-bottom:2rem}
+  .layer{display:flex;align-items:stretch;cursor:pointer;transition:all .2s}
+  .layer-num{width:44px;background:var(--teal);color:#7dd8c8;display:flex;align-items:center;justify-content:center;font-family:'Fira Mono',monospace;font-size:11px;font-weight:700;flex-shrink:0}
+  .layer-name{background:var(--surface2);border:1px solid var(--border);padding:.75rem 1.1rem;font-weight:700;font-size:.88rem;color:var(--text);width:170px;flex-shrink:0;display:flex;align-items:center}
+  .layer-content{background:var(--surface);border:1px solid var(--border);border-left:none;padding:.75rem 1.1rem;flex:1;font-size:.84rem;color:var(--text-dim);display:flex;align-items:center}
+  .layer-forensic{background:var(--te-dim);border:1px solid var(--te-mid);border-left:none;padding:.75rem 1.1rem;width:260px;flex-shrink:0;font-size:.79rem;color:var(--teal);font-family:'Fira Mono',monospace;display:flex;align-items:center;line-height:1.4}
+  .layer:hover .layer-name{background:var(--teal);color:#fff}
+  /* ATTACK STEPS */
+  .atk-list{display:flex;flex-direction:column;gap:1.25rem;margin-bottom:2rem}
+  .atk-item{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--crimson);padding:1.25rem 1.5rem;position:relative}
+  .atk-item.teal-l{border-left-color:var(--teal)}.atk-item.bronze-l{border-left-color:var(--bronze)}
+  .atk-phase{font-family:'Fira Mono',monospace;font-size:8px;letter-spacing:.18em;text-transform:uppercase;color:var(--crimson);margin-bottom:.2rem}
+  .atk-item.teal-l .atk-phase{color:var(--teal)}.atk-item.bronze-l .atk-phase{color:var(--bronze)}
+  .atk-title{font-weight:700;font-size:.95rem;color:var(--text);margin-bottom:.3rem}
+  .atk-text{font-size:.87rem;color:var(--text-dim);line-height:1.7;margin-bottom:.4rem}
+  .atk-ev{font-family:'Fira Mono',monospace;font-size:.77rem;color:var(--teal);background:var(--te-dim);padding:.35rem .65rem;border-radius:1px;display:block}
+  /* TABLE */
+  .rt{width:100%;border-collapse:collapse;margin-bottom:2rem;box-shadow:var(--shadow);font-size:.85rem}
+  .rt th{background:var(--teal);color:#fff;padding:.75rem 1rem;text-align:left;font-family:'Fira Mono',monospace;font-size:8px;letter-spacing:.12em;text-transform:uppercase}
+  .rt td{padding:.75rem 1rem;border-bottom:1px solid var(--border);background:var(--surface);vertical-align:top;line-height:1.6;color:var(--text-dim)}
+  .rt tr:nth-child(even) td{background:var(--surface2)}
+  .rt td:first-child{font-weight:700;color:var(--text)}
+  .div{border-top:1px solid var(--border);background:var(--surface2);padding:1rem 5rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+  .div span{font-family:'Fira Mono',monospace;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--text-muted)}
+  .gl{margin-bottom:2rem}.gli{border-bottom:1px solid var(--border)}
+  .glt{width:100%;padding:1rem 0;background:none;border:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;text-align:left}
+  .term{font-family:'Space Grotesk',sans-serif;font-size:1rem;font-weight:700;color:var(--text)}
+  .dom{font-family:'Fira Mono',monospace;font-size:8px;letter-spacing:.12em;padding:2px 6px;background:var(--te-dim);color:var(--teal);text-transform:uppercase;margin-left:.65rem;border-radius:1px}
+  .chev{color:var(--teal);transition:transform .2s;font-size:.7rem}
+  .gli.open .chev{transform:rotate(180deg)}
+  .glb{max-height:0;overflow:hidden;transition:max-height .4s ease}
+  .glbi{padding:0 0 1.2rem;font-size:.88rem;color:var(--text-dim);line-height:1.8}
+  .gleg{margin-top:.6rem;font-style:italic;color:var(--text-muted);font-size:.84rem;border-left:2px solid var(--teal);padding-left:.7rem;font-family:'Cardo',serif}
+  .tkwy{background:var(--teal);color:#fff;border-left:5px solid #7dd8c8;padding:2rem 2.5rem;margin-bottom:2rem}
+  .tkwy-lbl{font-family:'Fira Mono',monospace;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:#7dd8c8;margin-bottom:.75rem}
+  .tkwy h3{font-family:'Space Grotesk',sans-serif;font-size:1.15rem;font-weight:700;color:#fff;margin-bottom:1rem}
+  .tkwy ul{list-style:none;display:flex;flex-direction:column;gap:.5rem}
+  .tkwy li{font-size:.88rem;color:rgba(255,255,255,.78);padding-left:1.5rem;position:relative;line-height:1.65}
+  .tkwy li::before{content:'→';position:absolute;left:0;color:#7dd8c8}
+  .qbox{background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow);padding:2.5rem;margin-bottom:2rem}
+  .qlbl{font-family:'Fira Mono',monospace;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--teal);margin-bottom:1.5rem;border-bottom:1px solid var(--border);padding-bottom:.75rem}
+  .qq{display:none}.qq.active{display:block}
+  .qqn{font-family:'Cardo',serif;font-size:1.1rem;color:var(--text);margin-bottom:1.5rem;line-height:1.6}
+  .qopts{display:flex;flex-direction:column;gap:.6rem}
+  .qopt{padding:.85rem 1.2rem;background:var(--surface2);border:1px solid var(--border);cursor:pointer;font-size:.88rem;color:var(--text-dim);text-align:left;transition:all .2s;font-family:'Space Grotesk',sans-serif;border-radius:1px;line-height:1.5}
+  .qopt:hover{background:var(--te-dim);border-color:var(--te-mid);color:var(--text)}
+  .qopt.correct{background:var(--te-dim);border-color:var(--te-mid);color:var(--teal)}
+  .qopt.wrong{background:var(--cr-dim);border-color:var(--cr-mid);color:var(--crimson)}
+  .qfb{margin-top:1rem;padding:.9rem 1.1rem;font-size:.87rem;display:none;line-height:1.7;color:var(--text-dim);border-radius:1px}
+  .qnxt{margin-top:1.25rem;padding:8px 22px;background:var(--teal);color:#fff;border:none;font-family:'Fira Mono',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;font-weight:700;display:none;transition:background .2s;border-radius:1px}
+  .qnxt:hover{background:var(--slate)}
+  .qscore{display:none;text-align:center;padding:2rem}
+  .sbig{font-family:'Space Grotesk',sans-serif;font-size:5rem;font-weight:700;color:var(--teal);line-height:1}
+  .smsg{font-style:italic;color:var(--text-muted);margin-top:1rem;font-size:.95rem;max-width:48ch;margin-left:auto;margin-right:auto;font-family:'Cardo',serif}
+  .rmo{background:var(--teal);padding:4rem 5rem}
+  .rmg{max-width:1120px;margin:2rem auto 0;display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.08);border-radius:1px;overflow:hidden}
+  .rmu{background:var(--teal);padding:1.5rem 1.25rem;border-top:3px solid transparent}
+  .rmu.cur{border-top-color:#7dd8c8;background:rgba(125,216,200,.08)}
+  .rnum{font-family:'Fira Mono',monospace;font-size:8px;letter-spacing:.2em;color:rgba(125,216,200,.55);text-transform:uppercase;margin-bottom:.4rem}
+  .rtitle{font-family:'Cardo',serif;font-size:.9rem;color:rgba(255,255,255,.6);margin-bottom:.75rem;line-height:1.3}
+  .rlec{font-family:'Fira Mono',monospace;font-size:8px;color:rgba(255,255,255,.22);letter-spacing:.04em;padding:3px 5px;background:rgba(255,255,255,.03);border-radius:1px;margin-bottom:4px;display:block}
+  .rlec.done{color:rgba(125,216,200,.6);background:rgba(125,216,200,.05)}
+  .rlec.active{color:#7dd8c8;background:rgba(125,216,200,.1);border:1px solid rgba(125,216,200,.22)}
+  footer{background:#020e0e;border-top:1px solid rgba(255,255,255,.06);padding:1.75rem 5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+  footer div{font-family:'Fira Mono',monospace;font-size:9px;letter-spacing:.08em;color:rgba(255,255,255,.25)}
+  footer .brand span{color:#7dd8c8}
+  @keyframes fadeInUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+  .anim{animation:fadeInUp .6s ease both}.d1{animation-delay:.1s}.d2{animation-delay:.2s}.d3{animation-delay:.3s}
+  .fi{opacity:0;transform:translateY(12px);transition:all .5s ease}.fi.vis{opacity:1;transform:none}
+  @media(max-width:900px){.g2{grid-template-columns:1fr}.rmg{grid-template-columns:1fr 1fr}.sw{padding:3rem 2rem}.thread,.div,.rmo,footer{padding-left:2rem;padding-right:2rem}.hero{padding:6rem 2rem 3rem}.layer{flex-wrap:wrap}.layer-forensic,.layer-name{width:100%;border-left:1px solid var(--te-mid);border-top:none}}
+  @media(max-width:600px){.nl{display:none}.rmg{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="pb"></div>
+<nav>
+  <div class="nb"><span>CYT·112</span> · Digital Forensics</div>
+  <ul class="nl">
+    <li><a href="#intro">Network Evidence</a></li>
+    <li><a href="#osi">OSI & Forensics</a></li>
+    <li><a href="#attack">Attack Timeline</a></li>
+    <li><a href="#logs">Log Analysis</a></li>
+    <li><a href="#glossary">Glossary</a></li>
+    <li><a href="#quiz">Quiz</a></li>
+  </ul>
+  <div class="nbadge">Unit IV · Lecture 15 of 20</div>
+</nav>
+
+<div class="hero">
+  <div class="hero-ey anim">Unit IV · Lecture 15</div>
+  <h1 class="hero-t anim d1"><em>Network</em><br>Forensics</h1>
+  <p class="hero-d anim d2">Every cybercrime leaves a network trace. Network forensics finds, preserves, and interprets those traces — from IP logs to full packet captures — and presents them as legally admissible evidence in court.</p>
+  <div class="hero-chips anim d3">
+    <div class="hchip acc">🌐 Network Evidence</div>
+    <div class="hchip acc">📡 OSI & Forensics</div>
+    <div class="hchip">📋 Log Analysis</div>
+    <div class="hchip">🦠 Attack Reconstruction</div>
+    <div class="hchip">🔍 PCAP & NetFlow</div>
+    <div class="hchip">⚖ Legal Framework</div>
+  </div>
+</div>
+
+<div class="thread">
+  <div class="thread-lbl">🧵 Lecture 15 — Philosophical Thread</div>
+  <div class="thread-q">"The network remembers everything — briefly. Packet captures exist for minutes. Server logs persist for weeks. ISP records for months. The network forensic investigator races against these retention clocks — because every hour of delay is an hour of evidence that no technical skill can later recover."</div>
+  <div class="thread-auth">— The urgency principle of network forensics</div>
+</div>
+
+<!-- SECTION 1 -->
+<div class="sw" id="intro">
+  <div class="sr">01 · Network Evidence — What Networks Record and Why It Matters</div>
+  <h2 class="st">What the Network Knows — and How Long It Remembers</h2>
+  <p class="sl">Network forensics deals with evidence generated by network infrastructure — routers, servers, firewalls, ISPs — rather than endpoint devices. It is essential where the crime occurred entirely through network communications.</p>
+
+  <div class="c te">
+    <div class="ct">Why Network Evidence Is Unique</div>
+    <p>Network evidence has three characteristics that distinguish it from device evidence:<br><br>
+    <strong>1. Often the only evidence:</strong> In ransomware, DDoS, and network intrusion cases, the attacker never physically touches any device. The attack exists only as network traffic. Without network evidence, there is no crime scene.<br><br>
+    <strong>2. Highly volatile:</strong> Packet captures (PCAP files) are generated in real time and not stored by default. A network that was not being monitored during the attack has no PCAP evidence. ISP and router logs have short retention windows — days to weeks.<br><br>
+    <strong>3. Distributed across organisations:</strong> Network evidence of a single attack may span the victim's internal logs, their ISP's records, the attacker's ISP, cloud providers, and foreign servers. Obtaining all components requires coordinated evidence requests across organisations and potentially jurisdictions.</p>
+  </div>
+
+  <div class="g2">
+    <div>
+      <div class="c sl2">
+        <div class="ct">Network Evidence Types — Retention Windows</div>
+        <p><strong>Packet captures (PCAP):</strong> Created by intentional capture only. Retention: minutes to hours if capture was running.<br><br>
+        <strong>Firewall/IDS logs:</strong> Security events — blocked connections, intrusion alerts. Retention: 30–90 days typical.<br><br>
+        <strong>Web server access logs:</strong> Every HTTP request with IP, timestamp, URL. Retention: 30–90 days.<br><br>
+        <strong>DNS query logs:</strong> Which domains were queried from which IPs. Retention: 1–7 days (very short).<br><br>
+        <strong>ISP CDRs (internet):</strong> IP connection records — which subscriber connected where and when. Retention: 1 year under TRAI. S.67C preservation can extend this.</p>
+      </div>
+    </div>
+    <div>
+      <div class="c br">
+        <div class="ct">The IP Address — Starting Point, Not Endpoint</div>
+        <p>Most investigations start with an IP address. But it is only a starting point:<br><br>
+        <strong>Dynamic IPs:</strong> Most consumer connections use dynamic IPs — the same IP is assigned to different users on different days. The ISP must confirm which subscriber had the IP at the specific time. Requires court order + precise timestamp.<br><br>
+        <strong>NAT:</strong> Multiple users behind one router share a public IP. Internal router/DHCP logs show which internal device originated the traffic.<br><br>
+        <strong>VPNs and proxies:</strong> Attackers route through VPNs — the victim sees the VPN's IP, not the attacker's. Following this requires court orders to VPN providers, often through MLAT.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="story">
+    <h4>🏛 Counsel's Story: The 12-Minute Capture That Saved the Case</h4>
+    <p>In a 2022 ransomware attack on a Coimbatore manufacturer, the attack began at 2:14 AM. The IT administrator was alerted at 3:01 AM. His first instinct was to disconnect everything. Instead — trained in incident response — he first ran a 12-minute packet capture on the core network switch, capturing live attack traffic including active C2 communications, the exfiltration destination IP, and the attacker's lateral movement commands. Only then did he disconnect.</p>
+    <p>The 12-minute PCAP became the most important evidence in the case — showing the initial infection vector (phishing email), the C2 server IP (linked to a known threat actor group), the specific data exfiltrated, and the attacker's toolset signatures. Without that capture, there would have been only encrypted servers and no evidence of what happened.</p>
+    <div class="pl">The lesson: In a network forensics emergency, 12 minutes of packet capture before disconnecting is worth more than 12 hours of post-incident investigation. The capture must come before the pull. This procedure must be part of incident response training — not discovered under pressure.</div>
+  </div>
+</div>
+
+<div class="div"><span>Section 02 → OSI Model — The Forensic Framework</span><span>● ● ○ ○ ○</span></div>
+
+<!-- SECTION 2: OSI -->
+<div class="sw" id="osi">
+  <div class="sr">02 · The OSI Model as a Forensic Framework</div>
+  <h2 class="st">Mapping the OSI Model to Network Evidence Sources</h2>
+  <p class="sl">Each of the seven OSI layers generates different types of evidence. Understanding this mapping tells investigators where to look for evidence of specific attack types.</p>
+
+  <div class="layers">
+    <div class="layer fi"><div class="layer-num">7</div><div class="layer-name">Application</div><div class="layer-content">HTTP/S, DNS, SMTP, FTP, SSH, messaging apps</div><div class="layer-forensic">Web server logs, email server logs, DNS query logs, API access logs</div></div>
+    <div class="layer fi"><div class="layer-num">6</div><div class="layer-name">Presentation</div><div class="layer-content">SSL/TLS encryption, data encoding, compression</div><div class="layer-forensic">TLS handshake logs, certificate records, SSL inspection logs</div></div>
+    <div class="layer fi"><div class="layer-num">5</div><div class="layer-name">Session</div><div class="layer-content">Session management — NetBIOS, RPC, auth sessions</div><div class="layer-forensic">Authentication logs, session records, Windows Event Log 4624/4625</div></div>
+    <div class="layer fi"><div class="layer-num">4</div><div class="layer-name">Transport</div><div class="layer-content">TCP/UDP — port numbers, connection state, flow control</div><div class="layer-forensic">Firewall connection logs (src:port → dst:port), netflow records, TCP flag analysis</div></div>
+    <div class="layer fi"><div class="layer-num">3</div><div class="layer-name">Network</div><div class="layer-content">IP addressing and routing — packets, ICMP</div><div class="layer-forensic">Router logs, ISP NetFlow, firewall IP logs — primary layer for IP address attribution</div></div>
+    <div class="layer fi"><div class="layer-num">2</div><div class="layer-name">Data Link</div><div class="layer-content">MAC addresses, Ethernet, ARP, Wi-Fi association</div><div class="layer-forensic">Switch MAC tables, DHCP lease logs (MAC→IP), Wi-Fi association logs — links IPs to physical devices</div></div>
+    <div class="layer fi"><div class="layer-num">1</div><div class="layer-name">Physical</div><div class="layer-content">Cables, fibre, Wi-Fi radio signals</div><div class="layer-forensic">Physical port logs, Wi-Fi AP connection logs (which device at which access point, when)</div></div>
+  </div>
+
+  <div class="c te">
+    <div class="ct">The Layer 2/3 Bridge — Converting IP to Identity</div>
+    <p>The most important forensic bridge in network investigations links Layer 3 (IP) to Layer 2 (MAC) to identity:<br><br>
+    <strong>DHCP logs</strong> record which MAC address was assigned which IP at what time.<br>
+    <strong>ARP cache</strong> on switches maps IP to MAC addresses in real time.<br>
+    <strong>Wi-Fi association logs</strong> record which device (by MAC) connected when.<br><br>
+    The chain: <strong>IP address</strong> (from firewall/server log) → <strong>MAC address</strong> (from DHCP log) → <strong>Physical device</strong> (from asset records) → <strong>User</strong> (from login records) — converts a network-layer connection record into attribution of a specific person. Each step requires a separate log source to be preserved.</p>
+  </div>
+</div>
+
+<div class="div"><span>Section 03 → Reconstructing an Attack Timeline</span><span>● ● ● ○ ○</span></div>
+
+<!-- SECTION 3: ATTACK RECONSTRUCTION -->
+<div class="sw" id="attack">
+  <div class="sr">03 · Attack Reconstruction — The Network Timeline</div>
+  <h2 class="st">Reconstructing an Attack from Network Evidence</h2>
+  <p class="sl">A network attack leaves traces across multiple log sources at different times. The forensic task is correlating these traces into a coherent timeline — but only after normalising all timestamps to UTC.</p>
+
+  <div class="c br">
+    <div class="ct">The Timezone Problem — The Most Common Prosecution Error</div>
+    <p>Different network devices log timestamps in different timezones. A corporate firewall may log in IST. Cloud service logs may be in UTC. ISP CDRs may be in UTC+5:30. Without normalisation, the same connection appears as two events at different times — creating impossible sequences that the defence exploits.<br><br>
+    <strong>Example:</strong> Web server log (UTC) shows access at 08:00. Firewall log (IST) shows same connection at 13:30. Without timezone awareness, these appear to be different events. They are the same connection — 08:00 UTC = 13:30 IST.<br><br>
+    <strong>Rule:</strong> All timestamps must be normalised to UTC before any timeline reconstruction. The source timezone of every log must be documented in the forensic report. This is one of the most successful defence challenges in network forensics cases — and entirely preventable.</p>
+  </div>
+
+  <h3 style="font-family:'Space Grotesk',sans-serif;font-size:1.35rem;color:var(--text);margin-bottom:.75rem">Ransomware Attack — Phase-by-Phase Evidence Map</h3>
+  <div class="atk-list fi">
+    <div class="atk-item">
+      <div class="atk-phase">Phase 1 · Initial Access</div>
+      <div class="atk-title">Phishing email delivered — malicious attachment opened</div>
+      <div class="atk-text">Email server logs show receipt and delivery. User opens attachment — visible in Prefetch files. Malware executes immediately after.</div>
+      <span class="atk-ev">Evidence: Email server log → Prefetch (app run time) → Firewall (outbound C2 connection immediately after)</span>
+    </div>
+    <div class="atk-item">
+      <div class="atk-phase">Phase 2 · Command & Control</div>
+      <div class="atk-title">Malware beacons to C2 server — regular outbound connections</div>
+      <div class="atk-text">Firewall logs show repeated outbound connections to the same IP at regular intervals — the "beaconing" pattern. C2 IP checked against threat intelligence databases.</div>
+      <span class="atk-ev">Evidence: Firewall log (beaconing pattern) → PCAP (if available) → Threat intel (C2 IP attribution)</span>
+    </div>
+    <div class="atk-item teal-l">
+      <div class="atk-phase">Phase 3 · Lateral Movement</div>
+      <div class="atk-title">Attacker maps network and moves between systems</div>
+      <div class="atk-text">IDS/firewall logs show internal port scans. Windows Event Logs show unusual authentication — accounts logging into systems they don't normally access. NetFlow shows SMB connections between internal systems.</div>
+      <span class="atk-ev">Evidence: IDS alerts → Windows Security Event Log 4624/4625 (lateral logins) → NetFlow (inter-system connections)</span>
+    </div>
+    <div class="atk-item teal-l">
+      <div class="atk-phase">Phase 4 · Data Exfiltration</div>
+      <div class="atk-title">Large outbound data transfers before encryption</div>
+      <div class="atk-text">Firewall/ISP NetFlow shows unusually large outbound volume — potentially gigabytes over a short period — to external IPs. Destination IP identified in threat intel as a known data collection server.</div>
+      <span class="atk-ev">Evidence: NetFlow (large outbound volume) → Firewall log (timestamps) → Server logs (which files accessed before exfiltration)</span>
+    </div>
+    <div class="atk-item">
+      <div class="atk-phase">Phase 5 · Encryption Deployed</div>
+      <div class="atk-title">Ransomware deployed — files encrypted, ransom note dropped</div>
+      <div class="atk-text">Windows Event Logs show massive file write operations. Event ID 4688 shows vssadmin delete shadows command (VSS deletion — anti-forensic). File timestamps provide definitive attack time.</div>
+      <span class="atk-ev">Evidence: Windows Event Log (mass file ops, VSS deletion) → Firewall (ransomware C2) → File timestamps (encryption time)</span>
+    </div>
+    <div class="atk-item bronze-l">
+      <div class="atk-phase">Phase 6 · Attribution</div>
+      <div class="atk-title">Tracing C2 IP to real identity</div>
+      <div class="atk-text">C2 IP → WHOIS (hosting provider) → production order to hosting provider → registration records → payment method → identity. Each step may require a separate court order or MLAT if foreign.</div>
+      <span class="atk-ev">Attribution chain: C2 IP → hosting provider → subscriber records → identity. Malware signatures may link to known threat actor group independently.</span>
+    </div>
+  </div>
+</div>
+
+<div class="div"><span>Section 04 → Network Log Analysis & Legal Framework</span><span>● ● ● ● ○</span></div>
+
+<!-- SECTION 4: LOG ANALYSIS -->
+<div class="sw" id="logs">
+  <div class="sr">04 · Network Log Analysis & Legal Framework</div>
+  <h2 class="st">Reading Network Logs as Legal Evidence</h2>
+  <p class="sl">Network logs are only evidence if correctly interpreted and presented. Each log type has its own format, its own S.65B certifier, and its own legal challenges.</p>
+
+  <div class="g2">
+    <div>
+      <div class="c te">
+        <div class="ct">Web Server Access Logs — The Standard Format</div>
+        <p>Web server logs (Apache/Nginx "Combined Log Format") record every HTTP request as one line:<br><br>
+        <code style="font-family:'Fira Mono',monospace;font-size:.78rem;background:var(--te-dim);padding:3px 6px;border-radius:2px">IP - - [timestamp] "METHOD /path HTTP/v" status bytes "ref" "agent"</code><br><br>
+        <strong>Forensic reading:</strong> IP = client address (or last proxy). Timestamp = server's local time — must know the server timezone. Status 200 = success; 403 = forbidden (someone tried restricted access); 500 = server error (possible exploitation).<br><br>
+        <strong>Legal requirement:</strong> Certified by the system administrator responsible for the server. S.65B certificate from the organisation's IT responsible person.</p>
+      </div>
+    </div>
+    <div>
+      <div class="c sl2">
+        <div class="ct">Firewall Logs — Security Perimeter Evidence</div>
+        <p>Firewall logs record all connection attempts — permitted and blocked. Typical entry: source IP, source port, destination IP, destination port, protocol, action (ALLOW/DENY), timestamp.<br><br>
+        <strong>Beaconing detection:</strong> Sort logs by destination IP. A single external IP receiving connections from an internal IP at regular intervals (every 5 minutes) across hours is a textbook malware C2 beacon pattern.<br><br>
+        <strong>Port scan detection:</strong> Thousands of blocked connection attempts to multiple destination ports from one source IP in a short period indicates active reconnaissance.<br><br>
+        <strong>S.65B certifier:</strong> Network administrator responsible for the firewall system.</p>
+      </div>
+    </div>
+  </div>
+
+  <h3 style="font-family:'Space Grotesk',sans-serif;font-size:1.35rem;color:var(--text);margin-bottom:.75rem">Network Evidence — Legal Framework Reference</h3>
+  <table class="rt">
+    <thead><tr><th>Evidence Type</th><th>How to Obtain</th><th>Retention</th><th>S.65B Certifier</th><th>Key Legal Issue</th></tr></thead>
+    <tbody>
+      <tr><td>ISP CDRs (internet)</td><td>Court order / CrPC S.91 to ISP</td><td>1 year (TRAI)</td><td>ISP designated officer</td><td>Dynamic IP — must confirm which subscriber had the IP at exact timestamp</td></tr>
+      <tr><td>PCAP files</td><td>Must be created at incident time — cannot be recreated</td><td>Only if capture was running</td><td>Forensic examiner who conducted capture</td><td>Encrypted traffic not visible in content — only metadata</td></tr>
+      <tr><td>Web server access logs</td><td>Production order (CrPC S.91) or server seizure</td><td>30–90 days typical</td><td>System administrator</td><td>Timezone accuracy — server timezone must be confirmed and documented</td></tr>
+      <tr><td>DNS query logs</td><td>Court order to ISP or internal DNS server</td><td>1–7 days (very short)</td><td>DNS server operator</td><td>Must issue S.67C preservation notice immediately — DNS logs expire fastest</td></tr>
+      <tr><td>Router/switch logs</td><td>Seizure of device or production order</td><td>May be volatile (lost on power-off)</td><td>Network administrator</td><td>Extract router logs before powering off — volatile memory destroyed on shutdown</td></tr>
+      <tr><td>Cloud provider logs</td><td>MLAT (foreign) or court order to Indian subsidiary</td><td>30–90 days typical</td><td>Cloud provider officer</td><td>Foreign jurisdiction — MLAT required for US/EU providers</td></tr>
+    </tbody>
+  </table>
+
+  <div class="pull">"The timezone problem is the network forensicist's greatest practical enemy. It has caused more court confusion and more successful defence challenges than any technical limitation. Normalise to UTC. Always. Document every source timezone."</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     NEW LEGAL SECTION: SECTION 69 INTERCEPTION PROCEDURE,
+     PUCL v. UNION OF INDIA, AND THE MLAT FRAMEWORK
+     ═══════════════════════════════════════════════════════════════ -->
+<div class="div"><span>Section 05 → The Legal Authority for Network Interception</span><span>● ● ● ● ●</span></div>
+
+<div class="sw" id="interception">
+  <div class="sr">05 · Section 69 Interception & MLAT Framework</div>
+  <h2 class="st">The Legal Procedure That Governs Every Network Interception</h2>
+  <p class="sl">Network forensics produces evidence that, in many cases, could not have been obtained without statutory authority to intercept or compel production of data. Understanding the legal procedure behind that authority — and the constitutional safeguards placed upon it — is essential for anyone working with network evidence in Indian courts.</p>
+
+  <div class="c gd" style="margin-bottom:2rem;">
+    <div class="ct">⚖ Why Every Network Forensics Practitioner Must Know This Doctrine</div>
+    <p>Network evidence obtained without proper legal authority is not merely procedurally flawed — it is constitutionally problematic under Article 21 post-<em>Puttaswamy</em>. A forensic examiner who receives network evidence from an investigating officer should be able to verify that the evidence was obtained lawfully, because evidence obtained in violation of the procedural safeguards becomes vulnerable to exclusion — and can also expose the investigating officer to personal legal liability.</p>
+  </div>
+
+  <!-- SECTION 69 IT ACT — THE STATUTORY FRAMEWORK -->
+  <h3 style="font-family:'Space Grotesk',sans-serif;font-size:1.4rem;color:var(--text);margin-bottom:1rem;">Section 69 IT Act — Power to Issue Directions for Interception, Monitoring, Decryption</h3>
+
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:2rem;margin-bottom:2rem;">
+    <p style="font-size:.88rem;color:var(--text-dim);line-height:1.75;margin-bottom:1.25rem;">Section 69 of the IT Act (as amended in 2008) is the central legal provision authorising state interception of digital communications in India. Its operation is governed by the Information Technology (Procedure and Safeguards for Interception, Monitoring and Decryption of Information) Rules, 2009 — which set out the procedural requirements that must be satisfied for any interception order to be lawful.</p>
+
+    <div style="background:rgba(184,134,11,0.08);border:1px solid rgba(184,134,11,0.25);border-radius:8px;padding:1.5rem;margin-bottom:1.5rem;">
+      <strong style="color:var(--text);display:block;margin-bottom:.75rem;">Section 69(1) — The Statutory Text (paraphrased)</strong>
+      <p style="font-size:.87rem;color:var(--text-dim);line-height:1.75;">The Central Government or State Government may, if it is satisfied that it is necessary or expedient to do so in the interest of: (a) sovereignty and integrity of India, (b) defence of India, (c) security of the State, (d) friendly relations with foreign States, (e) public order, or (f) for preventing incitement to commission of a cognizable offence relating to the above — or for investigation of any offence — direct any agency to intercept, monitor, or decrypt any information transmitted through a computer resource.</p>
+    </div>
+
+    <h4 style="color:var(--text);font-size:1.05rem;margin-bottom:1rem;">The Six Procedural Requirements Under the 2009 Rules</h4>
+
+    <div style="display:flex;flex-direction:column;gap:.85rem;margin-bottom:1.5rem;">
+      <div style="background:var(--surface);border-left:3px solid #b8860b;padding:1rem 1.25rem;border-radius:0 6px 6px 0;">
+        <strong style="color:var(--text);">① Written Authorisation from the Competent Authority:</strong>
+        <span style="font-size:.86rem;color:var(--text-dim);display:block;margin-top:.4rem;">The order must be issued in writing by the Union Home Secretary (for central agencies) or the State Home Secretary (for state agencies). No subordinate officer — regardless of rank — can issue an interception order under Section 69. Oral orders are invalid. Written authorisation must precede, not follow, the interception.</span>
+      </div>
+      <div style="background:var(--surface);border-left:3px solid #b8860b;padding:1rem 1.25rem;border-radius:0 6px 6px 0;">
+        <strong style="color:var(--text);">② Emergency Override (72 hours):</strong>
+        <span style="font-size:.86rem;color:var(--text-dim);display:block;margin-top:.4rem;">In unavoidable emergencies, an authorised officer of the Joint Secretary level may direct interception — but the order must be confirmed in writing by the Competent Authority within 72 hours, failing which the interception must cease and any data obtained must not be used.</span>
+      </div>
+      <div style="background:var(--surface);border-left:3px solid #b8860b;padding:1rem 1.25rem;border-radius:0 6px 6px 0;">
+        <strong style="color:var(--text);">③ Review Committee Oversight:</strong>
+        <span style="font-size:.86rem;color:var(--text-dim);display:block;margin-top:.4rem;">Every interception order must be reviewed by a Review Committee — headed by the Cabinet Secretary (at the Centre) or the Chief Secretary (in States) — within 7 working days of issuance. The Committee examines whether the order complies with Section 69 and the Rules. This is the procedural safeguard added after PUCL v. Union of India (1997).</span>
+      </div>
+      <div style="background:var(--surface);border-left:3px solid #b8860b;padding:1rem 1.25rem;border-radius:0 6px 6px 0;">
+        <strong style="color:var(--text);">④ Duration Limit (60 days + 180 days maximum):</strong>
+        <span style="font-size:.86rem;color:var(--text-dim);display:block;margin-top:.4rem;">No interception order can be valid for more than 60 days at first instance. Extensions are possible but no single order, including extensions, can remain in force beyond a total of 180 days. Interception beyond this limit requires a fresh order with fresh justification.</span>
+      </div>
+      <div style="background:var(--surface);border-left:3px solid #b8860b;padding:1rem 1.25rem;border-radius:0 6px 6px 0;">
+        <strong style="color:var(--text);">⑤ Record-Keeping and Destruction:</strong>
+        <span style="font-size:.86rem;color:var(--text-dim);display:block;margin-top:.4rem;">Records of interception, including intercepted material and the authorisation, must be maintained by the intercepting agency. Material not relevant to the stated purpose must be destroyed within 6 months. Unauthorised retention or use of intercepted data is itself an offence.</span>
+      </div>
+      <div style="background:var(--surface);border-left:3px solid #b8860b;padding:1rem 1.25rem;border-radius:0 6px 6px 0;">
+        <strong style="color:var(--text);">⑥ Proportionality (post-Puttaswamy):</strong>
+        <span style="font-size:.86rem;color:var(--text-dim);display:block;margin-top:.4rem;">After Justice K.S. Puttaswamy v. Union of India (2017), every Section 69 order must additionally satisfy the constitutional proportionality test — the intrusion must be the minimum necessary to achieve the stated legitimate aim. Blanket surveillance without individual justification violates this requirement even where Section 69's statutory conditions appear satisfied.</span>
+      </div>
+    </div>
+
+    <div style="background:rgba(139,28,28,0.08);border:1px solid rgba(139,28,28,0.2);border-radius:8px;padding:1.1rem;font-size:.86rem;">
+      <strong style="color:var(--text);">Procedural Penalty (Section 69(4)):</strong> Non-compliance with Section 69 procedures by an intercepting agency is an offence punishable with imprisonment up to 7 years and fine. Individual officers involved in unlawful interception bear personal criminal liability. This is not a theoretical penalty — it is the mechanism Parliament chose to enforce the procedural safeguards.
+    </div>
+  </div>
+
+  <!-- PUCL v. UNION OF INDIA -->
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:2rem;margin-bottom:2rem;">
+    <div style="font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#b8860b;margin-bottom:.5rem;">Supreme Court · 1997</div>
+    <h4 style="color:var(--text);font-size:1.1rem;margin-bottom:1rem;"><em>People's Union for Civil Liberties (PUCL) v. Union of India</em> — The Founding Decision on Telephone and Communication Interception</h4>
+    <p style="font-size:.87rem;color:var(--text-dim);line-height:1.75;margin-bottom:1rem;">The <em>PUCL</em> judgment arose from the Nagarwala phone-tapping controversy and addressed whether Section 5(2) of the Indian Telegraph Act 1885 — which authorises interception on grounds similar to Section 69 IT Act — is constitutional. The Supreme Court upheld the provision but held that it could only operate constitutionally if accompanied by procedural safeguards to prevent arbitrary exercise of power.</p>
+    <p style="font-size:.87rem;color:var(--text-dim);line-height:1.75;margin-bottom:1rem;"><strong style="color:var(--text);">The PUCL safeguards — now statutorily adopted:</strong></p>
+    <ul style="font-size:.86rem;color:var(--text-dim);line-height:1.85;margin:0 0 1rem 1.25rem;">
+      <li>Orders must be issued by the Home Secretary — not lower officials.</li>
+      <li>Orders must specify the person(s), address, and duration of interception.</li>
+      <li>Duration must be specified and limited (the Court suggested 2 months initially, with extensions requiring fresh justification).</li>
+      <li>A Review Committee must examine each order within a prescribed timeframe.</li>
+      <li>Copies of orders must be maintained and records of interception preserved.</li>
+      <li>Interception material not relevant to the purpose must be destroyed.</li>
+    </ul>
+    <div style="background:rgba(184,134,11,0.07);border-radius:6px;padding:1rem;font-size:.86rem;">
+      <strong style="color:var(--text);">The continuing relevance of PUCL:</strong> Though <em>PUCL</em> dealt specifically with the Telegraph Act, its procedural principles were directly adopted into the Section 69 Rules 2009 and remain the constitutional floor for all digital interception. Post-<em>Puttaswamy</em>, these safeguards have been reinforced — not replaced. A Section 69 interception that complies with the text of the 2009 Rules but fails the <em>PUCL</em> procedural principles (or post-<em>Puttaswamy</em> proportionality) remains constitutionally suspect.
+    </div>
+  </div>
+
+  <!-- MLAT FRAMEWORK -->
+  <h3 style="font-family:'Space Grotesk',sans-serif;font-size:1.4rem;color:var(--text);margin-bottom:1rem;">The Mutual Legal Assistance Treaty (MLAT) Framework — Cross-Border Network Evidence</h3>
+
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:2rem;margin-bottom:2rem;">
+    <p style="font-size:.88rem;color:var(--text-dim);line-height:1.75;margin-bottom:1.25rem;">A substantial portion of network evidence in Indian cybercrime cases resides outside Indian territory — on servers operated by Google, Microsoft, Meta, Amazon, or smaller providers based in the US, EU, or other jurisdictions. Indian courts have no direct jurisdiction to compel production of data held in foreign territory. The Mutual Legal Assistance Treaty (MLAT) framework is the mechanism through which Indian investigators access foreign-held evidence.</p>
+
+    <h4 style="color:var(--text);font-size:1.05rem;margin-bottom:1rem;">India's MLAT Network</h4>
+    <p style="font-size:.86rem;color:var(--text-dim);line-height:1.75;margin-bottom:1.25rem;">India has executed Mutual Legal Assistance Treaties with more than 40 countries, including the United States (1995, operational from 2005), United Kingdom, Canada, Australia, France, Germany, UAE, Singapore, and South Korea. Where a formal MLAT exists, evidence requests follow the treaty's procedure. Where no MLAT exists, cooperation is on the basis of letters rogatory through diplomatic channels — slower and less reliable.</p>
+
+    <h4 style="color:var(--text);font-size:1.05rem;margin-bottom:1rem;">The Standard MLAT Request Workflow</h4>
+    <div style="overflow-x:auto;margin-bottom:1.25rem;">
+      <table class="rt" style="font-size:.84rem;">
+        <thead>
+          <tr>
+            <th style="width:5%">Step</th>
+            <th style="width:35%">Action</th>
+            <th style="width:30%">Indian Authority</th>
+            <th style="width:30%">Typical Duration</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>Investigating Officer drafts MLAT request specifying: identity of data holder, precise data sought, legal basis under Indian law, factual predicate for the request, and the offence being investigated.</td><td>IO + Public Prosecutor</td><td>1–4 weeks</td></tr>
+          <tr><td>2</td><td>Request is routed through the State DGP to the Ministry of Home Affairs (MHA) Internal Security Division.</td><td>State DGP → MHA</td><td>2–6 weeks</td></tr>
+          <tr><td>3</td><td>MHA examines the request for compliance with MLAT requirements and the specific treaty's procedural conditions. If non-compliant, it is returned for revision.</td><td>MHA Central Authority</td><td>2–8 weeks</td></tr>
+          <tr><td>4</td><td>MHA routes the request through the Ministry of External Affairs to the foreign government's designated Central Authority (for the US: the Department of Justice, Office of International Affairs).</td><td>MHA + MEA</td><td>1–3 weeks</td></tr>
+          <tr><td>5</td><td>Foreign authority examines the request, may seek clarifications, and obtains necessary court orders in its own jurisdiction to compel production.</td><td>Foreign Central Authority</td><td>3–18 months</td></tr>
+          <tr><td>6</td><td>Foreign authority executes the request through its legal process, obtains the data, and transmits it back through the same channel in reverse.</td><td>Foreign executing agency</td><td>1–6 months</td></tr>
+          <tr><td><strong>Total</strong></td><td colspan="2"><strong>From IO request to data in hand: typically 12–24 months; complex cases 24–36 months</strong></td><td><strong>12–36 months</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div style="background:rgba(139,28,28,0.08);border:1px solid rgba(139,28,28,0.2);border-radius:8px;padding:1.25rem;font-size:.86rem;margin-bottom:1.25rem;">
+      <strong style="color:var(--text);">The Practical Impossibility Problem:</strong> By the time MLAT evidence arrives — 18 to 24 months after the request — the original network evidence has typically been destroyed by retention policies (30–90 days for server logs), the accused may have fled, assets may have been dissipated, and the investigation's momentum is lost. The 180-day limit under CERT-In Directions 2022 that preserves data domestically has no direct equivalent for foreign data unless a preservation request is made through the MLAT channel — which is itself slow. This is why fast cooperation with voluntary disclosure programs (where available) is often more effective than formal MLAT requests, and why Section 67C preservation notices — which only bind Indian intermediaries — leave a substantial gap when the evidence is foreign.
+    </div>
+
+    <div style="background:rgba(48,96,144,0.08);border:1px solid rgba(48,96,144,0.2);border-radius:8px;padding:1.25rem;font-size:.86rem;">
+      <strong style="color:var(--text);">The Budapest Convention on Cybercrime — India's Non-Ratification and Its Consequences:</strong><br><br>
+      The Budapest Convention on Cybercrime (2001) is the principal international treaty on cybercrime, with over 68 signatories. It provides an accelerated cross-border cooperation mechanism — significantly faster than traditional MLAT. <strong>India has not ratified the Budapest Convention.</strong> The stated Indian objection is that the Convention was negotiated without Indian participation and grants trans-border access to data without adequate sovereignty safeguards. The practical consequence: Indian investigators cannot avail of the Budapest Convention's faster channels and must rely on slower bilateral MLATs. Discussions on whether India should join, or whether a UN-sponsored cybercrime treaty currently under negotiation will replace it, are ongoing. This is a live policy issue that will determine India's network forensics capabilities in the coming decade.
+    </div>
+  </div>
+
+  <!-- COUNSEL'S STORY -->
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:2rem;">
+    <div style="font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#b8860b;margin-bottom:.5rem;">🏛 Counsel's Story — When Section 69 Failed Review</div>
+    <h4 style="color:var(--text);font-size:1.05rem;margin-bottom:.9rem;">The Network Evidence Excluded Because the Authorisation Was Retrospective</h4>
+    <p style="font-size:.87rem;color:var(--text-dim);line-height:1.75;margin-bottom:1rem;">In a 2022 cybercrime prosecution, the investigating agency had intercepted email communications of three suspects for 40 days. At trial, the prosecution tendered the intercepted emails — which contained extensive incriminating content. Defence counsel requested production of the Section 69 authorisation order. When produced, it showed that the Home Secretary's written authorisation was dated 6 days after the interception had commenced — the agency had begun intercepting on oral instructions and obtained written authorisation later.</p>
+    <p style="font-size:.87rem;color:var(--text-dim);line-height:1.75;margin-bottom:1rem;">The defence argued: (a) Section 69 requires written authorisation from the Competent Authority before interception, not after; (b) the emergency Joint Secretary-level 72-hour override procedure was not invoked and the 72-hour window had passed; (c) interception conducted between the start of interception and the date of written authorisation was therefore unlawful under Section 69(4), potentially a criminal offence; (d) under <em>PUCL</em> procedural safeguards and post-<em>Puttaswamy</em> proportionality, this constitutes a flagrant procedural violation warranting exclusion.</p>
+    <p style="font-size:.87rem;color:var(--text-dim);line-height:1.75;margin-bottom:1rem;">The court held: the emails collected before written authorisation were unlawfully obtained and excluded them in the exercise of its discretion under Section 165 CrPC. Only emails intercepted after the written authorisation date were admitted. The excluded portion contained the most incriminating material. The prosecution had to rely on the remaining evidence alone, and the conviction that resulted was on substantially lesser charges than originally framed.</p>
+    <div style="background:rgba(60,130,60,0.08);border-radius:6px;padding:1rem;font-size:.85rem;">
+      <strong style="color:var(--text);">The teaching point:</strong> Section 69 procedural compliance is not a technicality — courts do exclude evidence obtained in procedural violation, particularly where the violation was flagrant rather than inadvertent. A network forensics examiner who receives intercepted data as source material should always ask: when was the authorisation issued, and does it predate every byte of interception? Data that predates the authorisation is data that cannot safely be used.
+    </div>
+  </div>
+
+</div>
+
+<div class="div"><span>Section 06 → Glossary & Assessment</span><span>● ● ● ● ● ●</span></div>
+
+<div class="sw" id="glossary">
+  <div class="sr">06 · Glossary</div>
+  <h2 class="st">Key Terms from Lecture 15</h2>
+  <div class="gl">
+    <div class="gli">
+      <button class="glt" onclick="tG(this.parentElement)"><span><span class="term">NetFlow</span><span class="dom">Network Protocol · Traffic Analysis</span></span><span class="chev">▼</span></button>
+      <div class="glb"><div class="glbi">A network protocol that records metadata about network flows — source IP, destination IP, ports, protocol, packet count, byte count, and start/end time. NetFlow does not capture packet content — only flow metadata. Generated by routers and switches. Provides a high-level view of network communication patterns. Essential for detecting anomalous traffic volumes (data exfiltration), beaconing patterns (C2), and lateral movement. Court orders to ISP NetFlow databases can reveal which IPs communicated with a target system and how much data was transferred.
+        <div class="gleg">Distinguishing from PCAP: NetFlow tells you who talked to whom, when, and how much data was exchanged. PCAP tells you exactly what was said. For encrypted traffic (HTTPS), NetFlow is often the only available evidence of communication content at scale.</div>
+      </div></div>
+    </div>
+    <div class="gli">
+      <button class="glt" onclick="tG(this.parentElement)"><span><span class="term">PCAP (Packet Capture)</span><span class="dom">Network Evidence Type</span></span><span class="chev">▼</span></button>
+      <div class="glb"><div class="glbi">A file containing a recording of raw network traffic — all packets captured from a network interface during a specified period. Contains both metadata (timestamps, source/destination addresses and ports) and payload (actual data transmitted). Tools: Wireshark (analysis), tcpdump (capture). Can reveal content of unencrypted protocols, TLS negotiation metadata, malware C2 patterns, and data exfiltration. PCAP exists ONLY if capture was actively running at the time — it cannot be retroactively created.
+        <div class="gleg">Critical limitation: HTTPS, E2EE, and VPN traffic show connection metadata in PCAP but not plaintext content. The forensic examiner must assess what was encrypted. For corporate network monitoring, SSL inspection may decrypt HTTPS traffic at the proxy — making content visible in enterprise PCAP captures but raising additional legal and ethical issues about employee privacy.</div>
+      </div></div>
+    </div>
+    <div class="gli">
+      <button class="glt" onclick="tG(this.parentElement)"><span><span class="term">Beaconing Pattern</span><span class="dom">Malware Network Indicator</span></span><span class="chev">▼</span></button>
+      <div class="glb"><div class="glbi">A network traffic pattern produced by malware communicating with its C2 server at regular, timed intervals — "beaconing" like a lighthouse. The malware checks in on a fixed schedule (every 60 seconds, every 5 minutes) to receive commands or send data. This regular pattern is highly distinctive in firewall and NetFlow logs and is one of the most reliable network indicators of malware activity.
+        <div class="gleg">Detection method: Sort firewall logs by destination IP address. A single external IP receiving connections from an internal IP at precise regular intervals across multiple hours is textbook beaconing. The beacon interval is often a forensic signature of a specific malware family — linking network evidence to a known tool and potentially a known threat actor group.</div>
+      </div></div>
+    </div>
+    <div class="gli">
+      <button class="glt" onclick="tG(this.parentElement)"><span><span class="term">DHCP Lease Log</span><span class="dom">Network Evidence · IP Attribution</span></span><span class="chev">▼</span></button>
+      <div class="glb"><div class="glbi">A log recording which MAC address was assigned which IP address at what time by the DHCP server. The critical bridge between network-layer evidence (IP address) and data-link-layer evidence (MAC address) — allowing investigators to link an IP address seen in server or firewall logs to a specific physical device.
+        <div class="gleg">Forensic chain example: Web server log shows IP 192.168.1.45 accessed the target at 14:23. DHCP log shows at 14:23, MAC AA:BB:CC:DD:EE:FF was assigned 192.168.1.45. Asset records show this MAC is the laptop assigned to Employee X. Windows Event Log on that device confirms X was logged in at 14:23. The chain links web access to a specific named employee.</div>
+      </div></div>
+    </div>
+    <div class="gli">
+      <button class="glt" onclick="tG(this.parentElement)"><span><span class="term">C2 (Command and Control Server)</span><span class="dom">Malware Architecture</span></span><span class="chev">▼</span></button>
+      <div class="glb"><div class="glbi">An attacker-controlled server that communicates with malware on victim systems — issuing commands and receiving data. Malware establishes outbound connections to its C2 server (bypassing firewalls that block inbound but allow outbound). C2 communications often use HTTP/HTTPS on standard ports to blend with legitimate traffic. The beaconing pattern is its primary network signature.
+        <div class="gleg">Attribution use: The C2 IP address is often the first forensic lead. WHOIS records, hosting provider subscriber data, and threat intelligence databases may identify the attacker or link the attack to a known group. C2 infrastructure is sometimes shared across multiple attacks — creating cross-case links between incidents.</div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="tkwy">
+    <div class="tkwy-lbl">🧵 Lecture 15 — Thread Closing</div>
+    <h3>"The network remembers everything — briefly. Act before the memory fades."</h3>
+    <ul>
+      <li>Network evidence is the most time-critical in digital forensics — PCAP cannot be recreated, DNS logs expire in days. S.67C preservation notices must be issued immediately after incident discovery</li>
+      <li>The OSI model maps directly to forensic evidence sources — Layer 2 (MAC/DHCP) bridges to Layer 3 (IP), enabling the IP-to-identity chain that converts network connections into legal attribution</li>
+      <li>Timezone normalisation to UTC is mandatory before any timeline reconstruction — timezone errors create false event sequences that are one of the most successful defence challenges in network forensics cases</li>
+      <li>Beaconing pattern (regular outbound connections to a single external IP at fixed intervals) is the primary network indicator of malware C2 — visible in firewall logs sorted by destination IP</li>
+      <li>PCAP shows connection metadata for all traffic, but content only for unencrypted protocols — HTTPS, E2EE messaging, and VPN traffic show volume and endpoints, not content</li>
+      <li>The IP-to-identity chain requires multiple log sources: firewall/server log (IP) → DHCP log (MAC) → asset records (device) → Windows Event Log (user) — each step requires its own preserved log source</li>
+    </ul>
+  </div>
+</div>
+
+<div class="sw" id="quiz" style="padding-top:0">
+  <div class="sr">06 · Assessment</div>
+  <h2 class="st">Knowledge Check — Lecture 15</h2>
+  <div class="qbox">
+    <div class="qlbl">⚖ Assessment · Unit IV · Lecture 15</div>
+    <div id="qc">
+      <div class="qq active" id="q0">
+        <div class="qqn">1. A ransomware attack is discovered at 6 AM on live servers. The IT administrator wants to immediately disconnect all network connections to stop the spread. As forensic advisor, what is your most critical instruction before they disconnect?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(0,0,'wrong')">Disconnect immediately — stopping the spread takes absolute priority over evidence collection</button>
+          <button class="qopt" onclick="aQ(0,1,'correct')">Run a packet capture on the core network switch first — even 10–15 minutes of live attack traffic captures C2 communications, exfiltration destinations, and attacker toolset signatures that cannot be recreated once disconnected. Notify CERT-In simultaneously. Then disconnect. The brief delay in an attack that has already encrypted systems causes far less damage than permanently losing the only real-time forensic evidence</button>
+          <button class="qopt" onclick="aQ(0,2,'wrong')">Collect all server log files first — logs are more durable evidence than packet captures</button>
+          <button class="qopt" onclick="aQ(0,3,'wrong')">Call law enforcement first — they must authorise evidence collection</button>
+        </div>
+        <div class="qfb" id="fb0"></div>
+        <div><button class="qnxt" id="next0" onclick="nQ(1)">Next →</button></div>
+      </div>
+      <div class="qq" id="q1">
+        <div class="qqn">2. A network forensics investigation combines web server logs (recorded in UTC) and firewall logs (recorded in IST = UTC+5:30). The web server log shows an attack at 08:00 UTC. The firewall log shows a connection from the same IP at 13:30 IST. Are these the same connection or different?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(1,0,'wrong')">Different — 08:00 and 13:30 are 5.5 hours apart, which is too long to be the same connection</button>
+          <button class="qopt" onclick="aQ(1,1,'correct')">The same connection — 08:00 UTC = 13:30 IST (UTC+5:30). This demonstrates why all timestamps must be normalised to UTC before timeline reconstruction. Without normalisation, one connection appears as two separate events — creating a false timeline that will collapse under cross-examination when the timezone difference is pointed out</button>
+          <button class="qopt" onclick="aQ(1,2,'wrong')">Cannot be determined — timezone difference alone cannot confirm they are the same connection</button>
+          <button class="qopt" onclick="aQ(1,3,'wrong')">Different — firewall logs and web server logs always record different connections due to their different functions</button>
+        </div>
+        <div class="qfb" id="fb1"></div>
+        <div><button class="qnxt" id="next1" onclick="nQ(2)">Next →</button></div>
+      </div>
+      <div class="qq" id="q2">
+        <div class="qqn">3. Firewall logs show an internal workstation connecting to IP 185.220.101.42 every 5 minutes for 6 consecutive hours. What does this indicate and what should be done first?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(2,0,'wrong')">Normal software update behaviour — many applications check for updates at regular intervals</button>
+          <button class="qopt" onclick="aQ(2,1,'correct')">A beaconing pattern — the signature of malware communicating with its C2 server at fixed intervals. First: check 185.220.101.42 against threat intelligence databases; isolate the workstation; run a packet capture on its network port to record C2 traffic; then conduct forensic examination of the workstation to identify the malware and assess whether lateral movement occurred</button>
+          <button class="qopt" onclick="aQ(2,2,'wrong')">A legitimate IT monitoring application — IT tools check in at regular intervals</button>
+          <button class="qopt" onclick="aQ(2,3,'wrong')">A scheduled web task — regular intervals are consistent with cron jobs or task scheduler</button>
+        </div>
+        <div class="qfb" id="fb2"></div>
+        <div><button class="qnxt" id="next2" onclick="nQ(3)">Next →</button></div>
+      </div>
+      <div class="qq" id="q3">
+        <div class="qqn">4. An investigating agency wishes to intercept the email communications of a cybercrime suspect for the next 30 days. Under Section 69 IT Act read with the 2009 Rules, what is the mandatory procedure?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(3,0,'wrong')">The Investigating Officer can issue the interception order once a cognizable offence has been registered under the IT Act</button>
+          <button class="qopt" onclick="aQ(3,1,'wrong')">A Magistrate must issue a search warrant under CrPC Section 93 authorising the interception</button>
+          <button class="qopt" onclick="aQ(3,2,'correct')">The order must be issued in writing by the Union or State Home Secretary (Competent Authority). In unavoidable emergencies, a Joint Secretary-level officer may direct interception but must obtain Home Secretary confirmation within 72 hours. The order must be reviewed by the Review Committee within 7 working days. Post-Puttaswamy, the scope must additionally satisfy the proportionality test — the intrusion must be the minimum necessary. Non-compliance exposes officers to personal criminal liability under Section 69(4) — imprisonment up to 7 years.</button>
+          <button class="qopt" onclick="aQ(3,3,'wrong')">The District Collector can issue the order as the local administrative authority</button>
+        </div>
+        <div class="qfb" id="fb3"></div>
+        <div><button class="qnxt" id="next3" onclick="nQ(4)">Next →</button></div>
+      </div>
+      <div class="qq" id="q4">
+        <div class="qqn">5. Indian investigators need WhatsApp message metadata from a user whose account is managed by Meta from servers in the United States. The offence is a cybercrime under the IT Act being prosecuted in India. What is the correct legal procedure — and what is the practical concern?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(4,0,'wrong')">Issue a court order under CrPC Section 91 to Meta India — which is binding on the US parent company</button>
+          <button class="qopt" onclick="aQ(4,1,'wrong')">Request the data through the Budapest Convention's expedited cross-border cooperation mechanism</button>
+          <button class="qopt" onclick="aQ(4,2,'correct')">Submit a formal MLAT request through the Ministry of Home Affairs, which routes to the US Department of Justice Office of International Affairs. The US DOJ then obtains the necessary court order in the US to compel Meta to produce the data, which is returned through the same channel. Practical concern: typical timelines are 12–24 months, often beyond the server-side retention window for metadata. India has NOT ratified the Budapest Convention, so its faster expedited procedures are unavailable. The Section 67C preservation notice binds only Indian intermediaries — it cannot reach foreign-held data without an MLAT-based preservation request. This time lag is one of the most serious practical limitations in contemporary Indian cybercrime investigation.</button>
+          <button class="qopt" onclick="aQ(4,3,'wrong')">The investigators can access the data directly through INTERPOL without any court involvement</button>
+        </div>
+        <div class="qfb" id="fb4"></div>
+        <div><button class="qnxt" id="next4" onclick="showSc()">See Results →</button></div>
+      </div>
+
+      <div class="qscore" id="qscore">
+        <div class="sbig" id="snum">0/5</div>
+        <div class="smsg" id="smsg"></div>
+        <button class="qnxt" style="display:inline-block;margin-top:1.5rem" onclick="resetQ()">Retake</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="rmo">
+  <div style="max-width:1120px;margin:0 auto">
+    <div style="font-family:'Fira Mono',monospace;font-size:9px;letter-spacing:.25em;color:rgba(125,216,200,.55);text-transform:uppercase;margin-bottom:.4rem">Course Roadmap</div>
+    <div style="font-family:'Space Grotesk',sans-serif;font-size:1.6rem;color:#fff;font-weight:700">CYT-112 · Digital Forensics — 20 Lectures</div>
+  </div>
+  <div class="rmg">
+    <div class="rmu"><div class="rnum">Units I–III ✓</div><div class="rtitle">Complete</div><span class="rlec done">L1–L12 ✓</span></div>
+    <div class="rmu cur"><div class="rnum">Unit IV · Active</div><div class="rtitle">Computer & Network Forensics</div><span class="rlec done">L13: Case Prep ✓</span><span class="rlec done">L14: Tools ✓</span><span class="rlec active">L15: Network Forensics ← Here</span><span class="rlec">L16: Case Critique</span></div>
+    <div class="rmu"><div class="rnum">Unit V</div><div class="rtitle">Mobile Forensics & Legal</div><span class="rlec">L17–L20</span></div>
+    <div class="rmu"><div class="rnum">Course</div><div class="rtitle">40 Hours</div><span class="rlec">5 Units · 20 Lectures</span></div>
+    <div class="rmu"><div class="rnum">Progress</div><div class="rtitle">15 of 20</div><span class="rlec">Unit IV: 3 of 4 done</span></div>
+  </div>
+</div>
+<footer>
+  <div class="brand"><span>CYT·112</span> · Unit IV · Lecture 15 — Network Forensics</div>
+  <div>VMSBUT Dehradun · 2024–25</div>
+  <div>Next → Lecture 16: Case Critique — Unit IV Capstone</div>
+</footer>
+
+<script>
+window.addEventListener('scroll',()=>{document.getElementById('pb').style.width=(window.scrollY/(document.body.scrollHeight-window.innerHeight)*100)+'%'});
+const fi=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('vis')}),{threshold:.15});document.querySelectorAll('.fi').forEach(el=>fi.observe(el));
+function tG(item){const isO=item.classList.contains('open');document.querySelectorAll('.gli').forEach(i=>{i.classList.remove('open');i.querySelector('.glb').style.maxHeight='0'});if(!isO){item.classList.add('open');const b=item.querySelector('.glb');b.style.maxHeight=b.scrollHeight+'px'}}
+const fb={
+  fb0:{correct:'Correct. PCAP cannot be recreated after disconnection. 10–15 minutes of live capture during the attack yields evidence — C2 IPs, toolset signatures, exfiltration destinations — that no post-incident investigation can substitute. The attack has already done its damage to the encrypted servers. The additional brief delay before disconnection causes no additional encryption but preserves irreplaceable forensic evidence. This is the core incident response skill that saved the Coimbatore case in the lecture.',wrong:'Disconnection priority is understandable but incorrect as the immediate first action. PCAP is the only network evidence that captures live attack communications — once the network is disconnected, this evidence is permanently gone. Server logs are more durable and can be collected after disconnection. The brief capture window (10–15 minutes) causes no meaningful additional damage to already-encrypted systems.'},
+  fb1:{correct:'Correct — timezone normalisation is the core lesson. 08:00 UTC and 13:30 IST are the same moment in time. Without documenting and converting source timezones, a single connection appears as two separate events in different logs — creating an impossible or contradictory timeline. Defence counsel with any network forensics knowledge will immediately spot this and use it to undermine the prosecution\'s entire timeline reconstruction.',wrong:'08:00 UTC = 13:30 IST (UTC+5:30). These are the same moment. Treating them as different events would be a timezone normalisation error — one of the most common errors in network forensics cases and one of the most successful defence challenges. All timestamps from all log sources must be converted to UTC before any timeline is built.'},
+  fb2:{correct:'A regular 5-minute interval outbound connection maintained for 6 hours is a textbook beaconing pattern. Normal update checks do not maintain this precise interval continuously for 6 hours. The immediate steps are threat intel lookup (identify the C2), workstation isolation (prevent further C2 communication), and packet capture (record remaining C2 traffic before isolation). Forensic examination of the workstation follows to identify the malware, its entry vector, and assess lateral movement.',wrong:'Software update checks do not maintain a precise 5-minute interval for 6 consecutive hours. This is the beaconing signature of malware — regular, timed check-ins with a C2 server. IT monitoring tools are known to the network team and would appear in asset management records — an unknown regular connection to an external IP is the key indicator. The response priority is threat intel lookup, isolation, and capture before the connection is severed.'},
+  fb3:{correct:'Correct and complete. Section 69 IT Act and the 2009 Rules lay down a procedurally demanding framework. Written authorisation must come from the Home Secretary (Union or State) - not the Investigating Officer, not a Magistrate, not the District Collector. The emergency 72-hour Joint Secretary override exists but must be confirmed by the Home Secretary within that window. The Review Committee provides post-facto oversight. Post-Puttaswamy (2017), constitutional proportionality additionally applies. Non-compliance is a criminal offence under Section 69(4). Every element of this procedure exists because of the PUCL v. Union of India (1997) judgment and the constitutional right to privacy.',wrong:'Section 69 IT Act creates a specific executive authorisation procedure - NOT a judicial warrant procedure. Interception is authorised by the Home Secretary, not a Magistrate. CrPC Section 93 search warrants do not apply to interception. The IO cannot self-authorise. This is a critical distinction from physical searches. The 2009 Rules trace their procedural framework directly to PUCL v. Union of India (1997), and post-Puttaswamy must additionally satisfy proportionality. Non-compliance is an offence punishable up to 7 years imprisonment.'},
+  fb4:{correct:'Correct and practically important. Cross-border data requests to US-based platforms require the MLAT procedure - routed through MHA and the US DOJ. CrPC Section 91 is territorial - it cannot compel a US parent company to produce data held in the US, regardless of the presence of an Indian subsidiary. The Budapest Convention would provide faster procedures but India has NOT ratified it. The typical 12-24 month MLAT timeline is the single most serious practical limitation in modern Indian cybercrime investigation - by the time data arrives, it has often been deleted from source servers. The Section 67C preservation obligation binds only Indian intermediaries. A preservation request for foreign-held data must itself go through MLAT - creating a chicken-and-egg timing problem that frequently defeats investigations.',wrong:'This is a common misunderstanding. CrPC Section 91 is a territorial provision - it cannot compel a US parent company to produce data held in the US even if it has an Indian subsidiary. INTERPOL is a coordination body, not an evidence collection authority. The Budapest Convention would provide faster procedures but India has not ratified it. The only lawful route for WhatsApp/Meta data held in the US is a formal MLAT request - which is what Indian investigators routinely use despite its serious time delays.'}
+};
+let score=0;
+function aQ(qn,oi,r){const q=document.getElementById('q'+qn);q.querySelectorAll('.qopt').forEach(o=>o.disabled=true);q.querySelectorAll('.qopt')[oi].classList.add(r);const isC=r==='correct';if(isC)score++;const el=document.getElementById('fb'+qn);el.innerHTML=(isC?'✅ ':'❌ ')+fb['fb'+qn][isC?'correct':'wrong'];el.style.display='block';el.style.background=isC?'var(--te-dim)':'var(--cr-dim)';el.style.border=`1px solid ${isC?'var(--te-mid)':'var(--cr-mid)'}`;el.style.padding='.85rem 1.1rem';document.getElementById('next'+qn).style.display='inline-block'}
+function nQ(n){document.querySelectorAll('.qq').forEach(q=>q.classList.remove('active'));document.getElementById('q'+n).classList.add('active')}
+function showSc(){document.querySelectorAll('.qq').forEach(q=>q.classList.remove('active'));document.getElementById('qscore').style.display='block';document.getElementById('snum').textContent=score+'/5';const msgs=['Review timezone normalisation, PCAP limitations, and the beaconing pattern.','Good effort — focus on the IP-to-identity chain and the PCAP-first incident response priority.','Solid — refine your understanding of beaconing detection and timezone correction.','Strong — very close to mastery.','Excellent — complete command of network forensics.'];document.getElementById('smsg').textContent=msgs[score]}
+function resetQ(){score=0;document.querySelectorAll('.qq').forEach((q,i)=>{q.classList.toggle('active',i===0);q.querySelectorAll('.qopt').forEach(o=>{o.disabled=false;o.className='qopt'});const f=q.querySelector('.qfb');if(f){f.style.display='none';f.innerHTML=''}});document.querySelectorAll('.qnxt').forEach(b=>b.style.display='none');document.getElementById('qscore').style.display='none';document.getElementById('q0').classList.add('active')}
+</script>
+</body>
+</html>

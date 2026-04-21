@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Forensics | Unit V · Lecture 19 | IT Act 2000 & 2008</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Lato:wght@300;400;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f9f5ef;--surface:#fff;--surface2:#f1ece3;--surface3:#e8e1d5;
+    --crimson:#8b1a1a;--cr-dim:rgba(139,26,26,0.07);--cr-mid:rgba(139,26,26,0.2);
+    --navy:#0d1f3c;--na-dim:rgba(13,31,60,0.07);--na-mid:rgba(13,31,60,0.18);
+    --gold:#7a5c10;--go-dim:rgba(122,92,16,0.08);--go-mid:rgba(122,92,16,0.2);
+    --forest:#1a4228;--fo-dim:rgba(26,66,40,0.08);--fo-mid:rgba(26,66,40,0.2);
+    --border:rgba(13,31,60,0.11);--text:#0a0e18;--text-dim:#1a2030;--text-mid:#4a5060;--text-muted:#8a9090;
+    --shadow:0 2px 18px rgba(13,31,60,0.09);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:'Lato',sans-serif;font-size:16px;line-height:1.78;overflow-x:hidden}
+  body::before{content:'';position:fixed;inset:0;background-image:repeating-linear-gradient(0deg,transparent 0,transparent 31px,rgba(13,31,60,0.025) 31px,rgba(13,31,60,0.025) 32px);pointer-events:none;z-index:0}
+  #pb{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--crimson),var(--navy));width:0%;z-index:1001}
+  nav{position:fixed;top:0;left:0;right:0;z-index:200;background:var(--navy);height:50px;display:flex;align-items:center;justify-content:space-between;padding:0 3rem;border-bottom:2px solid var(--crimson)}
+  .nb{font-family:'Courier Prime',monospace;font-size:10px;letter-spacing:.16em;color:rgba(255,255,255,.4);text-transform:uppercase}.nb span{color:#e8a0a0}
+  .nl{display:flex;gap:1.5rem;list-style:none}.nl a{font-family:'Courier Prime',monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.28);text-decoration:none;transition:color .2s}.nl a:hover{color:#e8a0a0}
+  .nbadge{font-family:'Courier Prime',monospace;font-size:9px;padding:3px 10px;border:1px solid rgba(232,160,160,.3);color:#e8a0a0;letter-spacing:.1em;border-radius:1px;background:rgba(232,160,160,.07)}
+  /* HERO */
+  .hero{min-height:100vh;background:var(--navy);position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;padding:8rem 5rem 5rem}
+  .hero::before{content:'§';position:absolute;right:3rem;top:50%;transform:translateY(-50%);font-size:24rem;color:rgba(139,26,26,0.08);pointer-events:none;font-family:'Playfair Display',serif;line-height:1}
+  .hero-ey{font-family:'Courier Prime',monospace;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:#e8a0a0;margin-bottom:1.5rem;display:flex;align-items:center;gap:.75rem}.hero-ey::before{content:'19';opacity:.4}
+  h1.hero-t{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,4.5vw,4.5rem);font-weight:900;line-height:1.05;color:#fff;max-width:14ch;margin-bottom:1.25rem}
+  h1.hero-t em{font-style:italic;color:#e8a0a0;font-weight:400}
+  .hero-d{font-family:'Playfair Display',serif;font-size:clamp(1rem,1.7vw,1.15rem);font-style:italic;color:rgba(255,255,255,.42);max-width:54ch;line-height:1.7;border-left:2px solid rgba(232,160,160,.3);padding-left:1.25rem;margin-bottom:2rem}
+  .hero-chips{display:flex;flex-wrap:wrap;gap:.65rem}
+  .hchip{font-family:'Courier Prime',monospace;font-size:9px;letter-spacing:.08em;text-transform:uppercase;padding:4px 11px;border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.38);border-radius:1px}
+  .hchip.acc{border-color:rgba(232,160,160,.4);color:#e8a0a0;background:rgba(232,160,160,.06)}
+  /* THREAD */
+  .thread{background:var(--crimson);color:#fff;padding:2.5rem 5rem;position:relative}
+  .thread::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(to bottom,#e8c060,#e8a0a0)}
+  .thread-lbl{font-family:'Courier Prime',monospace;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:rgba(255,255,255,.45);margin-bottom:.6rem}
+  .thread-q{font-family:'Playfair Display',serif;font-size:clamp(1rem,2vw,1.4rem);font-style:italic;color:#fff;line-height:1.6;max-width:82ch}
+  .thread-auth{margin-top:.65rem;font-family:'Courier Prime',monospace;font-size:9px;color:rgba(255,255,255,.3);letter-spacing:.08em}
+  /* SECTIONS */
+  .sw{max-width:1120px;margin:0 auto;padding:5rem 4rem;position:relative;z-index:1}
+  .sr{font-family:'Courier Prime',monospace;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--crimson);margin-bottom:.75rem;display:flex;align-items:center;gap:.75rem}.sr::after{content:'';flex:1;height:1px;background:linear-gradient(to right,var(--cr-mid),transparent)}
+  h2.st{font-family:'Playfair Display',serif;font-size:clamp(1.6rem,2.8vw,2.4rem);font-weight:700;color:var(--text);line-height:1.2;margin-bottom:.35rem}
+  .sl{font-style:italic;font-size:.93rem;color:var(--text-muted);max-width:66ch;margin-bottom:2.5rem;font-family:'Playfair Display',serif}
+  .c{padding:1.2rem 1.5rem;margin-bottom:1.75rem;font-size:.9rem;line-height:1.78;border-radius:1px}
+  .c.cr{background:var(--cr-dim);border:1px solid var(--cr-mid);border-left:4px solid var(--crimson)}
+  .c.na{background:var(--na-dim);border:1px solid var(--na-mid);border-left:4px solid var(--navy)}
+  .c.go{background:var(--go-dim);border:1px solid var(--go-mid);border-left:4px solid var(--gold)}
+  .c.fo{background:var(--fo-dim);border:1px solid var(--fo-mid);border-left:4px solid var(--forest)}
+  .ct{font-weight:700;font-size:.88rem;letter-spacing:.05em;text-transform:uppercase;margin-bottom:.4rem;color:var(--text);font-family:'Courier Prime',monospace}
+  .c p{color:var(--text-dim)}.c strong{color:var(--text)}
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-bottom:2rem}
+  .story{background:#fff8f0;border:1px solid var(--cr-mid);border-left:5px solid var(--crimson);padding:2rem 2.25rem;margin-bottom:2rem;position:relative}
+  .story::before{content:"COUNSEL'S STORY";position:absolute;top:-1px;left:-1px;font-family:'Courier Prime',monospace;font-size:8px;letter-spacing:.2em;background:var(--crimson);color:#fff;padding:2px 8px;font-weight:700}
+  .story h4{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:var(--text);margin-top:.85rem;margin-bottom:.5rem}
+  .story p{font-size:.9rem;color:var(--text-dim);line-height:1.78;margin-bottom:.65rem}
+  .story .pl{font-style:italic;color:var(--crimson);font-size:.88rem;border-top:1px solid var(--cr-mid);padding-top:.8rem;margin-top:.5rem;line-height:1.65;font-family:'Playfair Display',serif}
+  .pull{background:var(--navy);color:#fff;padding:2rem 3rem;margin:2.5rem 0;font-family:'Playfair Display',serif;font-size:1.2rem;font-style:italic;line-height:1.5;border-left:5px solid #e8a0a0;position:relative}
+  .pull::before{content:'\201C';position:absolute;left:1.5rem;top:.25rem;font-size:4rem;color:rgba(232,160,160,.15);line-height:1}
+  /* SECTION TABLE */
+  .rt{width:100%;border-collapse:collapse;margin-bottom:2rem;box-shadow:var(--shadow);font-size:.87rem}
+  .rt th{background:var(--navy);color:#fff;padding:.85rem 1.2rem;text-align:left;font-family:'Courier Prime',monospace;font-size:8px;letter-spacing:.12em;text-transform:uppercase}
+  .rt td{padding:.85rem 1.2rem;border-bottom:1px solid var(--border);background:var(--surface);vertical-align:top;line-height:1.65;color:var(--text-dim)}
+  .rt tr:nth-child(even) td{background:var(--surface2)}
+  .rt td:first-child{font-weight:700;color:var(--text);font-family:'Courier Prime',monospace;font-size:.85rem}
+  /* CASE LANDMARK CARDS */
+  .lm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.25rem;margin-bottom:2rem}
+  .lm-card{background:var(--surface);border:1px solid var(--border);border-top:4px solid var(--crimson);padding:1.75rem;box-shadow:var(--shadow)}
+  .lm-card.navy{border-top-color:var(--navy)}.lm-card.gold{border-top-color:var(--gold)}.lm-card.forest{border-top-color:var(--forest)}
+  .lm-year{font-family:'Courier Prime',monospace;font-size:9px;letter-spacing:.15em;color:var(--crimson);margin-bottom:.3rem}
+  .lm-card.navy .lm-year{color:var(--navy)}.lm-card.gold .lm-year{color:var(--gold)}.lm-card.forest .lm-year{color:var(--forest)}
+  .lm-name{font-family:'Playfair Display',serif;font-size:1.05rem;font-weight:700;color:var(--text);margin-bottom:.5rem;line-height:1.3}
+  .lm-hold{font-size:.85rem;color:var(--text-mid);line-height:1.65;margin-bottom:.5rem}
+  .lm-sig{font-size:.82rem;color:var(--text-muted);font-style:italic;border-top:1px solid var(--border);padding-top:.6rem;line-height:1.6}
+  /* SECTION STEPPER */
+  .sec-stepper{display:flex;flex-direction:column;gap:1rem;margin-bottom:2rem}
+  .sec-item{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--crimson);display:flex;align-items:flex-start;gap:1.5rem;padding:1.25rem 1.5rem;cursor:pointer;transition:all .2s}
+  .sec-item.navy-l{border-left-color:var(--navy)}.sec-item.gold-l{border-left-color:var(--gold)}.sec-item.forest-l{border-left-color:var(--forest)}
+  .sec-item:hover{background:var(--surface2)}
+  .sec-num{font-family:'Courier Prime',monospace;font-size:.9rem;font-weight:700;color:var(--crimson);min-width:60px;padding-top:.1rem}
+  .sec-item.navy-l .sec-num{color:var(--navy)}.sec-item.gold-l .sec-num{color:var(--gold)}.sec-item.forest-l .sec-num{color:var(--forest)}
+  .sec-title{font-weight:700;font-size:.95rem;color:var(--text);margin-bottom:.25rem}
+  .sec-text{font-size:.86rem;color:var(--text-dim);line-height:1.7}
+  .sec-expand{max-height:0;overflow:hidden;transition:max-height .4s ease;width:100%}
+  .sec-item.open .sec-expand{max-height:300px}
+  .sec-expand-inner{margin-top:.75rem;padding:.85rem 1rem;background:var(--surface2);border-radius:1px;font-size:.84rem;color:var(--text-dim);line-height:1.75;border-left:2px solid var(--cr-mid)}
+  /* DIVIDER */
+  .div{border-top:1px solid var(--border);background:var(--surface2);padding:1rem 5rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+  .div span{font-family:'Courier Prime',monospace;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--text-muted)}
+  /* GLOSSARY */
+  .gl{margin-bottom:2rem}.gli{border-bottom:1px solid var(--border)}
+  .glt{width:100%;padding:1rem 0;background:none;border:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;text-align:left}
+  .term{font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;color:var(--text)}
+  .dom{font-family:'Courier Prime',monospace;font-size:8px;letter-spacing:.12em;padding:2px 6px;background:var(--cr-dim);color:var(--crimson);text-transform:uppercase;margin-left:.65rem;border-radius:1px}
+  .chev{color:var(--crimson);transition:transform .2s;font-size:.7rem}
+  .gli.open .chev{transform:rotate(180deg)}
+  .glb{max-height:0;overflow:hidden;transition:max-height .4s ease}
+  .glbi{padding:0 0 1.2rem;font-size:.88rem;color:var(--text-dim);line-height:1.8}
+  .gleg{margin-top:.6rem;font-style:italic;color:var(--text-muted);font-size:.84rem;border-left:2px solid var(--crimson);padding-left:.7rem;font-family:'Playfair Display',serif}
+  .tkwy{background:var(--navy);color:#fff;border-left:5px solid #e8a0a0;padding:2rem 2.5rem;margin-bottom:2rem}
+  .tkwy-lbl{font-family:'Courier Prime',monospace;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:#e8a0a0;margin-bottom:.75rem}
+  .tkwy h3{font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;color:#fff;margin-bottom:1rem}
+  .tkwy ul{list-style:none;display:flex;flex-direction:column;gap:.5rem}
+  .tkwy li{font-size:.88rem;color:rgba(255,255,255,.78);padding-left:1.5rem;position:relative;line-height:1.65}
+  .tkwy li::before{content:'→';position:absolute;left:0;color:#e8a0a0}
+  /* QUIZ */
+  .qbox{background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow);padding:2.5rem;margin-bottom:2rem}
+  .qlbl{font-family:'Courier Prime',monospace;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--crimson);margin-bottom:1.5rem;border-bottom:1px solid var(--border);padding-bottom:.75rem}
+  .qq{display:none}.qq.active{display:block}
+  .qqn{font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--text);margin-bottom:1.5rem;line-height:1.6}
+  .qopts{display:flex;flex-direction:column;gap:.6rem}
+  .qopt{padding:.85rem 1.2rem;background:var(--surface2);border:1px solid var(--border);cursor:pointer;font-size:.88rem;color:var(--text-dim);text-align:left;transition:all .2s;font-family:'Lato',sans-serif;border-radius:1px;line-height:1.5}
+  .qopt:hover{background:var(--cr-dim);border-color:var(--cr-mid);color:var(--text)}
+  .qopt.correct{background:var(--fo-dim);border-color:var(--fo-mid);color:var(--forest)}
+  .qopt.wrong{background:var(--cr-dim);border-color:var(--cr-mid);color:var(--crimson)}
+  .qfb{margin-top:1rem;padding:.9rem 1.1rem;font-size:.87rem;display:none;line-height:1.7;color:var(--text-dim);border-radius:1px}
+  .qnxt{margin-top:1.25rem;padding:8px 22px;background:var(--crimson);color:#fff;border:none;font-family:'Courier Prime',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;font-weight:700;display:none;transition:background .2s;border-radius:1px}
+  .qnxt:hover{background:var(--navy)}
+  .qscore{display:none;text-align:center;padding:2rem}
+  .sbig{font-family:'Playfair Display',serif;font-size:5rem;font-weight:900;color:var(--crimson);line-height:1}
+  .smsg{font-style:italic;color:var(--text-muted);margin-top:1rem;font-size:.95rem;max-width:48ch;margin-left:auto;margin-right:auto;font-family:'Playfair Display',serif}
+  /* ROADMAP */
+  .rmo{background:var(--navy);padding:4rem 5rem}
+  .rmg{max-width:1120px;margin:2rem auto 0;display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.07);border-radius:1px;overflow:hidden}
+  .rmu{background:var(--navy);padding:1.5rem 1.25rem;border-top:3px solid transparent}
+  .rmu.cur{border-top-color:#e8a0a0;background:rgba(232,160,160,.07)}
+  .rnum{font-family:'Courier Prime',monospace;font-size:8px;letter-spacing:.2em;color:rgba(232,160,160,.55);text-transform:uppercase;margin-bottom:.4rem}
+  .rtitle{font-family:'Playfair Display',serif;font-size:.9rem;color:rgba(255,255,255,.6);margin-bottom:.75rem;line-height:1.3}
+  .rlec{font-family:'Courier Prime',monospace;font-size:8px;color:rgba(255,255,255,.22);letter-spacing:.04em;padding:3px 5px;background:rgba(255,255,255,.03);border-radius:1px;margin-bottom:4px;display:block}
+  .rlec.done{color:rgba(232,160,160,.6);background:rgba(232,160,160,.05)}
+  .rlec.active{color:#e8a0a0;background:rgba(232,160,160,.1);border:1px solid rgba(232,160,160,.22)}
+  footer{background:#060a14;border-top:2px solid var(--crimson);padding:1.75rem 5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+  footer div{font-family:'Courier Prime',monospace;font-size:9px;letter-spacing:.08em;color:rgba(255,255,255,.25)}
+  footer .brand span{color:#e8a0a0}
+  @keyframes fadeInUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+  .anim{animation:fadeInUp .6s ease both}.d1{animation-delay:.1s}.d2{animation-delay:.2s}.d3{animation-delay:.3s}
+  .fi{opacity:0;transform:translateY(12px);transition:all .5s ease}.fi.vis{opacity:1;transform:none}
+  @media(max-width:900px){.g2{grid-template-columns:1fr}.lm-grid{grid-template-columns:1fr}.rmg{grid-template-columns:1fr 1fr}.sw{padding:3rem 2rem}.thread,.div,.rmo,footer{padding-left:2rem;padding-right:2rem}.hero{padding:6rem 2rem 3rem}}
+  @media(max-width:600px){.nl{display:none}.rmg{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="pb"></div>
+<nav>
+  <div class="nb"><span>CYT·112</span> · Digital Forensics</div>
+  <ul class="nl">
+    <li><a href="#overview">IT Act Overview</a></li>
+    <li><a href="#sections">Key Sections</a></li>
+    <li><a href="#amendments">2008 Amendments</a></li>
+    <li><a href="#landmarks">Landmark Cases</a></li>
+    <li><a href="#dpdpa">DPDPA 2023</a></li>
+    <li><a href="#quiz">Quiz</a></li>
+  </ul>
+  <div class="nbadge">Unit V · Lecture 19 of 20</div>
+</nav>
+
+<div class="hero">
+  <div class="hero-ey anim">Unit V · Lecture 19</div>
+  <h1 class="hero-t anim d1">IT Act<br>2000 &<br><em>2008</em><br>The Law</h1>
+  <p class="hero-d anim d2">Every cybercrime prosecution in India rests on this statute. This lecture masters the IT Act's key provisions, the 2008 amendments that transformed it, the landmark Supreme Court cases that shaped its interpretation, and the emerging DPDPA 2023 framework.</p>
+  <div class="hero-chips anim d3">
+    <div class="hchip acc">⚖ IT Act 2000</div>
+    <div class="hchip acc">📜 2008 Amendments</div>
+    <div class="hchip">🏛 Landmark Cases</div>
+    <div class="hchip">🔐 DPDPA 2023</div>
+    <div class="hchip">📋 Section Reference</div>
+    <div class="hchip">🇮🇳 Indian Framework</div>
+  </div>
+</div>
+
+<div class="thread">
+  <div class="thread-lbl">🧵 Lecture 19 — Philosophical Thread</div>
+  <div class="thread-q">"The IT Act was written for a world of floppy disks and dial-up internet. The 2008 amendments tried to catch up with a world of smartphones and social media. The courts — through Shreya Singhal, Puttaswamy, and Khotkar — have done the work that Parliament could not do in time: adapting the law to the digital reality. The lawyer's job is to know all three layers."</div>
+  <div class="thread-auth">— The three-layer framework: statute, amendment, judicial interpretation</div>
+</div>
+
+<!-- SECTION 1: OVERVIEW -->
+<div class="sw" id="overview">
+  <div class="sr">01 · The IT Act — Structure and Purpose</div>
+  <h2 class="st">The Information Technology Act 2000 — Foundation and Framework</h2>
+  <p class="sl">The IT Act 2000 is India's primary legislation governing electronic commerce, cybercrime, and digital evidence. It was enacted to give legal recognition to electronic transactions and create a framework for cybercrime prosecution.</p>
+
+  <div class="c na">
+    <div class="ct">What the IT Act Does — Four Core Functions</div>
+    <p><strong>1. Legal recognition of electronic records:</strong> Sections 4–10 establish that electronic records and digital signatures have the same legal validity as paper documents and handwritten signatures — the foundational provision that makes e-commerce and digital governance possible.<br><br>
+    <strong>2. Creates cyberoffences:</strong> Chapter XI (Sections 65–78) defines computer-related offences — from unauthorised access to cyberterrorism — and prescribes punishments. These sections are the primary basis for cybercrime prosecution in India.<br><br>
+    <strong>3. Establishes regulatory bodies:</strong> Creates the Cyber Appellate Tribunal, designates CERT-In as the national computer emergency response team (S.70B), and establishes the office of the Controller of Certifying Authorities.<br><br>
+    <strong>4. Regulates intermediaries:</strong> Section 79 creates a safe harbour for online intermediaries (websites, platforms) — exempting them from liability for user-generated content if they comply with government directions to remove illegal content. This provision was dramatically affected by the Shreya Singhal judgment and subsequent IT Rules.</p>
+  </div>
+
+  <div class="g2">
+    <div>
+      <div class="c cr">
+        <div class="ct">The 2000 Act — What It Got Right</div>
+        <p><strong>Electronic records as evidence (S.65A, 65B):</strong> Created a specific admissibility framework for electronic evidence — Section 65B and the certificate requirement. Though the courts have had to interpret this provision extensively (Khotkar 2020), the basic framework was prescient.<br><br>
+        <strong>Unauthorised access (S.43):</strong> Civil liability for accessing computer systems without permission — covering the entire range of hacking, data theft, and denial of service. The civil remedy (compensation) proved more practically useful than criminal prosecution in many commercial contexts.<br><br>
+        <strong>Digital signatures (S.3–10):</strong> Created the legal infrastructure for digital signatures — still the basis for GST filing, company registration, and government portal authentication.</p>
+      </div>
+    </div>
+    <div>
+      <div class="c go">
+        <div class="ct">The 2000 Act — What It Got Wrong</div>
+        <p><strong>No privacy framework:</strong> The 2000 Act had no provisions protecting individual privacy from either private or government actors — a gap that became critical as smartphones proliferated and surveillance expanded.<br><br>
+        <strong>S.66A — Criminalising speech:</strong> The original S.66A (sending "offensive" messages) was so broadly drafted that it criminalised legitimate political and social commentary. It was struck down in its entirety by the Supreme Court in Shreya Singhal v. Union of India (2015).<br><br>
+        <strong>No data protection:</strong> No framework for data protection, breach notification, or individual rights over personal data — addressed only partially by S.43A, and now being more comprehensively addressed by the DPDPA 2023.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="div"><span>Section 02 → Key Sections — The Investigator's Reference</span><span>● ● ○ ○ ○</span></div>
+
+<!-- SECTION 2: KEY SECTIONS -->
+<div class="sw" id="sections">
+  <div class="sr">02 · Key Sections — Reference for Investigators and Lawyers</div>
+  <h2 class="st">The IT Act Sections Every Cybercrime Lawyer Must Know</h2>
+  <p class="sl">Click any section to expand its elements, punishment, and forensic evidence requirements.</p>
+
+  <div class="sec-stepper">
+    <div class="sec-item" onclick="toggleSec(this)">
+      <div class="sec-num">S.43</div>
+      <div style="flex:1">
+        <div class="sec-title">Unauthorised Access, Damage, Data Theft — Civil Liability</div>
+        <div class="sec-text">The foundational provision covering the full range of computer interference: access without permission, downloading/copying data, introducing viruses, denial of service, disrupting computers. Civil remedy — compensation to the affected person.</div>
+        <div class="sec-expand"><div class="sec-expand-inner">
+          <strong>Key elements:</strong> (a) Access to computer/system/network; (b) Without permission of the owner or person authorised to permit access; (c) Any of 9 specified acts including: accessing, downloading, introducing virus, damaging data, disrupting service, assisting others in these acts.<br><br>
+          <strong>Remedy:</strong> Compensation — not imprisonment. The person who suffers damage can seek compensation from the person who caused it. No maximum specified — courts determine quantum.<br><br>
+          <strong>Criminal counterpart:</strong> S.66 makes offences under S.43 that are committed dishonestly or fraudulently criminal (imprisonment up to 3 years and/or fine up to ₹5 lakh).<br><br>
+          <strong>Forensic evidence needed:</strong> Logs showing unauthorised access (IP, timestamp), system activity records showing the specific act committed, damage quantification evidence.
+        </div></div>
+      </div>
+    </div>
+
+    <div class="sec-item navy-l" onclick="toggleSec(this)">
+      <div class="sec-num">S.66</div>
+      <div style="flex:1">
+        <div class="sec-title">Computer Related Offences — Criminal Liability</div>
+        <div class="sec-text">Criminalises dishonest or fraudulent acts under S.43. The criminal gateway to the IT Act's civil provisions. Punishment: imprisonment up to 3 years, fine up to ₹5 lakh, or both. Cognisable and bailable.</div>
+        <div class="sec-expand"><div class="sec-expand-inner">
+          <strong>Mental element required:</strong> "Dishonestly" (intending to cause wrongful gain to one person or wrongful loss to another — IPC S.24) OR "fraudulently" (intending to defraud — IPC S.25). This mental element is crucial — accidental unauthorised access is not S.66.<br><br>
+          <strong>FIR registration:</strong> S.66 is cognisable — FIR must be registered when disclosed. Cannot be refused.<br><br>
+          <strong>Most common charge:</strong> S.66 is the most commonly invoked IT Act provision in cybercrime FIRs. Often charged alongside IPC S.420 (cheating) in fraud cases.<br><br>
+          <strong>Forensic evidence needed:</strong> Evidence of the act under S.43 + evidence of dishonest or fraudulent intent (communications, patterns of behaviour, financial benefit).
+        </div></div>
+      </div>
+    </div>
+
+    <div class="sec-item gold-l" onclick="toggleSec(this)">
+      <div class="sec-num">S.66C / 66D</div>
+      <div style="flex:1">
+        <div class="sec-title">Identity Theft / Cheating by Personation Using Computer</div>
+        <div class="sec-text">S.66C: Fraudulently using another person's electronic signature, password, or unique identification feature. S.66D: Cheating by impersonating another person through a computer. Both: imprisonment up to 3 years, fine up to ₹1 lakh.</div>
+        <div class="sec-expand"><div class="sec-expand-inner">
+          <strong>S.66C — Identity theft elements:</strong> (a) Fraudulently or dishonestly; (b) Makes use of; (c) The electronic signature, password, or any other unique identification feature; (d) Of any other person.<br><br>
+          <strong>S.66D — Personation elements:</strong> (a) Cheats by personating; (b) Using any communication device or computer resource; (c) Any person.<br><br>
+          <strong>Common application:</strong> OTP fraud (using victim's OTP = S.66C), SIM swapping fraud (impersonating victim to operator = S.66D), phishing (impersonating bank to obtain credentials = S.66D).<br><br>
+          <strong>Forensic evidence needed:</strong> SMS database showing OTP received and forwarded, call logs showing fraudster contacted victim, device analysis showing fraudulent transactions, bank records showing unauthorised transfers.
+        </div></div>
+      </div>
+    </div>
+
+    <div class="sec-item forest-l" onclick="toggleSec(this)">
+      <div class="sec-num">S.66E</div>
+      <div style="flex:1">
+        <div class="sec-title">Violation of Privacy — Capturing Private Images</div>
+        <div class="sec-text">Intentionally or knowingly capturing, publishing, or transmitting the image of the private area of any person without their consent. Imprisonment up to 3 years, fine up to ₹2 lakh. Added by 2008 amendment — India's specific voyeurism and intimate image offence under the IT Act.</div>
+        <div class="sec-expand"><div class="sec-expand-inner">
+          <strong>Elements:</strong> (a) Intentionally or knowingly; (b) Captures, publishes or transmits; (c) The image of a private area of any person; (d) Without their consent; (e) Under circumstances violating the privacy of that person.<br><br>
+          <strong>"Private area" defined:</strong> Naked or undergarment-clad genitals, pubic area, buttocks, or female breast.<br><br>
+          <strong>Relationship to sextortion:</strong> S.66E covers the capture and distribution of intimate images. The threat to distribute (sextortion) is covered by IPC provisions (extortion — S.383, 384) — the IT Act covers the actual capture and distribution. Both are typically charged together.<br><br>
+          <strong>Gender-neutral:</strong> Unlike some IPC provisions, S.66E is gender-neutral — applies to any person's private images.
+        </div></div>
+      </div>
+    </div>
+
+    <div class="sec-item" onclick="toggleSec(this)">
+      <div class="sec-num">S.67 / 67A / 67B</div>
+      <div style="flex:1">
+        <div class="sec-title">Obscene / Sexually Explicit / Child Exploitation Material</div>
+        <div class="sec-text">S.67: Publishing/transmitting obscene material. S.67A: Sexually explicit material (stricter). S.67B: Child exploitation material — MOST SERIOUS — imprisonment up to 7 years (second conviction: 10 years) plus fine. These are non-bailable.</div>
+        <div class="sec-expand"><div class="sec-expand-inner">
+          <strong>S.67B elements:</strong> Publishing, browsing, downloading, creating, collecting, seeking, or facilitating child exploitation material. The breadth is deliberate — even mere possession or browsing is captured. This reflects India's UNCRC obligations.<br><br>
+          <strong>Cognisable and non-bailable:</strong> S.67B is one of the most serious IT Act offences. Arrest without warrant; no automatic bail right.<br><br>
+          <strong>Relationship to POCSO:</strong> Child exploitation material offences are typically charged under both IT Act S.67B and POCSO Act S.14/15. POCSO provides additional victim-centric procedures and in some cases higher punishment.<br><br>
+          <strong>Forensic evidence:</strong> Hash matching against NCMEC database, image/video analysis, download logs, browser history, messaging app databases. Handling protocols: strict chain of custody, limited examiner exposure, hash-based identification where possible.
+        </div></div>
+      </div>
+    </div>
+
+    <div class="sec-item navy-l" onclick="toggleSec(this)">
+      <div class="sec-num">S.69 / 69A / 69B</div>
+      <div style="flex:1">
+        <div class="sec-title">Government Interception, Blocking and Monitoring Powers</div>
+        <div class="sec-text">S.69: Government power to intercept/monitor/decrypt information on any computer resource in the interests of sovereignty, security, public order, etc. S.69A: Power to block online content. S.69B: Power to monitor and collect traffic data. These are state surveillance powers.</div>
+        <div class="sec-expand"><div class="sec-expand-inner">
+          <strong>S.69 — Decryption orders:</strong> A designated officer can order any person to provide decryption assistance for any computer resource. Failure to comply: imprisonment up to 7 years. This is the legal basis for court orders to tech companies to provide decryption assistance or data.<br><br>
+          <strong>Shreya Singhal impact on S.69A:</strong> The Court upheld S.69A's blocking power as constitutional — unlike S.66A — because S.69A has procedural safeguards (review committee, opportunity to be heard). Blocking orders on platforms like Twitter/X use S.69A.<br><br>
+          <strong>Puttaswamy impact:</strong> Post-Puttaswamy, surveillance under S.69 must be proportionate — the government cannot intercept communications without a legitimate aim and proportionate implementation. Mass surveillance without specific targeting raises constitutional questions.<br><br>
+          <strong>CERT-In Directions 2022:</strong> Operate under S.70B — requiring organisations to report incidents and maintain logs. Not a surveillance power but a regulatory/compliance power.
+        </div></div>
+      </div>
+    </div>
+
+    <div class="sec-item gold-l" onclick="toggleSec(this)">
+      <div class="sec-num">S.79</div>
+      <div style="flex:1">
+        <div class="sec-title">Intermediary Liability Safe Harbour</div>
+        <div class="sec-text">Online intermediaries (social media platforms, e-commerce sites, hosting providers) are not liable for third-party content on their platforms IF they: (a) are merely conduits; (b) do not initiate, select, or modify the content; (c) comply with government takedown directions promptly.</div>
+        <div class="sec-expand"><div class="sec-expand-inner">
+          <strong>The Shreya Singhal clarification:</strong> The Supreme Court clarified in Shreya Singhal that intermediaries are only required to take down content when a court order or government notification directs them to — they cannot be required to proactively monitor and remove content based on private complaints alone. This protects free speech while maintaining government oversight.<br><br>
+          <strong>IT Rules 2021 — Significant Social Media Intermediaries (SSMIs):</strong> Platforms with 5 million+ users in India must: appoint a Grievance Officer, Nodal Officer, and Chief Compliance Officer (all resident in India); publish monthly compliance reports; enable traceability of first originator of messages (WhatsApp has challenged this). These rules significantly expand intermediary obligations beyond the baseline S.79 framework.<br><br>
+          <strong>Investigation relevance:</strong> S.79's safe harbour means platforms cannot be criminally charged for user-generated illegal content — but they must comply with legitimate government directions to produce user data, takedown content, and assist investigations under court orders.
+        </div></div>
+      </div>
+    </div>
+
+    <div class="sec-item forest-l" onclick="toggleSec(this)">
+      <div class="sec-num">S.67C</div>
+      <div style="flex:1">
+        <div class="sec-title">Preservation of Information — The Investigator's Most Important Tool</div>
+        <div class="sec-text">Intermediaries (ISPs, platforms, cloud providers) must preserve and retain specified information as per government directions. The legal basis for preservation notices — the first action after any FIR in a cybercrime case. Failure to comply: imprisonment up to 3 years plus fine.</div>
+        <div class="sec-expand"><div class="sec-expand-inner">
+          <strong>How it works:</strong> The investigating officer issues a S.67C preservation notice to any intermediary holding evidence — telecom operator (CDRs), WhatsApp (account metadata), Google (location data, Drive content), banks (transaction records). The notice creates an immediate legal obligation to freeze the specified data — preventing auto-deletion while formal court orders are prepared.<br><br>
+          <strong>Why it is critical:</strong> Without S.67C preservation, evidence expires silently. DNS logs (1–7 days), CDRs for inactive SIM numbers (30 days in some operators' systems), CCTV footage (14 days typical), server access logs (30–90 days). S.67C is the legal mechanism that extends these retention windows.<br><br>
+          <strong>Timing:</strong> S.67C preservation notices must be issued within hours of FIR registration — not days. Every hour of delay is an hour in which evidence may be automatically deleted without anyone noticing.
+        </div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FULL SECTIONS REFERENCE TABLE -->
+  <h3 style="font-family:'Playfair Display',serif;font-size:1.35rem;color:var(--text);margin-bottom:.75rem">Complete Section Reference — IT Act Cybercrime Provisions</h3>
+  <table class="rt fi">
+    <thead><tr><th>Section</th><th>Offence</th><th>Punishment</th><th>Cognisable?</th><th>Bailable?</th></tr></thead>
+    <tbody>
+      <tr><td>S.43</td><td>Unauthorised computer access / damage / data theft</td><td>Civil compensation — no imprisonment</td><td>No (civil)</td><td>N/A</td></tr>
+      <tr><td>S.65</td><td>Tampering with computer source code</td><td>Up to 3 years / ₹2 lakh / both</td><td>Yes</td><td>Yes</td></tr>
+      <tr><td>S.66</td><td>Computer-related offences (criminal S.43)</td><td>Up to 3 years / ₹5 lakh / both</td><td>Yes</td><td>Yes</td></tr>
+      <tr><td>S.66A</td><td>Sending offensive messages — STRUCK DOWN</td><td>Struck down by Shreya Singhal 2015</td><td>—</td><td>—</td></tr>
+      <tr><td>S.66B</td><td>Receiving stolen computer resource or device</td><td>Up to 3 years / ₹1 lakh / both</td><td>Yes</td><td>Yes</td></tr>
+      <tr><td>S.66C</td><td>Identity theft using electronic signature/password</td><td>Up to 3 years / ₹1 lakh / both</td><td>Yes</td><td>Yes</td></tr>
+      <tr><td>S.66D</td><td>Cheating by personation using computer</td><td>Up to 3 years / ₹1 lakh / both</td><td>Yes</td><td>Yes</td></tr>
+      <tr><td>S.66E</td><td>Violation of privacy (private images)</td><td>Up to 3 years / ₹2 lakh / both</td><td>Yes</td><td>Yes</td></tr>
+      <tr><td>S.66F</td><td>Cyber terrorism</td><td>Imprisonment for life</td><td>Yes</td><td>No</td></tr>
+      <tr><td>S.67</td><td>Publishing obscene material electronically</td><td>Up to 3 years (first) / 5 years (subsequent)</td><td>Yes</td><td>Yes</td></tr>
+      <tr><td>S.67A</td><td>Publishing sexually explicit material</td><td>Up to 5 years (first) / 7 years (subsequent)</td><td>Yes</td><td>No</td></tr>
+      <tr><td>S.67B</td><td>Child exploitation material</td><td>Up to 7 years (first) / 10 years (subsequent)</td><td>Yes</td><td>No</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="div"><span>Section 03 → Landmark Cases — The Judicial Architecture</span><span>● ● ● ○ ○</span></div>
+
+<!-- SECTION 3: LANDMARK CASES -->
+<div class="sw" id="landmarks">
+  <div class="sr">03 · Landmark Cases — The Judicial Architecture of Cybercrime Law</div>
+  <h2 class="st">Three Supreme Court Judgments That Reshaped Indian Cybercrime Law</h2>
+  <p class="sl">The IT Act 2000, as amended in 2008, has been dramatically shaped by three Supreme Court judgments. Every cybercrime lawyer must know these cases and their legal consequences.</p>
+
+  <div class="lm-grid fi">
+    <div class="lm-card">
+      <div class="lm-year">2015 · Supreme Court of India</div>
+      <div class="lm-name">Shreya Singhal v. Union of India — Striking Down S.66A</div>
+      <div class="lm-hold">Held: Section 66A of the IT Act — which criminalised "grossly offensive," "menacing," or false information sent through electronic means — was unconstitutional as it violated Article 19(1)(a) (freedom of speech). The provision was too vague, overbroad, and could not be saved by Article 19(2) reasonable restrictions. It was struck down in its entirety.</div>
+      <div class="lm-sig">Forensic implication: Any FIR registered under S.66A after March 2015 is void. The offence no longer exists. Additionally, the Court clarified S.79 — platforms must take down content only on court order or government notification, not on private complaints. The judgment established the constitutional floor for cyberspeech regulation in India.</div>
+    </div>
+    <div class="lm-card navy">
+      <div class="lm-year">2017 · Supreme Court of India (9-Judge Bench)</div>
+      <div class="lm-name">Justice K.S. Puttaswamy v. Union of India — Right to Privacy</div>
+      <div class="lm-hold">Held: The right to privacy is a fundamental right under Article 21 of the Constitution. Overruled the earlier M.P. Sharma and Kharak Singh judgments that had held otherwise. Privacy includes: bodily integrity, informational privacy, identity choices, and the right to be let alone. Any infringement must satisfy: legality, legitimate aim, proportionality, and procedural guarantees.</div>
+      <div class="lm-sig">Forensic implication: All cybercrime investigation activities — search and seizure, data interception, surveillance, surveillance of communications — must now be assessed against the proportionality framework. Broad fishing expeditions cannot be justified. Every digital evidence collection must have a specific legitimate aim and be proportionate to that aim. The Puttaswamy test is the constitutional test for every search warrant, production order, and S.69 interception.</div>
+    </div>
+    <div class="lm-card gold">
+      <div class="lm-year">2020 · Supreme Court of India</div>
+      <div class="lm-name">Arjun Panditrao Khotkar v. Kailash Kushanrao Gorantyal — S.65B Certificate</div>
+      <div class="lm-hold">Held: A Section 65B certificate is a condition precedent to admissibility of electronic records as primary evidence. It cannot be waived by consent, supplied at a later stage, or substituted by oral evidence of the person who produced the electronic record. The certificate must be produced at the time of tendering the electronic record. The responsible official who issues it must be the person in charge of the computer on which the record was produced.</div>
+      <div class="lm-sig">Forensic implication: Every electronic evidence practitioner must know this case. It answered three previously uncertain questions: (1) certificate mandatory — yes; (2) certificate at time of tendering — yes; (3) responsible official = person in charge of computer — yes. The case made S.65B certificate planning a pre-examination obligation, not a post-examination afterthought.</div>
+    </div>
+  </div>
+
+  <div class="story">
+    <h4>🏛 Counsel's Story: The S.66A FIR That Survived Shreya Singhal</h4>
+    <p>In 2016 — a full year after Shreya Singhal — a journalist in Mumbai was arrested under S.66A for posting a social media message criticising a politician. The police officer who registered the FIR claimed not to be aware of the Supreme Court judgment. The journalist spent 3 days in custody before a bail hearing at which her lawyer produced the Shreya Singhal judgment.</p>
+    <p>The Magistrate discharged the journalist immediately, observing that S.66A did not exist as a criminal provision after March 2015 — the FIR was void from inception. The police officer who made the arrest was subsequently show-caused. The State Human Rights Commission took suo motu cognisance. The journalist filed for compensation under Article 226.</p>
+    <div class="pl">The lesson: Landmark Supreme Court judgments that strike down statutory provisions are immediately effective — there is no grace period for law enforcement agencies to "become aware" of them. A lawyer who knows Shreya Singhal can immediately discharge a client arrested under S.66A. A police officer who does not know it exposes themselves to serious personal consequences. Knowledge of landmark cases is not optional legal education — it is the baseline professional obligation.</div>
+  </div>
+</div>
+
+<div class="div"><span>Section 04 → DPDPA 2023 — The New Privacy Regime</span><span>● ● ● ● ○</span></div>
+
+<!-- SECTION 4: DPDPA -->
+<div class="sw" id="dpdpa">
+  <div class="sr">04 · Digital Personal Data Protection Act 2023</div>
+  <h2 class="st">DPDPA 2023 — India's Data Protection Law</h2>
+  <p class="sl">The DPDPA 2023 is India's first comprehensive data protection legislation — enacted after the Puttaswamy judgment established privacy as a fundamental right. It creates new rights for individuals and new obligations for organisations handling personal data.</p>
+
+  <div class="c na">
+    <div class="ct">What the DPDPA 2023 Does</div>
+    <p><strong>Data Principal rights:</strong> Every person whose data is processed has the right to: information about how their data is used; correction and erasure of data; grievance redressal; and (for nominees) data access after death. These are enforceable rights — not aspirational principles.<br><br>
+    <strong>Data Fiduciary obligations:</strong> Every organisation that processes personal data must: obtain valid consent before processing; process data only for the stated purpose; maintain data security; notify the Data Protection Board and affected individuals of data breaches within a prescribed timeframe (rules being finalised); erase data when no longer needed for the stated purpose.<br><br>
+    <strong>Data Protection Board (DPB):</strong> The new regulatory body created by the DPDPA to handle complaints, investigate violations, and impose penalties — up to ₹250 crore per violation for significant breaches. Significantly higher than IT Act penalties.<br><br>
+    <strong>Not fully in force:</strong> As of 2025, the DPDPA has been enacted but many provisions are pending notification of rules — particularly breach notification timelines, cross-border data transfer rules, and the DPB's constitution. The rules, when notified, will fill in the operational details.</p>
+  </div>
+
+  <div class="g2">
+    <div>
+      <div class="c cr">
+        <div class="ct">DPDPA and Criminal Investigation — The Intersection</div>
+        <p>The DPDPA creates a tension with criminal investigation: investigators need personal data to solve crimes; the DPDPA limits how organisations can share personal data. The Act addresses this tension through exemptions:<br><br>
+        <strong>Law enforcement exemption:</strong> Data processing for prevention, detection, investigation, and prosecution of offences is exempt from most DPDPA obligations — investigations can continue without being obstructed by DPDPA data protection requirements.<br><br>
+        <strong>Court order compliance:</strong> Organisations complying with valid court orders to produce data are not in violation of the DPDPA — the law enforcement process overrides the general data protection obligation.<br><br>
+        <strong>Breach notification:</strong> If an organisation suffers a data breach that is also a crime (e.g., hacker steals customer data), they must notify both CERT-In (within 6 hours) AND, under the DPDPA rules, notify the Data Protection Board and affected individuals. These are separate, parallel obligations.</p>
+      </div>
+    </div>
+    <div>
+      <div class="c fo">
+        <div class="ct">Comparing IT Act S.43A with DPDPA</div>
+        <p><strong>S.43A (IT Act):</strong> Bodies corporate handling sensitive personal data must implement "reasonable security practices." Compensation for failure that causes wrongful gain/loss. Limited scope — only "sensitive personal data" (defined narrowly: password, financial, health, sexual orientation, biometric data).<br><br>
+        <strong>DPDPA 2023:</strong> All personal data (not just "sensitive"). All organisations (not just "bodies corporate"). Explicit consent requirements. Mandatory breach notification. Independent regulatory body (DPB). Significantly higher penalties (up to ₹250 crore). Individual rights (correction, erasure, nomination).<br><br>
+        <strong>Relationship:</strong> The DPDPA is a comprehensive upgrade to S.43A — addressing its limited scope and lack of enforcement mechanism. S.43A will effectively be superseded by the DPDPA when the latter is fully in force.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="tkwy">
+    <div class="tkwy-lbl">🧵 Lecture 19 — Thread Closing</div>
+    <h3>"Know the statute, know the amendments, know the cases — the three layers of Indian cybercrime law."</h3>
+    <ul>
+      <li>The IT Act 2000 provides the foundational framework: legal recognition of electronic records (S.4–10), cyberoffences (S.65–78), intermediary liability (S.79), and the preservation power (S.67C)</li>
+      <li>S.66A was struck down in its entirety by Shreya Singhal (2015) — any FIR under S.66A is void from inception. This case is mandatory knowledge for every lawyer</li>
+      <li>Puttaswamy (2017) established privacy as a fundamental right — all cybercrime investigation activities must satisfy legality, legitimate aim, proportionality, and procedural guarantees</li>
+      <li>Khotkar (2020) confirmed S.65B certificate is mandatory, must accompany the electronic record when tendered, and must be issued by the responsible official — making certificate planning a pre-examination obligation</li>
+      <li>S.67C is the investigator's most powerful preservation tool — issue within hours of FIR registration to freeze evidence at ISPs, platforms, and cloud providers before it auto-deletes</li>
+      <li>The DPDPA 2023 creates a new parallel privacy regime — with stronger rights, higher penalties, and an independent regulator — though full implementation awaits rules notification</li>
+    </ul>
+  </div>
+</div>
+
+<div class="sw" id="quiz" style="padding-top:0">
+  <div class="sr">05 · Assessment</div>
+  <h2 class="st">Knowledge Check — Lecture 19</h2>
+  <div class="qbox">
+    <div class="qlbl">⚖ Assessment · Unit V · Lecture 19</div>
+    <div id="qc">
+      <div class="qq active" id="q0">
+        <div class="qqn">1. A person is arrested under IT Act Section 66A for posting a "grossly offensive" social media message. They are presented to a Magistrate the next morning. As the duty lawyer, what is your first submission?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(0,0,'wrong')">Apply for bail — Section 66A is bailable and bail should be granted immediately</button>
+          <button class="qopt" onclick="aQ(0,1,'correct')">Apply for immediate discharge — Section 66A was struck down in its entirety by the Supreme Court in Shreya Singhal v. Union of India (2015). The provision no longer exists as a criminal offence. Any FIR registered under S.66A is void from inception. The arrest and detention are unlawful. The Magistrate has no jurisdiction to try a non-existent offence.</button>
+          <button class="qopt" onclick="aQ(0,2,'wrong')">Challenge the constitutionality of Section 66A before the High Court before the Magistrate can proceed</button>
+          <button class="qopt" onclick="aQ(0,3,'wrong')">Apply for anticipatory bail to protect against potential rearrest under a different provision</button>
+        </div>
+        <div class="qfb" id="fb0"></div>
+        <div><button class="qnxt" id="next0" onclick="nQ(1)">Next →</button></div>
+      </div>
+      <div class="qq" id="q1">
+        <div class="qqn">2. An investigating officer wants to issue a preservation notice to a telecom operator for CDRs relating to a fraud SIM number. The FIR has just been registered. Under which provision of the IT Act is this notice issued, and why must it be sent within hours rather than days?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(1,0,'wrong')">Section 69 — because it covers monitoring of digital communications including CDRs</button>
+          <button class="qopt" onclick="aQ(1,1,'correct')">Section 67C — which requires intermediaries to preserve information as directed by law enforcement. It must be sent within hours because: telecom operators may purge CDRs for inactive numbers after 30 days (some internal systems) even though the regulatory window is 1 year; preservation notices freeze the data before any auto-deletion occurs; and once data is deleted, no legal order can recover it. S.67C is the mechanism that converts a regulatory retention obligation into an investigative hold.</button>
+          <button class="qopt" onclick="aQ(1,2,'wrong')">Section 91 CrPC — which covers production orders for documents and electronic records</button>
+          <button class="qopt" onclick="aQ(1,3,'wrong')">Section 43A — which requires bodies corporate to maintain personal data securely</button>
+        </div>
+        <div class="qfb" id="fb1"></div>
+        <div><button class="qnxt" id="next1" onclick="nQ(2)">Next →</button></div>
+      </div>
+      <div class="qq" id="q2">
+        <div class="qqn">3. A person is accused of OTP fraud — they called victims posing as bank officials, obtained OTPs, and transferred money. Which combination of IT Act provisions best covers the offending conduct?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(2,0,'wrong')">S.66 (computer offences) and S.67 (obscene material) — the primary computer fraud provisions</button>
+          <button class="qopt" onclick="aQ(2,1,'correct')">S.66D (cheating by personation using computer — impersonating the bank official through phone/computer) and S.66C (identity theft — using the victim's OTP, which is their unique authentication feature, without consent), along with IPC S.420 (cheating) for the broader fraud. These three provisions together capture the personation, the OTP misuse, and the resulting financial deception.</button>
+          <button class="qopt" onclick="aQ(2,2,'wrong')">S.66A (offensive messages) and S.43 (unauthorised access) — these are the most directly applicable provisions</button>
+          <button class="qopt" onclick="aQ(2,3,'wrong')">S.69 (interception of communications) and S.66F (cyber terrorism) — OTP fraud involves interception of banking communications</button>
+        </div>
+        <div class="qfb" id="fb2"></div>
+        <div><button class="qnxt" id="next2" onclick="nQ(3)">Next →</button></div>
+      </div>
+      <div class="qq" id="q3">
+        <div class="qqn">4. Following Puttaswamy (2017), an investigation officer seeks a court order requiring a mobile telecom operator to produce the location data of all 50,000 subscribers in a particular area during a 24-hour period, hoping to identify who was present near a crime scene. What is the constitutional problem with this approach?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(3,0,'wrong')">There is no constitutional problem — the state has legitimate interest in solving crime and this is a proportionate measure</button>
+          <button class="qopt" onclick="aQ(3,1,'correct')">The Puttaswamy proportionality test is violated: while the aim (solving crime) is legitimate, requiring location data of all 50,000 subscribers without specific individual grounds is disproportionate to that aim. Puttaswamy requires privacy intrusions to be proportionate — the least intrusive effective method. A production order for all subscribers in an area without individual grounds fails the proportionality element. The correct approach is targeted production orders for specific identified suspects, not a geographic mass data sweep.</button>
+          <button class="qopt" onclick="aQ(3,2,'wrong')">The IT Act does not provide a mechanism for obtaining subscriber location data — only CDRs can be obtained</button>
+          <button class="qopt" onclick="aQ(3,3,'wrong')">The order is permissible under S.69B which specifically authorises government monitoring of traffic data</button>
+        </div>
+        <div class="qfb" id="fb3"></div>
+        <div><button class="qnxt" id="next3" onclick="nQ(4)">Next →</button></div>
+      </div>
+      <div class="qq" id="q4">
+        <div class="qqn">5. The DPDPA 2023 and the IT Act's S.67C create obligations for organisations handling personal data. If a company suffers a ransomware attack that involves a data breach of customer personal data, what are its parallel legal obligations in India?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(4,0,'wrong')">Only to report to the police under the IT Act — the DPDPA does not yet impose mandatory breach notification</button>
+          <button class="qopt" onclick="aQ(4,1,'wrong')">Only to comply with S.67C preservation notices if law enforcement contacts them</button>
+          <button class="qopt" onclick="aQ(4,2,'correct')">Parallel obligations: (1) Report to CERT-In within 6 hours under CERT-In Directions 2022 (IT Act S.70B) — mandatory regardless of other considerations; (2) When DPDPA breach notification rules are notified, report to the Data Protection Board and notify affected individuals; (3) If law enforcement investigates, comply with court orders and S.67C preservation notices. These are three distinct parallel obligations to three different authorities — all of which may apply simultaneously to the same incident.</button>
+          <button class="qopt" onclick="aQ(4,3,'wrong')">Only to notify affected customers directly — the law prioritises victim notification over regulatory reporting</button>
+        </div>
+        <div class="qfb" id="fb4"></div>
+        <div><button class="qnxt" id="next4" onclick="showSc()">See Results →</button></div>
+      </div>
+      <div class="qscore" id="qscore">
+        <div class="sbig" id="snum">0/5</div>
+        <div class="smsg" id="smsg"></div>
+        <button class="qnxt" style="display:inline-block;margin-top:1.5rem" onclick="resetQ()">Retake</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="rmo">
+  <div style="max-width:1120px;margin:0 auto">
+    <div style="font-family:'Courier Prime',monospace;font-size:9px;letter-spacing:.25em;color:rgba(232,160,160,.55);text-transform:uppercase;margin-bottom:.4rem">Course Roadmap</div>
+    <div style="font-family:'Playfair Display',serif;font-size:1.6rem;color:#fff;font-weight:700">CYT-112 · Digital Forensics — 20 Lectures</div>
+  </div>
+  <div class="rmg">
+    <div class="rmu"><div class="rnum">Units I–IV ✓</div><div class="rtitle">Complete</div><span class="rlec done">L1–L16 ✓</span></div>
+    <div class="rmu cur"><div class="rnum">Unit V · Active</div><div class="rtitle">Mobile Forensics & Legal Aspects</div><span class="rlec done">L17: Techniques ✓</span><span class="rlec done">L18: Tools ✓</span><span class="rlec active">L19: IT Act ← Here</span><span class="rlec">L20: Recent Trends — Final</span></div>
+    <div class="rmu"><div class="rnum">Course</div><div class="rtitle">40 Hours Total</div><span class="rlec">5 Units · 20 Lectures</span></div>
+    <div class="rmu"><div class="rnum">Progress</div><div class="rtitle">19 of 20</div><span class="rlec">One lecture remaining</span></div>
+    <div class="rmu"><div class="rnum">Final</div><div class="rtitle">Lecture 20</div><span class="rlec">Recent Trends & Course Capstone</span></div>
+  </div>
+</div>
+<footer>
+  <div class="brand"><span>CYT·112</span> · Unit V · Lecture 19 — IT Act 2000 & 2008</div>
+  <div>VMSBUT Dehradun · 2024–25</div>
+  <div>Next → Lecture 20: Recent Trends — Course Capstone</div>
+</footer>
+
+<script>
+window.addEventListener('scroll',()=>{document.getElementById('pb').style.width=(window.scrollY/(document.body.scrollHeight-window.innerHeight)*100)+'%'});
+function toggleSec(el){const isO=el.classList.contains('open');document.querySelectorAll('.sec-item').forEach(i=>{i.classList.remove('open');i.querySelector('.sec-expand').style.maxHeight='0'});if(!isO){el.classList.add('open');el.querySelector('.sec-expand').style.maxHeight=el.querySelector('.sec-expand').scrollHeight+'px'}}
+const fi=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('vis')}),{threshold:.15});document.querySelectorAll('.fi').forEach(el=>fi.observe(el));
+function tG(item){const isO=item.classList.contains('open');document.querySelectorAll('.gli').forEach(i=>{i.classList.remove('open');i.querySelector('.glb').style.maxHeight='0'});if(!isO){item.classList.add('open');const b=item.querySelector('.glb');b.style.maxHeight=b.scrollHeight+'px'}}
+const fb={
+  fb0:{correct:'Correct — discharge, not bail. Shreya Singhal struck down S.66A entirely. The provision does not exist as a criminal offence. An FIR under S.66A is void from inception — it cannot be the basis for arrest, detention, or trial. The Magistrate has no jurisdiction to try a non-existent offence. The immediate submission is discharge and release, with a potential application for compensation for unlawful detention under Article 226. Bail would be the wrong remedy — it implies the offence exists and the person should be released pending trial, which is incorrect.',wrong:'The correct remedy is discharge, not bail. S.66A does not exist after Shreya Singhal — bail presupposes a valid offence and a pending trial. The person should be immediately discharged because the FIR itself is void. There is no need to go to the High Court — the Magistrate can discharge immediately upon being shown the Shreya Singhal judgment. The unlawful detention may itself be the basis for a compensation claim.'},
+  fb1:{correct:'S.67C is the correct provision — it specifically empowers law enforcement to direct intermediaries to preserve information. The timing urgency is real: internal data management systems at telecom operators and platforms may delete data faster than the regulatory maximum retention period — especially for inactive accounts, inactive numbers, or data outside the system\'s automatic retention categories. A S.67C notice creates an affirmative legal obligation to preserve; without it, deletion may occur lawfully under the operator\'s own retention policy.',wrong:'S.91 CrPC is a production order — it requires the intermediary to produce data that already exists at the time of the order. S.67C is different — it is a preservation order that prevents future deletion of currently existing data while the investigation prepares the formal production process. S.69 is the government\'s interception and monitoring power — not a preservation mechanism. S.67C is the correct provision for preservation notices.'},
+  fb2:{correct:'S.66D (personation using computer) captures the impersonation of the bank official — using a phone/computer to call and impersonate. S.66C (identity theft) captures the use of the victim\'s OTP — the OTP is the victim\'s unique authentication feature, and using it without their consent is precisely what S.66C criminalises. IPC S.420 captures the broader deception and wrongful gain. These three provisions together create the complete legal picture of OTP fraud under Indian law.',wrong:'S.66A was struck down in Shreya Singhal and no longer exists. S.67 covers obscene material — not relevant to OTP fraud. S.43 is civil liability, not criminal. S.66F is cyber terrorism — a completely different category of offence. S.69 is government interception power — not an offence provision. The correct combination is S.66D (personation) + S.66C (identity theft using OTP) + IPC S.420 (cheating).'},
+  fb3:{correct:'The Puttaswamy proportionality test directly applies. The request fails the proportionality element: it seeks location data of all 50,000 subscribers in an area without individual grounds for each. Proportionality requires the least intrusive effective method — targeted production orders for identified suspects satisfy this; geographic mass data sweeps do not. The request is also constitutionally problematic for the same reason: it treats all 50,000 subscribers as suspects without specific basis, which is the paradigm case of disproportionate privacy intrusion.',wrong:'The Puttaswamy framework established four requirements for any privacy intrusion: legality (in law), legitimate aim, proportionality (least intrusive effective means), and procedural guarantees. A mass data sweep of 50,000 subscribers fails proportionality — the information sought is far broader than needed to achieve the investigative aim. Targeted production orders for identified suspects are the proportionate alternative. S.69B authorises monitoring — but it must still be proportionate under Puttaswamy.'},
+  fb4:{correct:'These are three genuinely distinct parallel obligations to three different authorities: CERT-In (6-hour window under IT Act/CERT-In Directions), Data Protection Board (under DPDPA 2023 when rules are notified), and law enforcement (under court orders and S.67C notices). They apply to the same incident simultaneously and are not alternatives. Organisations that focus only on one — typically law enforcement notification — and ignore CERT-In or DPDPA obligations expose themselves to regulatory penalties from the authorities they failed to notify.',wrong:'All three obligations may apply simultaneously. The DPDPA 2023 breach notification obligation (when rules are notified) is a separate regulatory obligation to the Data Protection Board — it is not satisfied by police notification alone. CERT-In notification is mandatory within 6 hours regardless of any other action. S.67C notices arise when law enforcement investigates. These are three parallel tracks, not alternatives, and organisations must manage all three.'}
+};
+let score=0;
+function aQ(qn,oi,r){const q=document.getElementById('q'+qn);q.querySelectorAll('.qopt').forEach(o=>o.disabled=true);q.querySelectorAll('.qopt')[oi].classList.add(r);const isC=r==='correct';if(isC)score++;const el=document.getElementById('fb'+qn);el.innerHTML=(isC?'✅ ':'❌ ')+fb['fb'+qn][isC?'correct':'wrong'];el.style.display='block';el.style.background=isC?'var(--fo-dim)':'var(--cr-dim)';el.style.border=`1px solid ${isC?'var(--fo-mid)':'var(--cr-mid)'}`;el.style.padding='.85rem 1.1rem';document.getElementById('next'+qn).style.display='inline-block'}
+function nQ(n){document.querySelectorAll('.qq').forEach(q=>q.classList.remove('active'));document.getElementById('q'+n).classList.add('active')}
+function showSc(){document.querySelectorAll('.qq').forEach(q=>q.classList.remove('active'));document.getElementById('qscore').style.display='block';document.getElementById('snum').textContent=score+'/5';const msgs=['Review S.66A, S.66C/D, S.67C, and the Puttaswamy proportionality test.','Good effort — focus on the parallel CERT-In/DPDPA obligations and the Khotkar implications.','Solid — refine your understanding of proportionality and the OTP fraud section combination.','Strong — very close to mastery of the IT Act framework.','Excellent — complete command of the IT Act, landmark cases, and DPDPA.'];document.getElementById('smsg').textContent=msgs[score]}
+function resetQ(){score=0;document.querySelectorAll('.qq').forEach((q,i)=>{q.classList.toggle('active',i===0);q.querySelectorAll('.qopt').forEach(o=>{o.disabled=false;o.className='qopt'});const f=q.querySelector('.qfb');if(f){f.style.display='none';f.innerHTML=''}});document.querySelectorAll('.qnxt').forEach(b=>b.style.display='none');document.getElementById('qscore').style.display='none';document.getElementById('q0').classList.add('active')}
+</script>
+</body>
+</html>

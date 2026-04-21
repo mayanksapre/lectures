@@ -1,0 +1,1416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Forensics | Unit II · Lecture 6 | Methods of Search & Seizure</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;0,9..144,900;1,9..144,400&family=DM+Sans:wght@300;400;500;600&family=Fira+Code:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:       #f8f8f6;
+    --surface:  #ffffff;
+    --surface2: #f0f0ec;
+    --surface3: #e6e6e0;
+    --charcoal: #1e1e1e;
+    --char-dim: rgba(30,30,30,0.07);
+    --char-mid: rgba(30,30,30,0.16);
+    --crimson:  #8b1a1a;
+    --crim-dim: rgba(139,26,26,0.08);
+    --crim-mid: rgba(139,26,26,0.2);
+    --blue:     #1a4a8b;
+    --blue-dim: rgba(26,74,139,0.08);
+    --blue-mid: rgba(26,74,139,0.2);
+    --olive:    #4a5c1a;
+    --oli-dim:  rgba(74,92,26,0.09);
+    --oli-mid:  rgba(74,92,26,0.2);
+    --amber:    #7a5a10;
+    --amb-dim:  rgba(122,90,16,0.09);
+    --text:     #111111;
+    --text-dim: #333333;
+    --text-mid: #555555;
+    --text-muted:#888888;
+    --border:   rgba(30,30,30,0.1);
+    --border2:  rgba(30,30,30,0.2);
+    --shadow:   0 2px 16px rgba(0,0,0,0.08);
+    --shadow-lg:0 8px 40px rgba(0,0,0,0.15);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content:'';
+    position:fixed; inset:0;
+    background-image:
+      linear-gradient(rgba(30,30,30,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(30,30,30,0.025) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events:none; z-index:0;
+  }
+
+  #progress-bar {
+    position:fixed; top:0; left:0; height:3px;
+    background: linear-gradient(90deg, var(--crimson), #c04040);
+    width:0%; z-index:1001;
+  }
+
+  /* NAV */
+  nav {
+    position:fixed; top:0; left:0; right:0; z-index:200;
+    background: var(--charcoal);
+    height:50px; display:flex; align-items:center;
+    justify-content:space-between; padding:0 3rem;
+    border-bottom:2px solid var(--crimson);
+  }
+  .nav-brand { font-family:'Fira Code',monospace; font-size:11px; letter-spacing:0.14em; color:rgba(255,255,255,0.45); text-transform:uppercase; }
+  .nav-brand span { color:#f08080; }
+  .nav-links { display:flex; gap:1.5rem; list-style:none; }
+  .nav-links a { font-family:'Fira Code',monospace; font-size:9px; letter-spacing:0.1em; text-transform:uppercase; color:rgba(255,255,255,0.3); text-decoration:none; transition:color 0.2s; }
+  .nav-links a:hover { color:#f08080; }
+  .nav-badge { font-family:'Fira Code',monospace; font-size:9px; padding:3px 10px; border:1px solid rgba(240,128,128,0.3); color:#f08080; letter-spacing:0.1em; border-radius:1px; background:rgba(240,128,128,0.06); }
+
+  /* HERO — split layout */
+  .hero {
+    min-height:100vh; display:grid;
+    grid-template-columns:1fr 1fr;
+    position:relative; overflow:hidden;
+  }
+  .hero-left {
+    background: var(--charcoal);
+    padding: 8rem 4rem 5rem;
+    display:flex; flex-direction:column; justify-content:flex-end;
+    position:relative; overflow:hidden;
+  }
+  .hero-left::before {
+    content:'';
+    position:absolute; inset:0;
+    background: repeating-linear-gradient(
+      45deg, transparent 0, transparent 30px,
+      rgba(139,26,26,0.04) 30px, rgba(139,26,26,0.04) 31px
+    );
+  }
+  .hero-right {
+    background: var(--surface);
+    padding: 8rem 4rem 5rem;
+    display:flex; flex-direction:column; justify-content:flex-end;
+    border-left:4px solid var(--crimson);
+  }
+  .hero-eyebrow {
+    font-family:'Fira Code',monospace; font-size:10px;
+    letter-spacing:0.3em; text-transform:uppercase;
+    color:#f08080; margin-bottom:1.5rem;
+    display:flex; align-items:center; gap:0.75rem;
+  }
+  .hero-eyebrow::before { content:'06'; opacity:0.4; }
+  h1.hero-title {
+    font-family:'Fraunces',serif; font-size:clamp(2.4rem,5vw,4.5rem);
+    font-weight:900; line-height:1.05; color:#ffffff; max-width:12ch;
+    margin-bottom:1.25rem;
+  }
+  h1.hero-title em { font-style:italic; color:#f08080; font-weight:400; }
+  .hero-deck {
+    font-size:clamp(0.9rem,1.5vw,1.1rem); color:rgba(255,255,255,0.5);
+    max-width:40ch; line-height:1.7;
+    font-family:'Fraunces',serif; font-style:italic;
+    border-left:2px solid rgba(240,128,128,0.3); padding-left:1rem;
+    margin-bottom:2rem;
+  }
+  /* Right side — evidence tag visual */
+  .evidence-tag {
+    background: #fffdf0;
+    border:2px solid var(--charcoal);
+    padding:2rem;
+    max-width:380px;
+    position:relative;
+    box-shadow: 6px 6px 0 var(--charcoal);
+    margin-bottom:2rem;
+    transform: rotate(-1deg);
+  }
+  .et-label {
+    font-family:'Fira Code',monospace; font-size:9px;
+    letter-spacing:0.2em; text-transform:uppercase;
+    color:var(--crimson); margin-bottom:0.75rem;
+    border-bottom:1px solid var(--border); padding-bottom:0.5rem;
+  }
+  .et-field { margin-bottom:0.65rem; }
+  .et-field label { font-family:'Fira Code',monospace; font-size:8px; letter-spacing:0.15em; text-transform:uppercase; color:var(--text-muted); display:block; margin-bottom:0.15rem; }
+  .et-field span { font-family:'Fraunces',serif; font-size:0.95rem; color:var(--text); font-weight:600; }
+  .et-stamp {
+    position:absolute; bottom:1.5rem; right:1.5rem;
+    font-family:'Fira Code',monospace; font-size:10px;
+    letter-spacing:0.1em; text-transform:uppercase;
+    color:var(--crimson); opacity:0.25;
+    border:2px solid var(--crimson); padding:4px 8px;
+    transform:rotate(8deg);
+  }
+  .hero-right-chips { display:flex; flex-wrap:wrap; gap:0.5rem; }
+  .hr-chip {
+    font-family:'Fira Code',monospace; font-size:9px;
+    letter-spacing:0.08em; text-transform:uppercase;
+    padding:4px 10px; border:1px solid var(--border2);
+    color:var(--text-mid); border-radius:1px; background:var(--surface2);
+  }
+  .hr-chip.red { border-color:var(--crim-mid); color:var(--crimson); background:var(--crim-dim); }
+
+  /* THREAD BANNER */
+  .thread {
+    background:var(--crimson); color:#fff;
+    padding:2.5rem 5rem; position:relative;
+    border-top:1px solid rgba(0,0,0,0.2);
+  }
+  .thread::before { content:''; position:absolute; left:0; top:0; bottom:0; width:4px; background:#f0c040; }
+  .thread-lbl { font-family:'Fira Code',monospace; font-size:9px; letter-spacing:0.3em; text-transform:uppercase; color:rgba(255,255,255,0.5); margin-bottom:0.6rem; }
+  .thread-q { font-family:'Fraunces',serif; font-size:clamp(1rem,2vw,1.45rem); font-style:italic; color:#fff; line-height:1.6; max-width:84ch; }
+  .thread-auth { margin-top:0.65rem; font-family:'Fira Code',monospace; font-size:9px; color:rgba(255,255,255,0.35); letter-spacing:0.08em; }
+
+  /* SECTIONS */
+  .sw { max-width:1120px; margin:0 auto; padding:5rem 4rem; position:relative; z-index:1; }
+  .sec-rule {
+    font-family:'Fira Code',monospace; font-size:9px; letter-spacing:0.3em;
+    text-transform:uppercase; color:var(--crimson); margin-bottom:0.75rem;
+    display:flex; align-items:center; gap:0.75rem;
+  }
+  .sec-rule::after { content:''; flex:1; height:1px; background:linear-gradient(to right, var(--crim-mid), transparent); }
+  h2.sec-title { font-family:'Fraunces',serif; font-size:clamp(1.7rem,3vw,2.5rem); font-weight:700; color:var(--text); line-height:1.2; margin-bottom:0.35rem; }
+  .sec-lead { font-style:italic; font-size:0.93rem; color:var(--text-muted); max-width:66ch; margin-bottom:2.5rem; }
+
+  /* CALLOUTS */
+  .callout { padding:1.2rem 1.5rem; margin-bottom:1.75rem; font-size:0.9rem; line-height:1.78; border-radius:1px; }
+  .callout.red   { background:var(--crim-dim); border:1px solid var(--crim-mid); border-left:4px solid var(--crimson); }
+  .callout.blue  { background:var(--blue-dim); border:1px solid var(--blue-mid); border-left:4px solid var(--blue); }
+  .callout.olive { background:var(--oli-dim);  border:1px solid var(--oli-mid);  border-left:4px solid var(--olive); }
+  .callout.amber { background:var(--amb-dim);  border:1px solid rgba(122,90,16,0.22); border-left:4px solid var(--amber); }
+  .callout.char  { background:var(--char-dim); border:1px solid var(--char-mid); border-left:4px solid var(--charcoal); }
+  .callout-title { font-weight:700; font-size:0.88rem; letter-spacing:0.05em; text-transform:uppercase; margin-bottom:0.4rem; color:var(--text); }
+  .callout p { color:var(--text-dim); }
+  .callout strong { color:var(--text); }
+
+  /* GRID */
+  .g2 { display:grid; grid-template-columns:1fr 1fr; gap:2rem; margin-bottom:2rem; }
+  .g3 { display:grid; grid-template-columns:repeat(3,1fr); gap:1.5rem; margin-bottom:2rem; }
+
+  /* STORY BOX */
+  .story {
+    background:#fffdf5; border:1px solid rgba(122,90,16,0.2); border-left:5px solid var(--amber);
+    padding:2rem 2.25rem; margin-bottom:2rem; position:relative;
+  }
+  .story::before {
+    content:"COUNSEL'S STORY"; position:absolute; top:-1px; left:-1px;
+    font-family:'Fira Code',monospace; font-size:8px; letter-spacing:0.2em;
+    background:var(--amber); color:#fff; padding:2px 8px; font-weight:700;
+  }
+  .story h4 { font-family:'Fraunces',serif; font-size:1.1rem; font-weight:700; color:var(--text); margin-top:0.85rem; margin-bottom:0.5rem; }
+  .story p { font-size:0.9rem; color:var(--text-dim); line-height:1.78; margin-bottom:0.65rem; }
+  .story .punchline { font-style:italic; color:var(--amber); font-size:0.88rem; border-top:1px solid rgba(122,90,16,0.2); padding-top:0.8rem; margin-top:0.5rem; line-height:1.65; }
+
+  /* PULL */
+  .pull {
+    background:var(--charcoal); color:#fff;
+    padding:2rem 3rem; margin:2.5rem 0;
+    font-family:'Fraunces',serif; font-size:1.2rem; font-style:italic; font-weight:600;
+    line-height:1.5; border-left:5px solid var(--crimson); position:relative;
+  }
+  .pull::before { content:'\201C'; position:absolute; left:1.5rem; top:0.25rem; font-size:4rem; color:rgba(240,128,128,0.15); line-height:1; }
+
+  /* METHOD CARDS — the core interactive element */
+  .method-outer {
+    background:var(--surface); border:1px solid var(--border);
+    overflow:hidden; margin-bottom:2rem; box-shadow:var(--shadow);
+  }
+  .method-header {
+    background:var(--charcoal); padding:1.2rem 2rem;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .method-header-title { font-family:'Fira Code',monospace; font-size:10px; letter-spacing:0.2em; text-transform:uppercase; color:#f08080; }
+  .method-tabs { display:flex; border-bottom:2px solid var(--border); background:var(--surface2); overflow-x:auto; }
+  .m-tab {
+    padding:0.9rem 1.5rem; font-family:'Fira Code',monospace; font-size:9px;
+    letter-spacing:0.1em; text-transform:uppercase; background:none; border:none;
+    cursor:pointer; color:var(--text-muted); white-space:nowrap;
+    border-bottom:3px solid transparent; margin-bottom:-2px; transition:all 0.2s;
+  }
+  .m-tab.active { color:var(--crimson); border-bottom-color:var(--crimson); background:var(--surface); font-weight:700; }
+  .m-tab:hover { color:var(--text); }
+  .m-panel { display:none; padding:2.5rem; }
+  .m-panel.active { display:block; }
+  .m-panel h3 { font-family:'Fraunces',serif; font-size:1.45rem; font-weight:700; color:var(--text); margin-bottom:0.4rem; }
+  .m-panel > p.lead { font-style:italic; color:var(--text-muted); font-size:0.92rem; margin-bottom:1.5rem; max-width:68ch; line-height:1.7; }
+
+  /* PROCEDURE STEPPER */
+  .stepper { display:flex; flex-direction:column; gap:0; margin-bottom:2rem; }
+  .step-item {
+    display:flex; gap:1.5rem; position:relative;
+    padding-bottom:1.5rem;
+  }
+  .step-item::before {
+    content:''; position:absolute; left:1.25rem; top:2.5rem; bottom:0;
+    width:2px; background:linear-gradient(to bottom, var(--crimson), rgba(139,26,26,0.1));
+  }
+  .step-item:last-child::before { display:none; }
+  .step-num {
+    width:2.5rem; height:2.5rem; border-radius:50%;
+    background:var(--crimson); color:#fff;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Fira Code',monospace; font-size:12px; font-weight:700;
+    flex-shrink:0; z-index:1; position:relative;
+    box-shadow: 0 0 0 3px var(--bg);
+  }
+  .step-content { flex:1; padding-top:0.35rem; }
+  .step-title { font-weight:700; font-size:0.95rem; color:var(--text); margin-bottom:0.25rem; }
+  .step-text { font-size:0.87rem; color:var(--text-dim); line-height:1.7; }
+  .step-law { margin-top:0.5rem; font-family:'Fira Code',monospace; font-size:0.78rem; color:var(--crimson); background:var(--crim-dim); padding:0.4rem 0.7rem; border-radius:1px; line-height:1.5; display:inline-block; }
+
+  /* EVIDENCE COMPARISON TABLE */
+  .ev-table { width:100%; border-collapse:collapse; margin-bottom:2rem; box-shadow:var(--shadow); font-size:0.87rem; }
+  .ev-table th { background:var(--charcoal); color:#fff; padding:0.85rem 1.2rem; text-align:left; font-family:'Fira Code',monospace; font-size:8px; letter-spacing:0.12em; text-transform:uppercase; }
+  .ev-table td { padding:0.85rem 1.2rem; border-bottom:1px solid var(--border); background:var(--surface); vertical-align:top; line-height:1.65; color:var(--text-dim); }
+  .ev-table tr:nth-child(even) td { background:var(--surface2); }
+  .ev-table td:first-child { font-weight:700; color:var(--text); }
+  .ev-badge { display:inline-block; font-family:'Fira Code',monospace; font-size:8px; letter-spacing:0.08em; padding:2px 5px; border-radius:1px; text-transform:uppercase; font-weight:700; margin-top:3px; }
+  .ev-b-r { background:var(--crim-dim); color:var(--crimson); }
+  .ev-b-b { background:var(--blue-dim); color:var(--blue); }
+  .ev-b-o { background:var(--oli-dim); color:var(--olive); }
+
+  /* LIVE vs DEAD FORENSICS COMPARISON */
+  .ld-compare {
+    display:grid; grid-template-columns:1fr auto 1fr; gap:0;
+    background:var(--border); border:1px solid var(--border);
+    margin-bottom:2rem; overflow:hidden; box-shadow:var(--shadow);
+  }
+  .ld-col { background:var(--surface); padding:2rem; }
+  .ld-mid {
+    background:var(--charcoal); display:flex; align-items:center;
+    justify-content:center; padding:1rem 0.75rem; writing-mode:vertical-rl;
+    font-family:'Fraunces',serif; font-style:italic; font-size:1rem; color:rgba(255,255,255,0.4); width:48px;
+  }
+  .ld-head { font-family:'Fira Code',monospace; font-size:9px; letter-spacing:0.2em; text-transform:uppercase; margin-bottom:1rem; padding-bottom:0.5rem; border-bottom:1px solid var(--border); }
+  .ld-col.live .ld-head { color:var(--crimson); }
+  .ld-col.dead .ld-head { color:var(--blue); }
+  .ld-item { display:flex; gap:0.65rem; margin-bottom:0.75rem; font-size:0.87rem; color:var(--text-dim); align-items:flex-start; }
+  .ld-dot { width:6px; height:6px; border-radius:50%; flex-shrink:0; margin-top:6px; }
+  .live .ld-dot { background:var(--crimson); }
+  .dead .ld-dot { background:var(--blue); }
+
+  /* SEARCH WARRANT CHECKLIST — interactive */
+  .checklist-box {
+    background:var(--surface); border:1px solid var(--border);
+    box-shadow:var(--shadow); margin-bottom:2rem; overflow:hidden;
+  }
+  .cl-header { background:var(--charcoal); padding:1rem 1.75rem; display:flex; align-items:center; justify-content:space-between; }
+  .cl-title { font-family:'Fira Code',monospace; font-size:10px; letter-spacing:0.18em; text-transform:uppercase; color:#f08080; }
+  .cl-progress { font-family:'Fira Code',monospace; font-size:10px; color:rgba(255,255,255,0.4); }
+  .cl-body { padding:2rem; display:grid; grid-template-columns:1fr 1fr; gap:0.6rem; }
+  .cl-item {
+    display:flex; gap:0.65rem; padding:0.65rem 0.85rem;
+    border:1px solid var(--border); border-radius:1px;
+    cursor:pointer; transition:all 0.2s; align-items:flex-start;
+    font-size:0.85rem; color:var(--text-dim); background:var(--surface2);
+  }
+  .cl-item:hover { border-color:var(--crim-mid); background:var(--crim-dim); color:var(--text); }
+  .cl-item.done { background:var(--oli-dim); border-color:var(--oli-mid); color:var(--olive); }
+  .cl-box { width:16px; height:16px; border:1.5px solid var(--text-muted); border-radius:2px; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:10px; transition:all 0.2s; margin-top:1px; }
+  .cl-item.done .cl-box { background:var(--olive); border-color:var(--olive); color:#fff; }
+  .cl-footer { padding:1rem 2rem; border-top:1px solid var(--border); background:var(--surface2); display:flex; align-items:center; justify-content:space-between; }
+  .cl-bar-wrap { flex:1; margin:0 1.5rem; height:6px; background:var(--border); border-radius:3px; overflow:hidden; }
+  .cl-bar { height:100%; background:linear-gradient(90deg, var(--olive), #6a8a2a); border-radius:3px; transition:width 0.4s ease; width:0%; }
+  .cl-reset { font-family:'Fira Code',monospace; font-size:9px; letter-spacing:0.1em; text-transform:uppercase; background:none; border:1px solid var(--border2); color:var(--text-muted); padding:5px 12px; cursor:pointer; border-radius:1px; transition:all 0.2s; }
+  .cl-reset:hover { background:var(--crim-dim); border-color:var(--crim-mid); color:var(--crimson); }
+
+  /* CASE DECISION TREE */
+  .tree-box {
+    background:var(--surface); border:1px solid var(--border);
+    box-shadow:var(--shadow); padding:0; margin-bottom:2rem; overflow:hidden;
+  }
+  .tree-header { background:var(--charcoal); padding:1rem 2rem; font-family:'Fira Code',monospace; font-size:10px; letter-spacing:0.18em; text-transform:uppercase; color:#f08080; }
+  .tree-body { padding:2.5rem; }
+  .tree-question { font-family:'Fraunces',serif; font-size:1.05rem; font-weight:700; color:var(--text); margin-bottom:1rem; }
+  .tree-options { display:flex; gap:1rem; flex-wrap:wrap; }
+  .tree-opt {
+    padding:0.6rem 1.2rem; border:1.5px solid var(--border2);
+    background:var(--surface2); border-radius:1px; cursor:pointer;
+    font-size:0.87rem; font-weight:600; color:var(--text-dim);
+    transition:all 0.2s; font-family:'DM Sans',sans-serif;
+  }
+  .tree-opt:hover { border-color:var(--crim-mid); background:var(--crim-dim); color:var(--crimson); }
+  .tree-opt.yes { border-color:var(--oli-mid); color:var(--olive); background:var(--oli-dim); }
+  .tree-opt.no  { border-color:var(--blue-mid); color:var(--blue); background:var(--blue-dim); }
+  .tree-result {
+    margin-top:1.5rem; padding:1.25rem 1.5rem;
+    border-radius:1px; display:none; font-size:0.9rem; line-height:1.75;
+  }
+  .tree-result.show { display:block; }
+  .tree-result.proceed { background:var(--oli-dim); border:1px solid var(--oli-mid); border-left:4px solid var(--olive); color:var(--text-dim); }
+  .tree-result.caution { background:var(--amb-dim); border:1px solid rgba(122,90,16,0.22); border-left:4px solid var(--amber); color:var(--text-dim); }
+  .tree-result.stop    { background:var(--crim-dim); border:1px solid var(--crim-mid); border-left:4px solid var(--crimson); color:var(--text-dim); }
+  .tree-back { margin-top:1rem; font-family:'Fira Code',monospace; font-size:9px; letter-spacing:0.1em; text-transform:uppercase; background:none; border:1px solid var(--border2); color:var(--text-muted); padding:5px 12px; cursor:pointer; border-radius:1px; display:none; transition:all 0.2s; }
+  .tree-back:hover { background:var(--char-dim); }
+
+  /* DIVIDER */
+  .divider { border-top:1px solid var(--border); background:var(--surface2); padding:1rem 5rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; }
+  .divider span { font-family:'Fira Code',monospace; font-size:9px; letter-spacing:0.2em; text-transform:uppercase; color:var(--text-muted); }
+
+  /* GLOSSARY */
+  .glossary { margin-bottom:2rem; }
+  .gloss-item { border-bottom:1px solid var(--border); }
+  .gloss-trigger { width:100%; padding:1rem 0; background:none; border:none; cursor:pointer; display:flex; align-items:center; justify-content:space-between; text-align:left; }
+  .gloss-term { font-family:'Fraunces',serif; font-size:1rem; font-weight:700; color:var(--text); }
+  .gloss-dom { font-family:'Fira Code',monospace; font-size:8px; letter-spacing:0.12em; padding:2px 6px; background:var(--crim-dim); color:var(--crimson); text-transform:uppercase; margin-left:0.65rem; border-radius:1px; }
+  .gloss-chev { color:var(--crimson); transition:transform 0.2s; font-size:0.7rem; }
+  .gloss-item.open .gloss-chev { transform:rotate(180deg); }
+  .gloss-body { max-height:0; overflow:hidden; transition:max-height 0.4s ease; }
+  .gloss-body-inner { padding:0 0 1.2rem; font-size:0.88rem; color:var(--text-dim); line-height:1.8; }
+  .gloss-eg { margin-top:0.6rem; font-style:italic; color:var(--text-muted); font-size:0.84rem; border-left:2px solid var(--crimson); padding-left:0.7rem; }
+
+  /* TAKEAWAY */
+  .takeaway { background:var(--charcoal); color:#fff; border-left:5px solid #f08080; padding:2rem 2.5rem; margin-bottom:2rem; }
+  .takeaway-lbl { font-family:'Fira Code',monospace; font-size:9px; letter-spacing:0.3em; text-transform:uppercase; color:#f08080; margin-bottom:0.75rem; }
+  .takeaway h3 { font-family:'Fraunces',serif; font-size:1.25rem; font-weight:700; color:#fff; margin-bottom:1rem; }
+  .takeaway ul { list-style:none; display:flex; flex-direction:column; gap:0.5rem; }
+  .takeaway li { font-size:0.88rem; color:rgba(255,255,255,0.72); padding-left:1.5rem; position:relative; line-height:1.65; }
+  .takeaway li::before { content:'→'; position:absolute; left:0; color:#f08080; }
+
+  /* QUIZ */
+  .quiz-box { background:var(--surface); border:1px solid var(--border); box-shadow:var(--shadow); padding:2.5rem; margin-bottom:2rem; }
+  .quiz-lbl { font-family:'Fira Code',monospace; font-size:9px; letter-spacing:0.3em; text-transform:uppercase; color:var(--crimson); margin-bottom:1.5rem; border-bottom:1px solid var(--border); padding-bottom:0.75rem; }
+  .quiz-q { display:none; }
+  .quiz-q.active { display:block; }
+  .quiz-question { font-family:'Fraunces',serif; font-size:1.1rem; color:var(--text); margin-bottom:1.5rem; line-height:1.6; }
+  .quiz-options { display:flex; flex-direction:column; gap:0.6rem; }
+  .quiz-opt { padding:0.85rem 1.2rem; background:var(--surface2); border:1px solid var(--border); cursor:pointer; font-size:0.88rem; color:var(--text-dim); text-align:left; transition:all 0.2s; font-family:'DM Sans',sans-serif; border-radius:1px; line-height:1.5; }
+  .quiz-opt:hover { background:var(--crim-dim); border-color:var(--crim-mid); color:var(--text); }
+  .quiz-opt.correct { background:var(--oli-dim); border-color:var(--oli-mid); color:var(--olive); }
+  .quiz-opt.wrong { background:var(--crim-dim); border-color:var(--crim-mid); color:var(--crimson); }
+  .quiz-fb { margin-top:1rem; padding:0.9rem 1.1rem; font-size:0.87rem; display:none; line-height:1.7; color:var(--text-dim); border-radius:1px; }
+  .quiz-next { margin-top:1.25rem; padding:8px 22px; background:var(--crimson); color:#fff; border:none; font-family:'Fira Code',monospace; font-size:9px; letter-spacing:0.12em; text-transform:uppercase; cursor:pointer; font-weight:700; display:none; transition:background 0.2s; border-radius:1px; }
+  .quiz-next:hover { background:#6a1010; }
+  .quiz-score { display:none; text-align:center; padding:2rem; }
+  .score-big { font-family:'Fraunces',serif; font-size:5rem; font-weight:900; color:var(--crimson); line-height:1; }
+  .score-msg { font-style:italic; color:var(--text-muted); margin-top:1rem; font-size:0.95rem; max-width:48ch; margin-left:auto; margin-right:auto; }
+
+  /* ROADMAP */
+  .roadmap-outer { background:var(--charcoal); padding:4rem 5rem; }
+  .roadmap-grid { max-width:1120px; margin:2rem auto 0; display:grid; grid-template-columns:repeat(5,1fr); gap:1px; background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.07); border-radius:1px; overflow:hidden; }
+  .rm-unit { background:var(--charcoal); padding:1.5rem 1.25rem; border-top:3px solid transparent; }
+  .rm-unit.current { border-top-color:var(--crimson); background:rgba(139,26,26,0.07); }
+  .rm-num { font-family:'Fira Code',monospace; font-size:8px; letter-spacing:0.2em; color:rgba(240,128,128,0.55); text-transform:uppercase; margin-bottom:0.4rem; }
+  .rm-title { font-family:'Fraunces',serif; font-size:0.9rem; color:rgba(255,255,255,0.6); margin-bottom:0.75rem; line-height:1.3; }
+  .rm-lec { font-family:'Fira Code',monospace; font-size:8px; color:rgba(255,255,255,0.22); letter-spacing:0.04em; padding:3px 5px; background:rgba(255,255,255,0.03); border-radius:1px; margin-bottom:4px; display:block; }
+  .rm-lec.done { color:rgba(240,128,128,0.6); background:rgba(240,128,128,0.05); }
+  .rm-lec.active { color:#f08080; background:rgba(240,128,128,0.1); border:1px solid rgba(240,128,128,0.2); }
+
+  footer { background:#111; border-top:2px solid var(--crimson); padding:1.75rem 5rem; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem; }
+  footer div { font-family:'Fira Code',monospace; font-size:9px; letter-spacing:0.08em; color:rgba(255,255,255,0.28); }
+  footer .brand span { color:#f08080; }
+
+  @keyframes fadeInUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+  .anim { animation:fadeInUp 0.6s ease both; }
+  .d1{animation-delay:0.1s;} .d2{animation-delay:0.2s;} .d3{animation-delay:0.3s;}
+  .fade-in { opacity:0; transform:translateY(12px); transition:all 0.5s ease; }
+  .fade-in.visible { opacity:1; transform:none; }
+
+  @media(max-width:900px) {
+    .hero { grid-template-columns:1fr; }
+    .hero-right { border-left:none; border-top:4px solid var(--crimson); }
+    .ld-compare { grid-template-columns:1fr; }
+    .ld-mid { writing-mode:horizontal-tb; padding:0.5rem 2rem; width:auto; }
+    .cl-body { grid-template-columns:1fr; }
+    .g2,.g3 { grid-template-columns:1fr; }
+    .roadmap-grid { grid-template-columns:1fr 1fr; }
+    .sw { padding:3rem 2rem; }
+    .thread,.divider,.roadmap-outer,footer { padding-left:2rem; padding-right:2rem; }
+  }
+  @media(max-width:600px) { .nav-links { display:none; } .roadmap-grid { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+
+<div id="progress-bar"></div>
+
+<nav>
+  <div class="nav-brand"><span>CYT·112</span> · Digital Forensics</div>
+  <ul class="nav-links">
+    <li><a href="#methods">Search Methods</a></li>
+    <li><a href="#seizure">Seizure Protocol</a></li>
+    <li><a href="#live-dead">Live vs Dead</a></li>
+    <li><a href="#checklist">Field Checklist</a></li>
+    <li><a href="#stories">Case Stories</a></li>
+    <li><a href="#glossary">Glossary</a></li>
+    <li><a href="#quiz">Quiz</a></li>
+  </ul>
+  <div class="nav-badge">Unit II · Lecture 6 of 20</div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-left">
+    <div class="hero-eyebrow anim">Unit II · Lecture 6 · Cyber Crime Scene Analysis</div>
+    <h1 class="hero-title anim d1">How to <em>Search</em> and <em>Seize</em> Digital Evidence</h1>
+    <p class="hero-deck anim d2">
+      The warrant is in hand. The team is assembled. Now the hardest part begins — executing the search without destroying the very evidence you came to find.
+    </p>
+  </div>
+  <div class="hero-right">
+    <div class="evidence-tag anim d1">
+      <div class="et-label">⬛ Evidence Item — Case Documentation</div>
+      <div class="et-field"><label>Course</label><span>CYT-112 · Digital Forensics</span></div>
+      <div class="et-field"><label>Unit / Lecture</label><span>Unit II · Lecture 6 of 20</span></div>
+      <div class="et-field"><label>Topic</label><span>Methods of Search & Seizure of Electronic Evidence</span></div>
+      <div class="et-field"><label>Duration</label><span>2 Hours · Law-First Approach</span></div>
+      <div class="et-field"><label>Legal Framework</label><span>CrPC / BNSS · IT Act · IEA S.65B</span></div>
+      <div class="et-stamp">Admitted</div>
+    </div>
+    <div class="hero-right-chips anim d2">
+      <div class="hr-chip red">⚖ Search Methods</div>
+      <div class="hr-chip red">🔍 Seizure Protocol</div>
+      <div class="hr-chip">📦 Chain of Custody</div>
+      <div class="hr-chip">💻 Live Forensics</div>
+      <div class="hr-chip">📜 Mahazar Practice</div>
+      <div class="hr-chip">🏛 Case Studies</div>
+    </div>
+  </div>
+</div>
+
+<!-- THREAD -->
+<div class="thread">
+  <div class="thread-lbl">🧵 Lecture 6 — Philosophical Thread</div>
+  <div class="thread-q">"The method of the search is not separate from the integrity of the evidence — it is the integrity of the evidence. An investigator who finds the perfect smoking gun but handles it improperly has not found evidence. They have found a problem."</div>
+  <div class="thread-auth">— The idea that search methodology and legal admissibility are the same question asked in two different ways</div>
+</div>
+
+<!-- SECTION 1: WHY METHOD MATTERS -->
+<div class="sw" id="methods">
+  <div class="sec-rule">01 · Why the Method of Search Is a Legal Question</div>
+  <h2 class="sec-title">Method Is Not Procedure — It Is Proof</h2>
+  <p class="sec-lead">Students often think of "search methods" as a technical or operational topic. In fact, how you search is a legal question — because the method determines whether what you find can ever be used in court.</p>
+
+  <div class="g2">
+    <div>
+      <div class="callout red">
+        <div class="callout-title">The Fundamental Legal Principle</div>
+        <p>
+          Indian law does not merely require that evidence <em>exists</em> — it requires that evidence was <em>obtained lawfully</em>, <em>preserved faithfully</em>, and <em>presented authentically</em>. A piece of evidence that fails any of these three tests is either inadmissible or so weakened that it cannot bear the weight of a conviction.<br><br>
+          The method of the search is where all three of these tests are either passed or failed. A wrong method can:<br>
+          — <strong>Alter the evidence</strong> (turning on a phone without a Faraday bag may receive a remote wipe)<br>
+          — <strong>Contaminate the evidence</strong> (examining a live device without a write-blocker changes timestamps)<br>
+          — <strong>Break the chain of custody</strong> (inadequate documentation makes it impossible to prove the evidence is unchanged)<br>
+          — <strong>Exclude the evidence</strong> (violation of constitutional rights during the search may lead courts to exclude everything obtained)
+        </p>
+      </div>
+    </div>
+    <div>
+      <div class="callout blue">
+        <div class="callout-title">A Lawyer's Framework for Search Methods</div>
+        <p>
+          As a lawyer — especially one who may appear as a prosecutor or defence counsel in cybercrime cases — you need to be able to ask three questions about any search:<br><br>
+          <strong>1. Was it authorised?</strong> Did the investigator have a valid warrant or lawful authority for every specific action they took?<br><br>
+          <strong>2. Was it correct?</strong> Did the investigator follow recognised forensic methodology — write-blockers, hashing, Faraday bags, documented chain of custody?<br><br>
+          <strong>3. Was it documented?</strong> Can every action taken be accounted for in the mahazar, the forensic log, and the examiner's report?<br><br>
+          A "yes" to all three means the evidence is forensically and legally sound. A "no" to any one means there is a challenge to be made — or a case to be defended.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout char">
+    <div class="callout-title">🎓 The Three-Part Test — Stated as a Rule of Evidence</div>
+    <p>
+      For electronic evidence to be admitted in an Indian court under the Indian Evidence Act (as affirmed in Arjun Panditrao Khotkar, 2020), it must satisfy:<br><br>
+      <strong>(1) Relevance</strong> — The evidence must be relevant to the alleged offence (IEA S.5).<br>
+      <strong>(2) Authenticity</strong> — The evidence must be what it purports to be — the device seized is the device examined; the data extracted matches what was on the device at time of seizure. Proven by hash values and chain of custody documentation.<br>
+      <strong>(3) Admissibility</strong> — The evidence must have been obtained lawfully and certified under S.65B. Evidence from an unlawful search may be excluded under the court's discretion to prevent unfair prejudice.<br><br>
+      The method of the search is the mechanism through which items (2) and (3) are established or destroyed.
+    </p>
+  </div>
+
+  <div class="story">
+    <h4>🏛 Counsel's Story: The Case That Turned on a Timestamp</h4>
+    <p>In a 2021 financial fraud case in Chennai, the prosecution's key evidence was a spreadsheet recovered from the accused's laptop showing fraudulent transaction records. The forensic examiner testified that the file was created on 15 March 2020 — three months before the fraud was discovered. This was crucial: it proved premeditation.</p>
+    <p>The defence counsel asked one devastating question: "Was the laptop examined using a write-blocker?" The examiner hesitated. He had plugged the laptop directly into his forensic workstation without a write-blocker — because he "just wanted a quick look" before beginning the formal examination. The defence produced expert testimony explaining that this direct connection caused the operating system to automatically update the "last accessed" and "last modified" timestamps on every file the OS touched — including the target spreadsheet. The creation date itself could not be independently verified because the metadata had been compromised.</p>
+    <p>The result: the trial court still admitted the spreadsheet but instructed the jury to treat its metadata with significant doubt. The premeditation argument weakened. The conviction stood, but the sentence was reduced on appeal. The prosecution's strongest evidence had been damaged — not by the accused, but by the investigator's own methodology.</p>
+    <div class="punchline">The method of the search changed the outcome of the case. The timestamp — critical proof of premeditation — was destroyed by a 30-second decision to skip a basic forensic step. This is why methodology is not a technicality. It is the architecture of the prosecution's case.</div>
+  </div>
+</div>
+
+<!-- DIVIDER -->
+<div class="divider">
+  <span>Section 02 → Search Methods — A Systematic Taxonomy</span>
+  <span>● ● ○ ○ ○ ○</span>
+</div>
+
+<!-- SECTION 2: SEARCH METHODS -->
+<div class="sw">
+  <div class="sec-rule">02 · The Methods of Searching Electronic Evidence</div>
+  <h2 class="sec-title">A Taxonomy of Digital Search Methods</h2>
+  <p class="sec-lead">Not all digital searches are the same. Different situations call for different methods — and the method chosen must match the legal authority obtained and be documented precisely.</p>
+
+  <div class="method-outer">
+    <div class="method-header">
+      <div class="method-header-title">⬛ Search Method Explorer — Select a Method</div>
+    </div>
+    <div class="method-tabs">
+      <button class="m-tab active" onclick="showMTab('physical')">Physical Device Search</button>
+      <button class="m-tab" onclick="showMTab('remote')">Remote / Network Search</button>
+      <button class="m-tab" onclick="showMTab('cloud')">Cloud Account Search</button>
+      <button class="m-tab" onclick="showMTab('keyword')">Keyword & Content Search</button>
+      <button class="m-tab" onclick="showMTab('covert')">Covert Surveillance</button>
+    </div>
+
+    <div class="m-panel active" id="mp-physical">
+      <h3>Physical Device Search</h3>
+      <p class="lead">The most common form of digital search — physically seizing and examining a storage device (laptop, phone, hard drive, USB). The legal authority is the search warrant; the methodology is governed by CFSL protocols and internationally recognised best practice.</p>
+      <div class="g2">
+        <div>
+          <div class="callout red">
+            <div class="callout-title">The Legal Requirement</div>
+            <p>A valid search warrant specifying the device type and location. The search must be conducted in the occupant's presence with two independent witnesses (CrPC S.100 / BNSS S.105). The mahazar must list every device seized with full identifying details. A Section 65B certificate must be prepared for any extracted data presented in court.</p>
+          </div>
+          <div class="callout olive">
+            <div class="callout-title">The Forensic Requirement</div>
+            <p>
+              <strong>Step 1:</strong> Photograph the device in situ before touching it.<br>
+              <strong>Step 2:</strong> If mobile device — immediately place in Faraday bag.<br>
+              <strong>Step 3:</strong> If a computer is powered on — assess for live forensics need (encrypted volume? active session?).<br>
+              <strong>Step 4:</strong> Power down appropriately (normal shutdown or hard power-off depending on analysis).<br>
+              <strong>Step 5:</strong> Transport in anti-static, sealed evidence bag.<br>
+              <strong>Step 6:</strong> At lab — connect through write-blocker before any examination.<br>
+              <strong>Step 7:</strong> Create forensic image. Hash original. Hash image. Verify match. Work only on image.
+            </p>
+          </div>
+        </div>
+        <div>
+          <div class="callout amber">
+            <div class="callout-title">Common Legal Challenges</div>
+            <p>
+              <strong>"Was the device the same device?"</strong> — The mahazar must link the device at the scene to the device examined at the lab. Serial number, IMEI, hash value — all must match.<br><br>
+              <strong>"Was it examined without contamination?"</strong> — Write-blocker usage (or its absence) is the central question. The examiner will be asked about this in cross-examination.<br><br>
+              <strong>"Who had access to it?"</strong> — Every person who handled the device, from the seizing officer to the lab examiner, must be documented. An unaccounted-for gap in the chain of custody allows the defence to argue that evidence could have been planted or altered.
+            </p>
+          </div>
+          <div class="callout blue">
+            <div class="callout-title">What Changes for Mobile Devices</div>
+            <p>Mobile devices present unique challenges: they actively communicate (receiving data, potentially remote wipe commands), they have multiple storage locations (internal memory, SIM card, SD card), and they often use biometric locks. The Faraday bag is the first response — it must be placed before the device has any chance to receive a remote instruction. Mobile forensic tools (Cellebrite UFED, MSAB XRY) are used to extract data without compromising the device's own filesystem.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="m-panel" id="mp-remote">
+      <h3>Remote / Network Search</h3>
+      <p class="lead">Searching data on a network — a company's server, a router's logs, an ISP's records — without physically seizing the device. This method is often preferred in corporate investigations to minimise disruption.</p>
+      <div class="g2">
+        <div>
+          <div class="callout red">
+            <div class="callout-title">Legal Authority Required</div>
+            <p>
+              Production order under CrPC S.91 directed at the organisation holding the data. For ISP traffic data or tower dump — direction under IT Act S.69 or the relevant licence conditions. For real-time network monitoring — IT Act S.69 interception order from competent authority.<br><br>
+              <strong>Key legal point:</strong> A search warrant authorises physical entry and seizure. A production order compels the production of specific records. These are different instruments — the wrong one used for the wrong purpose creates challenges.
+            </p>
+          </div>
+          <div class="callout olive">
+            <div class="callout-title">The Tower Dump — A Special Case</div>
+            <p>A "tower dump" is a bulk request to a mobile telecom operator for all device identifiers (IMEIs) and numbers that connected to a specific cell tower during a specific time window. Used to identify potential suspects near a crime scene. Legally controversial — it sweeps in data of thousands of innocent people who happened to be in the area. Courts have required investigators to demonstrate specific grounds before ordering tower dumps in criminal cases.</p>
+          </div>
+        </div>
+        <div>
+          <div class="callout blue">
+            <div class="callout-title">The Network Forensics Challenge</div>
+            <p>Network evidence is highly volatile — log files are routinely overwritten, ISPs have limited retention windows, and router memory is cleared on reboot. The investigator must act quickly: a preservation order under IT Act S.67C must be obtained before the formal production order, to freeze the data while the formal process runs. Without preservation, the network evidence may disappear while the court order is being drafted.</p>
+          </div>
+          <div class="callout amber">
+            <div class="callout-title">Counsel's Note on PCAP Files</div>
+            <p>Network forensics often involves "packet capture" (PCAP) files — recordings of all network traffic at a specific point. These files capture everything: browsing history, login credentials, file transfers, communications. Their breadth creates legal challenges — they capture the private data of many people, not just the suspect. Courts have required "minimisation" procedures: filtering out irrelevant data before examining the capture. Failure to minimise can result in evidence exclusion.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="m-panel" id="mp-cloud">
+      <h3>Cloud Account Search</h3>
+      <p class="lead">Accessing data stored by a suspect on a cloud platform — Google Drive, iCloud, Dropbox, OneDrive, email providers. As discussed in Lecture 5, this is the most legally complex search type in India.</p>
+      <div class="g2">
+        <div>
+          <div class="callout red">
+            <div class="callout-title">The Three-Route Framework (Recap from Lecture 5)</div>
+            <p>
+              <strong>Route 1 — Voluntary cooperation:</strong> Emergency requests to platforms for data indicating imminent risk to life. Non-emergency criminal requests require formal legal process.<br><br>
+              <strong>Route 2 — MLAT:</strong> Formal treaty process for data held by foreign-registered platforms. Takes 6–24 months. Requires preservation order first to avoid evidence loss during the wait.<br><br>
+              <strong>Route 3 — Order to Indian subsidiary:</strong> Courts ordering Indian offices of foreign platforms — legally contested but used in practice. The platform's compliance varies by policy and platform.<br><br>
+              <strong>New development (2023–24):</strong> The DPDPA 2023 creates data localisation expectations for certain categories of personal data — this may, over time, increase the availability of user data within Indian jurisdiction. The full implications are still developing.
+            </p>
+          </div>
+        </div>
+        <div>
+          <div class="callout olive">
+            <div class="callout-title">What Data Platforms Actually Provide</div>
+            <p>
+              Different platforms produce different data in response to law enforcement requests. Understanding what you will get — and what you will not — is critical before drafting the order:<br><br>
+              <strong>Google:</strong> Account registration info, IP login logs, Gmail headers (not content), Drive file listing (not content without higher-level order)<br>
+              <strong>WhatsApp/Meta:</strong> Account registration, IP addresses, device identifiers — <strong>NOT message content</strong> (E2EE)<br>
+              <strong>Twitter/X:</strong> Account info, IP logs, device info, public tweet history<br>
+              <strong>Banks:</strong> Full transaction records, account details, IP addresses of logins — most cooperative with court orders<br><br>
+              <strong>Strategic implication:</strong> For message content from E2EE apps — the device is the only viable source. For account metadata — a production order to the platform is faster and produces certified records.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="m-panel" id="mp-keyword">
+      <h3>Keyword & Content Search of Seized Evidence</h3>
+      <p class="lead">Once a forensic image has been created from a seized device, the examiner must search through potentially millions of files for relevant evidence. This is not a free-ranging exploration — it must be bounded by the warrant's scope.</p>
+      <div class="g2">
+        <div>
+          <div class="callout red">
+            <div class="callout-title">The Scope Problem — "Plain View" in Digital Searches</div>
+            <p>
+              In physical searches, the "plain view" doctrine allows officers to seize evidence of other crimes they encounter accidentally while lawfully searching. In digital searches, this is more complex: an investigator examining a laptop for financial fraud evidence who encounters child exploitation material faces a legal question — is this "plain view" or is it exceeding the warrant's scope?<br><br>
+              Indian courts have not definitively ruled on digital plain view. The practical guidance: document immediately and seek advice before examining the new category of evidence. Do not use keyword searches that go far beyond the warrant's scope — a fraud warrant does not authorise a broad search through personal correspondence or photographs.
+            </p>
+          </div>
+          <div class="callout amber">
+            <div class="callout-title">Keyword Search — The Legal Constraint</div>
+            <p>
+              Keyword searches must be designed to find evidence relevant to the alleged offence — not evidence of any wrongdoing. A fraud case warrant does not authorise searching for keywords related to drug use, marital infidelity, or political views — even if those keyword searches might find incriminating evidence. The warrant's scope constrains the search terms.<br><br>
+              Defence counsel in sophisticated cases now routinely request disclosure of all keyword search terms used by forensic examiners — to challenge any search that exceeded the warrant's scope.
+            </p>
+          </div>
+        </div>
+        <div>
+          <div class="callout olive">
+            <div class="callout-title">File Carving — Recovering Deleted Evidence</div>
+            <p>
+              When a file is deleted, its data remains in the unallocated space of the storage device until overwritten. "File carving" is the forensic technique of scanning unallocated space for file headers and reconstructing deleted files. Legally, this is within the scope of a device examination — recovering deleted files from a seized device does not require additional authority beyond the device search warrant.<br><br>
+              The legal significance: a suspect who deleted files before or after arrest has not destroyed evidence — they have created additional evidence of an attempt to conceal. The act of deletion itself is admissible as consciousness of guilt.
+            </p>
+          </div>
+          <div class="callout blue">
+            <div class="callout-title">Hash Matching — Identifying Known Content</div>
+            <p>
+              National databases of known illegal content (particularly child exploitation material) maintain hash databases. A forensic examiner can compare hash values of all files on a seized device against these databases — if a match is found, the file is identified as known illegal content without the examiner having to open it. This technique: (1) speeds investigation; (2) protects examiners from exposure to disturbing content; (3) is legally defensible — the database match is provable evidence of the file's identity.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="m-panel" id="mp-covert">
+      <h3>Covert Surveillance — The Most Sensitive Method</h3>
+      <p class="lead">Real-time monitoring of a suspect's communications and activities — before a crime has been fully committed. The most powerful investigative tool, and the one most fraught with legal and ethical risk.</p>
+      <div class="callout red">
+        <div class="callout-title">Legal Authority — IT Act S.69 and Its Constitutional Limits</div>
+        <p>
+          As discussed in Lecture 5, covert surveillance of digital communications requires an IT Act S.69 interception order issued by a Secretary-level government official. Unlike most investigative powers, this does not require prior judicial authorisation — a fact that constitutional lawyers argue violates the privacy guarantee of Article 21 after Puttaswamy (2017).<br><br>
+          <strong>Grounds permitted:</strong> National security, sovereignty, public order, prevention of incitement to offences, investigation of offences. In practice, the "investigation of offences" ground is broad enough to cover most serious criminal cases.<br><br>
+          <strong>Duration:</strong> Initial order for up to 60 days. Can be renewed but must be periodically reviewed. At the end of surveillance, records must be destroyed unless being used in a prosecution.<br><br>
+          <strong>The proportionality test (Puttaswamy):</strong> Even a lawfully issued S.69 order may be challenged if it is disproportionate — if the surveillance is broader than necessary, or if a less intrusive method would have achieved the same investigative goal.
+        </p>
+      </div>
+      <div class="g2">
+        <div>
+          <div class="callout amber">
+            <div class="callout-title">Counsel's Story: The Pegasus Problem Revisited</div>
+            <p>The 2021 Pegasus revelations showed that surveillance tools can be used not for criminal investigation but for political control. Indian journalists, judges, activists, and opposition politicians were found to have Pegasus-infected devices. The Indian government declined to confirm or deny using Pegasus. The Supreme Court appointed a technical committee to investigate. The committee could not conclusively determine government use — partly because the government invoked national security privilege to withhold information. The case exposed a fundamental gap: India has no independent judicial oversight mechanism for surveillance orders. An executive-issued interception order has no judicial check until it reaches a court through a rights challenge — by which time the surveillance is complete.</p>
+          </div>
+        </div>
+        <div>
+          <div class="callout blue">
+            <div class="callout-title">Minimisation and Proportionality in Practice</div>
+            <p>
+              Covert surveillance captures everything — not just evidence of the target offence. An intercepted WhatsApp conversation may contain family matters, medical information, privileged legal communications, and personal details of uninvolved third parties. The principle of "minimisation" requires that:<br><br>
+              (1) Only communications relevant to the investigation are retained<br>
+              (2) Communications of third parties not connected to the crime are discarded<br>
+              (3) Legally privileged communications are immediately set aside<br>
+              (4) At the end of the authorised period, all non-relevant interceptions are destroyed<br><br>
+              Failure to minimise does not automatically exclude the target communications — but it creates significant legal exposure for the investigating agency and can delay prosecution through extended legal challenges.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DIVIDER -->
+<div class="divider">
+  <span>Section 03 → Live vs Dead Box Forensics</span>
+  <span>● ● ● ○ ○ ○</span>
+</div>
+
+<!-- SECTION 3: LIVE vs DEAD -->
+<div class="sw" id="live-dead">
+  <div class="sec-rule">03 · The Critical Decision — Live vs Dead Box Forensics</div>
+  <h2 class="sec-title">The Most Important Decision at a Digital Crime Scene</h2>
+  <p class="sec-lead">When the forensic team arrives and finds a powered-on computer — the single most consequential decision of the investigation must be made in the next 30 seconds. Power off (dead box) or keep running (live)? Getting this wrong is irreversible.</p>
+
+  <div class="callout amber">
+    <div class="callout-title">Why This Decision Cannot Be Undone</div>
+    <p>
+      If you power off a device that should have had live forensics performed — you permanently lose all volatile evidence: RAM contents (which may include encryption keys, running processes, active network connections, and logged-in credentials), active session data, and the current state of the operating system. This data evaporates the instant power is cut. It cannot be recovered.<br><br>
+      If you leave a device running when it should have been powered off — the suspect may have configured it to destroy evidence upon detecting that they have lost control (anti-forensic software), the device may receive a remote wipe command, or continued operation may overwrite evidence in temporary files and swap space.<br><br>
+      <strong>The decision framework:</strong> Is there encrypted data that requires a key currently in RAM? → Live forensics first. Is there a risk of remote wipe or anti-forensic activation? → Faraday bag first. Is the device already off? → Dead box forensics. Does the investigator have live forensics capability at the scene? → This must be decided before the raid, not during it.
+    </p>
+  </div>
+
+  <div class="ld-compare">
+    <div class="ld-col live">
+      <div class="ld-head">🔴 Live Box Forensics — Device Powered ON</div>
+      <div class="ld-item"><div class="ld-dot"></div><div>Captures volatile data: RAM, running processes, active network connections, open files</div></div>
+      <div class="ld-item"><div class="ld-dot"></div><div>Can access encryption keys currently held in memory — may unlock encrypted volumes</div></div>
+      <div class="ld-item"><div class="ld-dot"></div><div>Captures login credentials for currently active accounts and sessions</div></div>
+      <div class="ld-item"><div class="ld-dot"></div><div>More complex — requires specialist training and on-scene tools (RAM imaging software)</div></div>
+      <div class="ld-item"><div class="ld-dot"></div><div>Risk: the act of examination itself writes data to the device (unavoidable — must be documented)</div></div>
+      <div class="ld-item"><div class="ld-dot"></div><div>Essential when: encrypted full-disk volumes are mounted, active malware investigation, network intrusion in progress</div></div>
+      <div class="ld-item"><div class="ld-dot"></div><div>Legal note: any data written to the device during live examination must be documented with specific explanation of why it was unavoidable</div></div>
+    </div>
+    <div class="ld-mid">vs</div>
+    <div class="ld-col dead">
+      <div class="ld-head">🔵 Dead Box Forensics — Device Powered OFF</div>
+      <div class="ld-item"><div class="ld-dot"></div><div>Examines only non-volatile storage: hard drive, SSD, flash memory — data that persists without power</div></div>
+      <div class="ld-item"><div class="ld-dot"></div><div>Encrypted volumes are inaccessible without the key — if key was only in RAM, it is now lost</div></div>
+      <div class="ld-item"><div class="ld-dot"></div><div>Simpler and safer — forensic image created from powered-off device is a clean, unmodified snapshot</div></div>
+      <div class="ld-item"><div class="ld-dot"></div><div>Write-blocker prevents any data being written to the original — clean chain of custody</div></div>
+      <div class="ld-item"><div class="ld-dot"></div><div>Standard for most investigations where encryption is not active and no live session data is needed</div></div>
+      <div class="ld-item"><div class="ld-dot"></div><div>Essential when: device is already off, no encryption concerns, lower-risk evidence environment</div></div>
+      <div class="ld-item"><div class="ld-dot"></div><div>Legal note: the hash of the forensic image must match the hash of the original device — this is the proof of integrity that withstands court challenge</div></div>
+    </div>
+  </div>
+
+  <div class="stepper">
+    <h3 style="font-family:'Fraunces',serif;font-size:1.35rem;color:var(--text);margin-bottom:1.5rem">Step-by-Step: Dead Box Forensic Examination Protocol</h3>
+    <div class="step-item fade-in">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <div class="step-title">Photograph the Device — Before Touching</div>
+        <div class="step-text">Document the device's position, orientation, connected cables, screen state (on/off, any visible display), and physical condition. This photograph is the "before" state — it becomes part of the chain of custody record.</div>
+        <span class="step-law">Legal basis: Chain of custody documentation requirement — mahazar and photographic record</span>
+      </div>
+    </div>
+    <div class="step-item fade-in">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <div class="step-title">Record Device Identifiers — Serial Number, IMEI, Model</div>
+        <div class="step-text">Note all visible identifying information on the device casing: serial number, model number, manufacturer, IMEI (for phones). Check for any labels, stickers, or marks. This information goes into the mahazar and ties the specific physical device to all subsequent forensic analysis.</div>
+        <span class="step-law">Legal basis: Mahazar specificity requirement — each item must be uniquely identifiable</span>
+      </div>
+    </div>
+    <div class="step-item fade-in">
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <div class="step-title">Seal and Transport in Evidence Bag</div>
+        <div class="step-text">Place the device in a labelled, tamper-evident evidence bag. For mobile devices — place in Faraday bag first to block wireless signals, then into evidence bag. Seal with tamper-evident tape. Sign the seal. The bag must not be opened except in the forensic lab — and every opening must be documented.</div>
+        <span class="step-law">Legal basis: CrPC S.102 — property seized under search must be sealed. Chain of custody — every transfer of custody documented</span>
+      </div>
+    </div>
+    <div class="step-item fade-in">
+      <div class="step-num">4</div>
+      <div class="step-content">
+        <div class="step-title">Lab Reception — Document the Sealed Condition</div>
+        <div class="step-text">When the device arrives at the lab, the receiving officer documents: seal integrity (tamper-evident seal unbroken?), date and time of receipt, condition of the bag, the seizing officer's documentation. If the seal is broken or tampered with — this is a critical chain of custody issue requiring immediate documentation and escalation.</div>
+        <span class="step-law">Legal basis: Chain of custody — every person who receives the evidence signs for it with timestamp</span>
+      </div>
+    </div>
+    <div class="step-item fade-in">
+      <div class="step-num">5</div>
+      <div class="step-content">
+        <div class="step-title">Connect Through Write-Blocker — Create Forensic Image</div>
+        <div class="step-text">The device storage is connected to the forensic workstation through a hardware write-blocker. Forensic imaging software (FTK Imager, Guymager, dcfldd) creates a bit-for-bit copy of the entire storage medium — including deleted files and empty space. The write-blocker prevents any data from flowing back to the device during this process.</div>
+        <span class="step-law">Legal basis: CFSL protocol — mandatory use of write-blocker. SWGDE best practice. Departure from this must be explained and justified in the examiner's report</span>
+      </div>
+    </div>
+    <div class="step-item fade-in">
+      <div class="step-num">6</div>
+      <div class="step-content">
+        <div class="step-title">Hash the Original — Hash the Image — Verify Match</div>
+        <div class="step-text">Calculate MD5 and SHA-256 hash values of both the original device storage and the forensic image. If the hashes match — the image is a perfect copy and any examination of the image is legally equivalent to examining the original. Record both hash values in the examination log, the mahazar, and the final report.</div>
+        <span class="step-law">Legal basis: This hash verification is the foundation of the S.65B certificate. The certificate must state that the electronic record (the forensic image) is authentic — the matching hashes prove it</span>
+      </div>
+    </div>
+    <div class="step-item fade-in">
+      <div class="step-num">7</div>
+      <div class="step-content">
+        <div class="step-title">Seal and Store the Original — Work Only on the Image</div>
+        <div class="step-text">The original device is re-sealed in its evidence bag, with the hash values recorded on the seal, and returned to evidence storage. From this point, all examination is conducted on the forensic image only. The original is preserved as the gold standard — if any question arises about the image, the original can be re-imaged to verify.</div>
+        <span class="step-law">Legal basis: This is the practical implementation of the chain of custody principle. The original is the evidence — the image is the working copy. Defence can request re-examination of the original if they challenge the image's integrity</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DIVIDER -->
+<div class="divider">
+  <span>Section 04 → The Seizure Protocol — Field Checklist</span>
+  <span>● ● ● ● ○ ○</span>
+</div>
+
+<!-- SECTION 4: FIELD CHECKLIST + DECISION TREE -->
+<div class="sw" id="checklist">
+  <div class="sec-rule">04 · The Seizure Protocol</div>
+  <h2 class="sec-title">The Field Checklist — What Cannot Be Forgotten</h2>
+  <p class="sec-lead">This interactive checklist mirrors the actual procedural requirements for a digital evidence seizure in India. Tick each item as you go through it — and notice what happens when you try to proceed without completing all steps.</p>
+
+  <div class="checklist-box">
+    <div class="cl-header">
+      <div class="cl-title">⬛ Digital Evidence Seizure Checklist — India (CrPC/BNSS + IT Act)</div>
+      <div class="cl-progress" id="cl-prog">0 / 20 completed</div>
+    </div>
+    <div class="cl-body" id="cl-body">
+      <!-- Injected by JS -->
+    </div>
+    <div class="cl-footer">
+      <span style="font-family:'Fira Code',monospace;font-size:9px;color:var(--text-muted);letter-spacing:0.1em;text-transform:uppercase">Progress</span>
+      <div class="cl-bar-wrap"><div class="cl-bar" id="cl-bar"></div></div>
+      <button class="cl-reset" onclick="resetCL()">Reset</button>
+    </div>
+  </div>
+
+  <!-- DECISION TREE -->
+  <h3 style="font-family:'Fraunces',serif;font-size:1.35rem;color:var(--text);margin-bottom:0.5rem">The Field Decision Tree — What Do I Do With This Device?</h3>
+  <p style="font-style:italic;color:var(--text-muted);font-size:0.92rem;margin-bottom:1.25rem">Use this interactive decision tree to determine the correct protocol for any device found at a search.</p>
+
+  <div class="tree-box">
+    <div class="tree-header">⬛ Field Decision Tree — Digital Evidence Protocol</div>
+    <div class="tree-body" id="tree-body">
+      <!-- Injected by JS -->
+    </div>
+  </div>
+
+  <div class="story">
+    <h4>🏛 Counsel's Story: The Remote Wipe and the Faraday Bag That Wasn't There</h4>
+    <p>In a 2022 corporate espionage case in Gurugram, an investigating team executed a search warrant on a technology company's premises. They seized five laptops and three mobile phones. The phones were placed directly into standard evidence bags — the team had forgotten to bring Faraday bags. As the team was completing the mahazar, one of the seized phones — an iPhone — displayed a notification: "Your device has been erased."</p>
+    <p>A co-conspirator, alerted by another employee that a raid was underway, had triggered the remote wipe from a separate location. Within 90 seconds of seizure, the phone's data had been completely wiped — overwritten with zeros by Apple's secure erase function. The standard evidence bag had offered no protection because it allowed the phone to remain connected to the cellular network and receive the erase command.</p>
+    <p>The prosecution lost one of its three seized phones entirely. The remaining two phones were not remote-wiped — by luck, not by design. The team later confirmed the wiped phone had contained the key communications evidence. The case required an additional six months of investigation to rebuild the evidence trail through other means.</p>
+    <div class="punchline">The lesson: A Faraday bag costs approximately ₹500. The cost of not having one in this case was the central piece of evidence, six additional months of investigation, and the psychological blow to the prosecution's confidence going into trial. Preparation is not a luxury — it is an obligation.</div>
+  </div>
+</div>
+
+<!-- DIVIDER -->
+<div class="divider">
+  <span>Section 05 → Case Studies & The Mahazar in Practice</span>
+  <span>● ● ● ● ● ○</span>
+</div>
+
+<!-- SECTION 5: MAHAZAR IN PRACTICE + CASE STUDIES -->
+<div class="sw" id="stories">
+  <div class="sec-rule">05 · The Mahazar — Legal Anatomy and Practice</div>
+  <h2 class="sec-title">The Mahazar — More Than a Receipt</h2>
+  <p class="sec-lead">The mahazar (seizure list) is the most legally scrutinised document in a cybercrime prosecution. Every entry is challenged. Every omission is exploited. Understanding what makes a mahazar legally unassailable is essential knowledge.</p>
+
+  <div class="callout red">
+    <div class="callout-title">What a Legally Adequate Mahazar Must Contain for Digital Evidence</div>
+    <p>
+      <strong>1. Case details:</strong> FIR number, date, investigating officer's name and designation, search warrant reference number.<br><br>
+      <strong>2. Premises details:</strong> Full address of the searched premises, name of the occupant present, reason if occupant was absent.<br><br>
+      <strong>3. Witness details:</strong> Full names, addresses, and identification of both independent witnesses. Their occupation and relationship to the premises (they must be from the locality — not police officers).<br><br>
+      <strong>4. Per-item entry:</strong> For each device seized — make, model, serial number, IMEI (phones), colour, physical condition (damage, screen cracks), powered state at time of seizure (on/off), visible screen display if on, estimated storage capacity, any visible labels or markings, exact location within premises where found.<br><br>
+      <strong>5. Hash values:</strong> If any hashing was done at the scene — record hash algorithm and value. If hashing was done at lab — reference the lab examination report.<br><br>
+      <strong>6. Seal details:</strong> Evidence bag numbers, seal type, date and time of sealing, names of officer who sealed and witnesses who observed the sealing.<br><br>
+      <strong>7. Signatures:</strong> Seizing officer, both independent witnesses, occupant (if present and willing), and any other persons present.
+    </p>
+  </div>
+
+  <div class="g2">
+    <div>
+      <div class="callout amber">
+        <div class="callout-title">What Defence Counsel Looks For in a Mahazar</div>
+        <p>
+          An experienced defence counsel will scrutinise the mahazar for:<br><br>
+          <strong>"The witnesses" — who are they?</strong> Are they genuinely independent? Do they live or work in the locality? Were they present for the entire search or only called in at the end to sign? Any evidence that witnesses were not actually present during the search creates an argument that the mahazar is fabricated.<br><br>
+          <strong>"The device description" — is it specific enough?</strong> "One laptop, black colour" is inadequate. If the device produced in court is a silver laptop, the discrepancy creates a chain-of-custody challenge. If there is no serial number in the mahazar, the defence will argue the device in court could be a different laptop entirely.<br><br>
+          <strong>"The timing" — was it contemporaneous?</strong> A mahazar should be prepared at the scene, while items are being seized — not written up afterwards at the police station. Internally inconsistent timing entries (all items listed at exactly the same time) suggest the mahazar was prepared after the fact.
+        </p>
+      </div>
+    </div>
+    <div>
+      <div class="callout olive">
+        <div class="callout-title">Best Practice — The BNSS 2023 Upgrade</div>
+        <p>
+          The BNSS 2023 allows (and encourages) audio-video recording of the search. This is a significant improvement. A time-stamped video of the search:<br><br>
+          — Shows the witnesses present throughout (not just at the signing stage)<br>
+          — Shows each item in its original location before being picked up<br>
+          — Shows the device being placed in the evidence bag and sealed<br>
+          — Creates a contemporaneous record that is very difficult to challenge as fabricated<br>
+          — Can substitute for some witness-corroboration when independent witnesses are genuinely unavailable in urgent situations<br><br>
+          <strong>Counsel's recommendation:</strong> In any high-value or complex cybercrime investigation, video recording should be the default — not an afterthought. The cost is negligible. The evidentiary value is substantial.
+        </p>
+      </div>
+      <div class="callout blue">
+        <div class="callout-title">The Section 65B Certificate — Starting at the Mahazar</div>
+        <p>
+          Many investigators think of the Section 65B certificate as a document prepared just before trial. This is wrong — and this misunderstanding has caused many cases to fail. The certificate process must begin at the mahazar stage:<br><br>
+          The hash values recorded in the mahazar (or the lab examination report referenced in it) form the basis of the 65B certificate's authenticity claim. The chain of custody documented from mahazar to lab to examination to report is what the 65B certificate certifies. Without an unbroken, well-documented chain from the mahazar forward, no valid 65B certificate can be truthfully issued.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="pull">"A mahazar that cannot survive cross-examination is not evidence. It is a liability. Write every entry as if the most experienced defence counsel in the country will read it tomorrow — because they will."</div>
+
+  <!-- EVIDENCE TYPE COMPARISON -->
+  <h3 style="font-family:'Fraunces',serif;font-size:1.35rem;color:var(--text);margin-bottom:0.75rem">Types of Electronic Evidence — Legal Treatment Comparison</h3>
+  <table class="ev-table">
+    <thead>
+      <tr><th>Evidence Type</th><th>How Obtained</th><th>Legal Authority</th><th>Admissibility Requirements</th><th>Common Challenge</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Files on seized device<br><span class="ev-badge ev-b-r">Physical</span></td>
+        <td>Forensic imaging of seized device storage</td>
+        <td>Search warrant (CrPC S.93) + lawful seizure</td>
+        <td>S.65B certificate; hash verification; chain of custody documentation</td>
+        <td>Write-blocker not used; chain of custody gap; hash mismatch</td>
+      </tr>
+      <tr>
+        <td>Deleted files (recovered)<br><span class="ev-badge ev-b-r">Physical</span></td>
+        <td>File carving from unallocated space of forensic image</td>
+        <td>Covered by device search warrant — no additional authority needed</td>
+        <td>S.65B certificate; forensic examiner expert witness; file carving methodology documented</td>
+        <td>Challenge to file carving methodology; argument that recovered file is corrupted or misidentified</td>
+      </tr>
+      <tr>
+        <td>WhatsApp messages (on device)<br><span class="ev-badge ev-b-r">Physical</span></td>
+        <td>Database extraction from seized phone using UFED/XRY</td>
+        <td>Device search warrant covers the extraction</td>
+        <td>S.65B certificate; tool validation (Cellebrite/MSAB version documented); extraction report</td>
+        <td>Tool version reliability; argument that messages were planted on device</td>
+      </tr>
+      <tr>
+        <td>Call Detail Records (CDR)<br><span class="ev-badge ev-b-b">Account</span></td>
+        <td>Production order to telecom operator (CrPC S.91)</td>
+        <td>Court order / magistrate direction to telecom company</td>
+        <td>Certified copy from telecom; S.65B certificate from telecom official; chain of custody from production to court</td>
+        <td>Argument that records were selectively produced; challenge to authenticity of telecom certification</td>
+      </tr>
+      <tr>
+        <td>Email records (from platform)<br><span class="ev-badge ev-b-b">Account</span></td>
+        <td>Production order to email provider</td>
+        <td>CrPC S.91 production order; MLAT if foreign provider</td>
+        <td>Provider's certification; S.65B; metadata preservation (headers, timestamps)</td>
+        <td>Foreign provider's refusal; argument that only headers produced, not full content</td>
+      </tr>
+      <tr>
+        <td>CCTV footage<br><span class="ev-badge ev-b-o">Physical+</span></td>
+        <td>Seizure of DVR/NVR device or certified copy from owner</td>
+        <td>Search warrant for DVR device OR voluntary production + certification</td>
+        <td>S.65B certificate; chain of custody; timestamp verification; video authentication</td>
+        <td>Timestamp inaccuracy (DVR clock wrong); compression artifact analysis; deepfake challenge</td>
+      </tr>
+      <tr>
+        <td>Bank transaction records<br><span class="ev-badge ev-b-b">Account</span></td>
+        <td>Production order to bank</td>
+        <td>CrPC S.91 or court order under Banking Regulation Act</td>
+        <td>Bank's certified statement; S.65B; signatory's affidavit confirming authenticity of records</td>
+        <td>Argument that records were selectively provided; challenge to bank employee's competence to certify</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- GLOSSARY -->
+<div class="sw" id="glossary" style="padding-top:0">
+  <div class="sec-rule">06 · Glossary</div>
+  <h2 class="sec-title">New Terms from Lecture 6</h2>
+  <div class="glossary">
+    <div class="gloss-item">
+      <button class="gloss-trigger" onclick="tG(this.parentElement)"><span><span class="gloss-term">Write-Blocker</span><span class="gloss-dom">Forensic Tool · Legal Essential</span></span><span class="gloss-chev">▼</span></button>
+      <div class="gloss-body"><div class="gloss-body-inner">A hardware device or software configuration that permits reading data from a storage device while preventing any data from being written back to it. When a computer's operating system connects to a storage device, it automatically writes to it — updating access timestamps, creating index files, caching data. A write-blocker blocks this return flow, ensuring the original evidence is unmodified. Its use (or absence) is one of the first questions defence counsel asks in cross-examination.
+        <div class="gloss-eg">Example: A hardware write-blocker (such as a Tableau TD3 or WiebeTech Forensic UltraDock) sits between the evidence drive and the forensic workstation. Data flows out (to the workstation for imaging) but nothing flows back. The device's hash value before and after imaging should be identical — proving no write occurred.</div>
+      </div></div>
+    </div>
+    <div class="gloss-item">
+      <button class="gloss-trigger" onclick="tG(this.parentElement)"><span><span class="gloss-term">Forensic Image (Bit-Stream Copy)</span><span class="gloss-dom">Technical · Evidence</span></span><span class="gloss-chev">▼</span></button>
+      <div class="gloss-body"><div class="gloss-body-inner">An exact sector-by-sector copy of an entire storage device — including all allocated files, deleted file remnants in unallocated space, file system structures, and empty space. Unlike a standard file copy (which copies only accessible files), a forensic image is a perfect mirror of the original medium. The forensic examiner works only on this image — never the original.
+        <div class="gloss-eg">Format note: Forensic images are typically stored in E01 (EnCase Evidence File) or AFF (Advanced Forensic Format) formats, which include built-in verification and metadata. Raw DD format (Linux) is also used. The format must be documented in the forensic report so the method of imaging can be assessed.</div>
+      </div></div>
+    </div>
+    <div class="gloss-item">
+      <button class="gloss-trigger" onclick="tG(this.parentElement)"><span><span class="gloss-term">File Carving</span><span class="gloss-dom">Forensic Technique</span></span><span class="gloss-chev">▼</span></button>
+      <div class="gloss-body"><div class="gloss-body-inner">A technique for recovering deleted files by scanning raw storage data for known file signatures (headers and footers) without relying on the file system. When a file is deleted, the file system's record of the file is removed — but the file's data remains in unallocated space until overwritten. File carving finds these data remnants and reconstructs the files. Tools include Scalpel, PhotoRec, and Autopsy.
+        <div class="gloss-eg">Legal significance: A suspect who deleted files before or during a search has not destroyed evidence — they have created additional evidence of an attempt to conceal. The deletion event itself (recorded in log files) and the recovered deleted files both become evidence. Deletion is admissible as consciousness of guilt.</div>
+      </div></div>
+    </div>
+    <div class="gloss-item">
+      <button class="gloss-trigger" onclick="tG(this.parentElement)"><span><span class="gloss-term">Faraday Bag / Faraday Cage</span><span class="gloss-dom">Physical Forensic Tool</span></span><span class="gloss-chev">▼</span></button>
+      <div class="gloss-body"><div class="gloss-body-inner">A shielded container that blocks all electromagnetic signals — cellular (3G/4G/5G), WiFi, Bluetooth, GPS, NFC. Named after Michael Faraday who described electromagnetic shielding in 1836. Used in digital forensics to prevent a seized mobile device from receiving remote commands (remote wipe, data synchronisation, network updates) after seizure. A mobile device not in a Faraday bag is effectively still connected to the suspect's control ecosystem.
+        <div class="gloss-eg">Critical timing: The Faraday bag must be applied before powering off the phone if the phone needs to be live for extraction, or before seizure to prevent remote wipe. A phone placed in a standard evidence bag without Faraday shielding received a remote wipe command in the Gurugram corporate espionage case — destroying central evidence.</div>
+      </div></div>
+    </div>
+    <div class="gloss-item">
+      <button class="gloss-trigger" onclick="tG(this.parentElement)"><span><span class="gloss-term">Tower Dump</span><span class="gloss-dom">Investigation Technique · Legally Sensitive</span></span><span class="gloss-chev">▼</span></button>
+      <div class="gloss-body"><div class="gloss-body-inner">A bulk request to a mobile network operator for all IMEI numbers and phone numbers that connected to a specific cell tower (or multiple towers) during a specific time window. Used to identify possible suspects present near a crime scene. Contains data of thousands of innocent people who happened to be in the area. Indian courts have required specific justification before authorising tower dumps — the request must be narrowly tailored to the time and location of the crime.
+        <div class="gloss-eg">Privacy concern: The Puttaswamy judgment's proportionality requirement makes broad tower dump requests constitutionally questionable. A tower dump that captures 50,000 people's data to find 3 potential suspects may not satisfy the proportionality test. Investigators must demonstrate why the narrower alternative (targeted call detail records) is insufficient.</div>
+      </div></div>
+    </div>
+    <div class="gloss-item">
+      <button class="gloss-trigger" onclick="tG(this.parentElement)"><span><span class="gloss-term">Plain View Doctrine</span><span class="gloss-dom">Evidence Law</span></span><span class="gloss-chev">▼</span></button>
+      <div class="gloss-body"><div class="gloss-body-inner">A principle from search and seizure law allowing law enforcement to seize evidence of crimes other than the one specified in the warrant, if that evidence is in "plain view" during a lawful search. In physical searches: if you have a warrant to search for drugs and find a murder weapon in plain view, you can seize the weapon. In digital searches: the doctrine is controversial — because opening every file on a computer to look for plain view evidence is not the same as glancing around a room.
+        <div class="gloss-eg">Digital challenge: US courts have held that searching every file on a computer is not "plain view" — it requires actively opening and examining files beyond the warrant's scope. Indian courts have not made a definitive ruling. Best practice: any evidence of crimes outside the warrant's scope found during a digital search should be immediately documented and the investigation paused pending a new warrant or court direction.</div>
+      </div></div>
+    </div>
+    <div class="gloss-item">
+      <button class="gloss-trigger" onclick="tG(this.parentElement)"><span><span class="gloss-term">PCAP (Packet Capture File)</span><span class="gloss-dom">Technical · Network Forensics</span></span><span class="gloss-chev">▼</span></button>
+      <div class="gloss-body"><div class="gloss-body-inner">A file recording all network traffic (individual data packets) passing through a network interface during a specified period. PCAP files contain the actual content of unencrypted communications, the metadata of all communications (who communicated with whom, when, how much data), and can reveal browsing behaviour, file transfers, and malware activity. Created by tools such as Wireshark and tcpdump.
+        <div class="gloss-eg">Legal significance: A PCAP file from a corporate network captures not just the suspect's traffic but everyone's traffic — innocent employees, privileged legal communications, confidential business data. Courts require "minimisation" — filtering out everything not relevant to the investigation — before the PCAP can be examined for evidence. Unfiltered examination of a broad PCAP is legally problematic.</div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="takeaway">
+    <div class="takeaway-lbl">🧵 Lecture 6 — Thread Closing</div>
+    <h3>"The method of the search is not separate from the integrity of the evidence."</h3>
+    <ul>
+      <li>How you search determines whether what you find is admissible — method is a legal question, not just a technical one</li>
+      <li>The live vs dead box decision is the most consequential — and most irreversible — decision at a digital crime scene; it must be planned before the raid</li>
+      <li>Write-blockers and Faraday bags are not optional equipment — their absence is one of the first questions any competent defence counsel asks</li>
+      <li>The mahazar is the legal birth certificate of each piece of evidence — every entry must be specific, contemporaneous, and witnessed</li>
+      <li>File carving recovers deleted evidence and simultaneously proves an attempt to conceal — deletion is not destruction, it is additional evidence</li>
+      <li>The Section 65B certificate process begins at the mahazar — not at the eve of trial; an undocumented chain of custody cannot produce a valid certificate</li>
+      <li>Tower dumps and broad network captures raise proportionality concerns under Puttaswamy — investigators must justify the breadth of their data collection</li>
+    </ul>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div class="sw" id="quiz" style="padding-top:0">
+  <div class="sec-rule">07 · Assessment</div>
+  <h2 class="sec-title">Knowledge Check — Lecture 6</h2>
+  <div class="quiz-box">
+    <div class="quiz-lbl">⚖ Assessment · Unit II · Lecture 6 — Methods of Search & Seizure</div>
+    <div id="quiz-container">
+      <div class="quiz-q active" id="q0">
+        <div class="quiz-question">1. An investigator arrives at a suspect's premises and finds a laptop powered on with what appears to be an encrypted volume currently mounted and accessible. The investigator's first action should be — ?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="ansQ(0,0,'wrong')">Immediately power off the laptop to prevent the suspect from destroying evidence remotely</button>
+          <button class="quiz-opt" onclick="ansQ(0,1,'correct')">Perform live forensics — capture the RAM contents first, since the encryption key is currently held in volatile memory and will be permanently lost the moment the device is powered off</button>
+          <button class="quiz-opt" onclick="ansQ(0,2,'wrong')">Place the laptop in an evidence bag and transport it to the lab before doing anything</button>
+          <button class="quiz-opt" onclick="ansQ(0,3,'wrong')">Photograph the screen and then connect the laptop to the forensic workstation using a USB cable</button>
+        </div>
+        <div class="quiz-fb" id="fb0"></div>
+        <div><button class="quiz-next" id="next0" onclick="nextQ(1)">Next →</button></div>
+      </div>
+      <div class="quiz-q" id="q1">
+        <div class="quiz-question">2. A defence counsel in a cybercrime trial asks the forensic examiner: "Did you use a write-blocker when you connected the accused's hard drive to your workstation?" The examiner admits they did not. What is the most significant legal consequence of this admission?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="ansQ(1,0,'wrong')">No consequence — the examiner can still testify about what they found on the drive</button>
+          <button class="quiz-opt" onclick="ansQ(1,1,'wrong')">The examiner is personally liable for a criminal offence</button>
+          <button class="quiz-opt" onclick="ansQ(1,2,'correct')">The examiner cannot prove that the drive's data is unchanged from the time of seizure — timestamps, access logs, and cached files may have been altered when the OS connected to the drive. The defence can now argue the evidence was contaminated, weakening or potentially excluding its key findings</button>
+          <button class="quiz-opt" onclick="ansQ(1,3,'wrong')">The evidence is automatically excluded under the Indian Evidence Act</button>
+        </div>
+        <div class="quiz-fb" id="fb1"></div>
+        <div><button class="quiz-next" id="next1" onclick="nextQ(2)">Next →</button></div>
+      </div>
+      <div class="quiz-q" id="q2">
+        <div class="quiz-question">3. A suspect deletes all files from their laptop moments before police execute a search warrant. The forensic examiner later recovers many of the deleted files using file carving. What is the dual legal significance of this situation?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="ansQ(2,0,'wrong')">The deletion renders the evidence inadmissible since the files were intentionally destroyed</button>
+          <button class="quiz-opt" onclick="ansQ(2,1,'wrong')">Only the recovered files are evidence — the act of deletion itself has no legal significance</button>
+          <button class="quiz-opt" onclick="ansQ(2,2,'wrong')">The recovered files are inadmissible because they were found in unallocated space, not in the active file system</button>
+          <button class="quiz-opt" onclick="ansQ(2,3,'correct')">Both the recovered deleted files AND the act of deletion are evidence: the files provide substantive evidence of the crime, while the deliberate deletion — recorded in file system logs — is admissible as "consciousness of guilt" showing the suspect knew the files were incriminating</button>
+        </div>
+        <div class="quiz-fb" id="fb2"></div>
+        <div><button class="quiz-next" id="next2" onclick="nextQ(3)">Next →</button></div>
+      </div>
+      <div class="quiz-q" id="q3">
+        <div class="quiz-question">4. A mahazar for a digital evidence seizure describes a seized phone as "one black mobile phone." At trial, the prosecution produces a white phone with a cracked screen. The defence objects. What is the legal consequence?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="ansQ(3,0,'wrong')">No consequence — colour is irrelevant to the phone's evidentiary value</button>
+          <button class="quiz-opt" onclick="ansQ(3,1,'correct')">The discrepancy between the mahazar and the produced phone creates a chain-of-custody challenge — the defence can argue the phone in court is not the phone that was seized, meaning the evidence extracted from it could be from a different device, or that tampering occurred between seizure and trial</button>
+          <button class="quiz-opt" onclick="ansQ(3,2,'wrong')">The prosecution can simply amend the mahazar at trial to correct the description</button>
+          <button class="quiz-opt" onclick="ansQ(3,3,'wrong')">The mahazar can be supplemented by the investigating officer's oral testimony about what was actually seized</button>
+        </div>
+        <div class="quiz-fb" id="fb3"></div>
+        <div><button class="quiz-next" id="next3" onclick="nextQ(4)">Next →</button></div>
+      </div>
+      <div class="quiz-q" id="q4">
+        <div class="quiz-question">5. A search warrant authorises investigators to search a company's computers for evidence of financial fraud. During the search, the forensic examiner encounters a folder containing what appears to be child exploitation material — clearly outside the scope of the fraud warrant. What is the legally correct course of action?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="ansQ(4,0,'wrong')">Examine and seize the material immediately — evidence of serious crime can always be seized under the plain view doctrine regardless of warrant scope</button>
+          <button class="quiz-opt" onclick="ansQ(4,1,'wrong')">Ignore the material entirely — it is outside the warrant's scope and cannot be acknowledged</button>
+          <button class="quiz-opt" onclick="ansQ(4,2,'wrong')">Continue examining other files while the material is preserved — the plain view doctrine automatically covers anything visible during a lawful search</button>
+          <button class="quiz-opt" onclick="ansQ(4,3,'correct')">Immediately stop examining that folder, document its existence with location and a general description in the mahazar without examining contents, secure the device, and immediately seek a new warrant or court direction specifically authorising examination of that category of material — the original fraud warrant does not cover it</button>
+        </div>
+        <div class="quiz-fb" id="fb4"></div>
+        <div><button class="quiz-next" id="next4" onclick="showScore()">See Results →</button></div>
+      </div>
+      <div class="quiz-score" id="quiz-score">
+        <div class="score-big" id="score-num">0/5</div>
+        <div class="score-msg" id="score-msg"></div>
+        <button class="quiz-next" style="display:inline-block;margin-top:1.5rem" onclick="resetQuiz()">Retake</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ROADMAP -->
+<div class="roadmap-outer">
+  <div style="max-width:1120px;margin:0 auto">
+    <div style="font-family:'Fira Code',monospace;font-size:9px;letter-spacing:0.25em;color:rgba(240,128,128,0.55);text-transform:uppercase;margin-bottom:0.4rem">Course Roadmap — 20 Lectures</div>
+    <div style="font-family:'Fraunces',serif;font-size:1.6rem;color:#fff;font-weight:700">CYT-112 · Digital Forensics</div>
+  </div>
+  <div class="roadmap-grid">
+    <div class="rm-unit">
+      <div class="rm-num">Unit I ✓</div>
+      <div class="rm-title">Digital Forensics Science & Computer Crime</div>
+      <span class="rm-lec done">L1: Philosophy of Evidence ✓</span>
+      <span class="rm-lec done">L2: Criminalistics ✓</span>
+      <span class="rm-lec done">L3: Anatomy of Crime ✓</span>
+      <span class="rm-lec done">L4: Holistic Forensics ✓</span>
+    </div>
+    <div class="rm-unit current">
+      <div class="rm-num">Unit II · Active</div>
+      <div class="rm-title">Cyber Crime Scene Analysis</div>
+      <span class="rm-lec done">L5: Court Orders ✓</span>
+      <span class="rm-lec active">L6: Search & Seizure ← Here</span>
+      <span class="rm-lec">L7: Electronic Communications</span>
+      <span class="rm-lec">L8: Investigation Documents</span>
+    </div>
+    <div class="rm-unit">
+      <div class="rm-num">Unit III</div>
+      <div class="rm-title">Evidence Management & Presentation</div>
+      <span class="rm-lec">L9: Forensic Mindset</span>
+      <span class="rm-lec">L10: Evidence Gathering</span>
+      <span class="rm-lec">L11: Probable Cause</span>
+      <span class="rm-lec">L12: OS Forensic Tools</span>
+    </div>
+    <div class="rm-unit">
+      <div class="rm-num">Unit IV</div>
+      <div class="rm-title">Computer & Network Forensics</div>
+      <span class="rm-lec">L13: Preparing a Case</span>
+      <span class="rm-lec">L14: Workstations & Tools</span>
+      <span class="rm-lec">L15: Network Forensics</span>
+      <span class="rm-lec">L16: Case Review</span>
+    </div>
+    <div class="rm-unit">
+      <div class="rm-num">Unit V</div>
+      <div class="rm-title">Mobile Forensics & Legal Aspects</div>
+      <span class="rm-lec">L17: Mobile Techniques</span>
+      <span class="rm-lec">L18: Mobile Tools</span>
+      <span class="rm-lec">L19: IT Act 2000 & 2008</span>
+      <span class="rm-lec">L20: Recent Trends</span>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="brand"><span>CYT·112</span> · Unit II · Lecture 6 — Methods of Search & Seizure</div>
+  <div>VMSBUT Dehradun · B.Tech Cyber Security · 2024–25</div>
+  <div>Next → Lecture 7: Electronic Communications Law & E-Evidence</div>
+</footer>
+
+<script>
+// PROGRESS BAR
+window.addEventListener('scroll', () => {
+  document.getElementById('progress-bar').style.width =
+    (window.scrollY / (document.body.scrollHeight - window.innerHeight) * 100) + '%';
+});
+
+// METHOD TABS
+function showMTab(id) {
+  document.querySelectorAll('.m-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.m-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('mp-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// FADE-IN OBSERVER
+const fi = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); }), { threshold:0.15 });
+document.querySelectorAll('.fade-in').forEach(el => fi.observe(el));
+
+// CHECKLIST
+const clItems = [
+  'Valid search warrant obtained and read before entry',
+  'Two independent local witnesses identified and briefed',
+  'Faraday bags packed for every expected mobile device',
+  'Write-blockers and forensic imaging tools ready',
+  'Evidence bags (tamper-evident) — numbered and ready',
+  'Camera / video recording equipment operational',
+  'Hashing software (MD5 / SHA-256) available on-scene',
+  'Warrant produced to occupant upon entry',
+  'Video recording of search commenced (BNSS 2023)',
+  'Each room photographed before search begins',
+  'Mobile devices placed in Faraday bags immediately on discovery',
+  'Each device photographed in situ before being moved',
+  'Device identifiers (serial, IMEI, model) recorded in mahazar',
+  'Powered state at time of discovery recorded (on/off)',
+  'Visible screen display photographed (if device was on)',
+  'Each device sealed in numbered tamper-evident evidence bag',
+  'Seal signed by IO, both witnesses, and occupant',
+  'Mahazar prepared at scene — not at station afterwards',
+  'Copy of mahazar provided to occupant before leaving premises',
+  'Hash values calculated and recorded (or lab examination scheduled)'
+];
+
+let clState = new Array(20).fill(false);
+
+function buildCL() {
+  const body = document.getElementById('cl-body');
+  body.innerHTML = clItems.map((item, i) => `
+    <div class="cl-item ${clState[i]?'done':''}" onclick="toggleCL(${i})" id="cli-${i}">
+      <div class="cl-box">${clState[i]?'✓':''}</div>
+      <span>${item}</span>
+    </div>`).join('');
+  const done = clState.filter(Boolean).length;
+  document.getElementById('cl-prog').textContent = `${done} / 20 completed`;
+  document.getElementById('cl-bar').style.width = (done/20*100) + '%';
+}
+
+function toggleCL(i) {
+  clState[i] = !clState[i];
+  buildCL();
+}
+
+function resetCL() {
+  clState = new Array(20).fill(false);
+  buildCL();
+}
+
+buildCL();
+
+// DECISION TREE
+const treeNodes = {
+  start: {
+    q:'Is the device powered ON when discovered?',
+    opts:[{label:'Yes — Device is ON', next:'powered-on'},{label:'No — Device is OFF', next:'powered-off'}]
+  },
+  'powered-on': {
+    q:'Is there reason to believe an encrypted volume is currently mounted or an active session is in progress?',
+    opts:[{label:'Yes — encryption/session detected', next:'live-needed'},{label:'No — standard powered-on device', next:'remote-wipe-risk'}]
+  },
+  'live-needed': {
+    q:null,
+    result:'proceed',
+    text:'⚡ LIVE FORENSICS REQUIRED: Do NOT power off. Immediately: (1) Capture RAM using Magnet RAM Capture or similar tool. (2) Document all running processes, network connections, and open files. (3) If possible, image the encrypted volume while it is unlocked. (4) Only then power off and proceed with standard dead-box imaging. Legal note: document every action taken on the live device and the reasons it was necessary — this is required for the S.65B certificate and chain of custody.'
+  },
+  'remote-wipe-risk': {
+    q:'Is the device a mobile phone or connected to a network that could receive remote commands?',
+    opts:[{label:'Yes — mobile or networked device', next:'faraday'},{label:'No — isolated desktop/laptop', next:'normal-shutdown'}]
+  },
+  faraday: {
+    q:null,
+    result:'caution',
+    text:'📡 FARADAY BAG FIRST: Place the device in a Faraday bag immediately — before doing anything else. This blocks all wireless signals (cellular, WiFi, Bluetooth) preventing remote wipe or data synchronisation. Once in the Faraday bag: photograph the device, record identifiers, seal in evidence bag over the Faraday bag. Transport to lab in Faraday bag. Note: at the lab, the device must remain in the Faraday bag until you are ready to extract data — do not remove it prematurely.'
+  },
+  'normal-shutdown': {
+    q:null,
+    result:'proceed',
+    text:'✅ STANDARD PROCEDURE: The device is on but not at immediate risk. Photograph it in its current state showing the screen. Perform a normal operating system shutdown (not a hard power cut, unless the OS is running anti-forensic software — in that case, hard power cut is preferable). Place in anti-static evidence bag. Transport to lab for standard dead-box forensic imaging with write-blocker.'
+  },
+  'powered-off': {
+    q:'Is the device a mobile phone?',
+    opts:[{label:'Yes — mobile phone', next:'phone-off'},{label:'No — computer/laptop/hard drive', next:'dead-box'}]
+  },
+  'phone-off': {
+    q:null,
+    result:'caution',
+    text:'📱 POWERED-OFF PHONE — FARADAY PRECAUTION: Even a powered-off phone may power on if it receives a call or message in some configurations. Place in Faraday bag immediately to prevent any wireless signals. Record IMEI from the back of the device or from the SIM tray label. Seal in evidence bag. At the lab, mobile forensic tools (Cellebrite UFED or MSAB XRY) will be used. Note: a powered-off phone cannot be remote-wiped — but Faraday protection is still best practice during transport.'
+  },
+  'dead-box': {
+    q:null,
+    result:'proceed',
+    text:'✅ DEAD BOX FORENSICS: Standard protocol applies. (1) Photograph in situ. (2) Record all identifiers — serial number, model, condition. (3) Place in anti-static evidence bag with tamper-evident seal. (4) At lab: connect through hardware write-blocker. (5) Image with FTK Imager or equivalent. (6) Hash original and image — verify match. (7) Work only on the image. (8) Prepare chain of custody log and S.65B certificate documentation.'
+  }
+};
+
+let treeHistory = ['start'];
+
+function renderTree() {
+  const current = treeHistory[treeHistory.length-1];
+  const node = treeNodes[current];
+  const body = document.getElementById('tree-body');
+  let html = '';
+  if(node.result) {
+    html = `
+      <div class="tree-question">${node.q || 'Decision reached:'}</div>
+      <div class="tree-result show ${node.result}">${node.text}</div>
+      ${treeHistory.length>1?'<button class="tree-back" onclick="treeBack()" style="display:inline-block;margin-top:1rem">← Back</button>':''}
+    `;
+  } else {
+    html = `
+      <div class="tree-question">${node.q}</div>
+      <div class="tree-options">
+        ${node.opts.map(o=>`<button class="tree-opt" onclick="treeGo('${o.next}')">${o.label}</button>`).join('')}
+      </div>
+      ${treeHistory.length>1?'<button class="tree-back" onclick="treeBack()" style="display:inline-block;margin-top:1rem">← Back</button>':''}
+    `;
+  }
+  body.innerHTML = html;
+}
+
+function treeGo(id) { treeHistory.push(id); renderTree(); }
+function treeBack() { if(treeHistory.length>1) { treeHistory.pop(); renderTree(); } }
+renderTree();
+
+// GLOSSARY
+function tG(item) {
+  const isOpen = item.classList.contains('open');
+  document.querySelectorAll('.gloss-item').forEach(i => { i.classList.remove('open'); i.querySelector('.gloss-body').style.maxHeight='0'; });
+  if(!isOpen) { item.classList.add('open'); const b=item.querySelector('.gloss-body'); b.style.maxHeight=b.scrollHeight+'px'; }
+}
+
+// QUIZ
+const fb = {
+  fb0:{
+    correct:'Correct — and this is a time-critical decision. An encrypted volume that is currently mounted means its decryption key is in RAM. RAM is volatile — it is erased the instant power is cut. If the investigator powers off this laptop, the key is gone forever and the encrypted volume may never be accessible. Live forensics — RAM capture before power-off — is the only way to preserve this critical evidence. This decision must be planned before the raid, not improvised at the scene.',
+    wrong:'Powering off immediately would destroy the RAM contents — including the encryption key that is currently in memory. A device that is on with an encrypted volume mounted is a live forensics scenario. RAM must be captured before power-off. Placing a laptop in an evidence bag without live forensics foregoes the volatile data. Connecting directly via USB without a write-blocker would contaminate the evidence.'
+  },
+  fb1:{
+    correct:'Exactly right. Without a write-blocker, the examiner cannot prove that the drive\'s data was not modified during examination. When an OS connects to a storage device, it automatically writes to it — modifying timestamps, creating index files, writing cache data. These modifications change the evidence. The examiner cannot now produce a hash of the original that matches the current state of the drive. The defence has a legitimate argument that evidence was contaminated, potentially rendering the key forensic findings unreliable.',
+    wrong:'The absence of a write-blocker has direct and serious consequences for evidence integrity. The OS writes to every device it connects to — this is automatic and unavoidable without a write-blocker. The result: the examiner cannot prove the data was unchanged between seizure and examination. The defence can argue contamination. Automatic exclusion is not the result in Indian courts, but the evidentiary value of the findings is significantly compromised and the examiner\'s credibility is damaged.'
+  },
+  fb2:{
+    correct:'Precisely right — this is a dual-use scenario. The recovered deleted files provide the substantive evidence the investigation needs. But the act of deletion — recorded in file system metadata, event logs, and the file allocation table — is itself admissible as evidence of the suspect\'s state of mind: they knew the files were incriminating and tried to hide them. "Consciousness of guilt" is a well-established evidential concept — it strengthens rather than weakens the prosecution\'s case.',
+    wrong:'Deletion does not destroy digital evidence — it creates additional evidence. File carving recovers deleted files from unallocated space (the data remains until overwritten). The act of deletion is itself recorded in file system metadata and is admissible as consciousness of guilt. Evidence found in unallocated space is admissible — it is part of the device\'s storage, covered by the device search warrant.'
+  },
+  fb3:{
+    correct:'Correct. The mahazar is the legal identity document for each piece of evidence. A discrepancy between the mahazar\'s description and the item produced in court is the classic chain-of-custody challenge. The defence will argue: (1) that the phone in court is not the phone that was seized — a different device with planted evidence; (2) that even if it is the same phone, something changed between seizure and court (tampering). The inadequate mahazar description cannot be fixed after the fact — the court must evaluate the evidence with this cloud of doubt over it.',
+    wrong:'Colour and physical condition are identifying details that link the mahazar entry to the specific device. A discrepancy creates a chain-of-custody challenge that cannot simply be explained away. The mahazar cannot be amended at trial — it is a contemporaneous record. Oral testimony from the IO about what was "really" seized is weaker than a contemporaneous document and open to challenge as self-serving recollection. The inadequate initial description causes lasting damage to the evidence\'s credibility.'
+  },
+  fb4:{
+    correct:'This is the correct approach under both Indian law and international forensic best practice. The plain view doctrine — even where it applies to digital evidence (which is not settled in India) — does not authorise examination of an entire folder of material outside the warrant\'s scope. The correct response is to stop, document, and seek specific authorisation. Examining the material without a warrant would create an unlawful search challenge. Ignoring it entirely would be professionally negligent. The middle path — document, secure, seek authority — protects both the investigation and the accused\'s rights.',
+    wrong:'Plain view does not automatically authorise examination of digital content outside a warrant\'s scope. In physical searches, plain view covers things seen while lawfully present. In digital searches, you cannot "see" files without opening them — which requires examining beyond the warrant\'s scope. The legally sound approach is to stop, document the folder\'s existence without examining its contents, and seek a new warrant. Examination without authority creates an unlawful search challenge that could exclude the evidence and damage the prosecution.'
+  }
+};
+
+let score=0;
+function ansQ(qNum,optIdx,result) {
+  const q=document.getElementById('q'+qNum);
+  q.querySelectorAll('.quiz-opt').forEach(o=>o.disabled=true);
+  q.querySelectorAll('.quiz-opt')[optIdx].classList.add(result);
+  const isC=result==='correct'; if(isC) score++;
+  const el=document.getElementById('fb'+qNum);
+  el.innerHTML=(isC?'✅ ':'❌ ')+fb['fb'+qNum][isC?'correct':'wrong'];
+  el.style.display='block';
+  el.style.background=isC?'var(--oli-dim)':'var(--crim-dim)';
+  el.style.border=`1px solid ${isC?'var(--oli-mid)':'var(--crim-mid)'}`;
+  el.style.padding='0.85rem 1.1rem';
+  document.getElementById('next'+qNum).style.display='inline-block';
+}
+function nextQ(n) {
+  document.querySelectorAll('.quiz-q').forEach(q=>q.classList.remove('active'));
+  document.getElementById('q'+n).classList.add('active');
+}
+function showScore() {
+  document.querySelectorAll('.quiz-q').forEach(q=>q.classList.remove('active'));
+  document.getElementById('quiz-score').style.display='block';
+  document.getElementById('score-num').textContent=score+'/5';
+  const msgs=['Review live vs dead forensics, the mahazar requirements, and write-blocker principles.','Good start — focus on write-blocker consequences and the plain view doctrine in digital searches.','Solid reasoning — refine your understanding of deletion as evidence and the mahazar specificity requirement.','Strong performance — minor gap in one procedural area.','Excellent — complete command of search and seizure methodology and its legal consequences.'];
+  document.getElementById('score-msg').textContent=msgs[score];
+}
+function resetQuiz() {
+  score=0;
+  document.querySelectorAll('.quiz-q').forEach((q,i)=>{ q.classList.toggle('active',i===0); q.querySelectorAll('.quiz-opt').forEach(o=>{o.disabled=false;o.className='quiz-opt';}); const f=q.querySelector('.quiz-fb'); if(f){f.style.display='none';f.innerHTML='';} });
+  document.querySelectorAll('.quiz-next').forEach(b=>b.style.display='none');
+  document.getElementById('quiz-score').style.display='none';
+  document.getElementById('q0').classList.add('active');
+}
+</script>
+</body>
+</html>

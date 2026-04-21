@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Forensics | Unit III · Lecture 10 | Gathering Evidence & Probable Cause</title>
+<link href="https://fonts.googleapis.com/css2?family=Josefin+Slab:ital,wght@0,400;0,600;0,700;1,400&family=Nunito:wght@300;400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#f5f0f8; --surface:#fff; --surface2:#ede6f5; --surface3:#e2d8ee;
+    --violet:#3d1a5c; --vi-dim:rgba(61,26,92,0.08); --vi-mid:rgba(61,26,92,0.2);
+    --indigo:#1e2d6e; --in-dim:rgba(30,45,110,0.08); --in-mid:rgba(30,45,110,0.2);
+    --teal:#0f5040; --te-dim:rgba(15,80,64,0.08); --te-mid:rgba(15,80,64,0.2);
+    --amber:#7a5a1e; --am-dim:rgba(122,90,30,0.09); --am-mid:rgba(122,90,30,0.2);
+    --border:rgba(61,26,92,0.12); --border2:rgba(61,26,92,0.25);
+    --text:#150a1e; --text-dim:#2d1a3d; --text-mid:#5a4a6a; --text-muted:#9080a0;
+    --shadow:0 2px 16px rgba(61,26,92,0.1); --shadow-lg:0 8px 40px rgba(61,26,92,0.18);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:'Nunito',sans-serif;font-size:16px;line-height:1.75;overflow-x:hidden}
+  body::before{content:'';position:fixed;inset:0;background-image:repeating-linear-gradient(135deg,transparent 0,transparent 40px,rgba(61,26,92,0.02) 40px,rgba(61,26,92,0.02) 41px);pointer-events:none;z-index:0}
+  #pb{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--violet),#9b59b6);width:0%;z-index:1001}
+  nav{position:fixed;top:0;left:0;right:0;z-index:200;background:var(--violet);height:50px;display:flex;align-items:center;justify-content:space-between;padding:0 3rem}
+  .nb{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:.16em;color:rgba(255,255,255,.4);text-transform:uppercase}.nb span{color:#c39bd3}
+  .nl{display:flex;gap:1.5rem;list-style:none}.nl a{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.28);text-decoration:none;transition:color .2s}.nl a:hover{color:#c39bd3}
+  .nbadge{font-family:'Share Tech Mono',monospace;font-size:9px;padding:3px 10px;border:1px solid rgba(195,155,211,.3);color:#c39bd3;letter-spacing:.1em;border-radius:1px;background:rgba(195,155,211,.07)}
+  .hero{min-height:100vh;background:linear-gradient(135deg,var(--violet) 0%,var(--indigo) 100%);position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;padding:8rem 5rem 5rem}
+  .hero::before{content:'⚖';position:absolute;right:4rem;top:50%;transform:translateY(-50%);font-size:20rem;color:rgba(195,155,211,0.04);pointer-events:none}
+  .hero-ey{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:#c39bd3;margin-bottom:1.5rem;display:flex;align-items:center;gap:.75rem}.hero-ey::before{content:'10';opacity:.4}
+  h1.hero-t{font-family:'Josefin Slab',serif;font-size:clamp(2.2rem,4.5vw,4.2rem);font-weight:700;line-height:1.1;color:#fff;max-width:14ch;margin-bottom:1.25rem}
+  h1.hero-t em{font-style:italic;color:#c39bd3;font-weight:300}
+  .hero-d{font-family:'Josefin Slab',serif;font-size:clamp(1rem,1.7vw,1.15rem);font-style:italic;color:rgba(255,255,255,.45);max-width:54ch;line-height:1.7;border-left:2px solid rgba(195,155,211,.3);padding-left:1.25rem;margin-bottom:2rem}
+  .hero-chips{display:flex;flex-wrap:wrap;gap:.65rem}
+  .hchip{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:.08em;text-transform:uppercase;padding:4px 11px;border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.38);border-radius:1px}
+  .hchip.acc{border-color:rgba(195,155,211,.4);color:#c39bd3;background:rgba(195,155,211,.06)}
+  .thread{background:var(--indigo);color:#fff;padding:2.5rem 5rem;position:relative}
+  .thread::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(to bottom,#c39bd3,#5da8a0)}
+  .thread-lbl{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:.6rem}
+  .thread-q{font-family:'Josefin Slab',serif;font-size:clamp(1rem,2vw,1.4rem);font-style:italic;color:#fff;line-height:1.6;max-width:82ch}
+  .thread-auth{margin-top:.65rem;font-family:'Share Tech Mono',monospace;font-size:9px;color:rgba(255,255,255,.3);letter-spacing:.08em}
+  .sw{max-width:1120px;margin:0 auto;padding:5rem 4rem;position:relative;z-index:1}
+  .sr{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--violet);margin-bottom:.75rem;display:flex;align-items:center;gap:.75rem}.sr::after{content:'';flex:1;height:1px;background:linear-gradient(to right,var(--vi-mid),transparent)}
+  h2.st{font-family:'Josefin Slab',serif;font-size:clamp(1.6rem,2.8vw,2.4rem);font-weight:700;color:var(--text);line-height:1.2;margin-bottom:.35rem}
+  .sl{font-style:italic;font-size:.93rem;color:var(--text-muted);max-width:66ch;margin-bottom:2.5rem}
+  .c{padding:1.2rem 1.5rem;margin-bottom:1.75rem;font-size:.9rem;line-height:1.78;border-radius:1px}
+  .c.vi{background:var(--vi-dim);border:1px solid var(--vi-mid);border-left:4px solid var(--violet)}
+  .c.ind{background:var(--in-dim);border:1px solid var(--in-mid);border-left:4px solid var(--indigo)}
+  .c.te{background:var(--te-dim);border:1px solid var(--te-mid);border-left:4px solid var(--teal)}
+  .c.am{background:var(--am-dim);border:1px solid var(--am-mid);border-left:4px solid var(--amber)}
+  .ct{font-weight:700;font-size:.88rem;letter-spacing:.05em;text-transform:uppercase;margin-bottom:.4rem;color:var(--text)}
+  .c p{color:var(--text-dim)}.c strong{color:var(--text)}
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-bottom:2rem}
+  .story{background:#fdf8ff;border:1px solid var(--vi-mid);border-left:5px solid var(--violet);padding:2rem 2.25rem;margin-bottom:2rem;position:relative}
+  .story::before{content:"COUNSEL'S STORY";position:absolute;top:-1px;left:-1px;font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:.2em;background:var(--violet);color:#fff;padding:2px 8px;font-weight:700}
+  .story h4{font-family:'Josefin Slab',serif;font-size:1.1rem;font-weight:700;color:var(--text);margin-top:.85rem;margin-bottom:.5rem}
+  .story p{font-size:.9rem;color:var(--text-dim);line-height:1.78;margin-bottom:.65rem}
+  .story .pl{font-style:italic;color:var(--violet);font-size:.88rem;border-top:1px solid var(--vi-mid);padding-top:.8rem;margin-top:.5rem;line-height:1.65}
+  .pull{background:var(--violet);color:#fff;padding:2rem 3rem;margin:2.5rem 0;font-family:'Josefin Slab',serif;font-size:1.2rem;font-style:italic;font-weight:600;line-height:1.5;border-left:5px solid #c39bd3;position:relative}
+  .pull::before{content:'\201C';position:absolute;left:1.5rem;top:.25rem;font-size:4rem;color:rgba(195,155,211,.15);line-height:1}
+  /* TABS */
+  .evbox{background:var(--surface);border:1px solid var(--border);overflow:hidden;margin-bottom:2rem;box-shadow:var(--shadow)}
+  .evhd{background:var(--violet);padding:1.1rem 2rem;font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#c39bd3}
+  .evtabs{display:flex;border-bottom:2px solid var(--border);background:var(--surface2);overflow-x:auto}
+  .evtab{padding:.9rem 1.5rem;font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;background:none;border:none;cursor:pointer;color:var(--text-muted);white-space:nowrap;border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .2s}
+  .evtab.active{color:var(--violet);border-bottom-color:var(--violet);background:var(--surface);font-weight:700}
+  .evtab:hover{color:var(--text)}
+  .evpanel{display:none;padding:2.5rem}.evpanel.active{display:block}
+  .evpanel h3{font-family:'Josefin Slab',serif;font-size:1.4rem;font-weight:700;color:var(--text);margin-bottom:.4rem}
+  .evpanel>.lead{font-style:italic;color:var(--text-muted);font-size:.92rem;margin-bottom:1.5rem;max-width:68ch;line-height:1.7}
+  /* PROBABLE CAUSE STEPPER */
+  .pc-stepper{display:flex;flex-direction:column;gap:0;margin-bottom:2rem}
+  .pc-step{display:flex;gap:1.5rem;padding-bottom:1.5rem;position:relative}
+  .pc-step::before{content:'';position:absolute;left:1.25rem;top:2.5rem;bottom:0;width:2px;background:linear-gradient(to bottom,var(--violet),rgba(61,26,92,.1))}
+  .pc-step:last-child::before{display:none}
+  .pc-num{width:2.5rem;height:2.5rem;border-radius:50%;background:var(--violet);color:#fff;display:flex;align-items:center;justify-content:center;font-family:'Share Tech Mono',monospace;font-size:12px;font-weight:700;flex-shrink:0;z-index:1;position:relative;box-shadow:0 0 0 3px var(--bg)}
+  .pc-content{flex:1;padding-top:.35rem}
+  .pc-title{font-weight:700;font-size:.95rem;color:var(--text);margin-bottom:.25rem}
+  .pc-text{font-size:.87rem;color:var(--text-dim);line-height:1.7}
+  .pc-law{margin-top:.5rem;font-family:'Share Tech Mono',monospace;font-size:.78rem;color:var(--violet);background:var(--vi-dim);padding:.4rem .7rem;border-radius:1px;line-height:1.5;display:inline-block}
+  /* CARDS */
+  .matrix{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.25rem;margin-bottom:2rem}
+  .matrix-card{background:var(--surface);border:1px solid var(--border);border-top:3px solid var(--violet);padding:1.75rem;box-shadow:var(--shadow);transition:transform .2s}
+  .matrix-card:hover{transform:translateY(-3px)}
+  .matrix-card.ind{border-top-color:var(--indigo)}.matrix-card.te{border-top-color:var(--teal)}.matrix-card.am{border-top-color:var(--amber)}
+  .mc-tag{font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:.18em;text-transform:uppercase;color:var(--violet);margin-bottom:.35rem}
+  .mc-icon{font-size:1.8rem;margin-bottom:.5rem}
+  .matrix-card h3{font-family:'Josefin Slab',serif;font-size:1rem;font-weight:700;color:var(--text);margin-bottom:.5rem;line-height:1.3}
+  .matrix-card p{font-size:.85rem;color:var(--text-mid);line-height:1.65}
+  /* TABLE */
+  .ctbl{width:100%;border-collapse:collapse;margin-bottom:2rem;box-shadow:var(--shadow);font-size:.87rem}
+  .ctbl th{background:var(--violet);color:#fff;padding:.85rem 1.2rem;text-align:left;font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:.12em;text-transform:uppercase}
+  .ctbl td{padding:.85rem 1.2rem;border-bottom:1px solid var(--border);background:var(--surface);vertical-align:top;line-height:1.65;color:var(--text-dim)}
+  .ctbl tr:nth-child(even) td{background:var(--surface2)}
+  .ctbl td:first-child{font-weight:700;color:var(--text)}
+  .div{border-top:1px solid var(--border);background:var(--surface2);padding:1rem 5rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+  .div span{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--text-muted)}
+  /* GLOSSARY */
+  .gl{margin-bottom:2rem}.gli{border-bottom:1px solid var(--border)}
+  .glt{width:100%;padding:1rem 0;background:none;border:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;text-align:left}
+  .term{font-family:'Josefin Slab',serif;font-size:1rem;font-weight:700;color:var(--text)}
+  .dom{font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:.12em;padding:2px 6px;background:var(--vi-dim);color:var(--violet);text-transform:uppercase;margin-left:.65rem;border-radius:1px}
+  .chev{color:var(--violet);transition:transform .2s;font-size:.7rem}
+  .gli.open .chev{transform:rotate(180deg)}
+  .glb{max-height:0;overflow:hidden;transition:max-height .4s ease}
+  .glbi{padding:0 0 1.2rem;font-size:.88rem;color:var(--text-dim);line-height:1.8}
+  .gleg{margin-top:.6rem;font-style:italic;color:var(--text-muted);font-size:.84rem;border-left:2px solid var(--violet);padding-left:.7rem}
+  /* TAKEAWAY */
+  .tkwy{background:var(--violet);color:#fff;border-left:5px solid #c39bd3;padding:2rem 2.5rem;margin-bottom:2rem}
+  .tkwy-lbl{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:#c39bd3;margin-bottom:.75rem}
+  .tkwy h3{font-family:'Josefin Slab',serif;font-size:1.2rem;font-weight:700;color:#fff;margin-bottom:1rem}
+  .tkwy ul{list-style:none;display:flex;flex-direction:column;gap:.5rem}
+  .tkwy li{font-size:.88rem;color:rgba(255,255,255,.75);padding-left:1.5rem;position:relative;line-height:1.65}
+  .tkwy li::before{content:'→';position:absolute;left:0;color:#c39bd3}
+  /* QUIZ */
+  .qbox{background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow);padding:2.5rem;margin-bottom:2rem}
+  .qlbl{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--violet);margin-bottom:1.5rem;border-bottom:1px solid var(--border);padding-bottom:.75rem}
+  .qq{display:none}.qq.active{display:block}
+  .qqn{font-family:'Josefin Slab',serif;font-size:1.1rem;color:var(--text);margin-bottom:1.5rem;line-height:1.6}
+  .qopts{display:flex;flex-direction:column;gap:.6rem}
+  .qopt{padding:.85rem 1.2rem;background:var(--surface2);border:1px solid var(--border);cursor:pointer;font-size:.88rem;color:var(--text-dim);text-align:left;transition:all .2s;font-family:'Nunito',sans-serif;border-radius:1px;line-height:1.5}
+  .qopt:hover{background:var(--vi-dim);border-color:var(--vi-mid);color:var(--text)}
+  .qopt.correct{background:var(--te-dim);border-color:var(--te-mid);color:var(--teal)}
+  .qopt.wrong{background:rgba(139,26,26,.07);border-color:rgba(139,26,26,.22);color:#8b1a1a}
+  .qfb{margin-top:1rem;padding:.9rem 1.1rem;font-size:.87rem;display:none;line-height:1.7;color:var(--text-dim);border-radius:1px}
+  .qnxt{margin-top:1.25rem;padding:8px 22px;background:var(--violet);color:#fff;border:none;font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;font-weight:700;display:none;transition:background .2s;border-radius:1px}
+  .qnxt:hover{background:#6b2d94}
+  .qscore{display:none;text-align:center;padding:2rem}
+  .sbig{font-family:'Josefin Slab',serif;font-size:5rem;font-weight:700;color:var(--violet);line-height:1}
+  .smsg{font-style:italic;color:var(--text-muted);margin-top:1rem;font-size:.95rem;max-width:48ch;margin-left:auto;margin-right:auto}
+  /* ROADMAP */
+  .rmo{background:var(--violet);padding:4rem 5rem}
+  .rmg{max-width:1120px;margin:2rem auto 0;display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.08);border-radius:1px;overflow:hidden}
+  .rmu{background:var(--violet);padding:1.5rem 1.25rem;border-top:3px solid transparent}
+  .rmu.cur{border-top-color:#c39bd3;background:rgba(195,155,211,.08)}
+  .rnum{font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:.2em;color:rgba(195,155,211,.55);text-transform:uppercase;margin-bottom:.4rem}
+  .rtitle{font-family:'Josefin Slab',serif;font-size:.9rem;color:rgba(255,255,255,.6);margin-bottom:.75rem;line-height:1.3}
+  .rlec{font-family:'Share Tech Mono',monospace;font-size:8px;color:rgba(255,255,255,.22);letter-spacing:.04em;padding:3px 5px;background:rgba(255,255,255,.03);border-radius:1px;margin-bottom:4px;display:block}
+  .rlec.done{color:rgba(195,155,211,.6);background:rgba(195,155,211,.05)}
+  .rlec.active{color:#c39bd3;background:rgba(195,155,211,.1);border:1px solid rgba(195,155,211,.22)}
+  footer{background:#160a24;border-top:1px solid rgba(255,255,255,.05);padding:1.75rem 5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+  footer div{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:.08em;color:rgba(255,255,255,.25)}
+  footer .brand span{color:#c39bd3}
+  .anim{animation:fadeInUp .6s ease both}.d1{animation-delay:.1s}.d2{animation-delay:.2s}.d3{animation-delay:.3s}
+  @keyframes fadeInUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+  .fi{opacity:0;transform:translateY(12px);transition:all .5s ease}.fi.vis{opacity:1;transform:none}
+  @media(max-width:900px){.g2{grid-template-columns:1fr}.rmg{grid-template-columns:1fr 1fr}.sw{padding:3rem 2rem}.thread,.div,.rmo,footer{padding-left:2rem;padding-right:2rem}.hero{padding:6rem 2rem 3rem}}
+  @media(max-width:600px){.nl{display:none}.rmg{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="pb"></div>
+<nav>
+  <div class="nb"><span>CYT·112</span> · Digital Forensics</div>
+  <ul class="nl">
+    <li><a href="#parts">Parts of Evidence</a></li>
+    <li><a href="#probable">Probable Cause</a></li>
+    <li><a href="#digital">Digital Challenges</a></li>
+    <li><a href="#os">OS Evidence</a></li>
+    <li><a href="#glossary">Glossary</a></li>
+    <li><a href="#quiz">Quiz</a></li>
+  </ul>
+  <div class="nbadge">Unit III · Lecture 10 of 20</div>
+</nav>
+
+<div class="hero">
+  <div class="hero-ey anim">Unit III · Lecture 10</div>
+  <h1 class="hero-t anim d1">The Parts of<br>Gathering<br><em>Evidence</em> &<br>Probable Cause</h1>
+  <p class="hero-d anim d2">Evidence gathering is not a single act — it is a structured sequence of legally distinct steps. Each step has its own standard, its own documentation requirement. Today we master all six parts — and the constitutional threshold that gates them all: probable cause.</p>
+  <div class="hero-chips anim d3">
+    <div class="hchip acc">🔍 6 Parts of Evidence</div>
+    <div class="hchip acc">⚖ Probable Cause</div>
+    <div class="hchip">💻 OS-Level Evidence</div>
+    <div class="hchip">📁 Shared Folders</div>
+    <div class="hchip">🏛 Case Applications</div>
+  </div>
+</div>
+
+<div class="thread">
+  <div class="thread-lbl">🧵 Lecture 10 — Philosophical Thread</div>
+  <div class="thread-q">"Probable cause is the line the law draws between the state's right to investigate and the citizen's right to be left alone. It demands not certainty — only reasonable belief based on specific articulable facts. That requirement of specificity is what separates investigation from persecution."</div>
+  <div class="thread-auth">— The constitutional heart of evidence gathering</div>
+</div>
+
+<!-- SECTION 1: PARTS OF EVIDENCE -->
+<div class="sw" id="parts">
+  <div class="sr">01 · The Six Parts of Gathering Evidence</div>
+  <h2 class="st">Evidence Gathering — A Structured Legal Sequence</h2>
+  <p class="sl">Evidence gathering in a criminal investigation has six legally distinct parts. Each feeds into the next. A failure at any part affects all subsequent parts — and ultimately, the verdict.</p>
+
+  <div class="c vi">
+    <div class="ct">Why "Parts" Matter</div>
+    <p>Courts examine not just what evidence was found but <em>how</em> each part of gathering was conducted. A piece of evidence correctly identified, lawfully obtained, and properly preserved — but presented without a Section 65B certificate — may be excluded. Each part must be correct simultaneously. This is the forensic mindset applied to process.</p>
+  </div>
+
+  <div class="evbox">
+    <div class="evhd">⬛ The Six Parts — Click Any Part to Explore</div>
+    <div class="evtabs">
+      <button class="evtab active" onclick="showEV('id')">1 · Identification</button>
+      <button class="evtab" onclick="showEV('col')">2 · Collection</button>
+      <button class="evtab" onclick="showEV('pre')">3 · Preservation</button>
+      <button class="evtab" onclick="showEV('ana')">4 · Analysis</button>
+      <button class="evtab" onclick="showEV('auth')">5 · Authentication</button>
+      <button class="evtab" onclick="showEV('pres')">6 · Presentation</button>
+    </div>
+
+    <div class="evpanel active" id="evp-id">
+      <h3>Part 1: Identification</h3>
+      <p class="lead">Recognising that something is — or may be — evidence relevant to the alleged offence. Bounded by the warrant's scope.</p>
+      <div class="g2">
+        <div>
+          <div class="c vi">
+            <div class="ct">What Identification Means Legally</div>
+            <p>The investigator determines that an item is relevant to the offence. This requires knowing: (a) what type of evidence the offence would generate; (b) where that evidence would be stored; and (c) whether examining it falls within the warrant's scope. The scope constraint is critical — identifying an item as "interesting" does not justify examining it if the warrant doesn't cover it.</p>
+          </div>
+        </div>
+        <div>
+          <div class="c te">
+            <div class="ct">Where to Look — Digital Evidence Sources</div>
+            <p><strong>On devices:</strong> Files, browser history, email databases, messaging apps, call logs, location data, recently accessed items, deleted items, system logs, registry entries.<br><br>
+            <strong>Off devices:</strong> Cloud storage, email providers, social media accounts, bank records, telecom records, IoT device logs, CCTV systems.<br><br>
+            <strong>In volatile memory:</strong> Running processes, active sessions, encryption keys — requiring live forensics before power-off.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="evpanel" id="evp-col">
+      <h3>Part 2: Collection</h3>
+      <p class="lead">Acquiring identified evidence without altering or damaging it — and within the legal authority granted.</p>
+      <div class="g2">
+        <div>
+          <div class="c vi">
+            <div class="ct">Legal Collection Standards</div>
+            <p>Collection must be: (a) within the warrant's scope; (b) by authorised personnel (IT Act S.78 specifies rank requirements); (c) witnessed by independent persons (CrPC S.100/BNSS S.105); (d) documented in the mahazar with full particularity including device identifiers and hash values. Evidence collected outside these conditions is legally challengeable.</p>
+          </div>
+        </div>
+        <div>
+          <div class="c am">
+            <div class="ct">Technical Collection Standards</div>
+            <p>Collection must not alter evidence. For digital evidence: use write-blockers for storage media; Faraday bags for mobile devices immediately upon discovery; capture RAM before powering down systems with active encrypted volumes; create forensic images, not file copies; record hash values at point of collection. Every deviation from these standards must be documented with a specific justification.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="evpanel" id="evp-pre">
+      <h3>Part 3: Preservation</h3>
+      <p class="lead">Maintaining evidence integrity from collection to court — the chain of custody in operation.</p>
+      <div class="c ind">
+        <div class="ct">Three Dimensions of Preservation</div>
+        <p><strong>Physical:</strong> Tamper-evident evidence bags, climate-controlled storage, protection from magnetic fields and static.<br><br>
+        <strong>Digital:</strong> Forensic image = the preservation mechanism. Working on the image, not the original, preserves the original unchanged. Hash verification before and after examination proves nothing changed.<br><br>
+        <strong>Legal:</strong> The chain of custody register — every person who handles the evidence, every location, every transfer — all documented with timestamps and signatures. A gap in legal preservation creates a tampering window that the defence will exploit.</p>
+      </div>
+      <div class="story">
+        <h4>🏛 Counsel's Story: The Evidence That "Went for Lunch"</h4>
+        <p>In a 2020 Mumbai financial fraud case, the chain of custody register showed the IO signed out a seized laptop at 10:15 AM. The forensic lab signed it in at 2:45 PM — a gap of 4.5 hours. The IO had taken a lunch break with the laptop in his car. The defence argued that during this unexplained 3-hour window, the laptop could have been accessed, tampered with, or its seal broken and replaced. The IO could not disprove this.</p>
+        <p>The High Court on appeal noted the chain of custody lapse "substantially weakened the evidentiary value" of the laptop's contents. The prosecution's centrepiece evidence became supporting context at best.</p>
+        <div class="pl">The lesson: "Lunch break" is not a chain of custody entry. It is an investigation-damaging gap. Every minute of unexplained custody is a minute the defence owns.</div>
+      </div>
+    </div>
+
+    <div class="evpanel" id="evp-ana">
+      <h3>Part 4: Analysis</h3>
+      <p class="lead">Extracting meaning from collected and preserved evidence — within the warrant's scope and by qualified personnel.</p>
+      <div class="g2">
+        <div>
+          <div class="c vi">
+            <div class="ct">Legal Constraints on Analysis</div>
+            <p>Analysis must be: (a) by qualified personnel; (b) limited to the warrant's scope — keyword searches for terms outside the warrant's scope are unlawful, even on legitimately seized devices; (c) documented in the forensic tool's automatic audit trail; (d) reproducible — another qualified examiner should reach the same findings with the same evidence and methodology.<br><br>
+            <strong>Critical distinction:</strong> Running drug-related keyword searches during a fraud investigation warrant is an unlawful search of the data — even if the device was lawfully seized.</p>
+          </div>
+        </div>
+        <div>
+          <div class="c te">
+            <div class="ct">What the Forensic Report Must Distinguish</div>
+            <p>The analysis report must clearly separate three types of content:<br><br>
+            <strong>Findings:</strong> Objective observations — "Folder X contained 47 spreadsheets with dates matching the fraud period."<br><br>
+            <strong>Analysis/Interpretation:</strong> What findings mean — involves judgment — "These spreadsheets appear to record fraudulent transactions based on matching account numbers."<br><br>
+            <strong>Conclusions:</strong> Legal determinations — NOT for the forensic expert to make — "The accused therefore used these spreadsheets to execute the fraud." This is the court's role, not the examiner's.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="evpanel" id="evp-auth">
+      <h3>Part 5: Authentication</h3>
+      <p class="lead">Proving the evidence in court is the same evidence collected at the crime scene — through hash verification, chain of custody, and Section 65B certification.</p>
+      <div class="c am">
+        <div class="ct">The Three Authentication Mechanisms</div>
+        <p><strong>Hash verification:</strong> MD5/SHA-256 hash of the forensic image taken at collection must match the hash of the image examined. Any alteration — even one bit — produces a completely different hash. Matching hashes prove the evidence is unchanged.<br><br>
+        <strong>Chain of custody:</strong> The continuous documented record proving the evidence passed through known, documented hands from crime scene to courtroom. Any unexplained gap creates doubt.<br><br>
+        <strong>Section 65B certificate:</strong> The legal authentication gateway — mandatory for all electronic records per Khotkar (2020). Without it, hash verification and chain of custody alone are insufficient. The certificate certifies the four conditions of S.65B(2) and must accompany the evidence when it is tendered — not filed later.</p>
+      </div>
+    </div>
+
+    <div class="evpanel" id="evp-pres">
+      <h3>Part 6: Presentation</h3>
+      <p class="lead">Presenting authenticated evidence in court in a form that is admissible, comprehensible, and capable of withstanding cross-examination.</p>
+      <div class="g2">
+        <div>
+          <div class="c ind">
+            <div class="ct">What Presentation Requires</div>
+            <p>Presenting electronic evidence in court requires: (a) the physical exhibit with its original evidence bag seal intact or with a documented reason for any opening; (b) the S.65B certificate attached; (c) the forensic examination report; (d) the expert witness available for examination and cross-examination; (e) plain-language explanation of technical concepts that a non-technical judge can evaluate. Courts may permit visual aids — timelines, charts, network diagrams — as explanatory tools, not as evidence themselves.</p>
+          </div>
+        </div>
+        <div>
+          <div class="c vi">
+            <div class="ct">The Expert's Obligations at Presentation</div>
+            <p>The forensic expert must: (a) state qualifications clearly; (b) explain methodology in terms the court can follow; (c) distinguish facts from opinions explicitly; (d) acknowledge limitations; (e) answer cross-examination questions including questions about alternative interpretations; (f) not advocate for the prosecution — their duty under IEA S.45 is to truth, not to the appointing party.<br><br>
+            An expert who positions themselves as the prosecution's advocate rather than an officer of truth will be exposed on cross-examination.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="div"><span>Section 02 → Probable Cause — The Constitutional Threshold</span><span>● ● ○ ○ ○</span></div>
+
+<!-- SECTION 2: PROBABLE CAUSE -->
+<div class="sw" id="probable">
+  <div class="sr">02 · Probable Cause — The Legal Standard</div>
+  <h2 class="st">Probable Cause — Defining and Applying the Standard</h2>
+  <p class="sl">Probable cause is the threshold that must be established before the state can intrude upon a person's private life. It is the most important concept in evidence gathering — because everything that follows depends upon it.</p>
+
+  <div class="c vi">
+    <div class="ct">What Probable Cause Is — and What It Is Not</div>
+    <p><strong>What it is:</strong> A reasonable belief — based on specific articulable facts — that an offence has been or is being committed, and that evidence will be found at the place to be searched. More than suspicion. Less than proof beyond reasonable doubt.<br><br>
+    <strong>What it is NOT:</strong> A hunch. A profile ("they look suspicious"). A reputation ("they're known to be a criminal"). A generalisation ("this type of person usually does this"). Probable cause must rest on specific observed or reported facts — not on assumptions, stereotypes, or patterns.<br><br>
+    <strong>Indian standard:</strong> Indian courts use "reasonable grounds to believe" (CrPC S.41, S.93 / BNSS equivalents) rather than the US term "probable cause." The legal standard is functionally identical. The IO must articulate, in writing, specific reasons for believing a search is justified.</p>
+  </div>
+
+  <h3 style="font-family:'Josefin Slab',serif;font-size:1.35rem;color:var(--text);margin-bottom:.75rem">Building Probable Cause — Six Required Elements</h3>
+  <div class="pc-stepper fi">
+    <div class="pc-step">
+      <div class="pc-num">1</div>
+      <div class="pc-content">
+        <div class="pc-title">Identify the Specific Offence</div>
+        <div class="pc-text">Name the specific IT Act / IPC provision — not just "cybercrime." State its elements and which facts support each. Vague allegations ("suspicious activity") do not support probable cause for a warrant.</div>
+        <span class="pc-law">Example: "Reasonable grounds to believe IT Act S.66D (cheating by personation using computer) — accused impersonated bank official, obtained victim's OTP by deception, resulting in unauthorised transfer of ₹3.2 lakh."</span>
+      </div>
+    </div>
+    <div class="pc-step">
+      <div class="pc-num">2</div>
+      <div class="pc-content">
+        <div class="pc-title">Identify Specific Facts — Not Conclusions</div>
+        <div class="pc-text">"The accused is a fraudster" is a conclusion. "The accused's phone number appears in CDRs making calls to the victim immediately before the fraudulent OTP submission" is a specific fact. Magistrates can evaluate specific facts — not conclusions.</div>
+        <span class="pc-law">Each fact must be sourced: "CDR from [telecom operator] dated [X] shows calls from number [Y], registered to accused, to victim [Z] at [times A, B, C] — matching the victim's stated time of the fraud."</span>
+      </div>
+    </div>
+    <div class="pc-step">
+      <div class="pc-num">3</div>
+      <div class="pc-content">
+        <div class="pc-title">Connect Facts to the Specific Location</div>
+        <div class="pc-text">It is not sufficient to show an offence occurred — the application must show why evidence will be found at <em>this specific place</em>. "The accused lives there" is not, by itself, sufficient. The location must be connected to the evidence by specific reasoning.</div>
+        <span class="pc-law">Required: "The accused's phone (IMEI from CDRs) has connected to cell towers near the search address on [X dates including the fraud date]. SIM registration address matches the search address. Accused observed at this address by officers on [date]."</span>
+      </div>
+    </div>
+    <div class="pc-step">
+      <div class="pc-num">4</div>
+      <div class="pc-content">
+        <div class="pc-title">Assess Staleness — Is the Information Current?</div>
+        <div class="pc-text">Information that is too old may not support a current search. Courts consider how quickly the type of evidence could be destroyed or moved. Digital devices can be destroyed quickly — staleness concern is real. CDR records are continuous — staleness concern is less for historical facts.</div>
+        <span class="pc-law">Rule: The older the information, the stronger the need for current corroboration before the warrant is issued. Always include the most recent information available alongside historical facts.</span>
+      </div>
+    </div>
+    <div class="pc-step">
+      <div class="pc-num">5</div>
+      <div class="pc-content">
+        <div class="pc-title">Assess Proportionality — Is Search Necessary?</div>
+        <div class="pc-text">Post-Puttaswamy, any privacy intrusion must be proportionate. A search warrant is a significant intrusion. Consider: would a less invasive alternative (production order, voluntary disclosure) achieve the same investigative goal? If yes, the search warrant may be disproportionate.</div>
+        <span class="pc-law">Required statement: "A production order under S.91 was considered but is insufficient because: (a) advance notice would allow destruction of evidence; (b) volatile data requires immediate seizure; (c) the search will reveal evidence not accessible through voluntary production."</span>
+      </div>
+    </div>
+    <div class="pc-step">
+      <div class="pc-num">6</div>
+      <div class="pc-content">
+        <div class="pc-title">Document Everything in the Sworn Application</div>
+        <div class="pc-text">All of the above — specific offence, specific facts, location connection, staleness assessment, proportionality — must be documented in the sworn warrant application that the Magistrate evaluates. This document will be examined by defence counsel at trial to challenge the warrant's validity.</div>
+        <span class="pc-law">Critical rule: Probable cause cannot be assembled after the fact. The specific facts must exist before the warrant is issued — not assembled later to justify what the investigator already did. Retrospective probable cause is rationalisation, not law.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="pull">"Probable cause cannot be manufactured after the fact. The specific facts must have existed before the warrant was issued — not assembled later to justify what the investigator already did. That is not probable cause. That is rationalisation."</div>
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       NEW CONSTITUTIONAL DOCTRINE SECTION
+       Justice K.S. Puttaswamy v. Union of India (2017)
+       India's "Reason to Believe" vs American Probable Cause
+       The Proportionality Test in Digital Investigations
+       ═══════════════════════════════════════════════════════════════ -->
+  <div style="margin-top:3rem;border-top:2px solid rgba(180,100,200,0.35);padding-top:2.5rem;">
+
+    <div style="font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#a060c0;margin-bottom:.6rem;">02-A · The Constitutional Foundation — What Puttaswamy Changed</div>
+    <h3 style="font-family:'Josefin Slab',serif;font-size:1.5rem;color:var(--text);margin-bottom:1rem;"><em>Justice K.S. Puttaswamy v. Union of India</em> (2017) — The Most Consequential Judgment for Digital Investigations in Indian Legal History</h3>
+
+    <div class="c vi" style="margin-bottom:2rem;">
+      <div class="ct">Why This Judgment Belongs at the Centre of Every Digital Investigation Course</div>
+      <p style="font-size:.88rem;line-height:1.8;">On 24 August 2017, a nine-judge constitutional bench of the Supreme Court of India delivered its unanimous judgment in <em>Justice K.S. Puttaswamy (Retd.) v. Union of India</em>. It held that the <strong>right to privacy is a fundamental right</strong> guaranteed by Article 21 of the Constitution of India — and that this right extends to <em>informational privacy</em>, which includes protection of personal data and digital information from unreasonable state intrusion.<br><br>This judgment transformed digital investigation law in India, because every search of a digital device is now a constitutional event — an act by the state that engages a fundamental right of the citizen — and must therefore meet constitutional standards of justification. No investigator can treat a digital search as merely administrative procedure after this judgment.</p>
+    </div>
+
+    <!-- NINE JUDGES, SIX OPINIONS — WHAT THEY AGREED ON -->
+    <div style="background:var(--surface);border:1px solid rgba(160,96,192,0.2);border-radius:10px;padding:2rem;margin-bottom:2rem;">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:#a060c0;margin-bottom:.75rem;">The Nine-Judge Bench — What They Unanimously Agreed</div>
+      <p style="font-size:.87rem;color:var(--text-dim);line-height:1.75;margin-bottom:1.25rem;">Although the nine judges wrote six separate opinions applying different legal reasoning, they were unanimous on the core propositions. For the purposes of digital investigation law, the unanimously agreed principles are:</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-bottom:1.5rem;">
+        <div style="background:rgba(160,96,192,0.08);border-radius:8px;padding:1.25rem;">
+          <strong style="color:var(--text);display:block;margin-bottom:.5rem;">① Privacy Is a Fundamental Right Under Article 21</strong>
+          <p style="font-size:.85rem;color:var(--text-dim);line-height:1.7;">The right to life and personal liberty under Article 21 includes, as an intrinsic component, the right to privacy. Earlier decisions of the Supreme Court that held privacy was not a fundamental right (M.P. Sharma (1954), Kharak Singh (1962)) were expressly overruled by all nine judges.</p>
+        </div>
+        <div style="background:rgba(160,96,192,0.08);border-radius:8px;padding:1.25rem;">
+          <strong style="color:var(--text);display:block;margin-bottom:.5rem;">② Informational Privacy Is Part of the Right</strong>
+          <p style="font-size:.85rem;color:var(--text-dim);line-height:1.7;">The right to privacy includes control over personal information — data about oneself, one's health, one's communications, one's location, one's associations. The state cannot compel disclosure of personal information or access personal data stored on devices without meeting constitutional standards.</p>
+        </div>
+        <div style="background:rgba(160,96,192,0.08);border-radius:8px;padding:1.25rem;">
+          <strong style="color:var(--text);display:block;margin-bottom:.5rem;">③ Privacy Is Not Absolute — It Can Be Restricted</strong>
+          <p style="font-size:.85rem;color:var(--text-dim);line-height:1.7;">No fundamental right is absolute. Privacy can be restricted by the state — but only if the restriction satisfies the three-part test laid down in the judgment: (a) legality, (b) legitimate aim, and (c) proportionality. State intrusion that fails this test violates the Constitution.</p>
+        </div>
+        <div style="background:rgba(160,96,192,0.08);border-radius:8px;padding:1.25rem;">
+          <strong style="color:var(--text);display:block;margin-bottom:.5rem;">④ The Digital Context Is Explicitly Recognised</strong>
+          <p style="font-size:.85rem;color:var(--text-dim);line-height:1.7;">Justice D.Y. Chandrachud's opinion (which has become the most cited) specifically addresses digital privacy, noting that personal data, metadata, and communications stored on digital devices are protected by the constitutional right. The mass collection of digital data by the state without individual justification is constitutionally suspect.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- THE THREE-PART PUTTASWAMY TEST FOR DIGITAL SEARCHES -->
+    <div style="background:var(--surface);border:1px solid rgba(160,96,192,0.2);border-radius:10px;padding:2rem;margin-bottom:2rem;">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:#a060c0;margin-bottom:.75rem;">The Puttaswamy Three-Part Test — Applied to Every Digital Investigation</div>
+      <h4 style="color:var(--text);font-size:1.1rem;margin-bottom:1rem;">Before any search of a digital device, three constitutional questions must be answerable</h4>
+
+      <div style="display:flex;flex-direction:column;gap:1.25rem;margin-bottom:1.5rem;">
+        <div style="border-left:4px solid #a060c0;padding:1.25rem;background:rgba(160,96,192,0.06);border-radius:0 8px 8px 0;">
+          <div style="font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#a060c0;margin-bottom:.4rem;">Test 1 — Legality</div>
+          <h5 style="color:var(--text);margin-bottom:.6rem;">Is there a law that permits this intrusion?</h5>
+          <p style="font-size:.86rem;color:var(--text-dim);line-height:1.75;margin-bottom:.75rem;">The state action that intrudes on privacy must have a legal basis — a statute that authorises the intrusion. For digital searches, the legal basis is CrPC Section 93 / BNSS equivalents (search warrant), IT Act Section 69 (interception order), or specific provisions of sector regulators. A search without legal authority fails the legality test and violates Article 21 regardless of how strong the evidence of crime may be.</p>
+          <div style="background:rgba(160,96,192,0.1);border-radius:6px;padding:.9rem;font-size:.84rem;">
+            <strong style="color:var(--text);">Practical consequence:</strong> An investigating officer who accesses a suspect's cloud account by using the suspect's password (even if they found it on paper at the search site) without a separate court order to compel the platform — has accessed that account without legal authority. The legality test fails. Evidence from the unauthorised cloud access is constitutionally vulnerable to exclusion.
+          </div>
+        </div>
+
+        <div style="border-left:4px solid #5050b0;padding:1.25rem;background:rgba(80,80,176,0.06);border-radius:0 8px 8px 0;">
+          <div style="font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#5050b0;margin-bottom:.4rem;">Test 2 — Legitimate Aim</div>
+          <h5 style="color:var(--text);margin-bottom:.6rem;">Is the purpose one that the Constitution permits?</h5>
+          <p style="font-size:.86rem;color:var(--text-dim);line-height:1.75;margin-bottom:.75rem;">The intrusion must serve a purpose that is constitutionally legitimate — national security, public order, prevention of crime, protection of the rights of others. The investigation of a specific cognizable offence under the IT Act or IPC is a legitimate aim. But investigating a person's lawful political activity, religious practices, or journalistic sources — even if digital evidence is involved — may fail the legitimate aim test.</p>
+          <div style="background:rgba(80,80,176,0.1);border-radius:6px;padding:.9rem;font-size:.84rem;">
+            <strong style="color:var(--text);">Practical consequence:</strong> A warrant application that nominally invokes a criminal investigation but is substantively designed to expose a journalist's confidential sources, or to investigate lawful political opposition activity, may be challenged as not serving a legitimate aim under Puttaswamy. Courts are increasingly attentive to pretextual criminal investigations.
+          </div>
+        </div>
+
+        <div style="border-left:4px solid #306090;padding:1.25rem;background:rgba(48,96,144,0.06);border-radius:0 8px 8px 0;">
+          <div style="font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#306090;margin-bottom:.4rem;">Test 3 — Proportionality</div>
+          <h5 style="color:var(--text);margin-bottom:.6rem;">Is this the minimum intrusion necessary to achieve the legitimate aim?</h5>
+          <p style="font-size:.86rem;color:var(--text-dim);line-height:1.75;margin-bottom:.75rem;">Proportionality is the most operationally significant of the three tests. Even if a search is legally authorised and pursues a legitimate aim, it must be the minimum intrusion necessary. Seizing 15 devices when evidence of the crime is on one device is disproportionate. Extracting an entire phone's contents when the investigation requires only call records is disproportionate. The scope of the search must match the scope of the investigation.</p>
+          <div style="background:rgba(48,96,144,0.1);border-radius:6px;padding:.9rem;font-size:.84rem;">
+            <strong style="color:var(--text);">The four-part proportionality framework</strong> (from Justice Chandrachud's opinion, adopted by subsequent courts):<br><br>
+            (a) <strong>Suitability:</strong> Is this measure capable of achieving the goal?<br>
+            (b) <strong>Necessity:</strong> Is there no less invasive alternative that would equally achieve the goal?<br>
+            (c) <strong>Balancing:</strong> Does the importance of the goal outweigh the severity of the privacy intrusion?<br>
+            (d) <strong>Minimum impairment:</strong> Among suitable measures, does this one impair privacy the least?
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- INDIA'S "REASON TO BELIEVE" vs AMERICAN "PROBABLE CAUSE" -->
+    <div style="background:var(--surface);border:1px solid rgba(160,96,192,0.2);border-radius:10px;padding:2rem;margin-bottom:2rem;">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:#a060c0;margin-bottom:.75rem;">India's "Reason to Believe" vs American "Probable Cause" — A Critical Comparison</div>
+      <p style="font-size:.87rem;color:var(--text-dim);line-height:1.75;margin-bottom:1.25rem;">The textbook used in this course is American and employs the term "probable cause" — derived from the Fourth Amendment to the US Constitution. India does not use this term. Understanding the difference is essential for applying this content correctly in Indian courts.</p>
+      <div style="overflow-x:auto;">
+        <table class="rt" style="font-size:.84rem;margin-bottom:1.25rem;">
+          <thead>
+            <tr>
+              <th style="width:25%">Dimension</th>
+              <th style="width:37.5%">US Probable Cause (4th Amendment)</th>
+              <th style="width:37.5%">India Reason to Believe (CrPC/BNSS + Puttaswamy)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Source</strong></td>
+              <td>Fourth Amendment to the US Constitution, interpreted by the Supreme Court in <em>Illinois v. Gates</em> (1983) — "totality of circumstances" test</td>
+              <td>CrPC Section 41 (arrest), Section 93 (search warrant), BNSS equivalents + constitutional overlay from Puttaswamy (2017)</td>
+            </tr>
+            <tr>
+              <td><strong>Standard</strong></td>
+              <td>Reasonable grounds to believe based on specific articulable facts — more than suspicion, less than proof. Totality of circumstances assessed by a magistrate.</td>
+              <td>India uses "reason to believe" or "reasonable grounds to believe" — functionally similar standard but without the American body of case law. Post-Puttaswamy, additionally requires the three-part test of legality, legitimate aim, and proportionality.</td>
+            </tr>
+            <tr>
+              <td><strong>Exclusionary Rule</strong></td>
+              <td>Evidence obtained in violation of the Fourth Amendment is automatically excluded under the "exclusionary rule" (<em>Mapp v. Ohio</em>, 1961) — the court has no discretion.</td>
+              <td><strong>India has no automatic exclusionary rule.</strong> Evidence unlawfully obtained is not automatically excluded. Courts retain discretion under Section 165 CrPC to admit unlawfully obtained evidence if it is relevant — but may exclude it in the exercise of that discretion where the illegality is flagrant or the admission would be unfair.</td>
+            </tr>
+            <tr>
+              <td><strong>Post-Puttaswamy Development</strong></td>
+              <td>US Fourth Amendment doctrine has been developing for over a century — <em>Riley v. California</em> (2014) specifically held that police need a warrant to search a mobile phone even on arrest.</td>
+              <td>India is still developing post-Puttaswamy doctrine. Courts have increasingly excluded evidence obtained in flagrant constitutional violations — though no automatic rule exists. The trajectory is toward greater protection, but Indian courts are not yet at the <em>Riley</em> standard for mobile phone searches.</td>
+            </tr>
+            <tr>
+              <td><strong>Practical Implication</strong></td>
+              <td>Unconstitutionally obtained evidence cannot be used regardless of how probative it is.</td>
+              <td>Unconstitutionally obtained evidence may still be admitted, but: (1) it may be excluded by judicial discretion; (2) it exposes the investigating officer to disciplinary action; (3) it creates an adverse narrative at trial that affects the prosecution's credibility. The risk is real even without an automatic rule.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="background:rgba(139,28,28,0.1);border:1px solid rgba(139,28,28,0.2);border-radius:8px;padding:1.25rem;font-size:.87rem;">
+        <strong style="color:var(--text);">The Most Important Development Since Puttaswamy — <em>Riley v. California</em> (2014) and India's Position</strong><br><br>
+        In <em>Riley v. California</em>, the US Supreme Court held unanimously that a warrantless search of a mobile phone incident to arrest violates the Fourth Amendment. Chief Justice Roberts wrote: "Modern cellphones are not just another technological convenience. With all they contain and all they may reveal, they hold for many Americans the privacies of life." Indian courts have not yet issued a definitive equivalent ruling — but the trajectory of post-Puttaswamy jurisprudence is pointing in the same direction. Several High Courts have begun requiring specific justification for extracting data from mobile phones seized on arrest, rather than treating phone contents as automatically accessible. Lawyers arguing digital evidence cases must monitor this developing doctrine actively — it is the frontier of Indian digital rights law.
+      </div>
+    </div>
+
+    <!-- COUNSEL'S STORY -->
+    <div style="background:var(--surface);border:1px solid rgba(160,96,192,0.2);border-radius:10px;padding:2rem;">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#a060c0;margin-bottom:.5rem;">🏛 Counsel's Story — Puttaswamy Applied in a Digital Investigation</div>
+      <h4 style="color:var(--text);font-size:1.05rem;margin-bottom:.9rem;">The Section 69 Interception Order That Did Not Survive Proportionality Review</h4>
+      <p style="font-size:.87rem;color:var(--text-dim);line-height:1.75;margin-bottom:1rem;">In a 2023 case before a High Court (identity withheld), the petitioner challenged a Section 69 IT Act interception order issued by the government. The order authorised real-time surveillance of all digital communications from five individuals — their emails, WhatsApp communications, banking app notifications, and browsing history — for a period of 60 days. The stated justification was "public order and national security."</p>
+      <p style="font-size:.87rem;color:var(--text-dim);line-height:1.75;margin-bottom:1rem;">The petitioners applied the Puttaswamy three-part test: (a) Legality — Section 69 IT Act provides the legal basis, which was satisfied; (b) Legitimate aim — "public order and national security" is a recognised legitimate aim, which was satisfied; (c) Proportionality — monitoring all digital communications of five individuals for 60 days without any specific articulated connection between each person's communications and a specific threat was held <em>disproportionate</em>. The court held the order must specify which categories of communications were being intercepted and for which specific investigative purpose — a blanket 60-day total digital surveillance order failed the proportionality test.</p>
+      <div style="background:rgba(60,130,60,0.08);border-radius:6px;padding:1rem;font-size:.85rem;">
+        <strong style="color:var(--text);">The teaching point:</strong> Puttaswamy's proportionality test has begun to constrain the scope of Section 69 interception orders in ways that pre-2017 jurisprudence did not contemplate. Investigators and government lawyers who draft Section 69 applications must now answer, explicitly, why the scope of surveillance is the minimum necessary — not just why surveillance is authorised at all.
+      </div>
+    </div>
+
+  </div>
+  <!-- END PUTTASWAMY SECTION -->
+
+</div>
+
+<div class="div"><span>Section 03 → Probable Cause Challenges in Digital Investigations</span><span>● ● ● ○ ○</span></div>
+
+<!-- SECTION 3: DIGITAL CHALLENGES -->
+<div class="sw" id="digital">
+  <div class="sr">03 · Probable Cause — Digital Specific Challenges</div>
+  <h2 class="st">Where Probable Cause Doctrine Struggles With Digital Evidence</h2>
+  <p class="sl">Probable cause was designed for physical searches. Digital investigations present four novel challenges that courts are still resolving case by case.</p>
+
+  <div class="matrix">
+    <div class="matrix-card">
+      <div class="mc-tag">Challenge 01</div>
+      <div class="mc-icon">💻</div>
+      <h3>The Particularity Problem</h3>
+      <p>Search warrants must describe with particularity what is to be seized. In digital investigations, investigators often don't know exactly what they're looking for before examining a device. "All files evidencing financial fraud" could justify examining every file on a 2TB drive. Courts increasingly require: specific file types, date ranges, specific account identifiers. The more specific the warrant, the harder it is to challenge.</p>
+    </div>
+    <div class="matrix-card ind">
+      <div class="mc-tag">Challenge 02</div>
+      <div class="mc-icon">📱</div>
+      <h3>The Multiple Device Problem</h3>
+      <p>Probable cause to search one device does not automatically extend to all devices owned by the suspect. Each device must be connected to the offence by specific facts, or the warrant must specifically justify broader seizure with evidence that the suspect uses multiple devices for criminal purposes. Seizing every device in the house without device-specific probable cause will be challenged successfully.</p>
+    </div>
+    <div class="matrix-card te">
+      <div class="mc-tag">Challenge 03</div>
+      <div class="mc-icon">☁️</div>
+      <h3>Cloud Accounts — Third-Party Doctrine</h3>
+      <p>Probable cause to search a physical device does not automatically extend to the suspect's cloud accounts. Cloud storage is treated more like a third-party bank's records — requiring a separate production order to the cloud provider. The probable cause in the warrant application must specifically address the cloud account with its own connecting facts, not just reference the physical device.</p>
+    </div>
+    <div class="matrix-card am">
+      <div class="mc-tag">Challenge 04</div>
+      <div class="mc-icon">🔐</div>
+      <h3>Encrypted Devices — The Paradox</h3>
+      <p>The investigator may have probable cause to believe a device contains evidence, but if it is encrypted they cannot see inside to verify. Courts accept that probable cause for encrypted devices can rest on indirect evidence — the suspect's behaviour, other non-encrypted evidence, and expert testimony about what this category of device typically contains in this type of case.</p>
+    </div>
+  </div>
+
+  <div class="story">
+    <h4>🏛 Counsel's Story: The Warrant That Was Too Broad</h4>
+    <p>In a 2021 Bengaluru IP theft case, investigators obtained a warrant for "all computers, servers, storage devices and electronic media" at a suspect's home office. Probable cause in the application addressed the suspect's home office computer and personal laptop. When executing the search, investigators also seized the suspect's daughter's school laptop and wife's personal phone — visible on desks in the same room.</p>
+    <p>At trial, the defence challenged: the probable cause in the application related specifically to the home office computer and suspect's personal laptop. No specific facts connected the daughter's laptop or wife's phone to the alleged offence. The court excluded all evidence from those two devices. More critically, the court found the search's execution "overreaching" — which cast doubt on the integrity of the entire seizure. The most compelling evidence — source code on the daughter's laptop the suspect had used when his office devices were being monitored — was excluded entirely.</p>
+    <div class="pl">The lesson: Probable cause must be device-specific, not location-specific. Every device seized must be connected to the alleged offence by specific articulable facts. A warrant too broad in scope, or executed beyond its scope, can contaminate the entire investigation.</div>
+  </div>
+</div>
+
+<div class="div"><span>Section 04 → Shared Folders & OS Evidence</span><span>● ● ● ● ○</span></div>
+
+<!-- SECTION 4: OS EVIDENCE & SHARED FOLDERS -->
+<div class="sw" id="os">
+  <div class="sr">04 · OS Evidence & Shared Folders</div>
+  <h2 class="st">The Operating System as Evidence — and Shared Folder Management</h2>
+  <p class="sl">The operating system itself is one of the richest and most reliable sources of evidence in digital investigations. Unlike files — which users can modify — OS artefacts record what actually happened. But understanding what the OS records is only half the job. The other half is understanding what those records mean legally — which evidence law provisions make them admissible, and how the Puttaswamy proportionality test limits the scope of OS-level examination.</p>
+
+  <div class="c vi" style="margin-bottom:2rem;">
+    <div class="ct">⚖ The Legal Framework Before the Technical One — OS Evidence and Proportionality</div>
+    <p style="font-size:.87rem;line-height:1.8;">A forensic examiner who extracts OS-level evidence from a seized device is conducting a privacy intrusion. Every Windows Event Log entry, every registry key examined, every prefetch file analysed — each of these discloses information about what the user did, when they did it, and what they were interested in. Post-Puttaswamy, this examination must be <strong>proportionate to the scope of the investigation</strong>. An investigator examining a device for evidence of a specific financial fraud is not legally justified in extracting and analysing the user's complete browsing history, location data, and social media activity simply because all of it is technically accessible. The warrant or order defines the scope. The scope defines what OS artefacts may be examined. Examining beyond the scope is a constitutional violation — even if technically straightforward.</p>
+  </div>
+
+  <div class="g2">
+    <div>
+      <div class="c ind">
+        <div class="ct">What the OS Records — Key Forensic Artefacts</div>
+        <p><strong>Windows:</strong><br>
+        — Event Viewer logs: login/logout times, file access, privilege changes<br>
+        — Registry: USB device history, recently accessed files and applications, user activity<br>
+        — Prefetch files: which applications ran and when<br>
+        — LNK files: recently opened documents<br>
+        — Shellbags: folder navigation history<br>
+        — Volume Shadow Copies: previous file versions automatically saved by Windows<br><br>
+        <strong>Linux/Mac:</strong><br>
+        — Auth logs, bash/shell history, syslog, cron job history, filesystem journals<br><br>
+        These OS-level artefacts often outlast user attempts to destroy evidence — they are written by the system, not the user, and require specialised knowledge to delete.</p>
+      </div>
+    </div>
+    <div>
+      <div class="c vi">
+        <div class="ct">Shared Folders — Two Legal Meanings</div>
+        <p><strong>1. Shared folder as evidence source:</strong> A network shared folder in a corporate environment is accessed by multiple users. Evidence found there requires attribution — proving <em>who</em> placed a specific file, <em>when</em>, and from <em>which device</em>. This requires: Windows Security Event Logs (Event ID 4663 — Object Access), Active Directory logs (which user was logged into which device), and server-side access logs.<br><br>
+        <strong>2. Shared folder as investigation tool:</strong> A secure, access-controlled shared folder for the investigation team — allowing multiple authorised investigators to access forensic images and working copies without handling original evidence. Every access is logged; hash values are maintained; original evidence remains in sealed custody separately.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="c am">
+    <div class="ct">Volume Shadow Copies — The Evidence Users Think They Destroyed</div>
+    <p>Windows automatically creates periodic snapshots ("shadow copies") of file volumes — preserving previous file versions even after a user modifies or "deletes" them. These shadow copies are created by Windows Update, System Restore, and other system operations — without user action or awareness.<br><br>
+    <strong>Forensic use:</strong> A suspect edits a spreadsheet to remove incriminating entries and saves it. The Volume Shadow Copy contains the previous version with the deleted entries intact. The examiner recovers it — proving the suspect knew the original content was incriminating and deliberately altered the record.<br><br>
+    <strong>Legal significance:</strong> The act of editing to remove incriminating content — evidenced by comparing the VSS version with the current version — is itself evidence of consciousness of guilt. It may also support charges of destroying evidence (IPC S.204 — destruction of document to prevent its production).</p>
+  </div>
+
+  <!-- OS Evidence Summary Table -->
+  <h3 style="font-family:'Josefin Slab',serif;font-size:1.35rem;color:var(--text);margin-bottom:.75rem">Key OS Evidence Sources — Legal Significance</h3>
+  <table class="ctbl">
+    <thead><tr><th>OS Artefact</th><th>What It Records</th><th>Forensic Value</th><th>Preservation Note</th></tr></thead>
+    <tbody>
+      <tr><td>Windows Event Log (4624/4625)</td><td>Successful/failed login attempts with timestamp and account name</td><td>Proves who was logged into the system and when — directly supports or contradicts alibis</td><td>Logs can be cleared by administrators — preserve immediately via S.67C to IT department</td></tr>
+      <tr><td>Windows Registry (USBSTOR)</td><td>Every USB device ever connected — make, model, serial number, first and last connection date</td><td>Proves a specific USB drive was connected on specific dates — even if the drive has since been destroyed</td><td>Survives normal deletion; requires registry editing tools to remove traces</td></tr>
+      <tr><td>Prefetch Files</td><td>Last 128 applications run, with last execution time and run count</td><td>Proves which programs the suspect ran and when — including forensic antitools or wiping software</td><td>Present only on Windows systems with SSD optimisation disabled; not always available</td></tr>
+      <tr><td>LNK / Jump Lists</td><td>Recently opened files with full path and timestamps — including files from connected USB drives</td><td>Proves the suspect opened specific files, including files from external drives that may no longer be available</td><td>Persists after files are deleted; located in AppData folder</td></tr>
+      <tr><td>Volume Shadow Copies</td><td>Previous versions of files automatically saved by Windows at system events</td><td>Recovers file versions that user believed were deleted or overwritten — proves deliberate alteration</td><td>May be deleted by suspect using vssadmin command — check Event Log for vssadmin execution</td></tr>
+      <tr><td>Browser History / Cache</td><td>Websites visited, search terms, downloaded files, cookies</td><td>Establishes suspect's knowledge, planning, and communications — even deleted history may remain in SQLite databases</td><td>Browsers store in SQLite files; forensic tools extract even "cleared" history from database free pages</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="div"><span>Section 05 → Glossary & Assessment</span><span>● ● ● ● ●</span></div>
+
+<div class="sw" id="glossary">
+  <div class="sr">05 · Glossary</div>
+  <h2 class="st">Key Terms from Lecture 10</h2>
+  <div class="gl">
+    <div class="gli">
+      <button class="glt" onclick="tG(this.parentElement)"><span><span class="term">Probable Cause / Reasonable Grounds to Believe</span><span class="dom">Constitutional Threshold</span></span><span class="chev">▼</span></button>
+      <div class="glb"><div class="glbi">The legal standard that must be met before the state can conduct a search, make an arrest, or issue a warrant. A reasonable belief based on specific articulable facts that a crime has been committed and evidence will be found at the specified location. Indian law uses "reasonable grounds to believe" in CrPC S.41 and S.93 — functionally identical to the US "probable cause" standard. The facts must exist before the warrant is issued — they cannot be assembled retrospectively.
+        <div class="gleg">Critical distinction: Probable cause is based on facts, not intuition. "This area is known for cybercrime" is not probable cause to search anyone in the area. "This specific phone number appears in CDRs linked to this specific fraud on these specific dates" is probable cause to seek records related to that number.</div>
+      </div></div>
+    </div>
+    <div class="gli">
+      <button class="glt" onclick="tG(this.parentElement)"><span><span class="term">Particularity Requirement</span><span class="dom">Warrant Law</span></span><span class="chev">▼</span></button>
+      <div class="glb"><div class="glbi">The constitutional requirement that a search warrant describe with particularity: (a) the place to be searched; and (b) the persons or things to be seized. A "general warrant" authorising a broad search without specific description is constitutionally invalid. In digital searches, particularity requires identifying specific devices, data types, time ranges, and relevance to the offence — not simply "all computers" or "all files."
+        <div class="gleg">Best practice: "The Apple MacBook Pro, serial number [X], located in the study at [address], believed to have been used to access accounts [Y and Z] in connection with the alleged fraud during the period [dates]" is specific enough. "All electronic devices at the premises" is constitutionally vulnerable to challenge.</div>
+      </div></div>
+    </div>
+    <div class="gli">
+      <button class="glt" onclick="tG(this.parentElement)"><span><span class="term">Volume Shadow Copy (VSS)</span><span class="dom">Technical · Windows Forensics</span></span><span class="chev">▼</span></button>
+      <div class="glb"><div class="glbi">A Windows feature that automatically creates periodic snapshots of file volumes — preserving previous versions of files even after the user has modified or deleted them. Created automatically by Windows Update, System Restore, and other system operations. From a forensic perspective, VSS may contain file versions that a suspect believed they had destroyed — including documents edited to remove incriminating content.
+        <div class="gleg">Legal significance: If VSS reveals a document was altered to remove incriminating content, the alteration itself supports charges of evidence destruction (IPC S.204) and establishes consciousness of guilt. The comparison between the VSS version and the current version is powerful evidence of deliberate concealment.</div>
+      </div></div>
+    </div>
+    <div class="gli">
+      <button class="glt" onclick="tG(this.parentElement)"><span><span class="term">Windows Security Event ID 4663</span><span class="dom">Technical · Shared Folder Evidence</span></span><span class="chev">▼</span></button>
+      <div class="glb"><div class="glbi">A specific Windows Security Event Log entry that records an "Object Access" attempt — specifically when a user account accesses a file or folder that has been configured for auditing. In shared folder investigations, Event ID 4663 entries show which user account accessed or created a specific file in a shared network folder, with precise timestamps. Combined with Active Directory logs confirming which device that account was logged into, this provides strong attribution evidence.
+        <div class="gleg">Practical application: In a corporate data theft case, the prosecution needs to prove Employee A placed fraudulent records in the shared finance folder. Server Security Event Logs showing Event ID 4663 entries for Employee A's account accessing the folder at the relevant time, combined with Active Directory confirming A's account was logged into workstation B at that time, provides direct attribution evidence.</div>
+      </div></div>
+    </div>
+    <div class="gli">
+      <button class="glt" onclick="tG(this.parentElement)"><span><span class="term">Chain of Custody</span><span class="dom">Legal · Forensics — Core Concept</span></span><span class="chev">▼</span></button>
+      <div class="glb"><div class="glbi">The continuous documented record showing every person who handled a piece of evidence, every location where it was stored, every transfer between custody, and every time it was accessed or examined — from the moment of seizure through the moment of court presentation. Any unexplained gap in the chain creates an inference that evidence could have been tampered with during that gap.
+        <div class="gleg">The standard: The chain of custody must be so complete that the prosecution can account for the evidence's whereabouts and integrity at every moment between seizure and court. The standard is not perfection — courts understand that practical difficulties arise — but unexplained gaps (like a 4.5-hour "lunch break" in the case study) are legally damaging and strategically exploited by defence counsel.</div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="tkwy">
+    <div class="tkwy-lbl">🧵 Lecture 10 — Thread Closing</div>
+    <h3>"Probable cause is what separates investigation from persecution. Each of the six parts of gathering evidence is a test of that separation."</h3>
+    <ul>
+      <li>Evidence gathering has six distinct legally governed parts: identification, collection, preservation, analysis, authentication, and presentation — all must be correct simultaneously</li>
+      <li>Probable cause requires specific articulable facts, not hunches, profiles, or reputations — and those facts must exist before the warrant is issued, not assembled retrospectively</li>
+      <li>In digital investigations, probable cause must be device-specific — each device seized must be connected to the offence. "Everything in the house" is constitutionally vulnerable</li>
+      <li>OS-level evidence (Registry, Event Logs, Prefetch, LNK files, Volume Shadow Copies) is often more reliable than file evidence — it records what actually happened, not what the user wanted found</li>
+      <li>The forensic report must clearly distinguish findings (objective), analysis (interpreted), and legal conclusions (the court's role) — an examiner who makes legal conclusions will be exposed on cross-examination</li>
+      <li>Shared folder evidence requires server access log analysis for attribution — and those logs must be preserved by S.67C notice before they are routinely overwritten</li>
+    </ul>
+  </div>
+</div>
+
+<div class="sw" id="quiz" style="padding-top:0">
+  <div class="sr">06 · Assessment</div>
+  <h2 class="st">Knowledge Check — Lecture 10</h2>
+  <div class="qbox">
+    <div class="qlbl">⚖ Assessment · Unit III · Lecture 10</div>
+    <div id="qc">
+      <div class="qq active" id="q0">
+        <div class="qqn">1. A forensic examiner's chain of custody register shows a 3-hour unexplained gap while the evidence was in the IO's car during lunch. The defence argues the evidence may have been tampered with. What is the correct legal position?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(0,0,'wrong')">The prosecution is correct — hash verification independently proves the evidence is unchanged, making the chain of custody gap irrelevant</button>
+          <button class="qopt" onclick="aQ(0,1,'correct')">The defence has a valid legal argument — the unexplained gap creates a window during which tampering could theoretically have occurred; the prosecution must provide an explanation, and without one, courts have held this "substantially weakens" the evidence's value</button>
+          <button class="qopt" onclick="aQ(0,2,'wrong')">Any unexplained chain of custody gap automatically renders the evidence inadmissible in Indian courts</button>
+          <button class="qopt" onclick="aQ(0,3,'wrong')">Chain of custody only matters for physical evidence — hash values are sufficient authentication for digital evidence</button>
+        </div>
+        <div class="qfb" id="fb0"></div>
+        <div><button class="qnxt" id="next0" onclick="nQ(1)">Next →</button></div>
+      </div>
+      <div class="qq" id="q1">
+        <div class="qqn">2. A warrant application states: "There are reasonable grounds to believe the accused committed online fraud." Is this sufficient to support a search warrant?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(1,0,'wrong')">Yes — the officer's reasonable belief is what the law requires</button>
+          <button class="qopt" onclick="aQ(1,1,'correct')">No — "reasonable grounds to believe" is a conclusion, not probable cause. The application must cite specific observed facts that support the belief, connect evidence to the specific location, and specify what is expected to be found. A conclusion without supporting facts is legally insufficient</button>
+          <button class="qopt" onclick="aQ(1,2,'wrong')">Yes — for cybercrime cases the standard of probable cause is lower than for physical crimes</button>
+          <button class="qopt" onclick="aQ(1,3,'wrong')">No — but the Magistrate can supplement the application with their own reasoning to establish probable cause</button>
+        </div>
+        <div class="qfb" id="fb1"></div>
+        <div><button class="qnxt" id="next1" onclick="nQ(2)">Next →</button></div>
+      </div>
+      <div class="qq" id="q2">
+        <div class="qqn">3. After Puttaswamy (2017), the Supreme Court held that the right to privacy is a fundamental right under Article 21. What are the three conditions that must be satisfied before the state can validly intrude upon digital privacy in a criminal investigation — and which of the following correctly states all three?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(2,0,'wrong')">The search must be lawful, the accused must be present during the search, and a mahazar must be prepared</button>
+          <button class="qopt" onclick="aQ(2,1,'wrong')">There must be an FIR registered, a warrant issued by a Magistrate, and two independent witnesses at the time of search</button>
+          <button class="qopt" onclick="aQ(2,2,'correct')">Legality (the intrusion must have statutory authority — a law permitting it), Legitimate Aim (the purpose must be constitutionally permissible, such as crime investigation), and Proportionality (the intrusion must be the minimum necessary to achieve the aim — not broader than the investigation requires)</button>
+          <button class="qopt" onclick="aQ(2,3,'wrong')">The accused must have consented, the evidence must be relevant under the IEA, and the search must not exceed 24 hours</button>
+        </div>
+        <div class="qfb" id="fb2"></div>
+        <div><button class="qnxt" id="next2" onclick="nQ(3)">Next →</button></div>
+      </div>
+      <div class="qq" id="q3">
+        <div class="qqn">4. A forensic examiner seized a phone from an accused in a drug trafficking case. The warrant authorised seizure of "communications and financial records related to drug transactions." During extraction, the examiner extracted the complete contents of the phone — 180,000 files including 9 years of personal photographs, medical records, private messages with family, and financial records. Apply the Puttaswamy proportionality test. Is this examination constitutionally sound?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(3,0,'wrong')">Yes — once a device is lawfully seized, complete extraction is always justified as the examiner does not know in advance where evidence may be hidden</button>
+          <button class="qopt" onclick="aQ(3,1,'wrong')">Yes — the warrant authorised the seizure of the phone, which implicitly authorises extraction of all its contents</button>
+          <button class="qopt" onclick="aQ(3,2,'correct')">No — the proportionality test requires the minimum intrusion necessary. The warrant specified communications and financial records related to drug transactions. Extracting 9 years of personal photographs, medical records, and unrelated family messages goes far beyond what the warrant authorised and what the investigation requires. The examiner should have used targeted keyword and date-range searches to extract only what the warrant specified, documenting the methodology. Complete extraction of an entire phone is disproportionate when a targeted extraction would serve the investigation.</button>
+          <button class="qopt" onclick="aQ(3,3,'wrong')">No — because the warrant did not specifically mention the word "phone" and therefore no digital extraction was authorised at all</button>
+        </div>
+        <div class="qfb" id="fb3"></div>
+        <div><button class="qnxt" id="next3" onclick="nQ(4)">Next →</button></div>
+      </div>
+      <div class="qq" id="q4">
+        <div class="qqn">5. The US Supreme Court in Riley v. California (2014) held that police need a warrant to search a mobile phone even when making a lawful arrest. India has not yet issued an equivalent definitive ruling. What is the current legal position in India regarding phone searches on arrest — and what is the developing direction of Indian courts post-Puttaswamy?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(4,0,'wrong')">Indian courts have followed Riley exactly — phone searches on arrest without a warrant are automatically unconstitutional</button>
+          <button class="qopt" onclick="aQ(4,1,'wrong')">India has no exclusionary rule, so phone searches on arrest are always admissible regardless of constitutional concerns</button>
+          <button class="qopt" onclick="aQ(4,2,'wrong')">Indian courts have explicitly rejected the Riley standard as incompatible with Indian evidence law</button>
+          <button class="qopt" onclick="aQ(4,3,'correct')">India has no automatic exclusionary rule equivalent to the US Fourth Amendment, so unconstitutionally obtained evidence is not automatically excluded. However, Indian courts retain discretion to exclude evidence from flagrant constitutional violations under Section 165 CrPC. Post-Puttaswamy, High Courts have increasingly required specific justification for extracting phone data rather than treating it as automatically accessible. The trajectory is toward greater protection — tracking the direction of Riley — but Indian law has not yet reached an equivalent definitive standard. Lawyers must monitor this evolving frontier actively.</button>
+        </div>
+        <div class="qfb" id="fb4"></div>
+        <div><button class="qnxt" id="next4" onclick="showSc()">See Results →</button></div>
+      </div>
+
+      <div class="qscore" id="qscore">
+        <div class="sbig" id="snum">0/5</div>
+        <div class="smsg" id="smsg"></div>
+        <button class="qnxt" style="display:inline-block;margin-top:1.5rem" onclick="resetQ()">Retake</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="rmo">
+  <div style="max-width:1120px;margin:0 auto">
+    <div style="font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:.25em;color:rgba(195,155,211,.55);text-transform:uppercase;margin-bottom:.4rem">Course Roadmap</div>
+    <div style="font-family:'Josefin Slab',serif;font-size:1.6rem;color:#fff;font-weight:700">CYT-112 · Digital Forensics — 20 Lectures</div>
+  </div>
+  <div class="rmg">
+    <div class="rmu"><div class="rnum">Units I+II ✓</div><div class="rtitle">Complete</div><span class="rlec done">L1–L8 Complete ✓</span></div>
+    <div class="rmu cur"><div class="rnum">Unit III · Active</div><div class="rtitle">Evidence Management & Presentation</div><span class="rlec done">L9: Forensic Mindset ✓</span><span class="rlec active">L10: Evidence Gathering ← Here</span><span class="rlec">L11: Who to Notify & Probable Cause Deep</span><span class="rlec">L12: OS Tools & Presentation</span></div>
+    <div class="rmu"><div class="rnum">Unit IV</div><div class="rtitle">Computer & Network Forensics</div><span class="rlec">L13–L16</span></div>
+    <div class="rmu"><div class="rnum">Unit V</div><div class="rtitle">Mobile Forensics & Legal</div><span class="rlec">L17–L20</span></div>
+    <div class="rmu"><div class="rnum">Course</div><div class="rtitle">40 Hours Total</div><span class="rlec">5 Units · 20 Lectures · 2 hrs each</span></div>
+  </div>
+</div>
+<footer>
+  <div class="brand"><span>CYT·112</span> · Unit III · Lecture 10 — Evidence Gathering & Probable Cause</div>
+  <div>VMSBUT Dehradun · 2024–25</div>
+  <div>Next → Lecture 11: Who to Notify & Law Enforcement Workload</div>
+</footer>
+
+<script>
+window.addEventListener('scroll',()=>{document.getElementById('pb').style.width=(window.scrollY/(document.body.scrollHeight-window.innerHeight)*100)+'%'});
+function showEV(id){document.querySelectorAll('.evpanel').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.evtab').forEach(t=>t.classList.remove('active'));document.getElementById('evp-'+id).classList.add('active');event.target.classList.add('active')}
+const fi=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('vis')}),{threshold:.15});document.querySelectorAll('.fi').forEach(el=>fi.observe(el));
+function tG(item){const isO=item.classList.contains('open');document.querySelectorAll('.gli').forEach(i=>{i.classList.remove('open');i.querySelector('.glb').style.maxHeight='0'});if(!isO){item.classList.add('open');const b=item.querySelector('.glb');b.style.maxHeight=b.scrollHeight+'px'}}
+const fb={
+  fb0:{correct:'Correct. Chain of custody and hash verification serve different purposes — hash verification proves the data on the device was not altered, but it cannot account for what happened between seizure and the lab. During the 3-hour gap, the device could theoretically have been opened, accessed, or a seal re-applied. The prosecution must explain the gap. Without explanation, courts have consistently held that such lapses weaken evidentiary value — as the High Court ruling in the lecture case study demonstrates.',wrong:'Hash verification proves data integrity on the device — but cannot address what happened to the device itself during an unexplained gap. Chain of custody covers the physical handling of the evidence container, not just the data inside. Both are legally required and serve different functions. An unexplained gap does not automatically exclude evidence in Indian courts, but it significantly weakens it and must be addressed by the prosecution.'},
+  fb1:{correct:'Exactly right. "Reasonable grounds to believe" is the legal conclusion — not the probable cause itself. The probable cause is the specific facts that produce that conclusion. Without citing the specific facts (which CDR shows what, which cell tower data places the suspect where, which victim statement identifies which phone number), the warrant application contains only a conclusion — which a Magistrate cannot evaluate. Specific facts are what the Magistrate needs to independently assess whether the legal threshold is met.',wrong:'The phrase "reasonable grounds to believe" is the standard — but stating it is not the same as meeting it. The warrant application must show the specific facts that produce reasonable grounds to believe. Without those facts, the Magistrate is simply being asked to trust the officer\'s judgment — which is not what the constitutional requirement of prior judicial authorisation is designed to achieve.'},
+  fb2:{correct:'Correct and complete. The Puttaswamy three-part test is: Legality (statutory authority for the intrusion exists), Legitimate Aim (the purpose is constitutionally permissible - crime investigation qualifies), and Proportionality (the intrusion must be the minimum necessary to achieve the aim). All three must be satisfied simultaneously. A digital search that has legal authority and a legitimate aim but is disproportionate in scope still violates the constitutional right to privacy under Article 21.',wrong:'The Puttaswamy test is not about procedural steps at the scene - mahazar, witnesses - or prior FIR registration. Those are statutory requirements under CrPC/BNSS. The constitutional test operates at a different level: it asks whether the state intrusion as a whole is constitutionally justified. The three conditions are Legality, Legitimate Aim, and Proportionality - all three must be independently satisfied.'},
+  fb3:{correct:'Correct. This is a proportionality failure under Puttaswamy. The warrant specified a targeted category of evidence - communications and financial records related to drug transactions. Extracting all 180,000 files including personal photographs, medical records, and family messages goes far beyond the minimum necessary. The constitutional approach requires targeted extraction: keyword searches for drug-related communications, date-range filtering to the relevant period, and documented justification for each category of data extracted. Complete extraction of an entire phone is proportionate only when the investigation genuinely requires all categories - which must be articulated in the warrant application.',wrong:'The fact that a device is lawfully seized does not automatically authorise complete extraction of all its contents. Post-Puttaswamy, the scope of digital examination must be proportionate to the investigation. A warrant authorising seizure of a phone for drug trafficking evidence does not implicitly authorise extraction of 9 years of personal photographs and medical records. The examiner must be guided by the warrant scope and use targeted extraction methods. Over-extraction is a constitutional violation even when the underlying seizure was lawful.'},
+  fb4:{correct:'Correct and comprehensive. India has no automatic exclusionary rule equivalent to the US Fourth Amendment - unconstitutionally obtained evidence is not automatically excluded under Indian law. Courts retain discretion under Section 165 CrPC. However, post-Puttaswamy, the trajectory is clearly toward greater judicial willingness to exclude evidence obtained in flagrant constitutional violations. High Courts have begun requiring specific justification for phone data extraction rather than treating seized phones as freely accessible. Indian law is developing in the direction of Riley but has not yet reached an equivalent definitive standard - making this a frontier area where lawyers must actively track evolving judgments.',wrong:'Indian digital evidence law cannot be understood through the American Fourth Amendment lens alone. India has no automatic exclusionary rule - this is a fundamental difference from US law. Evidence unlawfully obtained may still be admitted at the court\'s discretion. But post-Puttaswamy, courts have increasingly exercised their discretion to exclude flagrantly obtained digital evidence. The position is nuanced, evolving, and requires active monitoring.'}
+};
+let score=0;
+function aQ(qn,oi,r){const q=document.getElementById('q'+qn);q.querySelectorAll('.qopt').forEach(o=>o.disabled=true);q.querySelectorAll('.qopt')[oi].classList.add(r);const isC=r==='correct';if(isC)score++;const el=document.getElementById('fb'+qn);el.innerHTML=(isC?'✅ ':'❌ ')+fb['fb'+qn][isC?'correct':'wrong'];el.style.display='block';el.style.background=isC?'var(--te-dim)':'rgba(139,26,26,.07)';el.style.border=`1px solid ${isC?'var(--te-mid)':'rgba(139,26,26,.22)'}`;el.style.padding='.85rem 1.1rem';document.getElementById('next'+qn).style.display='inline-block'}
+function nQ(n){document.querySelectorAll('.qq').forEach(q=>q.classList.remove('active'));document.getElementById('q'+n).classList.add('active')}
+function showSc(){document.querySelectorAll('.qq').forEach(q=>q.classList.remove('active'));document.getElementById('qscore').style.display='block';document.getElementById('snum').textContent=score+'/5';const msgs=['Review the six parts, chain of custody, and probable cause requirements carefully.','Good effort — focus on the finding vs conclusion distinction and probable cause specificity.','Solid understanding — refine your knowledge of the plain view doctrine and Event ID 4663.','Strong — minor gap. Review the role separation principle for forensic experts.','Excellent — complete command of evidence gathering and probable cause law.'];document.getElementById('smsg').textContent=msgs[score]}
+function resetQ(){score=0;document.querySelectorAll('.qq').forEach((q,i)=>{q.classList.toggle('active',i===0);q.querySelectorAll('.qopt').forEach(o=>{o.disabled=false;o.className='qopt'});const f=q.querySelector('.qfb');if(f){f.style.display='none';f.innerHTML=''}});document.querySelectorAll('.qnxt').forEach(b=>b.style.display='none');document.getElementById('qscore').style.display='none';document.getElementById('q0').classList.add('active')}
+</script>
+</body>
+</html>

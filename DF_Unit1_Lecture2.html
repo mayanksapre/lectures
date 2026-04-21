@@ -1,0 +1,2482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Forensics | Unit I · Lecture 2 | Criminalistics & The Investigative Process</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=IBM+Plex+Mono:wght@300;400;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface2: #1c2330;
+    --border: rgba(255,255,255,0.07);
+    --border-accent: rgba(230,180,60,0.3);
+    --amber: #e6b43c;
+    --amber-dim: rgba(230,180,60,0.15);
+    --amber-bright: #f5cc6a;
+    --red: #c0392b;
+    --red-dim: rgba(192,57,43,0.2);
+    --teal: #1abc9c;
+    --teal-dim: rgba(26,188,156,0.15);
+    --blue: #2e86de;
+    --blue-dim: rgba(46,134,222,0.15);
+    --text: #e6e6e6;
+    --text-dim: #8b949e;
+    --text-muted: #484f58;
+    --shadow: 0 4px 32px rgba(0,0,0,0.5);
+    --shadow-lg: 0 16px 64px rgba(0,0,0,0.7);
+    --tape: repeating-linear-gradient(
+      -45deg,
+      rgba(230,180,60,0.08) 0px,
+      rgba(230,180,60,0.08) 2px,
+      transparent 2px,
+      transparent 12px
+    );
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Outfit', sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* GRAIN */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* SCANLINE EFFECT on hero */
+  .scanlines {
+    background-image: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.15) 2px,
+      rgba(0,0,0,0.15) 4px
+    );
+  }
+
+  /* PROGRESS */
+  #progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--amber), var(--teal));
+    width: 0%;
+    z-index: 1001;
+    transition: width 0.1s;
+    box-shadow: 0 0 8px var(--amber);
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    background: rgba(13,17,23,0.9);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .nav-brand {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    color: var(--text-dim);
+  }
+  .nav-brand span { color: var(--amber); }
+  .nav-links {
+    display: flex;
+    gap: 1.25rem;
+    list-style: none;
+  }
+  .nav-links a {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--amber); }
+  .nav-badge {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    padding: 3px 10px;
+    background: var(--amber-dim);
+    border: 1px solid var(--border-accent);
+    color: var(--amber);
+    border-radius: 2px;
+    letter-spacing: 0.1em;
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    padding: 8rem 4rem 5rem;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 75% 40%, rgba(46,134,222,0.06) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 60% at 20% 70%, rgba(230,180,60,0.05) 0%, transparent 60%),
+      var(--bg);
+  }
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 0%, transparent 100%);
+    opacity: 0.4;
+  }
+
+  /* DOSSIER STAMP */
+  .dossier-stamp {
+    position: absolute;
+    top: 7rem;
+    right: 4rem;
+    width: 180px;
+    height: 180px;
+    border: 4px solid rgba(192,57,43,0.4);
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transform: rotate(-12deg);
+    opacity: 0.35;
+  }
+  .stamp-text {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    color: var(--red);
+    text-align: center;
+    text-transform: uppercase;
+    line-height: 1.4;
+  }
+  .stamp-inner {
+    width: 140px;
+    height: 140px;
+    border: 2px solid rgba(192,57,43,0.4);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+  }
+
+  .hero-content { position: relative; z-index: 2; }
+  .hero-eyebrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .hero-eyebrow::before { content: '//'; opacity: 0.5; }
+
+  h1.hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(3rem, 6vw, 5.5rem);
+    font-weight: 700;
+    line-height: 1.05;
+    margin-bottom: 1rem;
+    color: var(--text);
+  }
+  h1.hero-title em {
+    font-style: italic;
+    color: var(--amber);
+  }
+  .hero-sub {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.1rem, 2vw, 1.35rem);
+    font-style: italic;
+    color: var(--text-dim);
+    max-width: 58ch;
+    margin-bottom: 2.5rem;
+    border-left: 3px solid rgba(230,180,60,0.4);
+    padding-left: 1rem;
+  }
+  .hero-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .hero-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    padding: 5px 12px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    color: var(--text-dim);
+  }
+  .hero-tag.highlight { border-color: var(--border-accent); color: var(--amber); background: var(--amber-dim); }
+
+  /* THREAD BANNER */
+  .thread-banner {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 2.5rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .thread-banner::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+    background: linear-gradient(to bottom, var(--amber), var(--teal));
+  }
+  .thread-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 0.75rem;
+  }
+  .thread-quote {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.1rem, 2.2vw, 1.6rem);
+    font-style: italic;
+    color: var(--text);
+    max-width: 75ch;
+    line-height: 1.55;
+  }
+  .thread-author {
+    margin-top: 0.75rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+  }
+
+  /* SECTIONS */
+  .section-wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 5rem 4rem;
+  }
+  .section-header {
+    margin-bottom: 3rem;
+  }
+  .section-code {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .section-code::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, var(--border-accent), transparent);
+  }
+  h2.section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--text);
+  }
+  .section-lead {
+    font-size: 0.95rem;
+    color: var(--text-dim);
+    max-width: 64ch;
+    margin-top: 0.5rem;
+    font-style: italic;
+  }
+
+  /* CALLOUT BOX */
+  .callout {
+    border-radius: 4px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.75rem;
+    font-size: 0.9rem;
+    line-height: 1.7;
+  }
+  .callout.amber {
+    background: var(--amber-dim);
+    border: 1px solid var(--border-accent);
+    border-left: 4px solid var(--amber);
+  }
+  .callout.teal {
+    background: var(--teal-dim);
+    border: 1px solid rgba(26,188,156,0.25);
+    border-left: 4px solid var(--teal);
+  }
+  .callout.red {
+    background: var(--red-dim);
+    border: 1px solid rgba(192,57,43,0.3);
+    border-left: 4px solid var(--red);
+  }
+  .callout.blue {
+    background: var(--blue-dim);
+    border: 1px solid rgba(46,134,222,0.25);
+    border-left: 4px solid var(--blue);
+  }
+  .callout-title {
+    font-weight: 600;
+    font-size: 0.95rem;
+    margin-bottom: 0.4rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .callout p { color: var(--text-dim); }
+  .callout strong { color: var(--text); }
+
+  /* THREE PILLARS */
+  .pillars {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 2rem;
+  }
+  .pillar {
+    background: var(--surface);
+    padding: 2.5rem 2rem;
+    cursor: pointer;
+    transition: background 0.2s;
+    position: relative;
+  }
+  .pillar::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--amber);
+    transform: scaleX(0);
+    transition: transform 0.3s;
+    transform-origin: left;
+  }
+  .pillar:hover::before, .pillar.active::before { transform: scaleX(1); }
+  .pillar:hover, .pillar.active { background: var(--surface2); }
+  .pillar-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 4rem;
+    font-weight: 700;
+    color: rgba(230,180,60,0.12);
+    line-height: 1;
+    margin-bottom: 0.5rem;
+  }
+  .pillar-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 0.5rem;
+  }
+  .pillar h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.35rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 0.75rem;
+  }
+  .pillar p { font-size: 0.88rem; color: var(--text-dim); }
+  .pillar-detail {
+    margin-top: 0.75rem;
+    display: none;
+    font-size: 0.85rem;
+    color: rgba(230,230,230,0.6);
+    line-height: 1.7;
+    border-top: 1px solid var(--border);
+    padding-top: 0.75rem;
+  }
+  .pillar.active .pillar-detail { display: block; }
+
+  /* INVESTIGATION PROCESS — BIG INTERACTIVE */
+  .inv-process {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 2rem;
+    box-shadow: var(--shadow);
+  }
+  .inv-header {
+    background: var(--surface2);
+    padding: 1.5rem 2rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .inv-header-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--amber);
+  }
+  .inv-progress-text {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+  .inv-stages {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+  }
+  .inv-stage-tab {
+    flex: 1;
+    min-width: 100px;
+    padding: 1rem 0.75rem;
+    text-align: center;
+    cursor: pointer;
+    border-right: 1px solid var(--border);
+    transition: all 0.2s;
+    position: relative;
+  }
+  .inv-stage-tab:last-child { border-right: none; }
+  .inv-stage-tab.active {
+    background: var(--amber-dim);
+    border-bottom: 2px solid var(--amber);
+  }
+  .inv-stage-tab:hover:not(.active) { background: rgba(255,255,255,0.03); }
+  .ist-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+    margin-bottom: 0.35rem;
+  }
+  .ist-icon { font-size: 1.4rem; margin-bottom: 0.35rem; }
+  .ist-name {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--text-dim);
+  }
+  .inv-stage-tab.active .ist-name { color: var(--amber); }
+  .inv-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 380px;
+  }
+  .inv-left {
+    padding: 2.5rem;
+    border-right: 1px solid var(--border);
+  }
+  .inv-stage-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 0.35rem;
+  }
+  .inv-stage-sub {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 1.25rem;
+  }
+  .inv-stage-desc {
+    font-size: 0.92rem;
+    color: var(--text-dim);
+    line-height: 1.75;
+    margin-bottom: 1.25rem;
+  }
+  .inv-legal-box {
+    background: var(--red-dim);
+    border: 1px solid rgba(192,57,43,0.25);
+    border-left: 3px solid var(--red);
+    padding: 0.85rem 1rem;
+    border-radius: 0 4px 4px 0;
+    font-size: 0.83rem;
+    color: rgba(230,230,230,0.7);
+    line-height: 1.6;
+  }
+  .inv-right {
+    padding: 2.5rem;
+    background: rgba(0,0,0,0.15);
+  }
+  .inv-checklist-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 1rem;
+  }
+  .inv-checklist {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin-bottom: 1.5rem;
+  }
+  .inv-check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    font-size: 0.88rem;
+    color: var(--text-dim);
+    cursor: pointer;
+    padding: 6px 0;
+    transition: color 0.15s;
+  }
+  .inv-check-item:hover { color: var(--text); }
+  .check-box {
+    width: 16px; height: 16px;
+    border: 1.5px solid var(--text-muted);
+    border-radius: 3px;
+    flex-shrink: 0;
+    margin-top: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    font-size: 10px;
+  }
+  .inv-check-item.checked .check-box {
+    background: var(--teal);
+    border-color: var(--teal);
+    color: white;
+  }
+  .inv-tech-term {
+    background: rgba(26,188,156,0.08);
+    border: 1px solid rgba(26,188,156,0.2);
+    border-radius: 4px;
+    padding: 0.85rem 1rem;
+    font-size: 0.82rem;
+    color: rgba(26,188,156,0.9);
+    font-family: 'IBM Plex Mono', monospace;
+    line-height: 1.6;
+  }
+  .inv-nav-btns {
+    display: flex;
+    gap: 1rem;
+    padding: 1.5rem 2.5rem;
+    border-top: 1px solid var(--border);
+    background: var(--surface2);
+  }
+  .inv-btn {
+    padding: 8px 20px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    border: 1px solid var(--border-accent);
+    background: transparent;
+    color: var(--amber);
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.2s;
+  }
+  .inv-btn:hover { background: var(--amber-dim); }
+  .inv-btn.primary { background: var(--amber); color: var(--bg); border-color: var(--amber); font-weight: 700; }
+  .inv-btn.primary:hover { background: var(--amber-bright); }
+
+  /* CRIMINALISTICS FIELDS GRID */
+  .crim-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  .crim-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1.75rem;
+    cursor: pointer;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+  .crim-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s;
+  }
+  .crim-card.amber-accent::after { background: var(--amber); }
+  .crim-card.teal-accent::after { background: var(--teal); }
+  .crim-card.blue-accent::after { background: var(--blue); }
+  .crim-card.red-accent::after { background: var(--red); }
+  .crim-card:hover { border-color: rgba(255,255,255,0.15); transform: translateY(-3px); box-shadow: var(--shadow); }
+  .crim-card:hover::after, .crim-card.open::after { transform: scaleX(1); }
+  .crim-icon { font-size: 2rem; margin-bottom: 0.75rem; }
+  .crim-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 0.35rem;
+  }
+  .crim-card h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 0.5rem;
+  }
+  .crim-card p { font-size: 0.85rem; color: var(--text-dim); line-height: 1.6; }
+  .crim-expand {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease;
+  }
+  .crim-card.open .crim-expand { max-height: 300px; }
+  .crim-expand-inner {
+    padding-top: 1rem;
+    margin-top: 1rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.82rem;
+    color: rgba(230,230,230,0.55);
+    line-height: 1.7;
+  }
+  .crim-expand-inner strong { color: var(--amber); }
+
+  /* CYBER CRIMINALISTICS BRIDGE */
+  .bridge-container {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 2rem;
+  }
+  .bridge-header {
+    background: linear-gradient(135deg, rgba(26,188,156,0.1), rgba(46,134,222,0.08));
+    border-bottom: 1px solid var(--border);
+    padding: 1.5rem 2rem;
+  }
+  .bridge-header h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .bridge-header p { font-size: 0.88rem; color: var(--text-dim); margin-top: 0.25rem; }
+  .bridge-cols {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 0;
+  }
+  .bridge-col {
+    padding: 2rem;
+  }
+  .bridge-col h4 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+  .bridge-col.trad h4 { color: var(--amber); }
+  .bridge-col.dig h4 { color: var(--teal); }
+  .bridge-mid {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    border-left: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+  }
+  .bridge-arrow {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2rem;
+    color: var(--amber);
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    letter-spacing: 0.15em;
+    font-style: italic;
+    opacity: 0.7;
+  }
+  .bridge-item {
+    display: flex;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    font-size: 0.88rem;
+    color: var(--text-dim);
+    align-items: flex-start;
+  }
+  .bridge-item-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    margin-top: 7px;
+    flex-shrink: 0;
+  }
+  .trad .bridge-item-dot { background: var(--amber); }
+  .dig .bridge-item-dot { background: var(--teal); }
+
+  /* HOLISTIC SPIDER / RADAR CHART */
+  .radar-container {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 3rem;
+    text-align: center;
+    margin-bottom: 2rem;
+    box-shadow: var(--shadow);
+  }
+  .radar-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 2rem;
+  }
+  canvas#radarCanvas {
+    max-width: 520px;
+    width: 100%;
+  }
+  .radar-legend {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    margin-top: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .rl-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.83rem;
+    color: var(--text-dim);
+  }
+  .rl-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+  }
+
+  /* CASE COMPARISON: MURDER CASE FILE */
+  .case-file {
+    background: #f5f0e0;
+    border: 1px solid #d4c9a8;
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+    margin-bottom: 2rem;
+    color: #1a1a1a;
+  }
+  .case-file-header {
+    background: #1a1a1a;
+    color: #f5f0e0;
+    padding: 1rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+  .case-file-header span { color: var(--amber); }
+  .case-file-tape {
+    height: 24px;
+    background: var(--tape);
+    background-color: rgba(230,180,60,0.15);
+    border-top: 1px solid rgba(230,180,60,0.3);
+    border-bottom: 1px solid rgba(230,180,60,0.3);
+  }
+  .case-file-body {
+    padding: 2rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+  }
+  .case-field label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #888;
+    display: block;
+    margin-bottom: 0.25rem;
+  }
+  .case-field p {
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.9rem;
+    color: #1a1a1a;
+    border-bottom: 1px solid #d4c9a8;
+    padding-bottom: 0.35rem;
+    line-height: 1.5;
+  }
+  .case-evidence-list {
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid #d4c9a8;
+    grid-column: 1 / -1;
+  }
+  .case-evidence-list h4 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #888;
+    margin-bottom: 1rem;
+  }
+  .ev-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+  }
+  .ev-table th {
+    background: #1a1a1a;
+    color: #f5f0e0;
+    padding: 0.6rem 1rem;
+    text-align: left;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .ev-table td {
+    padding: 0.6rem 1rem;
+    border-bottom: 1px solid #d4c9a8;
+    color: #333;
+    vertical-align: top;
+  }
+  .ev-table tr:nth-child(even) td { background: rgba(0,0,0,0.04); }
+  .ev-type {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 0.1em;
+    padding: 2px 6px;
+    border-radius: 2px;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+  .ev-type.physical { background: rgba(230,180,60,0.2); color: #7a5c00; }
+  .ev-type.digital { background: rgba(26,188,156,0.15); color: #0a7a60; }
+  .ev-type.hybrid { background: rgba(46,134,222,0.15); color: #0a4a8a; }
+
+  /* HOLISTIC APPROACH INTERACTIVE */
+  .holistic-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 2rem;
+  }
+  .holistic-tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+  }
+  .h-tab {
+    padding: 1rem 1.5rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text-muted);
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: all 0.2s;
+  }
+  .h-tab.active { color: var(--teal); border-bottom-color: var(--teal); background: rgba(26,188,156,0.05); }
+  .h-tab:hover { color: var(--text); }
+  .h-panel { display: none; padding: 2.5rem; }
+  .h-panel.active { display: block; }
+  .h-panel h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 0.5rem;
+  }
+  .h-panel > p { font-size: 0.92rem; color: var(--text-dim); margin-bottom: 1.5rem; line-height: 1.75; }
+  .h-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+  }
+  .h-item {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1.25rem;
+  }
+  .h-item h4 {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 0.4rem;
+  }
+  .h-item p { font-size: 0.82rem; color: var(--text-dim); }
+
+  /* DIVIDER */
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.25rem 4rem;
+    background: var(--surface);
+  }
+  .divider-text {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+
+  /* GLOSSARY */
+  .glossary { margin-bottom: 2rem; }
+  .gloss-item {
+    border-bottom: 1px solid var(--border);
+  }
+  .gloss-trigger {
+    width: 100%;
+    padding: 1rem 0;
+    background: none;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-align: left;
+  }
+  .gloss-term {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .gloss-domain {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 0.15em;
+    padding: 2px 7px;
+    border-radius: 2px;
+    background: rgba(255,255,255,0.05);
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-left: 0.75rem;
+  }
+  .gloss-chevron { color: var(--amber); transition: transform 0.2s; font-size: 0.75rem; }
+  .gloss-item.open .gloss-chevron { transform: rotate(180deg); }
+  .gloss-body { max-height: 0; overflow: hidden; transition: max-height 0.4s ease; }
+  .gloss-body-inner {
+    padding: 0 0 1.25rem;
+    font-size: 0.88rem;
+    color: var(--text-dim);
+    line-height: 1.75;
+  }
+  .gloss-example {
+    margin-top: 0.6rem;
+    font-style: italic;
+    color: var(--text-muted);
+    font-size: 0.83rem;
+    border-left: 2px solid var(--amber);
+    padding-left: 0.75rem;
+  }
+
+  /* QUIZ */
+  .quiz-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 2.5rem;
+    box-shadow: var(--shadow);
+  }
+  .quiz-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.25em;
+    color: var(--amber);
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .quiz-label::before { content: '▶'; font-size: 0.6rem; }
+  .quiz-q { display: none; }
+  .quiz-q.active { display: block; }
+  .quiz-question {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.2rem;
+    font-style: italic;
+    color: var(--text);
+    margin-bottom: 1.5rem;
+    line-height: 1.5;
+  }
+  .quiz-options { display: flex; flex-direction: column; gap: 0.65rem; }
+  .quiz-opt {
+    padding: 0.85rem 1.25rem;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.88rem;
+    color: var(--text-dim);
+    text-align: left;
+    transition: all 0.2s;
+    font-family: 'Outfit', sans-serif;
+  }
+  .quiz-opt:hover { background: var(--amber-dim); border-color: var(--border-accent); color: var(--text); }
+  .quiz-opt.correct { background: rgba(26,188,156,0.15); border-color: var(--teal); color: var(--teal); }
+  .quiz-opt.wrong { background: var(--red-dim); border-color: rgba(192,57,43,0.4); color: #e88; }
+  .quiz-feedback {
+    margin-top: 1rem;
+    padding: 1rem 1.25rem;
+    border-radius: 4px;
+    font-size: 0.87rem;
+    display: none;
+    line-height: 1.65;
+    color: var(--text-dim);
+  }
+  .quiz-nav { margin-top: 1.5rem; }
+  .quiz-next-btn {
+    padding: 8px 22px;
+    background: var(--amber);
+    color: var(--bg);
+    border: none;
+    border-radius: 2px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    font-weight: 700;
+    display: none;
+    transition: background 0.2s;
+  }
+  .quiz-next-btn:hover { background: var(--amber-bright); }
+  .quiz-score { display: none; text-align: center; padding: 2rem; }
+  .score-big {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 5rem;
+    font-weight: 700;
+    color: var(--amber);
+    line-height: 1;
+  }
+  .score-msg { font-size: 1rem; color: var(--text-dim); margin-top: 1rem; font-style: italic; }
+
+  /* ROADMAP */
+  .roadmap-outer {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 4rem;
+  }
+  .roadmap-grid {
+    max-width: 1180px;
+    margin: 2rem auto 0;
+    display: grid;
+    grid-template-columns: repeat(5,1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .rm-unit {
+    background: var(--surface2);
+    padding: 1.75rem 1.25rem;
+    border-top: 3px solid transparent;
+    transition: background 0.2s;
+  }
+  .rm-unit.current { border-top-color: var(--amber); background: var(--amber-dim); }
+  .rm-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 0.2em;
+    color: var(--amber);
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+  }
+  .rm-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.95rem;
+    color: var(--text);
+    margin-bottom: 0.75rem;
+    line-height: 1.3;
+  }
+  .rm-lectures { display: flex; flex-direction: column; gap: 4px; }
+  .rm-lec {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 8px;
+    color: var(--text-muted);
+    letter-spacing: 0.05em;
+    padding: 3px 5px;
+    border-radius: 2px;
+    background: rgba(255,255,255,0.03);
+  }
+  .rm-lec.done { color: rgba(230,180,60,0.7); background: rgba(230,180,60,0.06); }
+  .rm-lec.active { color: var(--amber); background: rgba(230,180,60,0.12); border: 1px solid var(--border-accent); }
+
+  /* FOOTER */
+  footer {
+    background: var(--bg);
+    border-top: 1px solid var(--border);
+    padding: 2rem 4rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  footer div {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+  }
+  footer .brand span { color: var(--amber); }
+
+  /* TAKEAWAY */
+  .takeaway {
+    background: linear-gradient(135deg, rgba(26,188,156,0.08), rgba(46,134,222,0.06));
+    border: 1px solid rgba(26,188,156,0.2);
+    border-left: 5px solid var(--teal);
+    border-radius: 4px;
+    padding: 2rem 2.5rem;
+    margin-bottom: 2rem;
+  }
+  .takeaway-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 0.75rem;
+  }
+  .takeaway h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 1rem;
+  }
+  .takeaway ul { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; }
+  .takeaway li {
+    font-size: 0.88rem;
+    color: var(--text-dim);
+    padding-left: 1.5rem;
+    position: relative;
+  }
+  .takeaway li::before { content: '→'; position: absolute; left: 0; color: var(--teal); }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .anim { animation: fadeInUp 0.6s ease both; }
+  .d1 { animation-delay: 0.1s; }
+  .d2 { animation-delay: 0.2s; }
+  .d3 { animation-delay: 0.3s; }
+
+  @media (max-width: 900px) {
+    .inv-body { grid-template-columns: 1fr; }
+    .inv-right { border-top: 1px solid var(--border); }
+    .bridge-cols { grid-template-columns: 1fr; }
+    .bridge-mid { display: none; }
+    .case-file-body { grid-template-columns: 1fr; }
+    .h-grid { grid-template-columns: 1fr; }
+    .pillars { grid-template-columns: 1fr; }
+    .roadmap-grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 600px) {
+    .hero { padding: 6rem 1.5rem 3rem; }
+    .section-wrap { padding: 3rem 1.5rem; }
+    .thread-banner { padding: 2rem 1.5rem; }
+    nav { padding: 0 1rem; }
+    .nav-links { display: none; }
+    footer, .divider, .roadmap-outer { padding: 1.5rem; }
+    .roadmap-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div id="progress-bar"></div>
+
+<nav>
+  <div class="nav-brand"><span>CYT·112</span> · Digital Forensics</div>
+  <ul class="nav-links">
+    <li><a href="#criminalistics">Criminalistics</a></li>
+      <li><a href="#iea-relevancy">IEA Relevancy Law</a></li>
+    <li><a href="#process">Inv. Process</a></li>
+    <li><a href="#cyber">Cyber-criminalistics</a></li>
+    <li><a href="#holistic">Holistic Approach</a></li>
+    <li><a href="#casefile">Case File</a></li>
+    <li><a href="#glossary">Glossary</a></li>
+    <li><a href="#quiz">Quiz</a></li>
+  </ul>
+  <div class="nav-badge">Unit I · Lecture 2 of 4</div>
+</nav>
+
+<!-- HERO -->
+<div class="hero scanlines">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="dossier-stamp">
+    <div class="stamp-inner">
+      <div class="stamp-text">CASE<br>ACTIVE<br>──<br>UNIT I<br>LEC 02</div>
+    </div>
+  </div>
+  <div class="hero-content">
+    <div class="hero-eyebrow anim">Unit I · Lecture 2 · 2 Hours</div>
+    <h1 class="hero-title anim d1">Criminalistics &<br><em>The Investigative</em><br>Process</h1>
+    <p class="hero-sub anim d2">
+      "Science without procedure is chaos. Procedure without science is theatre. Only when both unite does justice become possible."
+    </p>
+    <div class="hero-tags anim d3">
+      <div class="hero-tag highlight">📁 Criminalistics</div>
+      <div class="hero-tag highlight">🔎 Investigation Process</div>
+      <div class="hero-tag">⚖ Legal Framework</div>
+      <div class="hero-tag">🌐 Cyber-Criminalistics</div>
+      <div class="hero-tag">🧩 Holistic Approach</div>
+    </div>
+  </div>
+</div>
+
+<!-- PHILOSOPHICAL THREAD -->
+<div class="thread-banner">
+  <div class="thread-label">🧵 Lecture 2 Philosophical Thread</div>
+  <div class="thread-quote">
+    "An investigation is not a search for the truth. It is a structured, documented, legally accountable <em>reconstruction</em> of the truth — conducted so that another person, in another room, at another time, can verify every step you took."
+  </div>
+  <div class="thread-author">— The idea that separates science from intuition, and evidence from accusation</div>
+</div>
+
+<!-- ── SECTION 1: WHAT IS CRIMINALISTICS ── -->
+<div class="section-wrap" id="criminalistics">
+  <div class="section-header">
+    <div class="section-code">01 · Criminalistics</div>
+    <h2 class="section-title">What is Criminalistics?</h2>
+    <p class="section-lead">The term is often confused with "criminology." They are not the same. Understanding the difference is the first step to understanding how investigations work.</p>
+  </div>
+
+  <div class="callout amber">
+    <div class="callout-title">⚠️ Criminalistics ≠ Criminology — a critical distinction</div>
+    <p>
+      <strong>Criminology</strong> is a social science — it asks <em>why</em> people commit crimes. It studies patterns, motivations, sociology, psychology, and prevention policy.<br><br>
+      <strong>Criminalistics</strong> is an applied physical science — it asks <em>how</em> a specific crime was committed and <em>what physical evidence</em> connects a person to it. It is the science of crime scene analysis, not the science of criminal behaviour.
+    </p>
+  </div>
+
+  <div class="callout teal">
+    <div class="callout-title">🎓 Formal Definition</div>
+    <p><strong>Criminalistics</strong> is the scientific discipline directed to the recognition, identification, individualization, and evaluation of physical evidence, employing the natural sciences in matters of law and justice.<br><br>
+    The four key verbs are everything: <strong>recognize</strong> (spot it), <strong>identify</strong> (classify it), <strong>individualize</strong> (link it to a specific source), and <strong>evaluate</strong> (determine its significance).</p>
+  </div>
+
+  <!-- THREE PILLARS -->
+  <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:var(--text);margin-bottom:1rem;">The Three Pillars of Criminalistics</h3>
+  <p style="font-size:0.9rem;color:var(--text-dim);margin-bottom:1.5rem;">Click each pillar to expand.</p>
+  <div class="pillars">
+    <div class="pillar active" onclick="togglePillar(this)">
+      <div class="pillar-num">01</div>
+      <div class="pillar-tag">Pillar One</div>
+      <h3>Physical Evidence Analysis</h3>
+      <p>The examination of all material items found at a crime scene — from microscopic fibres to large objects.</p>
+      <div class="pillar-detail">Physical evidence analysis uses techniques from chemistry, biology, and physics. It includes fingerprint analysis (friction ridge examination), DNA profiling, firearms and toolmark examination, document examination, and trace evidence analysis (fibres, glass, soil, paint). In digital forensics, this pillar translates to storage media analysis — examining the physical bits on a drive.</div>
+    </div>
+    <div class="pillar" onclick="togglePillar(this)">
+      <div class="pillar-num">02</div>
+      <div class="pillar-tag">Pillar Two</div>
+      <h3>Scene Reconstruction</h3>
+      <p>Using evidence to rebuild, in sequence, exactly what happened — and when.</p>
+      <div class="pillar-detail">Reconstruction uses all collected evidence to create a narrative of events. In physical crime scenes: blood spatter patterns, trajectory rods, injury patterns. In digital forensics: log file analysis, timestamp reconstruction, browser history, and network packet sequences allow investigators to rebuild the exact sequence of a cyberattack or a user's actions, often to the millisecond.</div>
+    </div>
+    <div class="pillar" onclick="togglePillar(this)">
+      <div class="pillar-num">03</div>
+      <div class="pillar-tag">Pillar Three</div>
+      <h3>Individualization</h3>
+      <p>Connecting evidence to a specific source — not just "a gun," but <em>this</em> specific gun. Not just "a device," but <em>this</em> specific laptop.</p>
+      <div class="pillar-detail">Individualization is what makes forensic evidence legally powerful. Generic evidence ("someone used a computer") has little legal weight. Individualized evidence ("this file was created from account ID 7822 on MAC address 00:1A:2B:3C:4D:5E at 14:32:07 IST") can identify a specific person's specific device acting at a specific moment. MAC addresses, device serial numbers, account credentials, and writing style analysis all serve individualization in digital forensics.</div>
+    </div>
+  </div>
+
+  <!-- FIELDS OF CRIMINALISTICS -->
+  <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:var(--text);margin:2rem 0 0.5rem;">Fields of Criminalistics — and Their Digital Equivalents</h3>
+  <p style="font-size:0.9rem;color:var(--text-dim);margin-bottom:1.5rem;">Every traditional criminalistics discipline has a digital counterpart. Click any card to see the connection.</p>
+  <div class="crim-grid">
+    <div class="crim-card amber-accent" onclick="toggleCrimCard(this)">
+      <div class="crim-icon">🔬</div>
+      <div class="crim-tag">Traditional</div>
+      <h3>Serology / DNA</h3>
+      <p>Analysis of biological materials — blood, saliva, hair — to identify individuals.</p>
+      <div class="crim-expand"><div class="crim-expand-inner"><strong>Digital Equivalent: Device DNA</strong><br>Every device has a unique "fingerprint" — MAC address (network hardware ID), IMEI number (phone), device serial number, and even browser fingerprinting. Log files containing these identifiers are the "DNA" of digital forensics — uniquely linking a device to an event.</div></div>
+    </div>
+    <div class="crim-card teal-accent" onclick="toggleCrimCard(this)">
+      <div class="crim-icon">🖐</div>
+      <div class="crim-tag">Traditional</div>
+      <h3>Fingerprint Analysis</h3>
+      <p>Friction ridge pattern examination to identify individuals from latent, patent, or plastic prints.</p>
+      <div class="crim-expand"><div class="crim-expand-inner"><strong>Digital Equivalent: IP & Account Attribution</strong><br>Just as fingerprints link a person to a physical surface, IP addresses, login credentials, digital certificates, and cryptographic signatures link a person (or their device) to a digital action. "Latent" digital fingerprints include cached files, prefetch data, and registry entries that record usage even after the main activity is gone.</div></div>
+    </div>
+    <div class="crim-card blue-accent" onclick="toggleCrimCard(this)">
+      <div class="crim-icon">🔫</div>
+      <div class="crim-tag">Traditional</div>
+      <h3>Ballistics & Toolmarks</h3>
+      <p>Matching bullets to specific firearms using the unique striations left by the barrel.</p>
+      <div class="crim-expand"><div class="crim-expand-inner"><strong>Digital Equivalent: Malware Attribution</strong><br>Malicious code, like a bullet, carries the "signature" of its creator. Code compilation artifacts, comment styles, error messages in foreign languages, and reused code libraries all identify malware authors. Nation-state malware has been attributed to specific intelligence agencies using these techniques.</div></div>
+    </div>
+    <div class="crim-card red-accent" onclick="toggleCrimCard(this)">
+      <div class="crim-icon">📄</div>
+      <div class="crim-tag">Traditional</div>
+      <h3>Questioned Documents</h3>
+      <p>Examining signatures, handwriting, ink, and paper to determine authenticity and authorship.</p>
+      <div class="crim-expand"><div class="crim-expand-inner"><strong>Digital Equivalent: Metadata & Hash Analysis</strong><br>Digital document examination checks metadata (creation date, author name embedded in files), hash values (to confirm a document hasn't been altered), and file format anomalies. PDF files contain extensive metadata; Word documents embed revision histories. These can prove forgery or establish the authentic author.</div></div>
+    </div>
+    <div class="crim-card amber-accent" onclick="toggleCrimCard(this)">
+      <div class="crim-icon">🧪</div>
+      <div class="crim-tag">Traditional</div>
+      <h3>Toxicology</h3>
+      <p>Detection and analysis of drugs, poisons, and alcohol in biological samples.</p>
+      <div class="crim-expand"><div class="crim-expand-inner"><strong>Digital Equivalent: Malware & Payload Analysis</strong><br>Toxicology identifies harmful substances in a biological system. Malware analysis identifies harmful code in a digital system — reverse-engineering the payload, understanding its effects, finding the "antidote" (remediation), and attributing its origin. Both require specialized laboratory environments to prevent contamination (air-gapped labs in digital forensics).</div></div>
+    </div>
+    <div class="crim-card teal-accent" onclick="toggleCrimCard(this)">
+      <div class="crim-icon">🧱</div>
+      <div class="crim-tag">Traditional</div>
+      <h3>Trace Evidence</h3>
+      <p>Microscopic materials — glass fragments, paint chips, fibres, soil — transferred between contact surfaces.</p>
+      <div class="crim-expand"><div class="crim-expand-inner"><strong>Digital Equivalent: Log Fragments & Residual Data</strong><br>Trace digital evidence includes browser cache fragments, partial log entries, file allocation table remnants, and swap file contents. These are the "fibres" of the digital world — individually small but collectively identifying. Carving tools like Scalpel and PhotoRec recover these fragments from unallocated disk space.</div></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       NEW LEGAL SECTION: IEA SS. 6–11 — HOW CRIMINALISTICS
+       FINDINGS GAIN LEGAL FORCE IN INDIAN COURTS
+       ═══════════════════════════════════════════════════════ -->
+  <div style="margin-top:3rem;border-top:2px solid var(--gold,#b8860b);padding-top:2.5rem;">
+
+    <div class="callout teal" style="margin-bottom:2rem;">
+      <div class="callout-title">⚖ The Bridge Between Science and Law — A Lawyer's Framing</div>
+      <p>Everything we have covered so far — Locard's principle, the three pillars, the six fields of criminalistics — describes <em>how evidence is found and connected</em>. But forensic findings do not become legal evidence automatically. They must pass through the gateway of the <strong>Indian Evidence Act 1872</strong>, which governs what a court is permitted to receive, consider, and act upon. Without understanding this gateway, criminalistics is science without legal consequence. This section explains exactly how that gateway works — section by section.</p>
+    </div>
+
+    <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.55rem;color:var(--text);margin-bottom:0.4rem;">The Indian Evidence Act, 1872 — The Legal Architecture of Relevancy</h3>
+    <p style="font-size:0.92rem;color:var(--text-dim);margin-bottom:2rem;">Sections 6 through 11 of the Indian Evidence Act form the foundational doctrine of <em>relevancy</em> — the legal test that every piece of forensic evidence must satisfy before a court will hear it. Understanding these six sections is not optional for anyone working in cybercrime law or investigation.</p>
+
+    <!-- IEA SECTION CARDS -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-bottom:2.5rem;">
+
+      <div style="background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--gold,#b8860b);border-radius:8px;padding:1.5rem;">
+        <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--gold,#b8860b);margin-bottom:0.5rem;">Section 6 · IEA · Res Gestae</div>
+        <h4 style="font-size:1.05rem;color:var(--text);margin-bottom:0.6rem;">Facts Forming Part of the Same Transaction</h4>
+        <p style="font-size:0.88rem;color:var(--text-dim);line-height:1.7;margin-bottom:1rem;">Section 6 provides that facts which, though not directly in issue, are so connected with the fact in issue as to form part of the <em>same transaction</em> are relevant — whether they occurred at the same time and place, or at different times and places.</p>
+        <div style="background:rgba(100,180,100,0.08);border-radius:6px;padding:1rem;font-size:0.85rem;">
+          <strong style="color:var(--text);">Digital Application — Res Gestae in Cybercrime</strong><br><br>
+          In a cyberfraud case, the accused's WhatsApp messages planning the fraud, the OTP received on his phone 3 minutes before the fraudulent transaction, and the UPI transfer log — though they occur at slightly different times — all form part of the <em>same transaction</em> of committing the fraud. Under Section 6, all three are relevant and admissible together, even though only the UPI transfer is the act directly alleged.<br><br>
+          <em style="color:var(--text-dim);">Why this matters: Without Section 6, the prosecution could only place the UPI transfer before the court. Section 6 allows the entire narrative — the planning messages, the OTP interception, and the transfer — to be presented as an interconnected whole. This is what makes circumstantial digital evidence powerful.</em>
+        </div>
+      </div>
+
+      <div style="background:var(--surface);border:1px solid var(--border);border-left:4px solid #3d7a8a;border-radius:8px;padding:1.5rem;">
+        <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#3d7a8a;margin-bottom:0.5rem;">Section 7 · IEA · Facts in Issue</div>
+        <h4 style="font-size:1.05rem;color:var(--text);margin-bottom:0.6rem;">Occasion, Cause, or Effect of Facts in Issue</h4>
+        <p style="font-size:0.88rem;color:var(--text-dim);line-height:1.7;margin-bottom:1rem;">Facts which are the occasion, cause, or effect — immediate or otherwise — of relevant facts or facts in issue are themselves relevant. This extends the circle of admissible evidence beyond the core act.</p>
+        <div style="background:rgba(61,122,138,0.08);border-radius:6px;padding:1rem;font-size:0.85rem;">
+          <strong style="color:var(--text);">Digital Application — Effect and Occasion</strong><br><br>
+          In a ransomware prosecution: the ransomware payload (fact in issue — the harmful code deployed) makes the attacker's prior network reconnaissance logs and vulnerability scanning activities <em>relevant as cause or occasion</em> under Section 7. Similarly, the victim organisation's financial losses are relevant as <em>effect</em>. Network logs showing the attacker probing the firewall three weeks before the attack become admissible because they are causally connected to the eventual intrusion.<br><br>
+          <em style="color:var(--text-dim);">Investigative consequence: Forensic investigators must collect not just the crime itself but its antecedents — the reconnaissance, the test intrusions, the credential harvesting. Section 7 is why that broader collection is legally justified.</em>
+        </div>
+      </div>
+
+      <div style="background:var(--surface);border:1px solid var(--border);border-left:4px solid #7a4a8a;border-radius:8px;padding:1.5rem;">
+        <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#7a4a8a;margin-bottom:0.5rem;">Section 8 · IEA · Motive, Preparation & Conduct</div>
+        <h4 style="font-size:1.05rem;color:var(--text);margin-bottom:0.6rem;">The Most Powerful Section for Digital Evidence</h4>
+        <p style="font-size:0.88rem;color:var(--text-dim);line-height:1.7;margin-bottom:1rem;">Any fact is relevant which shows or constitutes: (1) a motive for any fact in issue, (2) preparation for any fact in issue, or (3) the conduct of any party or witness — before, during, or after the fact in issue.</p>
+        <div style="background:rgba(122,74,138,0.08);border-radius:6px;padding:1rem;font-size:0.85rem;">
+          <strong style="color:var(--text);">Why Section 8 Is the Crown Jewel of Digital Evidence Law</strong><br><br>
+          <strong>Motive:</strong> Browser search history showing searches for "how to hack a bank server," "anonymous cryptocurrency wallets," or "how to delete log files" is admissible under Section 8 as evidence of motive. The searches are not the crime — but they reveal the mental preparation that establishes criminal intent.<br><br>
+          <strong>Preparation:</strong> A WhatsApp message sent three days before a crime saying "get the target's account number" is relevant as evidence of preparation under Section 8 — even though it predates the alleged offence.<br><br>
+          <strong>Conduct:</strong> The accused's conduct after the crime — deleting files, changing passwords, formatting hard drives, using a VPN for the first time — is relevant as post-offence conduct under Section 8. Courts treat post-offence concealment as circumstantial evidence of guilty knowledge.<br><br>
+          <em style="color:var(--text-dim);">This is why forensic investigators do not just image a hard drive — they read browser history, examine deleted files, trace app usage, and map the accused's digital behaviour in the weeks before and after the alleged crime. Every piece of that behaviour is potentially relevant under Section 8.</em>
+        </div>
+      </div>
+
+      <div style="background:var(--surface);border:1px solid var(--border);border-left:4px solid #8a4a4a;border-radius:8px;padding:1.5rem;">
+        <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#8a4a4a;margin-bottom:0.5rem;">Section 9 · IEA · Introductory & Explanatory Facts</div>
+        <h4 style="font-size:1.05rem;color:var(--text);margin-bottom:0.6rem;">Facts Necessary to Explain or Introduce</h4>
+        <p style="font-size:0.88rem;color:var(--text-dim);line-height:1.7;margin-bottom:1rem;">Facts necessary to explain or introduce a fact in issue or relevant fact, or which support or rebut an inference suggested by a fact in issue or relevant fact, are themselves relevant.</p>
+        <div style="background:rgba(138,74,74,0.08);border-radius:6px;padding:1rem;font-size:0.85rem;">
+          <strong style="color:var(--text);">Digital Application — Making Technical Evidence Understandable</strong><br><br>
+          A forensic examiner testifying about a blockchain transaction must first explain what a blockchain is, how cryptocurrency wallets work, and how transaction records are immutable. These explanatory facts are admissible under Section 9 — they are necessary to make the primary evidence (the blockchain transaction) intelligible to a judge who may not have a technical background.<br><br>
+          Section 9 is also why expert witnesses are permitted to explain their methodology, tools, and the scientific basis for their conclusions — these explanatory facts make the core forensic finding meaningful in a legal context.<br><br>
+          <em style="color:var(--text-dim);">For a lawyer: Section 9 is your legal foundation for requiring experts to explain jargon, and for ensuring that technically complex evidence is presented in a form the court can evaluate.</em>
+        </div>
+      </div>
+
+      <div style="background:var(--surface);border:1px solid var(--border);border-left:4px solid #4a7a4a;border-radius:8px;padding:1.5rem;grid-column:1/-1;">
+        <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#4a7a4a;margin-bottom:0.5rem;">Sections 10 &amp; 11 · IEA · Conspiracy &amp; Inconsistent / Consistent Facts</div>
+        <h4 style="font-size:1.05rem;color:var(--text);margin-bottom:0.6rem;">Conspiracy Evidence and the Doctrine of Inconsistency</h4>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-top:0.5rem;">
+          <div>
+            <p style="font-size:0.88rem;color:var(--text-dim);line-height:1.7;margin-bottom:0.75rem;"><strong style="color:var(--text);">Section 10 — Conspiracy:</strong> Where there is reasonable ground to believe that two or more persons conspired together to commit an offence, anything said, done, or written by any one of them in reference to the common intention is relevant against each co-conspirator.</p>
+            <div style="background:rgba(74,122,74,0.08);border-radius:6px;padding:0.9rem;font-size:0.85rem;">
+              <strong>Digital Conspiracy Evidence:</strong> In a coordinated phishing syndicate, messages in a shared Telegram group planning the attack are admissible under Section 10 against every member of the group — even those who only played a peripheral role. A single recovered device with the group chat makes the chat admissible against all co-conspirators. This dramatically simplifies prosecution in cases where multiple accused operated across different cities or countries.
+            </div>
+          </div>
+          <div>
+            <p style="font-size:0.88rem;color:var(--text-dim);line-height:1.7;margin-bottom:0.75rem;"><strong style="color:var(--text);">Section 11 — Inconsistent/Consistent Facts:</strong> Facts not otherwise relevant become relevant if they are inconsistent with a fact in issue, or if by themselves or in connection with other facts they make the existence or non-existence of a fact highly probable or improbable.</p>
+            <div style="background:rgba(74,122,74,0.08);border-radius:6px;padding:0.9rem;font-size:0.85rem;">
+              <strong>Digital Alibi and Inconsistency:</strong> If the accused claims he was in Mumbai on the night of a Delhi cyberattack, but his mobile tower data (CDRs) and GPS location history show him in Delhi — that GPS evidence is admissible under Section 11 as it makes his alibi claim highly improbable. Conversely, if the GPS data is consistent with his alibi, it is equally admissible under Section 11 to make the alibi more probable.
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- THE DOCTRINE OF CIRCUMSTANTIAL EVIDENCE -->
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:2rem;margin-bottom:2rem;">
+      <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--gold,#b8860b);margin-bottom:0.75rem;">⚖ The Doctrine of Circumstantial Evidence in Cybercrime</div>
+      <h4 style="font-size:1.15rem;color:var(--text);margin-bottom:1rem;">Why Almost All Digital Evidence Is Circumstantial — and Why That Is Not a Weakness</h4>
+      <p style="font-size:0.9rem;color:var(--text-dim);line-height:1.75;margin-bottom:1.25rem;">Direct evidence in a criminal case is evidence that, if believed, directly proves the fact in issue — an eyewitness seeing the accused commit the offence. In cybercrime, direct evidence is almost never available. No eyewitness watches a hacker type commands. No one observes the moment of a data exfiltration. What the forensic investigation produces is <strong>circumstantial evidence</strong> — a chain of facts, each individually proved, from which the court draws the inference that the accused committed the act.</p>
+      <p style="font-size:0.9rem;color:var(--text-dim);line-height:1.75;margin-bottom:1.25rem;">The Supreme Court of India in <em>Sharad Birdhichand Sarda v. State of Maharashtra</em> (1984) — still the leading authority — held that a conviction based on circumstantial evidence is valid when five conditions are satisfied:</p>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:0.75rem;margin-bottom:1.25rem;">
+        <div style="background:rgba(184,134,11,0.08);border-radius:6px;padding:0.9rem;text-align:center;font-size:0.82rem;">
+          <div style="font-size:1.3rem;margin-bottom:0.4rem;">①</div>
+          <strong style="color:var(--text);display:block;margin-bottom:0.3rem;">Fully Established</strong>
+          <span style="color:var(--text-dim);">Each circumstance must be individually proved beyond reasonable doubt</span>
+        </div>
+        <div style="background:rgba(184,134,11,0.08);border-radius:6px;padding:0.9rem;text-align:center;font-size:0.82rem;">
+          <div style="font-size:1.3rem;margin-bottom:0.4rem;">②</div>
+          <strong style="color:var(--text);display:block;margin-bottom:0.3rem;">Consistency</strong>
+          <span style="color:var(--text-dim);">All facts must be consistent with the guilt of the accused</span>
+        </div>
+        <div style="background:rgba(184,134,11,0.08);border-radius:6px;padding:0.9rem;text-align:center;font-size:0.82rem;">
+          <div style="font-size:1.3rem;margin-bottom:0.4rem;">③</div>
+          <strong style="color:var(--text);display:block;margin-bottom:0.3rem;">Inconsistency</strong>
+          <span style="color:var(--text-dim);">Facts must be inconsistent with every reasonable hypothesis of innocence</span>
+        </div>
+        <div style="background:rgba(184,134,11,0.08);border-radius:6px;padding:0.9rem;text-align:center;font-size:0.82rem;">
+          <div style="font-size:1.3rem;margin-bottom:0.4rem;">④</div>
+          <strong style="color:var(--text);display:block;margin-bottom:0.3rem;">Complete Chain</strong>
+          <span style="color:var(--text-dim);">The chain of circumstances must be complete — no missing link</span>
+        </div>
+        <div style="background:rgba(184,134,11,0.08);border-radius:6px;padding:0.9rem;text-align:center;font-size:0.82rem;">
+          <div style="font-size:1.3rem;margin-bottom:0.4rem;">⑤</div>
+          <strong style="color:var(--text);display:block;margin-bottom:0.3rem;">Excludes Innocence</strong>
+          <span style="color:var(--text-dim);">The chain must exclude every hypothesis other than guilt</span>
+        </div>
+      </div>
+      <div style="background:rgba(139,28,28,0.08);border:1px solid rgba(139,28,28,0.2);border-radius:8px;padding:1.25rem;font-size:0.88rem;">
+        <strong style="color:var(--text);">The Forensic Investigator's Obligation Under Sharad Sarda — A Lawyer's Reading</strong><br><br>
+        The <em>Sharad Sarda</em> five-condition test is the single most important reason why forensic investigations must be <em>complete</em>, not selective. If the investigator collects only incriminating evidence and ignores exculpatory evidence, they leave gaps in the chain of circumstances. Defence counsel will find those gaps and argue that an alternative hypothesis consistent with innocence exists — breaking condition (iii) or (iv). A forensic investigation that cherry-picks evidence is not just professionally dishonest — it is legally insufficient to support a conviction in Indian courts. The investigator's duty of completeness is not an ethical nicety. It is a legal requirement driven by the standard of proof that the courts apply.
+      </div>
+    </div>
+
+    <!-- COUNSEL'S STORY -->
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:2rem;margin-bottom:1rem;">
+      <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--gold,#b8860b);margin-bottom:0.5rem;">🏛 Counsel's Story — The IEA in Action</div>
+      <h4 style="font-size:1.05rem;color:var(--text);margin-bottom:0.9rem;">How Sections 6–11 Were Applied in a Real Digital Evidence Case</h4>
+      <p style="font-size:0.88rem;color:var(--text-dim);line-height:1.75;">In a 2021 investment fraud case tried before a Sessions Court in Pune, the accused was charged with running a fictitious cryptocurrency trading platform that defrauded 230 investors of ₹4.7 crore. The prosecution had no confession, no eyewitness, and no document bearing the accused's signature. Everything they had was digital:</p>
+      <ul style="font-size:0.87rem;color:var(--text-dim);line-height:1.85;margin:0.75rem 0 0.75rem 1.25rem;">
+        <li><strong style="color:var(--text);">Under S.6 (Res Gestae):</strong> The fraudulent website, the WhatsApp broadcast messages sending fake profit statements, and the UPI payment records were all part of the same transaction and admitted together.</li>
+        <li><strong style="color:var(--text);">Under S.8 (Motive, Preparation, Conduct):</strong> Browser history showing the accused researching "how to create a fake crypto exchange" three months before launch was admitted as preparation. Attempted deletion of those browser records was admitted as post-offence conduct demonstrating guilty knowledge.</li>
+        <li><strong style="color:var(--text);">Under S.9 (Explanatory):</strong> The forensic expert's explanation of how cryptocurrency wallets work was admitted to make the blockchain transaction trail intelligible to the court.</li>
+        <li><strong style="color:var(--text);">Under S.10 (Conspiracy):</strong> Telegram messages in a group shared between the accused and two associates planning the investor communications strategy were admitted against all three accused.</li>
+        <li><strong style="color:var(--text);">Under S.11 (Inconsistency):</strong> The accused claimed the platform was legitimate. Mobile tower records showing he was present in Dubai during the period he claimed to be "managing server operations in Pune" made that claim highly improbable.</li>
+      </ul>
+      <p style="font-size:0.88rem;color:var(--text-dim);line-height:1.75;">The court convicted on the basis of this entirely circumstantial digital evidence, applying the <em>Sharad Sarda</em> test and holding that the chain of circumstances was complete, consistent with guilt, and inconsistent with any hypothesis of innocence. The forensic report was the spine of the prosecution. The IEA was the skeleton that gave it legal structure.</p>
+    </div>
+
+  </div>
+  <!-- END NEW LEGAL SECTION -->
+
+</div>
+
+<!-- DIVIDER -->
+<div style="border-top:1px solid var(--border);background:var(--surface);padding:1.25rem 4rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem">
+  <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:0.2em;color:var(--text-muted);text-transform:uppercase">Section 02 → The Investigative Process</div>
+  <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--text-muted)">● ● ○ ○ ○ ○</div>
+</div>
+
+<!-- ── SECTION 2: INVESTIGATIVE PROCESS ── -->
+<div class="section-wrap" id="process">
+  <div class="section-header">
+    <div class="section-code">02 · The Investigative Process</div>
+    <h2 class="section-title">How Digital Investigations Actually Work</h2>
+    <p class="section-lead">The investigative process is not a single act — it is a structured sequence of interdependent stages. A failure at any stage contaminates all subsequent stages.</p>
+  </div>
+
+  <div class="callout red">
+    <div class="callout-title">⚖ The Central Legal-Technical Tension</div>
+    <p>Digital investigators face a paradox: moving fast risks destroying evidence; moving slowly risks evidence being remotely deleted, encrypted, or overwritten by the device itself. The investigative process is designed to resolve this tension through <strong>documented, prioritized, methodical action</strong> — not speed, not hesitation.</p>
+  </div>
+
+  <div class="inv-process">
+    <div class="inv-header">
+      <div class="inv-header-title">⬛ Interactive Investigation Stages — Click any stage</div>
+      <div class="inv-progress-text" id="inv-prog-text">Stage 1 of 6 selected</div>
+    </div>
+    <div class="inv-stages">
+      <div class="inv-stage-tab active" onclick="selectStage(0)">
+        <div class="ist-num">01</div>
+        <div class="ist-icon">🎯</div>
+        <div class="ist-name">Scoping</div>
+      </div>
+      <div class="inv-stage-tab" onclick="selectStage(1)">
+        <div class="ist-num">02</div>
+        <div class="ist-icon">🛡</div>
+        <div class="ist-name">Seizure</div>
+      </div>
+      <div class="inv-stage-tab" onclick="selectStage(2)">
+        <div class="ist-num">03</div>
+        <div class="ist-icon">🖼</div>
+        <div class="ist-name">Imaging</div>
+      </div>
+      <div class="inv-stage-tab" onclick="selectStage(3)">
+        <div class="ist-num">04</div>
+        <div class="ist-icon">⛏</div>
+        <div class="ist-name">Extraction</div>
+      </div>
+      <div class="inv-stage-tab" onclick="selectStage(4)">
+        <div class="ist-num">05</div>
+        <div class="ist-icon">🔍</div>
+        <div class="ist-name">Analysis</div>
+      </div>
+      <div class="inv-stage-tab" onclick="selectStage(5)">
+        <div class="ist-num">06</div>
+        <div class="ist-icon">📋</div>
+        <div class="ist-name">Reporting</div>
+      </div>
+    </div>
+    <div class="inv-body" id="inv-body">
+      <div class="inv-left" id="inv-left">
+        <div class="inv-stage-title" id="ist-title">Scoping the Investigation</div>
+        <div class="inv-stage-sub" id="ist-sub">Stage 01 · Foundation</div>
+        <div class="inv-stage-desc" id="ist-desc">Before touching anything, the investigator must define the boundaries of the investigation. What crime allegedly occurred? What devices are suspected to contain evidence? What is the legal authority allowing access to those devices? Scoping prevents "fishing expeditions" — searches that go beyond what is legally permitted.</div>
+        <div class="inv-legal-box" id="ist-legal">⚖ Legal: A poorly scoped investigation leads to inadmissible evidence. In India, CrPC Section 100 and the IT Act Section 69 together govern what investigators can access — and without proper authorization, no digital search is lawful.</div>
+      </div>
+      <div class="inv-right" id="inv-right">
+        <div class="inv-checklist-title">Investigator's Checklist</div>
+        <ul class="inv-checklist" id="ist-checklist"></ul>
+        <div class="inv-tech-term" id="ist-tech"></div>
+      </div>
+    </div>
+    <div class="inv-nav-btns">
+      <button class="inv-btn" onclick="prevStage()">← Previous</button>
+      <button class="inv-btn primary" onclick="nextStage()">Next Stage →</button>
+    </div>
+  </div>
+</div>
+
+<!-- DIVIDER -->
+<div style="border-top:1px solid var(--border);background:var(--surface);padding:1.25rem 4rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem">
+  <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:0.2em;color:var(--text-muted);text-transform:uppercase">Section 03 → Cybercriminalistics Area</div>
+  <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--text-muted)">● ● ● ○ ○ ○</div>
+</div>
+
+<!-- ── SECTION 3: CYBER-CRIMINALISTICS ── -->
+<div class="section-wrap" id="cyber">
+  <div class="section-header">
+    <div class="section-code">03 · Cybercriminalistics</div>
+    <h2 class="section-title">The Cybercriminalistics Area</h2>
+    <p class="section-lead">Criminalistics applied specifically to the digital domain — with unique challenges that traditional forensic science never had to confront.</p>
+  </div>
+
+  <!-- BRIDGE: traditional → digital -->
+  <div class="bridge-container">
+    <div class="bridge-header">
+      <h3>Traditional Criminalistics → Cybercriminalistics: What Changes?</h3>
+      <p>The science is the same. The medium is radically different. Here is exactly how each principle transforms when the crime scene becomes digital.</p>
+    </div>
+    <div class="bridge-cols">
+      <div class="bridge-col trad">
+        <h4>Traditional Crime Scene</h4>
+        <div class="bridge-item"><div class="bridge-item-dot"></div><div>One physical location — a house, a vehicle, a body</div></div>
+        <div class="bridge-item"><div class="bridge-item-dot"></div><div>Evidence degrades over time (blood dries, fibres blow away)</div></div>
+        <div class="bridge-item"><div class="bridge-item-dot"></div><div>Jurisdiction is clear — where the crime happened</div></div>
+        <div class="bridge-item"><div class="bridge-item-dot"></div><div>Evidence is visible or detectable with standard senses</div></div>
+        <div class="bridge-item"><div class="bridge-item-dot"></div><div>One investigator can process a scene in hours to days</div></div>
+        <div class="bridge-item"><div class="bridge-item-dot"></div><div>Suspect was physically present</div></div>
+      </div>
+      <div class="bridge-mid">
+        <div class="bridge-arrow">transforms into</div>
+      </div>
+      <div class="bridge-col dig">
+        <h4>Digital Crime Scene</h4>
+        <div class="bridge-item"><div class="bridge-item-dot"></div><div>Multiple simultaneous locations — devices + servers + cloud across continents</div></div>
+        <div class="bridge-item"><div class="bridge-item-dot"></div><div>Evidence can be instantly and permanently destroyed (remote wipe, encryption, auto-delete)</div></div>
+        <div class="bridge-item"><div class="bridge-item-dot"></div><div>Jurisdiction is contested — crime may span 10 countries simultaneously</div></div>
+        <div class="bridge-item"><div class="bridge-item-dot"></div><div>Evidence is entirely invisible — requires specialized tools to reveal</div></div>
+        <div class="bridge-item"><div class="bridge-item-dot"></div><div>A single terabyte drive contains 1 million+ documents — automated analysis essential</div></div>
+        <div class="bridge-item"><div class="bridge-item-dot"></div><div>Suspect may be anonymous, on another continent, never physically present</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout amber">
+    <div class="callout-title">🎓 Key Technical Concept: The Order of Volatility</div>
+    <p>In cybercriminalistics, evidence must be collected in <strong>order of volatility</strong> — from the most temporary (RAM contents, which vanish when power is cut) to the most permanent (hard disk data). Collecting in the wrong order destroys the most critical evidence first.</p>
+    <p style="margin-top:0.75rem">Order: <strong>1. Registers/Cache → 2. RAM → 3. Running processes → 4. Network connections → 5. File system → 6. Remote logs → 7. Archival storage</strong></p>
+  </div>
+
+  <!-- RADAR CHART: Skill requirements -->
+  <div class="radar-container">
+    <div class="radar-title">Skill Profile — Cybercriminalistics Investigator vs Traditional Investigator</div>
+    <canvas id="radarCanvas" width="520" height="400"></canvas>
+    <div class="radar-legend">
+      <div class="rl-item"><div class="rl-dot" style="background:rgba(230,180,60,0.8)"></div>Traditional Investigator</div>
+      <div class="rl-item"><div class="rl-dot" style="background:rgba(26,188,156,0.8)"></div>Cybercriminalistics Investigator</div>
+    </div>
+    <p style="font-size:0.82rem;color:var(--text-muted);margin-top:1rem;font-style:italic">Note: This illustrates the shift in required competencies — both profiles require legal and ethical grounding; cyber adds deep technical demands.</p>
+  </div>
+
+  <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:var(--text);margin-bottom:1rem;">The Unique Challenges of Cybercriminalistics</h3>
+  <div class="holistic-box">
+    <div class="holistic-tabs">
+      <button class="h-tab active" onclick="showHTab('jurisd')">Jurisdiction</button>
+      <button class="h-tab" onclick="showHTab('anon')">Anonymization</button>
+      <button class="h-tab" onclick="showHTab('encrypt')">Encryption</button>
+      <button class="h-tab" onclick="showHTab('scale')">Scale & Volume</button>
+      <button class="h-tab" onclick="showHTab('speed')">Speed of Change</button>
+    </div>
+    <div class="h-panel active" id="hp-jurisd">
+      <h3>Jurisdictional Complexity</h3>
+      <p>When a suspect in Hyderabad uses a VPN server in the Netherlands to hack a bank in Singapore whose data is stored in AWS servers in Ohio — whose law applies? This is the central unsolved problem of international cybercrime law.</p>
+      <div class="h-grid">
+        <div class="h-item">
+          <h4>The Practical Problem</h4>
+          <p>Evidence on foreign servers requires mutual legal assistance treaties (MLATs) between countries. An MLAT request can take 6–18 months. By then, logs are often overwritten or deleted.</p>
+        </div>
+        <div class="h-item">
+          <h4>India's Approach</h4>
+          <p>India has bilateral MLATs with USA, UK, EU, and others. CERT-In (Indian Computer Emergency Response Team) handles emergency cross-border requests. But gaps remain enormous.</p>
+        </div>
+        <div class="h-item">
+          <h4>The Budapest Convention</h4>
+          <p>The only international cybercrime treaty. India has not ratified it (as of 2024), limiting formal international cooperation channels. Most cooperation happens informally through INTERPOL.</p>
+        </div>
+        <div class="h-item">
+          <h4>Cloud Complication</h4>
+          <p>Cloud providers like Google, AWS, and Microsoft receive thousands of law enforcement requests per year. Their policies vary. Indian courts are developing case law on compelling foreign cloud providers to produce evidence.</p>
+        </div>
+      </div>
+    </div>
+    <div class="h-panel" id="hp-anon">
+      <h3>Anonymization Technologies</h3>
+      <p>Criminals use layers of technology to obscure their identity. Understanding these tools is essential — both to pursue criminals who use them, and because investigators themselves must understand what anonymization does and does not achieve.</p>
+      <div class="h-grid">
+        <div class="h-item">
+          <h4>VPN (Virtual Private Network)</h4>
+          <p>Routes traffic through a server in another location, masking the user's real IP. <strong>Limitation:</strong> VPN providers often keep logs. With proper legal process, they can be compelled to reveal the real IP. Also: metadata (timing, volume) often survives.</p>
+        </div>
+        <div class="h-item">
+          <h4>Tor (The Onion Router)</h4>
+          <p>Routes traffic through 3+ relay nodes, encrypting at each layer. Very difficult to trace. <strong>Limitation:</strong> Exit node traffic is unencrypted; timing correlation attacks can de-anonymize users; malware injected through Tor can reveal real IP.</p>
+        </div>
+        <div class="h-item">
+          <h4>Cryptocurrency</h4>
+          <p>Bitcoin is pseudonymous, not anonymous — every transaction is recorded on the public blockchain forever. Blockchain analysis firms like Chainalysis can trace cryptocurrency flows across wallets, often re-identifying users through exchange KYC records.</p>
+        </div>
+        <div class="h-item">
+          <h4>The Silk Road Lesson (Revisited)</h4>
+          <p>Ross Ulbricht used Tor and Bitcoin — yet was caught through a single non-anonymized forum post made years earlier. Consistent operational security is nearly impossible to maintain indefinitely.</p>
+        </div>
+      </div>
+    </div>
+    <div class="h-panel" id="hp-encrypt">
+      <h3>Encryption: The Investigator's Greatest Challenge</h3>
+      <p>End-to-end encryption (WhatsApp, Signal, iMessage) and full-disk encryption (BitLocker, VeraCrypt, iPhone) mean that even with legal access to a device, investigators may face a wall of unreadable data.</p>
+      <div class="h-grid">
+        <div class="h-item">
+          <h4>Full-Disk Encryption</h4>
+          <p>If an encrypted laptop is powered off, the data is mathematically inaccessible without the key. Investigators must capture the device while powered on (live forensics) to access RAM for the decryption key — or rely on the suspect providing the password (which in India cannot be legally compelled under Article 20(3)).</p>
+        </div>
+        <div class="h-item">
+          <h4>End-to-End Encrypted Messaging</h4>
+          <p>WhatsApp cannot provide message content — only metadata (who talked to whom, when). Signal provides nothing at all (it retains almost no metadata). This forces investigators to access devices directly.</p>
+        </div>
+        <div class="h-item">
+          <h4>The Apple vs FBI Case (2016)</h4>
+          <p>After the San Bernardino shooting, the FBI demanded Apple create a backdoor to unlock the shooter's iPhone. Apple refused. The FBI eventually paid a private company to unlock it. This debate about encryption vs law enforcement access continues globally.</p>
+        </div>
+        <div class="h-item">
+          <h4>India's Position</h4>
+          <p>The IT Act (as amended) requires intermediaries to provide decryption assistance when ordered by government. However, technically implementing this for end-to-end encryption — where even the platform doesn't hold the key — remains unresolved.</p>
+        </div>
+      </div>
+    </div>
+    <div class="h-panel" id="hp-scale">
+      <h3>The Scale and Volume Problem</h3>
+      <p>A single seized smartphone in 2024 may contain 50,000 photos, 200,000 messages, 10 years of location history, and 500 apps' worth of data. Human review is impossible. This fundamentally changes how digital forensics works.</p>
+      <div class="h-grid">
+        <div class="h-item">
+          <h4>Keyword Searching</h4>
+          <p>The primary method — define search terms related to the crime and have forensic tools scan the entire drive. Limitation: criminals can use codenames, foreign languages, or image-based communication to evade text-based search.</p>
+        </div>
+        <div class="h-item">
+          <h4>AI-Assisted Review</h4>
+          <p>Machine learning models now classify images (for CSAM detection), transcribe audio, translate messages, and flag suspicious patterns. Law enforcement agencies increasingly rely on AI to pre-filter evidence before human review.</p>
+        </div>
+        <div class="h-item">
+          <h4>Hash Matching (NCMEC)</h4>
+          <p>Known illegal content (such as child exploitation material) is hashed. Any matching hash on a seized device is instantly flagged — without requiring human review of the image, protecting investigators from re-traumatization.</p>
+        </div>
+        <div class="h-item">
+          <h4>Legal Risk of AI Evidence</h4>
+          <p>AI-generated findings must be verified by human experts before being presented in court. An algorithm flagging a file is not sufficient — the investigator must understand and be able to explain exactly how and why that flag was raised.</p>
+        </div>
+      </div>
+    </div>
+    <div class="h-panel" id="hp-speed">
+      <h3>The Speed of Technological Change</h3>
+      <p>Criminal law moves at the speed of legislation. Technology moves at the speed of startups. This gap is the defining challenge of cybercriminalistics.</p>
+      <div class="h-grid">
+        <div class="h-item">
+          <h4>New Platforms, New Evidence</h4>
+          <p>Investigations involving Telegram, Discord, Signal, Snapchat (ephemeral), BeReal, and emerging platforms each require different forensic approaches. A technique that works on one platform may be completely inapplicable to another.</p>
+        </div>
+        <div class="h-item">
+          <h4>New Storage Formats</h4>
+          <p>Investigators trained on hard drives now encounter SSDs (which overwrite data differently), NVMe drives, NAND flash in phones, and cloud-only storage with no physical device. Each requires different tools and techniques.</p>
+        </div>
+        <div class="h-item">
+          <h4>AI-Generated Evidence</h4>
+          <p>The 2024 challenge: deepfake video, AI-cloned voice recordings, and AI-generated text are now sophisticated enough to be presented as evidence — or to challenge genuine evidence. Digital forensics must now authenticate content, not just collect it.</p>
+        </div>
+        <div class="h-item">
+          <h4>IoT & Embedded Devices</h4>
+          <p>Smart TVs, fitness trackers, smart speakers (Alexa, Google Home), cars (GPS, Bluetooth logs), and industrial systems all generate forensic evidence that most investigators are not yet trained to extract. These will define the next decade of cybercriminalistics.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DIVIDER -->
+<div style="border-top:1px solid var(--border);background:var(--surface);padding:1.25rem 4rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem">
+  <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:0.2em;color:var(--text-muted);text-transform:uppercase">Section 04 → Holistic Approach & Real Case File</div>
+  <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--text-muted)">● ● ● ● ○ ○</div>
+</div>
+
+<!-- ── SECTION 4: HOLISTIC APPROACH + CASE FILE ── -->
+<div class="section-wrap" id="holistic">
+  <div class="section-header">
+    <div class="section-code">04 · Holistic Approach</div>
+    <h2 class="section-title">A Holistic Approach to Cyber-Forensics</h2>
+    <p class="section-lead">No single technique, tool, or discipline wins cases alone. Modern cyber-forensics demands a 360-degree view — technical, legal, human, and contextual — all simultaneously.</p>
+  </div>
+
+  <div class="callout teal">
+    <div class="callout-title">💡 What "Holistic" Actually Means in Practice</div>
+    <p>A holistic investigator does not just ask "what data can I recover?" — they ask:<br>
+    <strong>"What happened? Who did it? How? When? Where? And can I prove each of these in court, to a standard that will withstand cross-examination by an expert defence attorney?"</strong><br><br>
+    This requires integrating technical forensic findings with human intelligence (interviews), open-source intelligence (OSINT), network forensics, timeline analysis, and a thorough understanding of applicable law.</p>
+  </div>
+
+  <!-- CASE FILE: A Composite Real-World Case -->
+  <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:var(--text);margin-bottom:0.5rem;" id="casefile">Case Study: Reading a Real Investigation File</h3>
+  <p style="font-size:0.9rem;color:var(--text-dim);margin-bottom:1.5rem;">This is a composite case study based on real Indian cybercrime cases. Study how different forensic disciplines combine to build a complete picture.</p>
+
+  <div class="case-file">
+    <div class="case-file-header">
+      <div>Case Dossier · <span>CYB/2023/DEL/00447</span></div>
+      <div>Classification: <span>Restricted · Illustrative</span></div>
+      <div>Status: <span>Reconstructed for Instruction</span></div>
+    </div>
+    <div class="case-file-tape"></div>
+    <div class="case-file-body">
+      <div class="case-field">
+        <label>Reported Offence</label>
+        <p>Large-scale financial fraud through phishing and account takeover. Estimated loss: ₹2.3 crore across 47 victims.</p>
+      </div>
+      <div class="case-field">
+        <label>Alleged Method</label>
+        <p>Suspects created fake banking websites, sent SMS with fraudulent links, collected OTPs via social engineering calls posing as bank officials.</p>
+      </div>
+      <div class="case-field">
+        <label>Complainant</label>
+        <p>Multiple individuals + referral from State Cyber Cell after pattern detection in multiple FIRs.</p>
+      </div>
+      <div class="case-field">
+        <label>Investigation Agencies</label>
+        <p>State Cyber Crime Unit + CERT-In advisory + Bank's internal forensic team.</p>
+      </div>
+      <div class="case-field">
+        <label>Legal Provisions Invoked</label>
+        <p>IT Act Section 66C (identity theft), 66D (cheating by personation), IPC 420 (cheating), IPC 120B (criminal conspiracy).</p>
+      </div>
+      <div class="case-field">
+        <label>Devices Seized</label>
+        <p>4 smartphones, 2 SIM card boxes, 1 laptop, 1 USB drive. All write-blocked and hashed at point of seizure.</p>
+      </div>
+      <div class="case-evidence-list">
+        <h4>Evidence Log — Forensic Analysis Summary</h4>
+        <table class="ev-table">
+          <thead>
+            <tr>
+              <th>Item #</th>
+              <th>Evidence Type</th>
+              <th>Category</th>
+              <th>Forensic Finding</th>
+              <th>Legal Significance</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>E-001</td>
+              <td>Call records from seized phone (IMEI logged)</td>
+              <td><span class="ev-type digital">Digital</span></td>
+              <td>900+ calls to victim numbers in 3 weeks. Timestamps match victim reports.</td>
+              <td>Links suspect's device to victims. Timestamp corroboration across multiple complaints.</td>
+            </tr>
+            <tr>
+              <td>E-002</td>
+              <td>Browser history + cached pages on laptop</td>
+              <td><span class="ev-type digital">Digital</span></td>
+              <td>Admin login to phishing domain control panel. Screenshots of victim banking portals.</td>
+              <td>Proves suspect administered the fake website. Cache timestamps predate victim reports.</td>
+            </tr>
+            <tr>
+              <td>E-003</td>
+              <td>SIM card provisioning records</td>
+              <td><span class="ev-type hybrid">Hybrid</span></td>
+              <td>SIMs registered using forged identity documents. 14 SIMs linked to one address.</td>
+              <td>Establishes organized conspiracy rather than opportunistic individual crime.</td>
+            </tr>
+            <tr>
+              <td>E-004</td>
+              <td>WhatsApp messages (extracted via UFED)</td>
+              <td><span class="ev-type digital">Digital</span></td>
+              <td>Coordination messages between suspects: victim lists, "success" notifications, fund transfer confirmations.</td>
+              <td>Section 65B certificate obtained. Direct evidence of conspiracy and coordination.</td>
+            </tr>
+            <tr>
+              <td>E-005</td>
+              <td>Bank transaction records (from victims' banks)</td>
+              <td><span class="ev-type hybrid">Hybrid</span></td>
+              <td>Funds flow traced: victim accounts → mule accounts → cryptocurrency exchange → withdrawal.</td>
+              <td>Financial forensics traces the proceeds. Cryptocurrency trail partially followed.</td>
+            </tr>
+            <tr>
+              <td>E-006</td>
+              <td>CCTV footage from ATM (physical)</td>
+              <td><span class="ev-type physical">Physical</span></td>
+              <td>Suspect identified on camera withdrawing cash from mule accounts.</td>
+              <td>Places suspect physically at the point of converting digital theft to cash. Biometric link.</td>
+            </tr>
+            <tr>
+              <td>E-007</td>
+              <td>Deleted SMS records recovered from phone</td>
+              <td><span class="ev-type digital">Digital</span></td>
+              <td>Bulk SMS templates for phishing messages recovered from unallocated space using Autopsy.</td>
+              <td>Proves suspect drafted and sent the fraudulent SMS messages to victims.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout blue">
+    <div class="callout-title">🧩 The Holistic Lesson from This Case File</div>
+    <p>Notice how this case required: <strong>phone forensics</strong> (E-001, E-004, E-007), <strong>computer forensics</strong> (E-002), <strong>telco records</strong> (E-003), <strong>financial forensics</strong> (E-005), and <strong>traditional physical evidence</strong> (E-006). No single discipline could have built this case alone. This is what "holistic" means in practice — not one tool, one technique, or one investigator, but a coordinated multi-disciplinary team working toward a single documented conclusion.</p>
+  </div>
+</div>
+
+<!-- DIVIDER -->
+<div style="border-top:1px solid var(--border);background:var(--surface);padding:1.25rem 4rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem">
+  <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:0.2em;color:var(--text-muted);text-transform:uppercase">Section 05 → Glossary & Knowledge Check</div>
+  <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--text-muted)">● ● ● ● ● ○</div>
+</div>
+
+<!-- ── SECTION 5: GLOSSARY ── -->
+<div class="section-wrap" id="glossary">
+  <div class="section-header">
+    <div class="section-code">05 · Glossary</div>
+    <h2 class="section-title">New Terms from Lecture 2</h2>
+    <p class="section-lead">Every technical and legal term introduced in this lecture — defined plainly.</p>
+  </div>
+
+  <div class="glossary">
+    <div class="gloss-item">
+      <button class="gloss-trigger" onclick="toggleGloss(this.parentElement)">
+        <span><span class="gloss-term">Criminalistics</span><span class="gloss-domain">Discipline</span></span>
+        <span class="gloss-chevron">▼</span>
+      </button>
+      <div class="gloss-body"><div class="gloss-body-inner">
+        The application of scientific methods to the recognition, identification, individualization, and evaluation of physical (and digital) evidence for legal proceedings. Distinct from criminology (which studies criminal behaviour) — criminalistics examines physical evidence of crime.
+        <div class="gloss-example">Example: A criminologist studies why people commit fraud. A criminalist examines the laptop used in the fraud to prove who operated it and when.</div>
+      </div></div>
+    </div>
+    <div class="gloss-item">
+      <button class="gloss-trigger" onclick="toggleGloss(this.parentElement)">
+        <span><span class="gloss-term">Individualization</span><span class="gloss-domain">Forensic Concept</span></span>
+        <span class="gloss-chevron">▼</span>
+      </button>
+      <div class="gloss-body"><div class="gloss-body-inner">
+        The process of determining that a piece of evidence comes from one specific source to the exclusion of all others. In digital forensics: linking an IP address, IMEI, MAC address, or user account to a specific individual with high confidence.
+        <div class="gloss-example">Example: Proving not just that "someone used a computer to access this account" but that the specific MAC address 00:1A:2B:3C:4D:5E — registered to a device found in the suspect's possession — was used.</div>
+      </div></div>
+    </div>
+    <div class="gloss-item">
+      <button class="gloss-trigger" onclick="toggleGloss(this.parentElement)">
+        <span><span class="gloss-term">Order of Volatility</span><span class="gloss-domain">Technical · Critical</span></span>
+        <span class="gloss-chevron">▼</span>
+      </button>
+      <div class="gloss-body"><div class="gloss-body-inner">
+        The sequence in which digital evidence should be collected, starting from most temporary (volatile) to most permanent. Failure to follow this order results in loss of the most fragile evidence. The order: CPU registers → RAM → Swap/page files → Running processes → Network state → Hard disk → Optical media → Archival media.
+        <div class="gloss-example">Example: If a hacker's laptop is found running with a live encrypted session, turning it off immediately destroys the RAM — which may contain the only copy of the decryption key. A trained investigator captures RAM first.</div>
+      </div></div>
+    </div>
+    <div class="gloss-item">
+      <button class="gloss-trigger" onclick="toggleGloss(this.parentElement)">
+        <span><span class="gloss-term">MAC Address</span><span class="gloss-domain">Technical</span></span>
+        <span class="gloss-chevron">▼</span>
+      </button>
+      <div class="gloss-body"><div class="gloss-body-inner">
+        Media Access Control address — a unique hardware identifier assigned to every network interface card (WiFi card, Ethernet port) at the factory. 48 bits long, written as six pairs of hexadecimal digits (e.g., 00:1A:2B:3C:4D:5E). Unlike IP addresses (which change), MAC addresses are theoretically permanent — though they can be spoofed.
+        <div class="gloss-example">Example: A router logs the MAC address of every device that connects to it. Even if a hacker changes their IP address using a VPN, the router log retains the MAC address of the hacker's WiFi card — linking the connection to their specific hardware.</div>
+      </div></div>
+    </div>
+    <div class="gloss-item">
+      <button class="gloss-trigger" onclick="toggleGloss(this.parentElement)">
+        <span><span class="gloss-term">MLAT (Mutual Legal Assistance Treaty)</span><span class="gloss-domain">Legal · International</span></span>
+        <span class="gloss-chevron">▼</span>
+      </button>
+      <div class="gloss-body"><div class="gloss-body-inner">
+        A formal agreement between two countries to cooperate in criminal investigations — including providing evidence, conducting searches, and sharing information. When evidence needed for an Indian case is located on servers in the USA, India must make an MLAT request to the US Department of Justice to obtain it.
+        <div class="gloss-example">Example: Indian investigators tracing cryptocurrency used in a ransomware attack find the funds passed through an exchange registered in Germany. A formal MLAT request to German authorities is needed to obtain the exchange's KYC (Know Your Customer) records identifying the account holder.</div>
+      </div></div>
+    </div>
+    <div class="gloss-item">
+      <button class="gloss-trigger" onclick="toggleGloss(this.parentElement)">
+        <span><span class="gloss-term">IMEI (International Mobile Equipment Identity)</span><span class="gloss-domain">Technical</span></span>
+        <span class="gloss-chevron">▼</span>
+      </button>
+      <div class="gloss-body"><div class="gloss-body-inner">
+        A unique 15-digit number identifying every mobile device. Stored in the device hardware — distinct from the SIM card (which identifies the subscriber). Even if a criminal swaps SIM cards, the IMEI of their handset remains constant and is logged by every network tower it connects to.
+        <div class="gloss-example">Example: A criminal uses 10 different SIM cards across 3 months — but all calls were made from the same handset (same IMEI). Cell tower records reveal the same IMEI appearing near each victim's location at the time of the crime.</div>
+      </div></div>
+    </div>
+    <div class="gloss-item">
+      <button class="gloss-trigger" onclick="toggleGloss(this.parentElement)">
+        <span><span class="gloss-term">Live Forensics</span><span class="gloss-domain">Technical</span></span>
+        <span class="gloss-chevron">▼</span>
+      </button>
+      <div class="gloss-body"><div class="gloss-body-inner">
+        Forensic analysis conducted on a running (powered-on) system, as opposed to post-mortem forensics (on a powered-off device). Live forensics is necessary when volatile evidence (RAM, active network connections, running processes) must be captured before the device is powered down.
+        <div class="gloss-example">Example: A suspect's computer is found running with an encrypted drive mounted. Live forensics tools capture the RAM contents — which include the decryption key held in memory — before the device is powered off and the key is lost forever.</div>
+      </div></div>
+    </div>
+    <div class="gloss-item">
+      <button class="gloss-trigger" onclick="toggleGloss(this.parentElement)">
+        <span><span class="gloss-term">OSINT (Open Source Intelligence)</span><span class="gloss-domain">Investigation Method</span></span>
+        <span class="gloss-chevron">▼</span>
+      </button>
+      <div class="gloss-body"><div class="gloss-body-inner">
+        Intelligence gathered from publicly available sources — social media profiles, public databases, news archives, job postings, court records, forum posts, domain registration records (WHOIS), and more. Crucially, OSINT does not require any special access or warrant — it uses only information the public can access.
+        <div class="gloss-example">Example: An investigator searching for a cybercriminal finds their username on a gaming forum from 2015 where they used the same email as their current fraudulent accounts. This connection, made from entirely public data, links their real identity to their criminal alias.</div>
+      </div></div>
+    </div>
+    <div class="gloss-item">
+      <button class="gloss-trigger" onclick="toggleGloss(this.parentElement)">
+        <span><span class="gloss-term">Faraday Bag / Faraday Cage</span><span class="gloss-domain">Technical · Physical</span></span>
+        <span class="gloss-chevron">▼</span>
+      </button>
+      <div class="gloss-body"><div class="gloss-body-inner">
+        A shielded enclosure that blocks all electromagnetic signals — WiFi, Bluetooth, cellular (3G/4G/5G), GPS. Used in digital forensics to prevent a seized mobile device from receiving a remote wipe command, a network syncing update that might overwrite data, or a location signal that could alter evidence.
+        <div class="gloss-example">Example: Within seconds of seizing a suspect's smartphone, an investigator places it in a Faraday bag before it can receive a remote erase command from a pre-configured "find my phone" app triggered by an accomplice watching the arrest.</div>
+      </div></div>
+    </div>
+  </div>
+</div>
+
+<!-- TAKEAWAY -->
+<div class="section-wrap" style="padding-top:0">
+  <div class="takeaway">
+    <div class="takeaway-label">🧵 Lecture 2 Thread — Closing</div>
+    <h3>"An investigation is a reconstruction" — What we learned today</h3>
+    <ul>
+      <li>Criminalistics is the science of physical evidence — and every physical discipline has a precise digital equivalent</li>
+      <li>The investigative process is sequential and non-negotiable — no stage can be skipped without legal and technical consequences</li>
+      <li>Cybercriminalistics introduces four unique challenges traditional forensics never faced: jurisdiction, anonymization, encryption, and scale</li>
+      <li>The holistic approach means integrating phone forensics, computer forensics, financial forensics, OSINT, and physical evidence into one coherent narrative</li>
+      <li>The order of volatility is not optional — it is the difference between a case that holds up in court and one that collapses on a technicality</li>
+      <li>A Faraday bag is the first action at any digital crime scene involving a mobile device — before any analysis, before any documentation of the device itself</li>
+    </ul>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div class="section-wrap" id="quiz" style="padding-top:0">
+  <div class="section-header">
+    <div class="section-code">06 · Self Assessment</div>
+    <h2 class="section-title">Knowledge Check — Lecture 2</h2>
+  </div>
+  <div class="quiz-box">
+    <div class="quiz-label">Assessment · Unit I · Lecture 2</div>
+    <div id="quiz-container">
+      <div class="quiz-q active" id="q0">
+        <div class="quiz-question">1. A prosecutor wants to admit an accused's WhatsApp messages sent two days before a fraud, alongside the actual UPI transfer log on the day of the fraud. The defence objects that the messages are separate events and therefore inadmissible. Which provision of the Indian Evidence Act most directly answers this objection?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="answerQ(0,0,'wrong')">Section 45 — Expert opinion, because the messages are technical evidence</button>
+          <button class="quiz-opt" onclick="answerQ(0,1,'wrong')">Section 65B — Certificate requirement for electronic records</button>
+          <button class="quiz-opt" onclick="answerQ(0,2,'correct')">Section 6 — Res gestae: facts forming part of the same transaction are relevant even if they occur at different times, as long as they are sufficiently connected</button>
+          <button class="quiz-opt" onclick="answerQ(0,3,'wrong')">Section 101 — Burden of proof lies on whoever asserts a fact</button>
+        </div>
+        <div class="quiz-feedback" id="fb0"></div>
+        <div class="quiz-nav"><button class="quiz-next-btn" id="next0" onclick="nextQ(1)">Next →</button></div>
+      </div>
+      <div class="quiz-q" id="q1">
+        <div class="quiz-question">2. A forensic examiner recovers browser history from an accused's laptop showing Google searches for "how to evade two-factor authentication" and "offshore crypto wallets no KYC" — made six weeks before the alleged cybercrime. The defence argues these searches are irrelevant because they predate the offence. Which IEA provision most directly addresses admissibility of this pre-offence digital conduct?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="answerQ(1,0,'wrong')">Section 6 — Res gestae, because the searches are part of the same transaction</button>
+          <button class="quiz-opt" onclick="answerQ(1,1,'correct')">Section 8 — Motive and Preparation: facts showing preparation for a crime are explicitly relevant under Section 8, regardless of the time gap, as long as they logically connect to the offence</button>
+          <button class="quiz-opt" onclick="answerQ(1,2,'wrong')">Section 10 — Conspiracy, because the searches indicate planning with co-conspirators</button>
+          <button class="quiz-opt" onclick="answerQ(1,3,'wrong')">Section 9 — Explanatory facts, because the searches explain why the accused committed the crime</button>
+        </div>
+        <div class="quiz-feedback" id="fb1"></div>
+        <div class="quiz-nav"><button class="quiz-next-btn" id="next1" onclick="nextQ(2)">Next →</button></div>
+      </div>
+      <div class="quiz-q" id="q2">
+        <div class="quiz-question">3. The Supreme Court in Sharad Birdhichand Sarda v. State of Maharashtra (1984) laid down five conditions for conviction on circumstantial evidence. A cybercrime prosecution has proved four of them but the forensic investigator admits he did not examine the accused's cloud account — leaving open an alternative explanation that someone remotely accessed his device. Which condition of Sharad Sarda does this gap most directly undermine?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="answerQ(2,0,'wrong')">Condition 1 — that each circumstance must be individually proved beyond reasonable doubt</button>
+          <button class="quiz-opt" onclick="answerQ(2,1,'wrong')">Condition 2 — that all facts must be consistent with the guilt of the accused</button>
+          <button class="quiz-opt" onclick="answerQ(2,2,'correct')">Condition 3 — that the facts must be inconsistent with every reasonable hypothesis of innocence: the unexamined cloud account leaves open a competing hypothesis that the defence can exploit</button>
+          <button class="quiz-opt" onclick="answerQ(2,3,'wrong')">Condition 5 — that the chain must be complete in all respects</button>
+        </div>
+        <div class="quiz-feedback" id="fb2"></div>
+        <div class="quiz-nav"><button class="quiz-next-btn" id="next2" onclick="nextQ(3)">Next →</button></div>
+      </div>o      <div class="quiz-q" id="q3">
+        <div class="quiz-question">4. A Telegram group message was sent by Accused A saying "let us target the HDFC customers tomorrow." Accused B and C, also in the group, did not reply but proceeded to execute the phishing attack. At trial, the prosecution wants to use Accused A's message against all three accused. Which provision of the IEA enables this?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="answerQ(3,0,'wrong')">Section 8 — the message shows preparation by Accused A only, not B and C</button>
+          <button class="quiz-opt" onclick="answerQ(3,1,'wrong')">Section 9 — the message is explanatory and helps the court understand the attack method</button>
+          <button class="quiz-opt" onclick="answerQ(3,2,'wrong')">Section 6 — the message forms part of the same transaction as the phishing attack</button>
+          <button class="quiz-opt" onclick="answerQ(3,3,'correct')">Section 10 — Conspiracy: where there is reasonable ground to believe persons conspired together, anything said by any one of them in reference to the common intention is relevant against each co-conspirator</button>
+        </div>
+        <div class="quiz-feedback" id="fb3"></div>
+        <div class="quiz-nav"><button class="quiz-next-btn" id="next3" onclick="nextQ(4)">Next →</button></div>
+      </div>
+      <div class="quiz-q" id="q4">
+        <div class="quiz-question">5. An accused in a cybercrime case claims he was in Bengaluru on the date of a Mumbai cyberattack. The forensic investigator produces his mobile phone's GPS data and cell tower association records placing him in Mumbai on that date. Under which IEA provision is this GPS evidence most directly admissible?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="answerQ(4,0,'wrong')">Section 7 — the GPS data is an effect of the accused's presence in Mumbai</button>
+          <button class="quiz-opt" onclick="answerQ(4,1,'wrong')">Section 8 — the GPS data shows the conduct of the accused before the offence</button>
+          <button class="quiz-opt" onclick="answerQ(4,2,'correct')">Section 11 — facts that make the existence or non-existence of a fact highly probable or improbable: the GPS data makes the accused's Bengaluru alibi claim highly improbable and is therefore admissible</button>
+          <button class="quiz-opt" onclick="answerQ(4,3,'wrong')">Section 6 — the GPS data forms part of the same transaction as the attack</button>
+        </div>
+        <div class="quiz-feedback" id="fb4"></div>
+        <div class="quiz-nav"><button class="quiz-next-btn" id="next4" onclick="showScore()">See Results →</button></div>
+      </div>      </div>
+        <div class="quiz-feedback" id="fb3"></div>
+        <div class="quiz-nav"><button class="quiz-next-btn" id="next3" onclick="nextQ(4)">Next →</button></div>
+      </div>
+      <div class="quiz-q" id="q4">
+        <div class="quiz-question">5. According to the Holistic approach to cyber-forensics, which of these approaches best describes how a modern investigation should be conducted?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="answerQ(4,0,'wrong')">Focus exclusively on technical evidence from devices — human intelligence is unreliable</button>
+          <button class="quiz-opt" onclick="answerQ(4,1,'wrong')">Focus on financial records only — money trails are the most reliable form of evidence</button>
+          <button class="quiz-opt" onclick="answerQ(4,2,'wrong')">Focus on whichever evidence type is easiest to collect and present</button>
+          <button class="quiz-opt" onclick="answerQ(4,3,'correct')">Integrate all available evidence streams — technical, financial, physical, OSINT, and witness testimony — into one coherent, legally documented narrative</button>
+        </div>
+        <div class="quiz-feedback" id="fb4"></div>
+        <div class="quiz-nav"><button class="quiz-next-btn" id="next4" onclick="showScore()">See Results →</button></div>
+      </div>
+      <div class="quiz-score" id="quiz-score">
+        <div class="score-big" id="score-num">0/5</div>
+        <div class="score-msg" id="score-msg"></div>
+        <button class="quiz-next-btn" style="margin-top:1.5rem;display:inline-block" onclick="resetQuiz()">Retake Quiz</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- COURSE ROADMAP -->
+<div class="roadmap-outer">
+  <div style="max-width:1180px;margin:0 auto">
+    <div style="font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:0.25em;color:var(--amber);text-transform:uppercase;margin-bottom:0.4rem">Course Roadmap</div>
+    <div style="font-family:'Cormorant Garamond',serif;font-size:1.6rem;color:var(--text);font-weight:700">CYT-112 · Digital Forensics — All 20 Lectures</div>
+  </div>
+  <div class="roadmap-grid">
+    <div class="rm-unit current">
+      <div class="rm-num">Unit I · 8hrs</div>
+      <div class="rm-title">Digital Forensics Science & Computer Crime</div>
+      <div class="rm-lectures">
+        <div class="rm-lec done">L1: Philosophy of Evidence ✓</div>
+        <div class="rm-lec active">L2: Criminalistics ← You Are Here</div>
+        <div class="rm-lec">L3: Cybercriminalistics Anatomy</div>
+        <div class="rm-lec">L4: Holistic Cyber-Forensics</div>
+      </div>
+    </div>
+    <div class="rm-unit">
+      <div class="rm-num">Unit II · 8hrs</div>
+      <div class="rm-title">Cyber Crime Scene Analysis</div>
+      <div class="rm-lectures">
+        <div class="rm-lec">L5: Court Orders & Warrants</div>
+        <div class="rm-lec">L6: Search & Seizure Methods</div>
+        <div class="rm-lec">L7: Electronic Communications</div>
+        <div class="rm-lec">L8: Criminal Investigation Docs</div>
+      </div>
+    </div>
+    <div class="rm-unit">
+      <div class="rm-num">Unit III · 8hrs</div>
+      <div class="rm-title">Evidence Management & Presentation</div>
+      <div class="rm-lectures">
+        <div class="rm-lec">L9: Forensic Mindset</div>
+        <div class="rm-lec">L10: Evidence Gathering</div>
+        <div class="rm-lec">L11: Probable Cause & Notification</div>
+        <div class="rm-lec">L12: OS Forensic Tools</div>
+      </div>
+    </div>
+    <div class="rm-unit">
+      <div class="rm-num">Unit IV · 8hrs</div>
+      <div class="rm-title">Computer & Network Forensics</div>
+      <div class="rm-lectures">
+        <div class="rm-lec">L13: Preparing a Case</div>
+        <div class="rm-lec">L14: Workstations & Tools</div>
+        <div class="rm-lec">L15: Network Forensics Tools</div>
+        <div class="rm-lec">L16: Case Review & Critique</div>
+      </div>
+    </div>
+    <div class="rm-unit">
+      <div class="rm-num">Unit V · 8hrs</div>
+      <div class="rm-title">Mobile Forensics & Legal Aspects</div>
+      <div class="rm-lectures">
+        <div class="rm-lec">L17: Mobile Forensic Techniques</div>
+        <div class="rm-lec">L18: Mobile Forensic Tools</div>
+        <div class="rm-lec">L19: IT Act 2000 & 2008</div>
+        <div class="rm-lec">L20: Recent Trends & Future</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="brand"><span>CYT·112</span> · Unit I · Lecture 2 — Criminalistics & The Investigative Process</div>
+  <div>VMSBUT Dehradun · B.Tech Cyber Security · 2024–25</div>
+  <div>Next → Lecture 3: Cybercriminalistics Anatomy</div>
+</footer>
+
+<script>
+// PROGRESS
+window.addEventListener('scroll', () => {
+  const pct = (window.scrollY / (document.body.scrollHeight - window.innerHeight)) * 100;
+  document.getElementById('progress-bar').style.width = pct + '%';
+});
+
+// PILLARS
+function togglePillar(el) {
+  document.querySelectorAll('.pillar').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// CRIM CARDS
+function toggleCrimCard(el) {
+  el.classList.toggle('open');
+}
+
+// INVESTIGATION PROCESS DATA
+const stages = [
+  {
+    title: 'Scoping the Investigation',
+    sub: 'Stage 01 · Defining Boundaries',
+    desc: 'Before touching anything, define exactly what you are authorized to examine. What crime allegedly occurred? What devices might contain relevant evidence? What is the legal authority (warrant, court order, consent) that permits access? Scoping prevents illegal overreach — and saves the entire case.',
+    legal: '⚖ Legal (India): CrPC Section 100 governs premises searches; IT Act Section 69 governs interception and monitoring authorization. A search that exceeds its scope — even accidentally — creates grounds for evidence suppression.',
+    checks: ['Obtain written authorization or court order', 'Define scope of permitted devices and data', 'Identify all potential sources of evidence', 'Assess jurisdictional issues (is any evidence abroad?)', 'Assemble appropriate technical and legal team'],
+    tech: '🔧 Tool concept: Scope documentation should specify by data type (emails, files, logs), date range, and device. Overly broad scopes are as legally dangerous as overly narrow ones.'
+  },
+  {
+    title: 'Seizure & Preservation',
+    sub: 'Stage 02 · Protecting the Scene',
+    desc: 'Secure and seize evidence without altering it. Mobile devices go into Faraday bags immediately to block remote wipe commands. Running computers may require live forensics before powering down. Every item is photographed in situ, tagged, and sealed into an evidence bag with tamper-evident sealing.',
+    legal: '⚖ Legal (India): Seizure must be witnessed by independent witnesses per CrPC Section 100. A mahazar (seizure list) is prepared in the presence of witnesses and signed. Any failure here can be challenged as improper seizure.',
+    checks: ['Place mobile devices in Faraday bags immediately', 'Photograph all devices in original position', 'Document running state of computers (screen, processes)', 'Apply write-blockers before any drive access', 'Seal each item in evidence bag with unique tag number', 'Obtain witness signatures on mahazar'],
+    tech: '🔧 Key tool: Faraday bag — blocks all wireless signals. Hardware write-blocker — prevents any data being written to seized drives. These are used before any analysis begins.'
+  },
+  {
+    title: 'Forensic Imaging',
+    sub: 'Stage 03 · Creating the Working Copy',
+    desc: 'Create a bit-for-bit forensic image (exact copy) of every storage device before any analysis. Calculate hash values (MD5, SHA-256) of both original and image. Analysis is always performed on the forensic image — the original device goes into secure evidence storage and is never touched again.',
+    legal: '⚖ Legal: The hash values are your proof of integrity. If the hash of your working copy matches the hash of the original taken at seizure, you can prove in court that the evidence has not been modified. Without this, any defence attorney can successfully challenge the evidence.',
+    checks: ['Connect device through hardware write-blocker', 'Calculate MD5 and SHA-256 hash of original device', 'Create forensic image using verified tool (FTK Imager, dcfldd)', 'Calculate hash of completed image', 'Verify source hash = image hash (document both)', 'Store original device in sealed, climate-controlled evidence storage'],
+    tech: '🔧 Key tools: FTK Imager (GUI-based), dd/dcfldd (Linux command-line), Guymager (Linux GUI). All generate audit logs of the imaging process automatically.'
+  },
+  {
+    title: 'Data Extraction',
+    sub: 'Stage 04 · Finding What is There',
+    desc: 'From the forensic image, extract relevant data. This includes: recovering deleted files (from unallocated space), parsing file systems (FAT32, NTFS, APFS, ext4), extracting browser history, email databases, messaging app databases, call logs, and metadata. The forensic tool creates a structured view of the recovered data.',
+    legal: '⚖ Legal: Extraction must be limited to what is authorized by the scope defined in Stage 1. Extracting data types not covered by the warrant (e.g., medical records when only financial records are authorized) is a Fourth Amendment / fundamental rights violation under Article 21 of the Indian Constitution.',
+    checks: ['Use verified forensic software (Autopsy, FTK, Cellebrite)', 'Extract file system structure (active + deleted files)', 'Recover files from unallocated space (carving)', 'Parse browser databases (Chrome, Firefox, Safari)', 'Extract messaging app databases (WhatsApp, Signal)', 'Document every tool, version, and command used'],
+    tech: '🔧 Key tools: Autopsy (open source), FTK (commercial), Cellebrite UFED (mobile), Oxygen Forensic Detective (mobile). File carving tools: Scalpel, PhotoRec.'
+  },
+  {
+    title: 'Analysis & Interpretation',
+    sub: 'Stage 05 · Building the Narrative',
+    desc: 'Transform extracted data into investigative findings. Timeline analysis orders events chronologically. Link analysis maps relationships between accounts, devices, and individuals. Geographic analysis reconstructs location history. The analyst answers: What happened? Who did it? When? And can I prove each element? This is where science becomes story — the story a court will evaluate.',
+    legal: '⚖ Legal: The analyst must be able to defend every finding in court as an expert witness. Their methodology must be peer-reviewed, repeatable, and documented. Defence attorneys will challenge both the tools used and the analyst\'s interpretation — the analyst must be prepared to justify both.',
+    checks: ['Create comprehensive timeline of all events', 'Identify and map relationships between accounts/devices', 'Cross-reference findings against victim statements', 'Identify any gaps or unexplained evidence', 'Document alternative interpretations (and why they are less likely)', 'Peer review by second qualified examiner where possible'],
+    tech: '🔧 Analysis frameworks: Timeline analysis (log2timeline/Plaso), link analysis (Maltego, i2 Analyst Notebook), geographic analysis (Google Earth + GPS data). Note: AI-assisted analysis is growing but all AI findings require human verification.'
+  },
+  {
+    title: 'Reporting & Presentation',
+    sub: 'Stage 06 · The Legal Interface',
+    desc: 'Produce a comprehensive forensic report that is simultaneously technically precise and legally comprehensible. The report must document: what was examined, what tools were used, what was found, what conclusions are drawn, and — critically — what the limitations of those conclusions are. In court, you present this report and defend it under cross-examination.',
+    legal: '⚖ Legal (India): Section 65B certificate of the Indian Evidence Act must accompany any electronic records tendered as evidence. The forensic report itself is an expert opinion — admissible under Section 45 of the Indian Evidence Act. The expert must disclose their qualifications and methodology.',
+    checks: ['Draft report in formal investigative language', 'Include all tools, versions, and hash verifications', 'Attach complete evidence log with chain of custody', 'Prepare Section 65B certificate for all electronic records', 'Have report reviewed by supervising officer', 'Prepare court-ready exhibit copies of key evidence', 'Brief legal counsel on technical findings in plain language'],
+    tech: '🔧 Report must include: Executive Summary (for non-technical readers), Technical Methodology (for peer review), Findings with references to evidence items, Conclusions, Limitations, and Appendices with raw data.'
+  }
+];
+
+let currentStage = 0;
+
+function selectStage(i) {
+  currentStage = i;
+  document.querySelectorAll('.inv-stage-tab').forEach((t,j) => t.classList.toggle('active', j===i));
+  const s = stages[i];
+  document.getElementById('ist-title').textContent = s.title;
+  document.getElementById('ist-sub').textContent = s.sub;
+  document.getElementById('ist-desc').textContent = s.desc;
+  document.getElementById('ist-legal').textContent = s.legal;
+  document.getElementById('inv-prog-text').textContent = `Stage ${i+1} of 6 selected`;
+  const cl = document.getElementById('ist-checklist');
+  cl.innerHTML = s.checks.map(c => `
+    <li class="inv-check-item" onclick="this.classList.toggle('checked'); this.querySelector('.check-box').textContent = this.classList.contains('checked') ? '✓' : ''">
+      <div class="check-box"></div>
+      <span>${c}</span>
+    </li>
+  `).join('');
+  document.getElementById('ist-tech').textContent = s.tech;
+}
+
+function nextStage() { if (currentStage < 5) selectStage(currentStage + 1); }
+function prevStage() { if (currentStage > 0) selectStage(currentStage - 1); }
+selectStage(0);
+
+// HOLISTIC TABS
+function showHTab(id) {
+  document.querySelectorAll('.h-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.h-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('hp-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// RADAR CHART
+window.addEventListener('load', () => {
+  const canvas = document.getElementById('radarCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const cx = 260, cy = 200, r = 150;
+  const labels = ['Legal Knowledge','Technical Skills','Report Writing','Evidence Handling','Network Analysis','Mobile Forensics','Financial Forensics','Testimony / Court'];
+  const traditional = [90, 40, 80, 85, 30, 20, 60, 85];
+  const cyber =       [80, 90, 80, 90, 85, 90, 75, 80];
+  const n = labels.length;
+  const angle = (i) => (Math.PI * 2 * i / n) - Math.PI / 2;
+
+  function point(val, i, maxR) {
+    const a = angle(i);
+    const dist = (val / 100) * maxR;
+    return [cx + dist * Math.cos(a), cy + dist * Math.sin(a)];
+  }
+
+  // Grid rings
+  [20,40,60,80,100].forEach(pct => {
+    ctx.beginPath();
+    for (let i = 0; i < n; i++) {
+      const [x,y] = point(pct, i, r);
+      i === 0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+    }
+    ctx.closePath();
+    ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  });
+
+  // Spokes
+  for (let i = 0; i < n; i++) {
+    const [x,y] = point(100, i, r);
+    ctx.beginPath();
+    ctx.moveTo(cx,cy);
+    ctx.lineTo(x,y);
+    ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+
+  // Traditional fill
+  ctx.beginPath();
+  for (let i = 0; i < n; i++) {
+    const [x,y] = point(traditional[i], i, r);
+    i === 0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+  }
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(230,180,60,0.12)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(230,180,60,0.7)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Cyber fill
+  ctx.beginPath();
+  for (let i = 0; i < n; i++) {
+    const [x,y] = point(cyber[i], i, r);
+    i === 0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+  }
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(26,188,156,0.12)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(26,188,156,0.7)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Labels
+  ctx.font = '11px "IBM Plex Mono", monospace';
+  ctx.fillStyle = 'rgba(230,230,230,0.55)';
+  ctx.textAlign = 'center';
+  for (let i = 0; i < n; i++) {
+    const a = angle(i);
+    const lx = cx + (r + 22) * Math.cos(a);
+    const ly = cy + (r + 22) * Math.sin(a);
+    const words = labels[i].split(' ');
+    words.forEach((w, wi) => {
+      ctx.fillText(w, lx, ly + wi * 13 - ((words.length-1)*6));
+    });
+  }
+});
+
+// GLOSSARY
+function toggleGloss(item) {
+  const isOpen = item.classList.contains('open');
+  document.querySelectorAll('.gloss-item').forEach(i => {
+    i.classList.remove('open');
+    i.querySelector('.gloss-body').style.maxHeight = '0';
+  });
+  if (!isOpen) {
+    item.classList.add('open');
+    const body = item.querySelector('.gloss-body');
+    body.style.maxHeight = body.scrollHeight + 'px';
+  }
+}
+
+// QUIZ
+const feedback = {
+  fb0: {
+    correct: 'Correct. Section 6 — res gestae — allows facts forming part of the same transaction to be admitted together, even if they occurred at different times. The WhatsApp messages and UPI transfer are parts of one transactional narrative. The defence objection fails because IEA Section 6 explicitly anticipates that criminal transactions unfold across time.',
+    wrong: 'Section 65B deals with certification of electronic records — not transactional connection. Section 101 is about burden of proof. Section 45 concerns expert opinion. The provision directly addressing facts occurring at different times but constituting one transaction is Section 6 — res gestae.'
+  },
+  fb1: {
+    correct: 'Precisely right. Section 8 explicitly makes three categories of facts relevant: motive, preparation, and conduct. Pre-offence browser searches showing research into how to commit the offence are squarely within preparation under Section 8. Courts admit preparation-related digital evidence regardless of the time gap, provided the logical connection to the offence is established.',
+    wrong: 'Section 10 requires conspiracy between persons. Section 6 needs transactional connection. The most precise provision is Section 8, which explicitly lists preparation as a category of relevant facts — and browser searches showing research into commission methods are the clearest possible example of preparation evidence under Indian evidence law.'
+  },
+  fb2: {
+    correct: 'Exactly right. Sharad Sarda condition 3 requires that the circumstances be inconsistent with every reasonable hypothesis of innocence. An unexamined cloud account leaves the alternative hypothesis of remote third-party access alive. The defence will exploit this gap — not to prove innocence, but to prevent the court from being satisfied that the chain excludes innocence. The investigator's failure here is a forensic failure with direct legal consequences for the prosecution.',
+    wrong: 'Think about which condition the gap most directly threatens. Conditions 1 and 2 concern what the prosecution has proved. The cloud account gap threatens what the prosecution has failed to rule out — an alternative innocent explanation. That is condition 3. A forensic investigation that leaves alternative hypotheses open violates the completeness requirement that Sharad Sarda demands.'
+  },
+  fb3: {
+    correct: 'Correct. Section 10 is the conspiracy provision — one of the most powerful in cybercrime prosecution. Once reasonable grounds exist to believe persons conspired together, anything said by any conspirator in reference to the common intention is admissible against all. Crucially, Accused B and C need not have replied — their presence and subsequent participation is sufficient to attract Section 10 against all three.',
+    wrong: 'Section 8 would make the message relevant only as preparation by Accused A — not automatically admissible against B and C. Section 6 requires closer temporal connection. Section 10 is specifically designed for conspiracy situations — it removes the need to prove each co-conspirator's individual communication and makes any conspirator's statement in furtherance of the common intention evidence against all.'
+  },
+  fb4: {
+    correct: 'Correct. Section 11 provides that facts which make the existence or non-existence of a fact highly probable or improbable are relevant. GPS data does not directly prove the accused was in Mumbai — but it makes his Bengaluru alibi highly improbable. That function — making a claimed fact highly probable or improbable — is precisely what Section 11 performs. When forensic evidence's primary purpose is to confirm or deny a specific factual claim, Section 11 is the most direct provision.',
+    wrong: 'Section 7 (cause/effect) and Section 8 (conduct) have some relevance but are not the most precise fit here. The accused's location data defeats an alibi — it makes a claimed fact highly improbable. That function is exactly what Section 11 is designed for. The distinction matters because knowing which provision governs tells you how to argue the point in court.'
+  }
+};
+
+let score = 0;
+function answerQ(qNum, optIdx, result) {
+  const q = document.getElementById('q' + qNum);
+  const opts = q.querySelectorAll('.quiz-opt');
+  opts.forEach(o => o.disabled = true);
+  opts[optIdx].classList.add(result);
+  if (result === 'correct') {
+    score++;
+    // also highlight correct
+  } else {
+    // highlight the correct answer
+  }
+  const fb = document.getElementById('fb' + qNum);
+  const isCorrect = result === 'correct';
+  fb.innerHTML = (isCorrect ? '✅ ' : '❌ ') + feedback['fb' + qNum][isCorrect ? 'correct' : 'wrong'];
+  fb.style.display = 'block';
+  fb.style.background = isCorrect ? 'rgba(26,188,156,0.1)' : 'rgba(192,57,43,0.12)';
+  fb.style.border = `1px solid ${isCorrect ? 'rgba(26,188,156,0.3)' : 'rgba(192,57,43,0.3)'}`;
+  fb.style.borderRadius = '4px';
+  fb.style.padding = '0.85rem 1.1rem';
+  fb.style.color = 'rgba(230,230,230,0.75)';
+  document.getElementById('next' + qNum).style.display = 'inline-block';
+}
+function nextQ(n) {
+  document.querySelectorAll('.quiz-q').forEach(q => q.classList.remove('active'));
+  document.getElementById('q' + n).classList.add('active');
+}
+function showScore() {
+  document.querySelectorAll('.quiz-q').forEach(q => q.classList.remove('active'));
+  document.getElementById('quiz-score').style.display = 'block';
+  document.getElementById('score-num').textContent = score + '/5';
+  const msgs = [
+    'Keep reviewing — return to the Criminalistics and Investigative Process sections.',
+    'Good start — pay special attention to IMEI, MLAT, and live forensics concepts.',
+    'Reasonable understanding — revisit the order of volatility and holistic approach.',
+    'Strong grasp — minor gaps in procedural or legal details.',
+    'Excellent — complete command of Lecture 2\'s core concepts.'
+  ];
+  document.getElementById('score-msg').textContent = msgs[score];
+}
+function resetQuiz() {
+  score = 0;
+  document.querySelectorAll('.quiz-q').forEach((q,i) => {
+    q.classList.toggle('active', i===0);
+    q.querySelectorAll('.quiz-opt').forEach(o => { o.disabled = false; o.className = 'quiz-opt'; });
+    const fb = q.querySelector('.quiz-feedback');
+    if (fb) { fb.style.display = 'none'; fb.innerHTML = ''; }
+  });
+  document.querySelectorAll('.quiz-next-btn').forEach(b => b.style.display = 'none');
+  document.getElementById('quiz-score').style.display = 'none';
+  document.getElementById('q0').classList.add('active');
+}
+</script>
+</body>
+</html>

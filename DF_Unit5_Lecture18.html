@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Forensics | Unit V · Lecture 18 | Mobile Forensics Tools</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Source+Code+Pro:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#f6f4f0;--surface:#fff;--surface2:#edeae4;--surface3:#e4e0d8;--brown:#5c3010;--br-dim:rgba(92,48,16,0.08);--br-mid:rgba(92,48,16,0.2);--teal:#0a5048;--te-dim:rgba(10,80,72,0.08);--te-mid:rgba(10,80,72,0.2);--indigo:#1a2a6a;--in-dim:rgba(26,42,106,0.08);--in-mid:rgba(26,42,106,0.2);--amber:#7a5a10;--am-dim:rgba(122,90,16,0.09);--am-mid:rgba(122,90,16,0.2);--border:rgba(92,48,16,0.12);--text:#100a04;--text-dim:#2a1a0a;--text-mid:#5a4a3a;--text-muted:#8a7a6a;--shadow:0 2px 16px rgba(92,48,16,0.1);}
+  *{margin:0;padding:0;box-sizing:border-box}html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:'Manrope',sans-serif;font-size:16px;line-height:1.75;overflow-x:hidden}
+  body::before{content:'';position:fixed;inset:0;background-image:repeating-linear-gradient(45deg,transparent 0,transparent 30px,rgba(92,48,16,0.02) 30px,rgba(92,48,16,0.02) 31px);pointer-events:none;z-index:0}
+  #pb{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--brown),var(--teal));width:0%;z-index:1001}
+  nav{position:fixed;top:0;left:0;right:0;z-index:200;background:var(--brown);height:50px;display:flex;align-items:center;justify-content:space-between;padding:0 3rem}
+  .nb{font-family:'Source Code Pro',monospace;font-size:10px;letter-spacing:.16em;color:rgba(255,255,255,.4);text-transform:uppercase}.nb span{color:#e8c080}
+  .nl{display:flex;gap:1.5rem;list-style:none}.nl a{font-family:'Source Code Pro',monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.28);text-decoration:none;transition:color .2s}.nl a:hover{color:#e8c080}
+  .nbadge{font-family:'Source Code Pro',monospace;font-size:9px;padding:3px 10px;border:1px solid rgba(232,192,128,.3);color:#e8c080;letter-spacing:.1em;border-radius:1px;background:rgba(232,192,128,.07)}
+  .hero{min-height:100vh;background:var(--brown);position:relative;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;padding:8rem 5rem 5rem;gap:4rem;align-items:center}
+  .hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 60% at 80% 50%,rgba(232,192,128,0.06),transparent)}
+  .hero-ey{font-family:'Source Code Pro',monospace;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:#e8c080;margin-bottom:1.5rem;display:flex;align-items:center;gap:.75rem}.hero-ey::before{content:'18';opacity:.4}
+  h1.hero-t{font-family:'Manrope',sans-serif;font-size:clamp(2.2rem,4.5vw,4.5rem);font-weight:800;line-height:1.0;color:#fff;margin-bottom:1.25rem}
+  h1.hero-t em{color:#e8c080;font-style:italic;font-family:'EB Garamond',serif;font-weight:400}
+  .hero-d{font-family:'EB Garamond',serif;font-size:clamp(1rem,1.7vw,1.15rem);font-style:italic;color:rgba(255,255,255,.45);line-height:1.7;border-left:2px solid rgba(232,192,128,.3);padding-left:1.25rem;margin-bottom:2rem}
+  .hero-chips{display:flex;flex-wrap:wrap;gap:.65rem}
+  .hchip{font-family:'Source Code Pro',monospace;font-size:9px;letter-spacing:.08em;text-transform:uppercase;padding:4px 11px;border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.38);border-radius:1px}
+  .hchip.acc{border-color:rgba(232,192,128,.4);color:#e8c080;background:rgba(232,192,128,.06)}
+  /* RIGHT SIDE TOOL DISPLAY */
+  .hero-right{display:flex;flex-direction:column;gap:.75rem}
+  .hero-tool{background:rgba(255,255,255,.05);border:1px solid rgba(232,192,128,.15);padding:1rem 1.25rem;border-radius:2px;border-left:3px solid rgba(232,192,128,.4)}
+  .ht-cat{font-family:'Source Code Pro',monospace;font-size:8px;letter-spacing:.2em;text-transform:uppercase;color:#e8c080;margin-bottom:.2rem}
+  .ht-name{font-family:'Manrope',sans-serif;font-size:.9rem;font-weight:700;color:#fff}
+  .ht-use{font-family:'Source Code Pro',monospace;font-size:8px;color:rgba(255,255,255,.35)}
+  .thread{background:var(--indigo);color:#fff;padding:2.5rem 5rem;position:relative}
+  .thread::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(to bottom,#e8c080,#80c8e8)}
+  .thread-lbl{font-family:'Source Code Pro',monospace;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:.6rem}
+  .thread-q{font-family:'EB Garamond',serif;font-size:clamp(1rem,2vw,1.4rem);font-style:italic;color:#fff;line-height:1.6;max-width:82ch}
+  .thread-auth{margin-top:.65rem;font-family:'Source Code Pro',monospace;font-size:9px;color:rgba(255,255,255,.3);letter-spacing:.08em}
+  .sw{max-width:1120px;margin:0 auto;padding:5rem 4rem;position:relative;z-index:1}
+  .sr{font-family:'Source Code Pro',monospace;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--brown);margin-bottom:.75rem;display:flex;align-items:center;gap:.75rem}.sr::after{content:'';flex:1;height:1px;background:linear-gradient(to right,var(--br-mid),transparent)}
+  h2.st{font-family:'Manrope',sans-serif;font-size:clamp(1.6rem,2.8vw,2.4rem);font-weight:700;color:var(--text);line-height:1.15;margin-bottom:.35rem}
+  .sl{font-style:italic;font-size:.93rem;color:var(--text-muted);max-width:66ch;margin-bottom:2.5rem;font-family:'EB Garamond',serif}
+  .c{padding:1.2rem 1.5rem;margin-bottom:1.75rem;font-size:.9rem;line-height:1.78;border-radius:1px}
+  .c.br{background:var(--br-dim);border:1px solid var(--br-mid);border-left:4px solid var(--brown)}
+  .c.te{background:var(--te-dim);border:1px solid var(--te-mid);border-left:4px solid var(--teal)}
+  .c.in{background:var(--in-dim);border:1px solid var(--in-mid);border-left:4px solid var(--indigo)}
+  .c.am{background:var(--am-dim);border:1px solid var(--am-mid);border-left:4px solid var(--amber)}
+  .ct{font-weight:700;font-size:.88rem;letter-spacing:.05em;text-transform:uppercase;margin-bottom:.4rem;color:var(--text);font-family:'Source Code Pro',monospace}
+  .c p{color:var(--text-dim)}.c strong{color:var(--text)}
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-bottom:2rem}
+  .story{background:#fdf8f0;border:1px solid var(--br-mid);border-left:5px solid var(--brown);padding:2rem 2.25rem;margin-bottom:2rem;position:relative}
+  .story::before{content:"COUNSEL'S STORY";position:absolute;top:-1px;left:-1px;font-family:'Source Code Pro',monospace;font-size:8px;letter-spacing:.2em;background:var(--brown);color:#fff;padding:2px 8px;font-weight:700}
+  .story h4{font-family:'Manrope',sans-serif;font-size:1.05rem;font-weight:700;color:var(--text);margin-top:.85rem;margin-bottom:.5rem}
+  .story p{font-size:.9rem;color:var(--text-dim);line-height:1.78;margin-bottom:.65rem}
+  .story .pl{font-style:italic;color:var(--brown);font-size:.88rem;border-top:1px solid var(--br-mid);padding-top:.8rem;margin-top:.5rem;line-height:1.65;font-family:'EB Garamond',serif}
+  .pull{background:var(--brown);color:#fff;padding:2rem 3rem;margin:2.5rem 0;font-family:'EB Garamond',serif;font-size:1.2rem;font-style:italic;line-height:1.5;border-left:5px solid #e8c080;position:relative}
+  .pull::before{content:'\201C';position:absolute;left:1.5rem;top:.25rem;font-size:4rem;color:rgba(232,192,128,.15);line-height:1}
+  /* TOOL COMPARISON */
+  .tool-tabs{display:flex;border-bottom:2px solid var(--border);background:var(--surface2);overflow-x:auto;margin-bottom:0}
+  .ttab{padding:.9rem 1.5rem;font-family:'Source Code Pro',monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;background:none;border:none;cursor:pointer;color:var(--text-muted);white-space:nowrap;border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .2s}
+  .ttab.active{color:var(--brown);border-bottom-color:var(--brown);background:var(--surface);font-weight:700}
+  .ttab:hover{color:var(--text)}
+  .tpanel{display:none;padding:2.5rem;background:var(--surface);border:1px solid var(--border);border-top:none}.tpanel.active{display:block}
+  .tpanel h3{font-family:'Manrope',sans-serif;font-size:1.35rem;font-weight:700;color:var(--text);margin-bottom:.4rem}
+  .tpanel>.lead{font-style:italic;color:var(--text-muted);font-size:.92rem;margin-bottom:1.5rem;max-width:68ch;line-height:1.7;font-family:'EB Garamond',serif}
+  /* TOOL SPECS */
+  .tool-spec{background:var(--surface2);border:1px solid var(--border);border-left:4px solid var(--brown);margin-bottom:1.25rem;overflow:hidden}
+  .tool-spec.teal{border-left-color:var(--teal)}.tool-spec.indigo{border-left-color:var(--indigo)}.tool-spec.amber{border-left-color:var(--amber)}
+  .ts-head{padding:1rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;cursor:pointer;background:rgba(255,255,255,.4);transition:background .2s}
+  .ts-head:hover{background:rgba(255,255,255,.7)}
+  .ts-name{font-family:'Manrope',sans-serif;font-size:.95rem;font-weight:700;color:var(--text)}
+  .ts-badge{font-family:'Source Code Pro',monospace;font-size:8px;letter-spacing:.1em;padding:2px 8px;border-radius:1px;text-transform:uppercase;font-weight:700}
+  .badge-com{background:var(--in-dim);color:var(--indigo)}.badge-free{background:var(--te-dim);color:var(--teal)}.badge-cfsl{background:var(--br-dim);color:var(--brown)}
+  .ts-body{max-height:0;overflow:hidden;transition:max-height .4s ease}
+  .tool-spec.open .ts-body{max-height:400px}
+  .ts-inner{padding:1.25rem 1.5rem;font-size:.86rem;color:var(--text-dim);line-height:1.75}
+  .ts-inner strong{color:var(--text)}
+  /* CASE APPLICATIONS */
+  .case-apps{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.25rem;margin-bottom:2rem}
+  .ca-card{background:var(--surface);border:1px solid var(--border);border-top:3px solid var(--brown);padding:1.75rem;box-shadow:var(--shadow);transition:transform .2s}
+  .ca-card:hover{transform:translateY(-3px)}
+  .ca-card.teal{border-top-color:var(--teal)}.ca-card.indigo{border-top-color:var(--indigo)}.ca-card.amber{border-top-color:var(--amber)}
+  .ca-type{font-family:'Source Code Pro',monospace;font-size:8px;letter-spacing:.18em;text-transform:uppercase;color:var(--brown);margin-bottom:.35rem}
+  .ca-card.teal .ca-type{color:var(--teal)}.ca-card.indigo .ca-type{color:var(--indigo)}.ca-card.amber .ca-type{color:var(--amber)}
+  .ca-title{font-family:'Manrope',sans-serif;font-size:.98rem;font-weight:700;color:var(--text);margin-bottom:.5rem;line-height:1.3}
+  .ca-desc{font-size:.84rem;color:var(--text-mid);line-height:1.65}
+  /* TABLE */
+  .rt{width:100%;border-collapse:collapse;margin-bottom:2rem;box-shadow:var(--shadow);font-size:.87rem}
+  .rt th{background:var(--brown);color:#fff;padding:.85rem 1.2rem;text-align:left;font-family:'Source Code Pro',monospace;font-size:8px;letter-spacing:.12em;text-transform:uppercase}
+  .rt td{padding:.85rem 1.2rem;border-bottom:1px solid var(--border);background:var(--surface);vertical-align:top;line-height:1.65;color:var(--text-dim)}
+  .rt tr:nth-child(even) td{background:var(--surface2)}
+  .rt td:first-child{font-weight:700;color:var(--text)}
+  .div{border-top:1px solid var(--border);background:var(--surface2);padding:1rem 5rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+  .div span{font-family:'Source Code Pro',monospace;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--text-muted)}
+  .gl{margin-bottom:2rem}.gli{border-bottom:1px solid var(--border)}
+  .glt{width:100%;padding:1rem 0;background:none;border:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;text-align:left}
+  .term{font-family:'Manrope',sans-serif;font-size:1rem;font-weight:700;color:var(--text)}
+  .dom{font-family:'Source Code Pro',monospace;font-size:8px;letter-spacing:.12em;padding:2px 6px;background:var(--br-dim);color:var(--brown);text-transform:uppercase;margin-left:.65rem;border-radius:1px}
+  .chev{color:var(--brown);transition:transform .2s;font-size:.7rem}
+  .gli.open .chev{transform:rotate(180deg)}
+  .glb{max-height:0;overflow:hidden;transition:max-height .4s ease}
+  .glbi{padding:0 0 1.2rem;font-size:.88rem;color:var(--text-dim);line-height:1.8}
+  .gleg{margin-top:.6rem;font-style:italic;color:var(--text-muted);font-size:.84rem;border-left:2px solid var(--brown);padding-left:.7rem;font-family:'EB Garamond',serif}
+  .tkwy{background:var(--brown);color:#fff;border-left:5px solid #e8c080;padding:2rem 2.5rem;margin-bottom:2rem}
+  .tkwy-lbl{font-family:'Source Code Pro',monospace;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:#e8c080;margin-bottom:.75rem}
+  .tkwy h3{font-family:'Manrope',sans-serif;font-size:1.15rem;font-weight:700;color:#fff;margin-bottom:1rem}
+  .tkwy ul{list-style:none;display:flex;flex-direction:column;gap:.5rem}
+  .tkwy li{font-size:.88rem;color:rgba(255,255,255,.78);padding-left:1.5rem;position:relative;line-height:1.65}
+  .tkwy li::before{content:'→';position:absolute;left:0;color:#e8c080}
+  .qbox{background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow);padding:2.5rem;margin-bottom:2rem}
+  .qlbl{font-family:'Source Code Pro',monospace;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--brown);margin-bottom:1.5rem;border-bottom:1px solid var(--border);padding-bottom:.75rem}
+  .qq{display:none}.qq.active{display:block}
+  .qqn{font-family:'EB Garamond',serif;font-size:1.1rem;color:var(--text);margin-bottom:1.5rem;line-height:1.6}
+  .qopts{display:flex;flex-direction:column;gap:.6rem}
+  .qopt{padding:.85rem 1.2rem;background:var(--surface2);border:1px solid var(--border);cursor:pointer;font-size:.88rem;color:var(--text-dim);text-align:left;transition:all .2s;font-family:'Manrope',sans-serif;border-radius:1px;line-height:1.5}
+  .qopt:hover{background:var(--br-dim);border-color:var(--br-mid);color:var(--text)}
+  .qopt.correct{background:var(--te-dim);border-color:var(--te-mid);color:var(--teal)}
+  .qopt.wrong{background:rgba(122,26,26,.07);border-color:rgba(122,26,26,.22);color:#7a1a1a}
+  .qfb{margin-top:1rem;padding:.9rem 1.1rem;font-size:.87rem;display:none;line-height:1.7;color:var(--text-dim);border-radius:1px}
+  .qnxt{margin-top:1.25rem;padding:8px 22px;background:var(--brown);color:#fff;border:none;font-family:'Source Code Pro',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;font-weight:700;display:none;transition:background .2s;border-radius:1px}
+  .qnxt:hover{background:var(--teal)}
+  .qscore{display:none;text-align:center;padding:2rem}
+  .sbig{font-family:'Manrope',sans-serif;font-size:5rem;font-weight:800;color:var(--brown);line-height:1}
+  .smsg{font-style:italic;color:var(--text-muted);margin-top:1rem;font-size:.95rem;max-width:48ch;margin-left:auto;margin-right:auto;font-family:'EB Garamond',serif}
+  .rmo{background:var(--brown);padding:4rem 5rem}
+  .rmg{max-width:1120px;margin:2rem auto 0;display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.08);border-radius:1px;overflow:hidden}
+  .rmu{background:var(--brown);padding:1.5rem 1.25rem;border-top:3px solid transparent}
+  .rmu.cur{border-top-color:#e8c080;background:rgba(232,192,128,.08)}
+  .rnum{font-family:'Source Code Pro',monospace;font-size:8px;letter-spacing:.2em;color:rgba(232,192,128,.55);text-transform:uppercase;margin-bottom:.4rem}
+  .rtitle{font-family:'EB Garamond',serif;font-size:.9rem;color:rgba(255,255,255,.6);margin-bottom:.75rem;line-height:1.3}
+  .rlec{font-family:'Source Code Pro',monospace;font-size:8px;color:rgba(255,255,255,.22);letter-spacing:.04em;padding:3px 5px;background:rgba(255,255,255,.03);border-radius:1px;margin-bottom:4px;display:block}
+  .rlec.done{color:rgba(232,192,128,.6);background:rgba(232,192,128,.05)}
+  .rlec.active{color:#e8c080;background:rgba(232,192,128,.1);border:1px solid rgba(232,192,128,.22)}
+  footer{background:#180a02;border-top:1px solid rgba(255,255,255,.06);padding:1.75rem 5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+  footer div{font-family:'Source Code Pro',monospace;font-size:9px;letter-spacing:.08em;color:rgba(255,255,255,.25)}
+  footer .brand span{color:#e8c080}
+  @keyframes fadeInUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+  .anim{animation:fadeInUp .6s ease both}.d1{animation-delay:.1s}.d2{animation-delay:.2s}.d3{animation-delay:.3s}
+  .fi{opacity:0;transform:translateY(12px);transition:all .5s ease}.fi.vis{opacity:1;transform:none}
+  @media(max-width:900px){.hero{grid-template-columns:1fr}.hero-right{display:none}.g2{grid-template-columns:1fr}.rmg{grid-template-columns:1fr 1fr}.sw{padding:3rem 2rem}.thread,.div,.rmo,footer{padding-left:2rem;padding-right:2rem}}
+  @media(max-width:600px){.nl{display:none}.rmg{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="pb"></div>
+<nav>
+  <div class="nb"><span>CYT·112</span> · Digital Forensics</div>
+  <ul class="nl">
+    <li><a href="#tools">Tool Overview</a></li>
+    <li><a href="#comparison">Tool Comparison</a></li>
+    <li><a href="#applications">Case Applications</a></li>
+    <li><a href="#workflow">Field Workflow</a></li>
+    <li><a href="#glossary">Glossary</a></li>
+    <li><a href="#quiz">Quiz</a></li>
+  </ul>
+  <div class="nbadge">Unit V · Lecture 18 of 20</div>
+</nav>
+
+<div class="hero">
+  <div>
+    <div class="hero-ey anim">Unit V · Lecture 18</div>
+    <h1 class="hero-t anim d1">Mobile<br>Forensics<br><em>Tools</em></h1>
+    <p class="hero-d anim d2">Knowing the techniques of mobile forensics is only half the job. This lecture masters the tools — their capabilities, their limitations, their legal defensibility, and how to choose the right tool for each investigation scenario.</p>
+    <div class="hero-chips anim d3">
+      <div class="hchip acc">🔧 Cellebrite UFED</div>
+      <div class="hchip acc">🔧 MSAB XRY</div>
+      <div class="hchip">🔍 Oxygen Forensics</div>
+      <div class="hchip">⚖ Tool Validation</div>
+      <div class="hchip">📋 Case Applications</div>
+    </div>
+  </div>
+  <div class="hero-right anim d2">
+    <div class="hero-tool"><div class="ht-cat">Commercial · Industry Leader</div><div class="ht-name">Cellebrite UFED</div><div class="ht-use">Extraction + Analysis · Most widely used in Indian CFSL</div></div>
+    <div class="hero-tool"><div class="ht-cat">Commercial · Swedish</div><div class="ht-name">MSAB XRY</div><div class="ht-use">Extraction + Reporting · Used in CFSL and state FSLs</div></div>
+    <div class="hero-tool"><div class="ht-cat">Commercial · Full Platform</div><div class="ht-name">Oxygen Forensic Detective</div><div class="ht-use">Cloud + App + Device analysis · Strong app parsing</div></div>
+    <div class="hero-tool"><div class="ht-cat">Open Source · Android</div><div class="ht-name">ADB + Manual Methods</div><div class="ht-use">Logical extraction for unlocked Android devices</div></div>
+    <div class="hero-tool"><div class="ht-cat">Specialist</div><div class="ht-name">GrayKey</div><div class="ht-use">iOS passcode bypass · Law enforcement only</div></div>
+  </div>
+</div>
+
+<div class="thread">
+  <div class="thread-lbl">🧵 Lecture 18 — Philosophical Thread</div>
+  <div class="thread-q">"A tool does not make a forensic examiner. A tool in the hands of an examiner who understands its limitations — who knows exactly what it can and cannot find, why it found it, and how to explain that to a court — makes forensic evidence. The tool is the instrument. The examiner is the expert."</div>
+  <div class="thread-auth">— The distinction between using tools and being a qualified expert</div>
+</div>
+
+<div class="sw" id="tools">
+  <div class="sr">01 · Mobile Forensics Tools — The Ecosystem</div>
+  <h2 class="st">The Mobile Forensics Tool Landscape</h2>
+  <p class="sl">Mobile forensics tools can be divided into three categories: commercial extraction and analysis suites (the primary tools used in Indian investigations), specialist bypass tools (for locked devices), and open-source utility tools (supplementary analysis).</p>
+
+  <div class="c br">
+    <div class="ct">Why Tool Knowledge Matters Legally</div>
+    <p>In cross-examination, defence counsel routinely asks: "What tool did you use?" "What version?" "Is it validated?" "What is the tool's error rate for this type of extraction?" An examiner who cannot answer these questions — or who used a tool without understanding its limitations — will be effectively cross-examined, potentially causing the court to discount all findings from that examination.<br><br>
+    <strong>The legal standard:</strong> A forensic tool must be: (a) an appropriate tool for the task; (b) used correctly according to its documentation; (c) validated for the specific device and OS version examined; and (d) its version number and extraction method must be documented in the forensic report. Courts in India increasingly apply these standards — especially in high-value cybercrime cases with sophisticated defence teams.</p>
+  </div>
+</div>
+
+<div class="div"><span>Section 02 → Tool Comparison Explorer</span><span>● ● ○ ○ ○</span></div>
+
+<div class="sw" id="comparison">
+  <div class="sr">02 · Tool Comparison — Capabilities and Legal Defensibility</div>
+  <h2 class="st">The Primary Mobile Forensics Tools — A Complete Comparison</h2>
+  <p class="sl">Click each tool tab to see its full capabilities, limitations, court defensibility, and appropriate use cases.</p>
+
+  <div class="tool-tabs">
+    <button class="ttab active" onclick="showTool('cellebrite')">Cellebrite UFED</button>
+    <button class="ttab" onclick="showTool('xry')">MSAB XRY</button>
+    <button class="ttab" onclick="showTool('oxygen')">Oxygen Forensic</button>
+    <button class="ttab" onclick="showTool('graykey')">GrayKey</button>
+    <button class="ttab" onclick="showTool('adb')">ADB & Open Source</button>
+  </div>
+
+  <div class="tpanel active" id="tp-cellebrite">
+    <h3>Cellebrite UFED — Universal Forensic Extraction Device</h3>
+    <p class="lead">The world's most widely used mobile forensic extraction platform. Two components: UFED (hardware/software extraction device) and Cellebrite Physical Analyzer (analysis and reporting software).</p>
+    <div class="tool-spec">
+      <div class="ts-head" onclick="this.parentElement.classList.toggle('open')">
+        <span class="ts-name">What UFED Extracts</span>
+        <span class="ts-badge badge-com">Capabilities</span>
+      </div>
+      <div class="ts-body"><div class="ts-inner">
+        <strong>Logical extraction:</strong> Contacts, call logs, SMS, photos, videos, installed apps, basic app data. Works on most locked Android devices (model-dependent).<br><br>
+        <strong>File system extraction:</strong> Complete app databases including WhatsApp msgstore.db, Telegram cache, browser databases, location history. Requires device-specific unlock capability.<br><br>
+        <strong>Physical extraction:</strong> Full bit-for-bit image. Limited on modern encrypted devices — image may be encrypted without passcode.<br><br>
+        <strong>iOS:</strong> Logical via iTunes backup (if unencrypted); file system and physical via jailbreak (version-dependent). UFED Premium includes advanced iOS capabilities.<br><br>
+        <strong>Cellebrite Physical Analyzer:</strong> Parses extracted data — generates reports, recovers deleted data from SQLite free pages, provides timeline view, identifies geographic locations from multiple sources.
+      </div></div>
+    </div>
+    <div class="tool-spec teal">
+      <div class="ts-head" onclick="this.parentElement.classList.toggle('open')">
+        <span class="ts-name">Court Defensibility in India</span>
+        <span class="ts-badge badge-cfsl">Legal Status</span>
+      </div>
+      <div class="ts-body"><div class="ts-inner">
+        Cellebrite UFED is referenced by name in multiple Indian High Court judgments as an accepted mobile forensic tool. The UFED extraction report includes: device identifiers, extraction method used, tool version, extraction timestamp, and a hash of the extraction output — all required for S.65B certification.<br><br>
+        <strong>Documentation requirements for court:</strong> Tool name and full version number (e.g., "Cellebrite UFED version 7.65.0.183"), extraction method used (logical/file system/physical), whether any device unlock was required and how it was achieved, hash of the extraction output, and confirmation that the extracted data was not modified after extraction.<br><br>
+        <strong>Validation:</strong> Cellebrite publishes validation reports for each version — confirming testing results against specific device models and OS versions. These validation reports should be attached to the case file or referenced in the forensic report.
+      </div></div>
+    </div>
+    <div class="tool-spec indigo">
+      <div class="ts-head" onclick="this.parentElement.classList.toggle('open')">
+        <span class="ts-name">Known Limitations</span>
+        <span class="ts-badge badge-com">Limitations</span>
+      </div>
+      <div class="ts-body"><div class="ts-inner">
+        <strong>Device support:</strong> Not all devices are supported. Older/obscure Android models may not have extraction capability. Support lists are updated with each version — the version used must support the specific device examined.<br><br>
+        <strong>Encryption:</strong> On modern encrypted devices (iOS 13+, Android with FBE), Cellebrite's capabilities depend on proprietary exploits that may not be available for the latest OS versions — requiring physical access methods or GrayKey for bypass.<br><br>
+        <strong>Cost:</strong> High commercial licensing cost — annual subscription. Many state FSLs in India rely on older versions due to budget constraints — potentially lacking capability for the latest devices. Version currency must be checked.<br><br>
+        <strong>The Cellebrite controversy:</strong> Cellebrite's exploitation of device vulnerabilities raises legal questions in some jurisdictions. In India, this has not yet been definitively addressed — but defence counsel in sophisticated cases are beginning to raise it.
+      </div></div>
+    </div>
+  </div>
+
+  <div class="tpanel" id="tp-xry">
+    <h3>MSAB XRY — Swedish Forensic Platform</h3>
+    <p class="lead">Swedish-developed mobile forensic extraction and analysis platform. Strong in European law enforcement environments. Used in several Indian CFSL and state FSL examinations alongside or instead of Cellebrite.</p>
+    <div class="tool-spec teal">
+      <div class="ts-head" onclick="this.parentElement.classList.toggle('open')">
+        <span class="ts-name">XRY Capabilities and Report Format</span>
+        <span class="ts-badge badge-cfsl">Capabilities</span>
+      </div>
+      <div class="ts-body"><div class="ts-inner">
+        XRY provides logical, file system, and physical extraction similar to Cellebrite UFED. XRY Office (desktop analysis software) provides comprehensive reporting including: device information, extraction method, hash verification, and structured data output organised by evidence category.<br><br>
+        <strong>XRY CLOUD:</strong> Can extract data from cloud-linked accounts (Google, Apple, Facebook, Twitter) using device credentials found during physical device extraction — without requiring separate court orders to cloud providers if the credentials are available on the device.<br><br>
+        <strong>Cross-validation:</strong> Running both Cellebrite UFED and MSAB XRY on the same device and comparing outputs strengthens the examination — consistent findings from two independent tools are more defensible than findings from a single tool.
+      </div></div>
+    </div>
+    <div class="tool-spec">
+      <div class="ts-head" onclick="this.parentElement.classList.toggle('open')">
+        <span class="ts-name">Court Use in India</span>
+        <span class="ts-badge badge-cfsl">Legal Status</span>
+      </div>
+      <div class="ts-body"><div class="ts-inner">
+        MSAB XRY is accepted in Indian courts where it has been used, with similar documentation requirements as Cellebrite. The XRY report format is well-structured and includes all required S.65B certification elements. Courts have not differentiated between Cellebrite and XRY in their judgments — both are treated as accepted forensic tools when properly documented and validated.
+      </div></div>
+    </div>
+  </div>
+
+  <div class="tpanel" id="tp-oxygen">
+    <h3>Oxygen Forensic Detective — Full Platform Analysis</h3>
+    <p class="lead">A comprehensive commercial forensic platform particularly strong in parsing app data, cloud data extraction, and providing detailed analytical views of mobile evidence.</p>
+    <div class="tool-spec indigo">
+      <div class="ts-head" onclick="this.parentElement.classList.toggle('open')">
+        <span class="ts-name">Oxygen's Distinctive Capabilities</span>
+        <span class="ts-badge badge-com">Strengths</span>
+      </div>
+      <div class="ts-body"><div class="ts-inner">
+        <strong>App parsing:</strong> Oxygen has particularly strong support for parsing 1,500+ apps — recovering data from Indian-specific apps like PhonePe, GPay, Paytm, Zomato, Ola, and many others that Cellebrite may not parse as comprehensively.<br><br>
+        <strong>Cloud extraction:</strong> Can connect to cloud accounts (Google Drive, iCloud, Dropbox) using credentials extracted from the device — accessing backup data without separate legal process for the cloud.<br><br>
+        <strong>Social media analysis:</strong> Strong parsing of social media app databases — Facebook, Instagram, Twitter — with timeline views of activity.<br><br>
+        <strong>Data combination:</strong> Oxygen can ingest data extracted by other tools (Cellebrite, XRY) and provide enhanced parsing — used as a secondary analysis platform when primary tools produce incomplete app parsing.
+      </div></div>
+    </div>
+  </div>
+
+  <div class="tpanel" id="tp-graykey">
+    <h3>GrayKey — iOS Passcode Bypass</h3>
+    <p class="lead">A specialist law-enforcement-only tool developed by Grayshift (US) specifically for bypassing iOS device passcodes. The most powerful iOS unlock capability available — and the most legally sensitive.</p>
+    <div class="tool-spec amber">
+      <div class="ts-head" onclick="this.parentElement.classList.toggle('open')">
+        <span class="ts-name">How GrayKey Works and Its Legal Implications</span>
+        <span class="ts-badge badge-com">Specialist Tool</span>
+      </div>
+      <div class="ts-body"><div class="ts-inner">
+        GrayKey exploits vulnerabilities in iOS to bypass the device's passcode — allowing full extraction of an otherwise locked iPhone. It is sold exclusively to law enforcement agencies and operates offline (no connection to Grayshift's servers during use).<br><br>
+        <strong>Capability:</strong> GrayKey has unlocked iPhones running iOS versions up to (at time of writing) iOS 16 on some models — though capability varies by device model and iOS version. Apple regularly patches the vulnerabilities GrayKey exploits, necessitating continuous updates.<br><br>
+        <strong>Legal status in India:</strong> GrayKey's use in India is limited — it is not widely available in Indian CFSL labs, is very expensive, and requires law enforcement procurement processes. The legal question of whether exploiting a device manufacturer's security vulnerability is lawful under Indian law has not been definitively answered.<br><br>
+        <strong>Documentation requirement:</strong> Any use of GrayKey must be extensively documented — which version was used, which device and iOS version it was applied to, what the result was, and whether it modified any device data. The tool's operation must be disclosed to the court.
+      </div></div>
+    </div>
+  </div>
+
+  <div class="tpanel" id="tp-adb">
+    <h3>ADB, SQLite Tools & Open Source Methods</h3>
+    <p class="lead">A collection of manufacturer-provided and open-source tools that supplement commercial platforms — particularly valuable for specific analysis tasks and for situations where commercial tools cannot be obtained.</p>
+    <div class="g2">
+      <div>
+        <div class="tool-spec teal">
+          <div class="ts-head" onclick="this.parentElement.classList.toggle('open')">
+            <span class="ts-name">ADB (Android Debug Bridge)</span>
+            <span class="ts-badge badge-free">Official · Google</span>
+          </div>
+          <div class="ts-body"><div class="ts-inner">
+            Google's official Android debugging interface. Provides logical access to Android devices with USB debugging enabled. Commands are run from a computer and enable: backup extraction (adb backup), file transfer from accessible locations, app data export (for apps that allow backup). ADB is less capable than Cellebrite for most examinations but is manufacturer-provided (legally transparent) and free. All ADB commands used must be documented in the examination log.
+          </div></div>
+        </div>
+      </div>
+      <div>
+        <div class="tool-spec">
+          <div class="ts-head" onclick="this.parentElement.classList.toggle('open')">
+            <span class="ts-name">DB Browser for SQLite</span>
+            <span class="ts-badge badge-free">Open Source · Free</span>
+          </div>
+          <div class="ts-body"><div class="ts-inner">
+            A graphical interface for examining and querying SQLite database files — the format used by WhatsApp (msgstore.db), SMS, contacts, browser history, and most Android app databases. Essential for: manually examining app databases that commercial tools parse incompletely; recovering deleted records from SQLite free pages; running custom SQL queries to find specific evidence. Free and open-source — legally transparent and reproducible.
+          </div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="div"><span>Section 03 → Case Applications — Choosing the Right Tool</span><span>● ● ● ○ ○</span></div>
+
+<div class="sw" id="applications">
+  <div class="sr">03 · Case Applications — Which Tool for Which Scenario</div>
+  <h2 class="st">Applying Mobile Forensics Tools to Real Case Types</h2>
+  <p class="sl">Tool selection is a forensic and legal decision — the right tool for the evidence, the right method for the device, the right documentation for the court.</p>
+
+  <div class="case-apps fi">
+    <div class="ca-card">
+      <div class="ca-type">Case Type 01 · Most Common</div>
+      <div class="ca-title">OTP Fraud — Android Phone, Locked with PIN</div>
+      <div class="ca-desc">Primary goal: call logs, SMS (OTP received), WhatsApp communications, contact list.<br><br>
+      <strong>Tool approach:</strong> Attempt Cellebrite UFED logical extraction using device-specific bypass. If successful: call logs, SMS, some app data. If file system access achieved: WhatsApp msgstore.db (the key evidence). Check Google Drive for WhatsApp backup as parallel approach.<br><br>
+      <strong>S.65B certifier:</strong> CFSL/FSL forensic examiner. UFED report with version number and extraction hash forms basis of certificate.</div>
+    </div>
+    <div class="ca-card teal">
+      <div class="ca-type">Case Type 02 · Growing</div>
+      <div class="ca-title">Investment Scam — iPhone, Screen Broken</div>
+      <div class="ca-desc">Device is physically damaged — screen cracked, touch input non-functional. Device may be locked.<br><br>
+      <strong>Tool approach:</strong> Attempt JTAG extraction through debug test points if standard connection fails. Check iCloud backup using account credentials found in email or another seized device. If iCloud backup available: provides most phone data without physical device access. iTunes backup on seized computer: check accused's computers for prior backups.<br><br>
+      <strong>Key insight:</strong> A broken phone does not mean inaccessible evidence — the cloud ecosystem often provides an alternate path.</div>
+    </div>
+    <div class="ca-card indigo">
+      <div class="ca-type">Case Type 03 · Complex</div>
+      <div class="ca-title">Drug Trafficking Network — Multiple Telegram Accounts</div>
+      <div class="ca-desc">Multiple accused, each using Telegram. Standard Telegram chats stored in app database; Secret Chats are E2EE and device-specific.<br><br>
+      <strong>Tool approach:</strong> File system extraction on each seized device — Telegram cache4.db contains standard chat history. For each device: Cellebrite or XRY file system extraction. Oxygen Forensic for enhanced Telegram parsing.<br><br>
+      <strong>Critical point:</strong> Secret Chat messages are stored only on the two communicating devices — seizure of both devices is required for complete evidence recovery. If one device is destroyed, those messages may be permanently inaccessible.</div>
+    </div>
+    <div class="ca-card amber">
+      <div class="ca-type">Case Type 04 · Sensitive</div>
+      <div class="ca-title">Sextortion — Deleted Images</div>
+      <div class="ca-desc">Victim's phone contains deleted intimate images that were used for extortion. Need to recover images and messaging evidence showing extortion communications.<br><br>
+      <strong>Tool approach:</strong> Physical extraction of victim's phone (with consent and court authority). File carving on unallocated space for deleted images using PhotoRec or Cellebrite's carving capabilities. Thumbnail cache analysis for image identification without full recovery. Messaging app databases for extortion communications.<br><br>
+      <strong>Trauma-informed note:</strong> Victim consent protocols are essential. Evidence of intimate images must be handled with strict access controls — only authorised examiners, not available for general investigation team review.</div>
+    </div>
+  </div>
+
+  <div class="story">
+    <h4>🏛 Counsel's Story: The Two-Tool Cross-Validation That Won the Case</h4>
+    <p>In a 2023 financial fraud case in Hyderabad, the accused's defence team retained a technical expert who testified that Cellebrite UFED version 7.62 had a known issue parsing timestamps in a specific Samsung device model — potentially making all timestamps from the extraction unreliable. The issue was documented in Cellebrite's own release notes for a subsequent version (7.65) that fixed it.</p>
+    <p>The prosecution's forensic examiner responded with documentation that showed: the same examination had been run on MSAB XRY version 9.4 as part of a cross-validation exercise. XRY produced identical timestamp results for every record compared. Two independent tools, from different manufacturers, using different parsing engines, producing identical timestamps for the same data — this cross-validation eliminated the timestamp reliability challenge completely. The defence withdrew the timestamp objection. The examiner's original Cellebrite findings were affirmed by independent cross-validation.</p>
+    <div class="pl">The lesson: Cross-validation between two independent tools is the most powerful response to tool-specific reliability challenges. It is not routinely done in all Indian CFSL examinations — but in any high-value or contested case, running a secondary tool and documenting matching results is a significant investment that can decisively answer the defence's most sophisticated technical challenge.</div>
+  </div>
+
+  <!-- FIELD WORKFLOW TABLE -->
+  <h3 style="font-family:'Manrope',sans-serif;font-size:1.35rem;color:var(--text);margin-bottom:.75rem" id="workflow">Field Workflow — Mobile Forensics Decision Tree</h3>
+  <table class="rt">
+    <thead><tr><th>Device State</th><th>First Action</th><th>Primary Tool</th><th>Expected Output</th><th>If Primary Fails</th></tr></thead>
+    <tbody>
+      <tr><td>Android — Unlocked, On</td><td>Faraday bag immediately. Don't allow to lock.</td><td>Cellebrite UFED — file system extraction via ADB or Cellebrite bypass</td><td>Complete file system including WhatsApp msgstore.db, call logs, SMS, location data</td><td>MSAB XRY file system. Manual ADB backup if debugging enabled.</td></tr>
+      <tr><td>Android — Locked with PIN, On</td><td>Faraday bag (maintain AFU state). Do NOT power off.</td><td>Cellebrite UFED device-specific bypass. Check Google Drive backup in parallel.</td><td>Varies by device — may achieve logical, file system, or fail. Google backup provides alternative.</td><td>MSAB XRY. Check for Google backup via court order. Check for backup on seized computer.</td></tr>
+      <tr><td>Android — Powered Off</td><td>Keep off. Faraday bag. Transport to lab.</td><td>Cellebrite UFED — attempt extraction in BFU state. Device in BFU, limited data.</td><td>Call logs, some system data. App databases likely encrypted (BFU). Google Drive backup more important.</td><td>Check Google Drive backup. Chip-off if critical and justified.</td></tr>
+      <tr><td>iPhone — Unlocked, On</td><td>Faraday bag immediately (maintain AFU state).</td><td>Cellebrite UFED Premium — file system extraction using iOS exploit</td><td>Complete file system if exploit available for this iOS version. iTunes backup equivalent if not.</td><td>GrayKey (if available). iTunes backup on seized computer. iCloud backup via production order.</td></tr>
+      <tr><td>iPhone — Locked, On</td><td>Faraday bag (maintain AFU state). Do NOT power off.</td><td>Cellebrite UFED Premium with iOS bypass. GrayKey (if available and justified).</td><td>Depends on iOS version and available exploit. May be limited to iTunes backup alternatives.</td><td>iCloud backup via Apple production order (MLAT). iTunes backup on seized computer.</td></tr>
+      <tr><td>Any Phone — Physically Damaged</td><td>Document damage. Keep in Faraday bag. Transport carefully.</td><td>JTAG extraction via debug test points (if screen/input damaged). Chip-off if storage accessible.</td><td>Depends on damage extent. JTAG can bypass screen damage. Chip-off requires storage chip intact.</td><td>Cloud backup (Google/iCloud) as primary alternative to physical device access.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     NEW LEGAL SECTION: DPDPA 2023 AND THE TOOL METHODOLOGY CHALLENGE
+     Legal constraints on mobile forensic tool usage
+     What defence counsel attacks about Cellebrite/MSAB/GrayKey
+     ═══════════════════════════════════════════════════════════════ -->
+<div class="div"><span>Section 04 → The Legal Framework Governing Mobile Forensic Tool Usage</span><span>● ● ● ● ○</span></div>
+
+<div class="sw" id="tool-law">
+  <div class="sr">04 · DPDPA 2023 &amp; Tool Methodology Challenge</div>
+  <h2 class="st">The Law That Constrains Every Mobile Forensic Tool</h2>
+  <p class="sl">Mobile forensic tools are technically extraordinary — they can extract years of private life from a device in hours. Precisely because they are so powerful, they operate within tight legal constraints. Understanding those constraints is not peripheral to using the tools — it is central to making their output legally usable.</p>
+
+  <div class="c gd" style="margin-bottom:2rem;">
+    <div class="ct">⚖ Three Legal Frameworks That Govern Every Mobile Extraction</div>
+    <p>A mobile forensic examination operates simultaneously under three distinct legal frameworks: (1) the Digital Personal Data Protection Act 2023 (DPDPA), which governs the processing of personal data; (2) the constitutional proportionality framework from <em>Puttaswamy</em> (2017), which requires digital intrusions to be the minimum necessary; and (3) the scope of the judicial warrant or court order authorising the examination. Compliance with all three is required. Failure on any one creates legal vulnerability that competent defence counsel will exploit.</p>
+  </div>
+
+  <!-- DPDPA 2023 -->
+  <h3 style="font-family:'Manrope',sans-serif;font-size:1.4rem;color:var(--text);margin-bottom:1rem;">The Digital Personal Data Protection Act 2023 — India's New Data Protection Framework</h3>
+
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:2rem;margin-bottom:2rem;">
+    <p style="font-size:.88rem;color:var(--text-dim);line-height:1.75;margin-bottom:1.25rem;">The Digital Personal Data Protection Act 2023 (DPDPA) received Presidential assent on 11 August 2023 and is being operationalised through the DPDPA Rules 2025. It creates a comprehensive framework for the processing of digital personal data in India and has direct implications for mobile forensic examinations — every such examination is the processing of large volumes of personal data.</p>
+
+    <h4 style="color:var(--text);font-size:1.05rem;margin-bottom:1rem;">The DPDPA's Core Concepts Applied to Mobile Forensics</h4>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-bottom:1.5rem;">
+
+      <div style="background:rgba(184,134,11,0.07);border-radius:8px;padding:1.25rem;">
+        <strong style="color:var(--text);display:block;margin-bottom:.5rem;">Data Principal</strong>
+        <p style="font-size:.85rem;color:var(--text-dim);line-height:1.75;">The individual to whom the personal data relates. In mobile forensics, every person whose data appears on the examined device — not only the accused, but their contacts, family members, colleagues, and anyone whose communications are stored on the device — is a Data Principal with rights under the DPDPA.</p>
+      </div>
+
+      <div style="background:rgba(184,134,11,0.07);border-radius:8px;padding:1.25rem;">
+        <strong style="color:var(--text);display:block;margin-bottom:.5rem;">Data Fiduciary</strong>
+        <p style="font-size:.85rem;color:var(--text-dim);line-height:1.75;">The person or entity that determines the purpose and means of processing personal data. A forensic examiner who extracts, stores, analyses, and reports on personal data is acting as a Data Fiduciary — subject to the Act's obligations of purpose limitation, data minimisation, security, and accountability.</p>
+      </div>
+
+      <div style="background:rgba(184,134,11,0.07);border-radius:8px;padding:1.25rem;">
+        <strong style="color:var(--text);display:block;margin-bottom:.5rem;">Lawful Basis — Section 7(b)</strong>
+        <p style="font-size:.85rem;color:var(--text-dim);line-height:1.75;">The DPDPA permits processing without consent where necessary for state functions including: (a) to perform a function under any law, (b) in the interest of sovereignty and integrity, security of the State, (c) for prevention, detection, investigation, or prosecution of any offence. Forensic examinations conducted under lawful investigative authority fall within this ground.</p>
+      </div>
+
+      <div style="background:rgba(184,134,11,0.07);border-radius:8px;padding:1.25rem;">
+        <strong style="color:var(--text);display:block;margin-bottom:.5rem;">Section 17 Exemptions</strong>
+        <p style="font-size:.85rem;color:var(--text-dim);line-height:1.75;">Section 17 of the DPDPA exempts certain processing by the State from substantial parts of the Act — including processing for crime prevention, detection, and prosecution. However, this exemption is not unlimited: the processing must be proportionate, purpose-limited, and accompanied by reasonable safeguards. It is an exemption from the DPDPA's ordinary consent and notice requirements — not an exemption from constitutional proportionality.</p>
+      </div>
+
+    </div>
+
+    <div style="background:rgba(139,28,28,0.08);border:1px solid rgba(139,28,28,0.2);border-radius:8px;padding:1.25rem;font-size:.86rem;">
+      <strong style="color:var(--text);">Practical implications for mobile forensic examiners:</strong><br><br>
+      (a) <strong>Purpose limitation:</strong> The extracted data may only be used for the purpose for which it was extracted — the investigation of the specified offence. Repurposing the data for other investigations, training AI models, or sharing with unauthorised third parties is prohibited.<br><br>
+      (b) <strong>Data minimisation:</strong> The examiner should extract only data relevant to the investigation. A wholesale dump of every file on a device, when the investigation requires only communications during a specific period, may violate this principle.<br><br>
+      (c) <strong>Retention limitation:</strong> Once the case is concluded and appeals exhausted, the personal data must be deleted or anonymised. Indefinite retention of forensic extractions is not permissible.<br><br>
+      (d) <strong>Security obligations:</strong> Forensic images containing personal data must be stored with appropriate security measures. Breach of security obligations under the DPDPA can attract penalties up to ₹250 crore.<br><br>
+      (e) <strong>Third-party rights:</strong> A device belonging to the accused may contain messages from, to, or about third parties — who are also Data Principals. Their rights under the DPDPA are not extinguished by the device being seized from the accused.
+    </div>
+  </div>
+
+  <!-- DEFENCE CHALLENGES TO FORENSIC TOOL METHODOLOGY -->
+  <h3 style="font-family:'Manrope',sans-serif;font-size:1.4rem;color:var(--text);margin-bottom:1rem;">What Defence Counsel Attacks About Mobile Forensic Tool Output</h3>
+
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:2rem;margin-bottom:2rem;">
+    <p style="font-size:.87rem;color:var(--text-dim);line-height:1.75;margin-bottom:1.25rem;">A forensic report generated by Cellebrite, MSAB XRY, Oxygen Forensic, or GrayKey is not self-authenticating evidence. Under Section 45 IEA, the opinion is only as strong as the examiner's ability to explain and defend their methodology. Defence counsel in cybercrime cases have developed a standard set of attack lines on mobile forensic tool output. Anticipating these in the examination report — and in examiner preparation — is the difference between evidence that survives trial and evidence that collapses.</p>
+
+    <h4 style="color:var(--text);font-size:1.05rem;margin-bottom:1rem;">The Seven Standard Defence Challenges</h4>
+
+    <div style="display:flex;flex-direction:column;gap:.85rem;margin-bottom:1.5rem;">
+
+      <div style="background:var(--surface);border-left:3px solid #8b1c1c;padding:1rem 1.25rem;border-radius:0 6px 6px 0;">
+        <strong style="color:var(--text);">① Tool Validation Challenge:</strong>
+        <span style="font-size:.85rem;color:var(--text-dim);display:block;margin-top:.4rem;">"Has this specific version of Cellebrite UFED been validated for extraction from this specific device model and OS version?" Vendors regularly issue validation notices. If a known issue existed in the version used, defence counsel will locate and cite it. Examiners must document the vendor's published validation status for the specific device / OS / tool version combination.</span>
+      </div>
+
+      <div style="background:var(--surface);border-left:3px solid #8b1c1c;padding:1rem 1.25rem;border-radius:0 6px 6px 0;">
+        <strong style="color:var(--text);">② Extraction Method Challenge:</strong>
+        <span style="font-size:.85rem;color:var(--text-dim);display:block;margin-top:.4rem;">"What extraction method was used — logical, file system, or physical? What did each extraction capture and miss?" The report must explain the method clearly. Logical extraction missing deleted data is a commonly exploited gap. Full disk images not being obtainable on newer devices is another.</span>
+      </div>
+
+      <div style="background:var(--surface);border-left:3px solid #8b1c1c;padding:1rem 1.25rem;border-radius:0 6px 6px 0;">
+        <strong style="color:var(--text);">③ Closed-Source Algorithm Challenge:</strong>
+        <span style="font-size:.85rem;color:var(--text-dim);display:block;margin-top:.4rem;">"How does the tool decide what to extract from the free pages of the WhatsApp SQLite database? What is the false positive rate?" Proprietary tools make decisions that the examiner cannot fully inspect. Defence counsel will exploit this opacity — particularly where the tool's output is uncorroborated by independent sources.</span>
+      </div>
+
+      <div style="background:var(--surface);border-left:3px solid #8b1c1c;padding:1rem 1.25rem;border-radius:0 6px 6px 0;">
+        <strong style="color:var(--text);">④ Chain of Custody Challenge:</strong>
+        <span style="font-size:.85rem;color:var(--text-dim);display:block;margin-top:.4rem;">"Was the device in Faraday isolation continuously from seizure to extraction? What is the hash of the forensic image? Does the hash match across all subsequent analyses?" Any lapse in isolation (phone receives a remote wipe signal) or hash mismatch (data corruption or modification) defeats the entire extraction.</span>
+      </div>
+
+      <div style="background:var(--surface);border-left:3px solid #8b1c1c;padding:1rem 1.25rem;border-radius:0 6px 6px 0;">
+        <strong style="color:var(--text);">⑤ Scope Challenge (Puttaswamy Proportionality):</strong>
+        <span style="font-size:.85rem;color:var(--text-dim);display:block;margin-top:.4rem;">"The warrant authorised examination for a specific offence during a specific period. Why did you extract 9 years of data including all photographs, medical records, and family communications?" Over-extraction is a proportionality failure under Puttaswamy. Targeted extraction is becoming the expected standard.</span>
+      </div>
+
+      <div style="background:var(--surface);border-left:3px solid #8b1c1c;padding:1rem 1.25rem;border-radius:0 6px 6px 0;">
+        <strong style="color:var(--text);">⑥ Selvi / Article 20(3) Challenge:</strong>
+        <span style="font-size:.85rem;color:var(--text-dim);display:block;margin-top:.4rem;">"Was any part of this extraction accomplished through the accused's disclosure of their PIN? If so, was that disclosure genuinely voluntary, or was it obtained under custodial pressure?" Compelled PIN disclosure is unconstitutional under Selvi (2010). Extraction that depends on compelled disclosure is derivative evidence of constitutional violation.</span>
+      </div>
+
+      <div style="background:var(--surface);border-left:3px solid #8b1c1c;padding:1rem 1.25rem;border-radius:0 6px 6px 0;">
+        <strong style="color:var(--text);">⑦ Section 65B Certification Challenge:</strong>
+        <span style="font-size:.85rem;color:var(--text-dim);display:block;margin-top:.4rem;">"Is there a valid Section 65B IEA certificate accompanying every category of electronic record in the report? Who is the responsible official who issued it? Was the certificate prepared contemporaneously or retrospectively?" Post-<em>Arjun Panditrao Khotkar</em> (2020), Section 65B compliance is strict. Missing or defective certification can collapse the entire evidentiary chain.</span>
+      </div>
+
+    </div>
+
+    <div style="background:rgba(48,96,144,0.08);border:1px solid rgba(48,96,144,0.2);border-radius:8px;padding:1.25rem;font-size:.86rem;">
+      <strong style="color:var(--text);">The Forensic Report as a Legal Document:</strong> A mobile forensic report should be written with the seven defence challenges in mind. Before submitting, the examiner should self-test: "When the defence asks me about tool validation, what is my answer? When they ask about extraction method, what is my answer?" Every challenge that can be anticipated and pre-answered in the report strengthens the case. Every challenge that the examiner cannot answer confidently in court weakens it.
+    </div>
+  </div>
+
+  <!-- INTERMEDIARY LIABILITY AND PLATFORM DATA -->
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:2rem;margin-bottom:2rem;">
+    <div style="font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#b8860b;margin-bottom:.5rem;">Section 79 IT Act &amp; Shreya Singhal — The Platform Data Dimension</div>
+    <h4 style="color:var(--text);font-size:1.1rem;margin-bottom:1rem;">How Intermediary Safe Harbour Interacts with Mobile Forensic Evidence Requests</h4>
+    <p style="font-size:.87rem;color:var(--text-dim);line-height:1.75;margin-bottom:1rem;">Where mobile forensic evidence is supplemented by platform-held data (WhatsApp server records, Google account data, Apple iCloud backups), the legal framework shifts. The platform is an intermediary under Section 79 IT Act, and its disclosure obligations are governed by a distinct body of law shaped by <em>Shreya Singhal v. Union of India</em> (2015) and the Intermediary Rules 2021.</p>
+
+    <p style="font-size:.87rem;color:var(--text-dim);line-height:1.75;margin-bottom:1rem;"><strong style="color:var(--text);">The key principle from Shreya Singhal:</strong> Intermediaries are not required to act on private requests to disclose user data — disclosure generally requires a court order or a lawful order from an appropriate government authority following due process. This protects intermediaries from being pressed into service as state investigators and protects users from extra-judicial data requests.</p>
+
+    <div style="background:rgba(184,134,11,0.07);border-radius:6px;padding:1rem;font-size:.86rem;">
+      <strong style="color:var(--text);">For mobile forensics:</strong> Where extraction from a seized device fails to yield needed evidence, obtaining data from the platform (WhatsApp server logs, Google Drive backups, iCloud backups) requires: (a) a court order specifying the specific data sought; (b) compliance with the platform's legal process requirements; (c) for foreign platforms, typically an MLAT request — which returns to the timeline problems covered in Lecture 15. The platform route is an alternative to device extraction, not a replacement, and it carries its own legal and practical limitations.
+    </div>
+  </div>
+
+</div>
+
+<div class="div"><span>Section 05 → Glossary & Assessment</span><span>● ● ● ● ●</span></div>
+
+<div class="sw" id="glossary">
+  <div class="sr">05 · Glossary</div>
+  <h2 class="st">Key Terms from Lecture 18</h2>
+  <div class="gl">
+    <div class="gli">
+      <button class="glt" onclick="tG(this.parentElement)"><span><span class="term">Cross-Validation (Tool)</span><span class="dom">Quality Standard</span></span><span class="chev">▼</span></button>
+      <div class="glb"><div class="glbi">The practice of running two independent forensic tools on the same evidence and comparing outputs. Consistent results from two tools using different underlying methodologies significantly strengthens the forensic examination's reliability and provides the most robust defence against tool-specific reliability challenges. Recommended in high-value or contested mobile forensics cases where the accused has resources for a sophisticated technical defence.
+        <div class="gleg">Example from the case study: Running both Cellebrite UFED and MSAB XRY on the same Samsung device. When both tools produce identical timestamps for all compared records, the defence cannot successfully argue that one tool's timestamp parsing bug affected the evidence — because the other tool, with completely different code, produced the same result.</div>
+      </div></div>
+    </div>
+    <div class="gli">
+      <button class="glt" onclick="tG(this.parentElement)"><span><span class="term">JTAG Extraction</span><span class="dom">Specialist Extraction Method</span></span><span class="chev">▼</span></button>
+      <div class="glb"><div class="glbi">Joint Test Action Group — an interface standard originally developed for circuit board testing, present on many mobile device circuit boards as debug test points. JTAG forensics involves physically connecting to these test points (soldering probes to the circuit board) and accessing the device's memory through the debug interface — bypassing the normal software interface. Used for physically damaged devices where standard connections are unavailable.
+        <div class="gleg">Distinguished from chip-off: JTAG leaves the storage chip in place and accesses it through the circuit board's debug interface. Chip-off physically removes the storage chip from the board. JTAG is less destructive than chip-off — the device remains physically intact. Both are specialist techniques requiring specific training and equipment not widely available in Indian state FSLs.</div>
+      </div></div>
+    </div>
+    <div class="gli">
+      <button class="glt" onclick="tG(this.parentElement)"><span><span class="term">Cellebrite UFED Premium</span><span class="dom">Commercial Tool · Advanced</span></span><span class="chev">▼</span></button>
+      <div class="glb"><div class="glbi">An advanced version of the Cellebrite UFED platform with enhanced capabilities including: iOS passcode bypass for supported versions, advanced Android extraction bypassing FBE on selected devices, and proprietary exploit-based extraction methods not available in the standard UFED. Sold exclusively to law enforcement agencies. Significantly more expensive than standard UFED and requires separate licensing.
+        <div class="gleg">Indian availability: Cellebrite UFED Premium is available in some central Indian law enforcement agencies (CBI, ED). Most state FSLs use standard UFED. The gap between standard and Premium capability is significant — particularly for recent iOS devices where standard UFED may be limited to iTunes backup-equivalent extraction.</div>
+      </div></div>
+    </div>
+    <div class="gli">
+      <button class="glt" onclick="tG(this.parentElement)"><span><span class="term">XRY CLOUD</span><span class="dom">Tool Feature · Cloud Extraction</span></span><span class="chev">▼</span></button>
+      <div class="glb"><div class="glbi">A feature of the MSAB XRY platform that uses credentials extracted from a seized physical device to access cloud-linked accounts — Google Drive, iCloud, Dropbox, social media accounts — and extract their contents. This allows cloud evidence to be collected without a separate court order to the cloud provider, using credentials that were legitimately found on the seized device.
+        <div class="gleg">Legal note: Using device credentials to access cloud accounts still requires legal authority — the device search warrant authorises seizure of the device's contents, including stored credentials. However, whether those credentials can then be used to access the cloud account (effectively a separate location) is a legal question that should be considered before using this feature. In India, this approach has been used but its specific legal authorisation basis has not been definitively established by court precedent.</div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="tkwy">
+    <div class="tkwy-lbl">🧵 Lecture 18 — Thread Closing</div>
+    <h3>"The tool is the instrument. The examiner is the expert. Courts trust the expert — not the tool."</h3>
+    <ul>
+      <li>Tool selection is both a forensic and legal decision — the tool must be appropriate for the device/OS, properly validated, and its version number documented in every forensic report</li>
+      <li>Cellebrite UFED is the most widely used tool in Indian CFSL examinations — its reports are accepted by courts when properly documented with version, extraction method, and hash verification</li>
+      <li>Cross-validation (running two independent tools and comparing outputs) is the strongest defence against tool-specific reliability challenges — particularly important in high-value contested cases</li>
+      <li>When the physical device cannot be accessed (locked iOS, damaged phone), the cloud ecosystem (iCloud, Google Drive) provides an alternative evidence path — accessible through production orders or using device credentials</li>
+      <li>The field workflow decision tree: determine device state → choose appropriate tool → document everything → pursue cloud backup as a parallel alternative regardless of physical device access success</li>
+      <li>DB Browser for SQLite is an essential supplementary tool for manually examining app databases and recovering deleted records from SQLite free pages — particularly for WhatsApp message recovery</li>
+    </ul>
+  </div>
+</div>
+
+<div class="sw" id="quiz" style="padding-top:0">
+  <div class="sr">06 · Assessment</div>
+  <h2 class="st">Knowledge Check — Lecture 18</h2>
+  <div class="qbox">
+    <div class="qlbl">⚖ Assessment · Unit V · Lecture 18</div>
+    <div id="qc">
+      <div class="qq active" id="q0">
+        <div class="qqn">1. A defence expert testifies that Cellebrite UFED version 7.62 had a known timestamp parsing bug for the specific Samsung model examined. The prosecution's forensic examiner used version 7.62. What is the most effective prosecution response?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(0,0,'wrong')">Argue that the Cellebrite bug only affects some models and probably not this one</button>
+          <button class="qopt" onclick="aQ(0,1,'correct')">Present cross-validation results showing that MSAB XRY (run on the same evidence as part of the examination) produced identical timestamps for all records — demonstrating that the Cellebrite result is confirmed by an independent tool with completely different parsing code, eliminating the timestamp reliability concern</button>
+          <button class="qopt" onclick="aQ(0,2,'wrong')">Request a stay of proceedings to re-examine the evidence with version 7.65</button>
+          <button class="qopt" onclick="aQ(0,3,'wrong')">Argue that Cellebrite is an industry standard tool and its findings should be presumed reliable</button>
+        </div>
+        <div class="qfb" id="fb0"></div>
+        <div><button class="qnxt" id="next0" onclick="nQ(1)">Next →</button></div>
+      </div>
+      <div class="qq" id="q1">
+        <div class="qqn">2. An accused's iPhone 15 running iOS 17 is seized. Cellebrite UFED Premium does not currently support iOS 17 for full extraction. What is the most productive next step to recover iPhone data?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(1,0,'wrong')">Wait for Cellebrite to release an iOS 17 update before proceeding with the examination</button>
+          <button class="qopt" onclick="aQ(1,1,'correct')">Check for an iCloud backup accessible using the accused's Apple ID credentials (found on seized devices or through lawful compulsion with court order). Check the accused's computers for an iTunes backup. Apply for GrayKey if available. Each alternative may provide the same data as a full device extraction — the cloud backup is often the most productive path for recent iOS devices that tools cannot yet bypass.</button>
+          <button class="qopt" onclick="aQ(1,2,'wrong')">Perform chip-off extraction — physical chip access is not affected by iOS version</button>
+          <button class="qopt" onclick="aQ(1,3,'wrong')">The iPhone evidence is unavailable — proceed with the case using other evidence only</button>
+        </div>
+        <div class="qfb" id="fb1"></div>
+        <div><button class="qnxt" id="next1" onclick="nQ(2)">Next →</button></div>
+      </div>
+      <div class="qq" id="q2">
+        <div class="qqn">3. A forensic report states "Cellebrite was used to extract the accused's phone data." Why is this documentation inadequate for court purposes?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(2,0,'wrong')">It is adequate — naming the industry-standard tool is sufficient documentation</button>
+          <button class="qopt" onclick="aQ(2,1,'correct')">It fails to specify: the exact version number (required to assess whether known bugs affected this extraction), the extraction method used (logical/file system/physical — different methods produce different data), whether any device bypass was required and how it was achieved, the hash of the extraction output (required for S.65B integrity certification). Without these four elements, a version-specific challenge cannot be rebutted and the S.65B certificate cannot be properly supported.</button>
+          <button class="qopt" onclick="aQ(2,2,'wrong')">It should also name the device model that was examined</button>
+          <button class="qopt" onclick="aQ(2,3,'wrong')">It is adequate if the examiner is available to provide additional details in oral testimony</button>
+        </div>
+        <div class="qfb" id="fb2"></div>
+        <div><button class="qnxt" id="next2" onclick="nQ(3)">Next →</button></div>
+      </div>
+      <div class="qq" id="q3">
+        <div class="qqn">4. A forensic examiner extracts the complete contents of a seized phone under a warrant authorising examination for a specific financial fraud. The extraction produces 240,000 files including the accused's medical records, family photographs, and messages with children. The examiner later shares the full extraction with a colleague investigating an unrelated matter. Which legal frameworks have potentially been violated?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(3,0,'wrong')">Only the IT Act — the forensic examination is a technical matter</button>
+          <button class="qopt" onclick="aQ(3,1,'wrong')">Only the IEA — the admissibility of the evidence may be compromised</button>
+          <button class="qopt" onclick="aQ(3,2,'correct')">Three frameworks simultaneously: (a) the Puttaswamy proportionality test — extraction exceeded the scope necessary for the warranted investigation; (b) the DPDPA 2023 purpose limitation principle — extracted personal data was repurposed for an unrelated investigation without authority; (c) the warrant's own scope — which was violated by both the over-extraction and the unauthorised sharing. The examiner is now personally exposed to disciplinary action, potential DPDPA penalties, and the evidence extracted is vulnerable to exclusion in both investigations.</button>
+          <button class="qopt" onclick="aQ(3,3,'wrong')">None — once a device is lawfully seized, the examiner has full discretion over what to extract and how to use it</button>
+        </div>
+        <div class="qfb" id="fb3"></div>
+        <div><button class="qnxt" id="next3" onclick="nQ(4)">Next →</button></div>
+      </div>
+      <div class="qq" id="q4">
+        <div class="qqn">5. Defence counsel is cross-examining a prosecution forensic examiner who used Cellebrite UFED to extract WhatsApp data from the accused's phone. Which of these cross-examination lines is MOST likely to successfully weaken the forensic report's evidentiary weight?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(4,0,'wrong')">Asking general questions about the examiner's overall forensic experience</button>
+          <button class="qopt" onclick="aQ(4,1,'wrong')">Asking the examiner to explain what WhatsApp is and how it works</button>
+          <button class="qopt" onclick="aQ(4,2,'correct')">A systematic challenge across the seven standard defence lines: (i) tool validation for this specific device and OS version, (ii) the extraction method used and what it captured/missed, (iii) whether the proprietary algorithms producing deleted-message recovery have published error rates, (iv) the chain of custody and hash values, (v) whether the scope of extraction was proportionate to the warranted offence under Puttaswamy, (vi) whether the accused's consent to unlock was genuinely voluntary or compelled in violation of Selvi, and (vii) whether Section 65B IEA certification is contemporaneous and issued by the appropriate responsible official. A report that fails even one of these lines is materially weakened; a report that fails multiple is often excluded.</button>
+          <button class="qopt" onclick="aQ(4,3,'wrong')">Asking whether the examiner believes the accused is guilty</button>
+        </div>
+        <div class="qfb" id="fb4"></div>
+        <div><button class="qnxt" id="next4" onclick="showSc()">See Results →</button></div>
+      </div>
+
+      <div class="qscore" id="qscore">
+        <div class="sbig" id="snum">0/5</div>
+        <div class="smsg" id="smsg"></div>
+        <button class="qnxt" style="display:inline-block;margin-top:1.5rem" onclick="resetQ()">Retake</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="rmo">
+  <div style="max-width:1120px;margin:0 auto">
+    <div style="font-family:'Source Code Pro',monospace;font-size:9px;letter-spacing:.25em;color:rgba(232,192,128,.55);text-transform:uppercase;margin-bottom:.4rem">Course Roadmap</div>
+    <div style="font-family:'Manrope',sans-serif;font-size:1.6rem;color:#fff;font-weight:800">CYT-112 · Digital Forensics — 20 Lectures</div>
+  </div>
+  <div class="rmg">
+    <div class="rmu"><div class="rnum">Units I–IV ✓</div><div class="rtitle">Complete</div><span class="rlec done">L1–L16 ✓</span></div>
+    <div class="rmu cur"><div class="rnum">Unit V · Active</div><div class="rtitle">Mobile Forensics & Legal Aspects</div><span class="rlec done">L17: Techniques ✓</span><span class="rlec active">L18: Tools ← Here</span><span class="rlec">L19: IT Act 2000 & 2008</span><span class="rlec">L20: Recent Trends</span></div>
+    <div class="rmu"><div class="rnum">Course</div><div class="rtitle">40 Hours Total</div><span class="rlec">5 Units · 20 Lectures</span></div>
+    <div class="rmu"><div class="rnum">Progress</div><div class="rtitle">18 of 20</div><span class="rlec">2 lectures remaining</span></div>
+    <div class="rmu"><div class="rnum">Remaining</div><div class="rtitle">L19 & L20</div><span class="rlec">IT Act · Recent Trends</span></div>
+  </div>
+</div>
+<footer>
+  <div class="brand"><span>CYT·112</span> · Unit V · Lecture 18 — Mobile Forensics Tools</div>
+  <div>VMSBUT Dehradun · 2024–25</div>
+  <div>Next → Lecture 19: IT Act 2000 & 2008 — The Complete Legal Framework</div>
+</footer>
+
+<script>
+window.addEventListener('scroll',()=>{document.getElementById('pb').style.width=(window.scrollY/(document.body.scrollHeight-window.innerHeight)*100)+'%'});
+function showTool(id){document.querySelectorAll('.tpanel').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.ttab').forEach(t=>t.classList.remove('active'));document.getElementById('tp-'+id).classList.add('active');event.target.classList.add('active')}
+const fi=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('vis')}),{threshold:.15});document.querySelectorAll('.fi').forEach(el=>fi.observe(el));
+function tG(item){const isO=item.classList.contains('open');document.querySelectorAll('.gli').forEach(i=>{i.classList.remove('open');i.querySelector('.glb').style.maxHeight='0'});if(!isO){item.classList.add('open');const b=item.querySelector('.glb');b.style.maxHeight=b.scrollHeight+'px'}}
+const fb={
+  fb0:{correct:'Cross-validation is the definitive answer to tool-specific reliability challenges. When two independent tools — Cellebrite and XRY — using completely different codebases and parsing engines produce identical results for the same data, a bug in one tool\'s parser cannot explain the difference, because the other tool (which does not share that bug) agrees. This makes the cross-validation result significantly stronger than either tool\'s result alone.',wrong:'Arguing about the probability of the bug affecting this specific device is uncertain and does not definitively rebut the challenge. Re-examination with a different version at trial is impractical and may not be permitted. Tool reputation arguments are weak against documented version-specific bugs. The definitive answer is cross-validation — independent confirmation from a different tool with different code.'},
+  fb1:{correct:'When the device cannot be physically extracted (due to iOS version), the cloud and backup ecosystem become the primary evidence path. iCloud backups (accessible through Apple ID credentials or MLAT) contain most iPhone data. iTunes backups on seized computers are often overlooked but may contain complete pre-arrest device backups. These alternative paths are often more productive than waiting for tool updates or pursuing invasive physical techniques.',wrong:'Waiting for tool updates is not a viable investigation strategy — charge sheet deadlines cannot be paused for Cellebrite release schedules. Chip-off of an iPhone is possible but is a last resort, extremely specialised, and may not overcome iOS encryption. The productive approach is immediately pursuing cloud and backup alternatives — which are frequently more accessible and legally cleaner than tool-based bypass.'},
+  fb2:{correct:'Four specific elements must be in every mobile forensic report: (1) exact version number including build number; (2) extraction method (logical/file system/physical); (3) any bypass method used; (4) hash of the extraction output. "Cellebrite was used" provides none of these. Without version number, a bug challenge cannot be rebutted. Without extraction method, the court cannot assess what data the extraction could access. Without hash, S.65B integrity certification is unsupported. Without bypass documentation, the legality of any lock circumvention is undocumented.',wrong:'Naming the tool is necessary but not sufficient. Courts increasingly expect — and in sophisticated cases require — the four specific documentation elements. Oral testimony can supplement documentation but cannot cure fundamental gaps in a written forensic report that is the primary evidence of methodology. The S.65B certificate specifically requires the examiner to certify the examination conditions — which requires detailed methodology documentation.'},
+  fb3:{correct:'Correct. Under the DPDPA 2023, forensic examinations raise issues on all three fronts simultaneously. (a) Scope / proportionality: extracting 180,000 files when the warrant addresses a specific financial fraud violates data minimisation - the Act requires processing only such personal data as is necessary for the specified purpose. (b) Retention limitation: indefinite retention of the complete forensic image after the case is concluded violates the retention principle - personal data must not be kept longer than necessary. (c) Third-party Data Principal rights: the extraction includes data about the accused\'s family members, doctors, and bankers. These third parties are Data Principals under the Act whose rights are not extinguished by the device being seized from the accused. The Section 17 exemption for crime investigation relaxes consent and notice requirements - it does not eliminate purpose limitation, data minimisation, or retention obligations. Section 17 is a partial exemption, not a blanket licence. Examiners who treat it as a complete exemption expose themselves and their agencies to DPDPA penalties.',wrong:'The DPDPA 2023 applies to law enforcement processing through Section 17, but Section 17 is a partial exemption - it modifies consent and notice requirements while preserving the core principles of purpose limitation, data minimisation, and retention limitation. An examiner cannot treat Section 17 as a blanket licence. Over-extraction beyond warrant scope, indefinite retention, and ignoring third-party Data Principal rights are all DPDPA violations even in a lawful investigation.'},
+  
+  fb4:{correct:'Correct. This is the standard approach competent defence counsel takes. A general or vague challenge rarely moves the court - but a systematic attack across all seven standard lines (tool validation, extraction method, proprietary algorithm opacity, chain of custody and hashing, Puttaswamy scope proportionality, Selvi consent voluntariness, Section 65B certification) tests every dimension of the forensic evidence. Reports that fail even one line are materially weakened; reports that fail multiple are often excluded in their entirety. Prosecution lawyers who prepare their forensic witnesses without war-gaming all seven defence lines produce witnesses who collapse in cross-examination. The seven lines are not secret - they are published practice. Every report should be written with them pre-answered.',wrong:'A competent defence does not attack at random. It does not ask vague general questions about experience, nor irrelevant questions about guilt (which the witness cannot answer), nor questions that simply give the expert opportunity to re-explain their credentials. The systematic, seven-line approach is what has become standard practice because it works - it tests every dimension of the forensic evidence methodically. Prosecution lawyers should prepare their forensic witnesses against the same seven lines, so the witness has answers ready rather than faltering in court.'}
+};
+let score=0;
+function aQ(qn,oi,r){const q=document.getElementById('q'+qn);q.querySelectorAll('.qopt').forEach(o=>o.disabled=true);q.querySelectorAll('.qopt')[oi].classList.add(r);const isC=r==='correct';if(isC)score++;const el=document.getElementById('fb'+qn);el.innerHTML=(isC?'✅ ':'❌ ')+fb['fb'+qn][isC?'correct':'wrong'];el.style.display='block';el.style.background=isC?'var(--te-dim)':'rgba(122,26,26,.07)';el.style.border=`1px solid ${isC?'var(--te-mid)':'rgba(122,26,26,.22)'}`;el.style.padding='.85rem 1.1rem';document.getElementById('next'+qn).style.display='inline-block'}
+function nQ(n){document.querySelectorAll('.qq').forEach(q=>q.classList.remove('active'));document.getElementById('q'+n).classList.add('active')}
+function showSc(){document.querySelectorAll('.qq').forEach(q=>q.classList.remove('active'));document.getElementById('qscore').style.display='block';document.getElementById('snum').textContent=score+'/5';const msgs=['Review cross-validation, cloud backup alternatives, and documentation requirements.','Good effort — focus on Telegram Secret Chat architecture and iOS cloud backup paths.','Solid — refine tool documentation requirements and DB Browser SQLite analysis.','Strong — very close to mastery of mobile forensics tools.','Excellent — complete command of mobile forensics tools.'];document.getElementById('smsg').textContent=msgs[score]}
+function resetQ(){score=0;document.querySelectorAll('.qq').forEach((q,i)=>{q.classList.toggle('active',i===0);q.querySelectorAll('.qopt').forEach(o=>{o.disabled=false;o.className='qopt'});const f=q.querySelector('.qfb');if(f){f.style.display='none';f.innerHTML=''}});document.querySelectorAll('.qnxt').forEach(b=>b.style.display='none');document.getElementById('qscore').style.display='none';document.getElementById('q0').classList.add('active')}
+</script>
+</body>
+</html>      <div class="qq" id="q3">
+        <div class="qqn">4. A forensic examiner uses Cellebrite UFED to extract the complete contents of an accused's phone under a warrant authorising investigation of a specific financial fraud. The extraction yields approximately 180,000 files including the accused's personal photographs, medical prescription scans, private family messages, and banking app history over 8 years. The examiner retains the complete forensic image indefinitely in the agency's evidence locker. Under the Digital Personal Data Protection Act 2023, which of these actions is most problematic?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(3,0,'wrong')">Using Cellebrite UFED at all, because it is a foreign-manufactured tool and DPDPA requires use of domestic forensic tools</button>
+          <button class="qopt" onclick="aQ(3,1,'correct')">All three dimensions - the extraction scope (more data than the warrant required), the retention beyond investigative necessity (indefinite storage after the case is concluded), and the processing of data of third parties (family members, doctors, bankers) who are themselves Data Principals with rights - conflict with DPDPA principles of purpose limitation, data minimisation, and retention limitation. The Section 17 exemption for crime investigation does not eliminate these obligations - it modifies the consent and notice requirements while preserving the proportionality baseline. Section 17 is not a blanket licence to extract and retain everything.</button>
+          <button class="qopt" onclick="aQ(3,2,'wrong')">Only the retention - extraction and processing are fully exempted under Section 17 of the DPDPA for law enforcement purposes, but retention timelines must comply with the Act</button>
+          <button class="qopt" onclick="aQ(3,3,'wrong')">None of it - Section 17 of the DPDPA provides a complete exemption from the Act for any processing conducted by a law enforcement agency, regardless of scope or retention</button>
+        </div>
+        <div class="qfb" id="fb3"></div>
+        <div><button class="qnxt" id="next3" onclick="nQ(4)">Next</button></div>
+      </div>
+

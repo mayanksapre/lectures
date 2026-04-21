@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Forensics | Unit III · Lecture 12 | Evidence Presentation in Court</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Outfit:wght@300;400;500;600&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f8f4ee;--surface:#fff;--surface2:#f0ebe2;--surface3:#e6dfd4;
+    --ink:#1a120a;--ink-dim:#2e1f10;--ink-mid:#5a4a3a;--ink-muted:#9a8a7a;
+    --gold:#7a5a10;--gold-dim:rgba(122,90,16,0.09);--gold-mid:rgba(122,90,16,0.22);
+    --navy:#1a2640;--navy-dim:rgba(26,38,64,0.08);--navy-mid:rgba(26,38,64,0.2);
+    --forest:#1a3c28;--for-dim:rgba(26,60,40,0.08);--for-mid:rgba(26,60,40,0.2);
+    --crimson:#7a1a1a;--crim-dim:rgba(122,26,26,0.08);--crim-mid:rgba(122,26,26,0.2);
+    --border:rgba(122,90,16,0.14);--border2:rgba(122,90,16,0.28);
+    --text:#1a120a;--text-dim:#2e1f10;--text-mid:#5a4a3a;--text-muted:#9a8a7a;
+    --shadow:0 2px 16px rgba(26,18,10,0.1);--shadow-lg:0 8px 40px rgba(26,18,10,0.18);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;font-size:16px;line-height:1.75;overflow-x:hidden}
+  body::before{content:'';position:fixed;inset:0;background-image:repeating-linear-gradient(90deg,transparent 0,transparent 79px,rgba(122,90,16,0.03) 79px,rgba(122,90,16,0.03) 80px);pointer-events:none;z-index:0}
+  #pb{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--gold),#c8a030);width:0%;z-index:1001}
+  nav{position:fixed;top:0;left:0;right:0;z-index:200;background:var(--ink);height:50px;display:flex;align-items:center;justify-content:space-between;padding:0 3rem;border-bottom:2px solid var(--gold)}
+  .nb{font-family:'Courier Prime',monospace;font-size:10px;letter-spacing:.16em;color:rgba(255,255,255,.4);text-transform:uppercase}.nb span{color:#d4b060}
+  .nl{display:flex;gap:1.5rem;list-style:none}.nl a{font-family:'Courier Prime',monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.28);text-decoration:none;transition:color .2s}.nl a:hover{color:#d4b060}
+  .nbadge{font-family:'Courier Prime',monospace;font-size:9px;padding:3px 10px;border:1px solid rgba(212,176,96,.3);color:#d4b060;letter-spacing:.1em;border-radius:1px;background:rgba(212,176,96,.07)}
+  /* HERO */
+  .hero{min-height:100vh;background:var(--ink);position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:8rem 5rem 5rem}
+  .hero::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0,transparent 60px,rgba(212,176,96,0.02) 60px,rgba(212,176,96,0.02) 61px)}
+  .hero-wm{position:absolute;right:3rem;top:50%;transform:translateY(-50%);font-family:'Cormorant Garamond',serif;font-size:22rem;color:rgba(212,176,96,.03);pointer-events:none;user-select:none;line-height:1}
+  .hero-ey{font-family:'Courier Prime',monospace;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:#d4b060;margin-bottom:1.5rem;display:flex;align-items:center;gap:.75rem}.hero-ey::before{content:'12';opacity:.4}
+  h1.hero-t{font-family:'Cormorant Garamond',serif;font-size:clamp(2.4rem,5vw,5rem);font-weight:700;line-height:1.05;color:#fff;max-width:14ch;margin-bottom:1.25rem}
+  h1.hero-t em{font-style:italic;color:#d4b060;font-weight:400}
+  .hero-d{font-family:'Cormorant Garamond',serif;font-size:clamp(1rem,1.8vw,1.25rem);font-style:italic;color:rgba(255,255,255,.45);max-width:56ch;line-height:1.7;border-left:2px solid rgba(212,176,96,.3);padding-left:1.25rem;margin-bottom:2.5rem}
+  .unit3-badge{display:inline-flex;align-items:center;gap:.75rem;padding:.75rem 1.5rem;border:1px solid rgba(212,176,96,.3);background:rgba(212,176,96,.05);margin-bottom:2rem}
+  .unit3-badge span{font-family:'Courier Prime',monospace;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:#d4b060}
+  .hero-chips{display:flex;flex-wrap:wrap;gap:.65rem}
+  .hchip{font-family:'Courier Prime',monospace;font-size:9px;letter-spacing:.08em;text-transform:uppercase;padding:4px 11px;border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.38);border-radius:1px}
+  .hchip.acc{border-color:rgba(212,176,96,.4);color:#d4b060;background:rgba(212,176,96,.06)}
+  /* THREAD */
+  .thread{background:var(--navy);color:#fff;padding:2.5rem 5rem;position:relative}
+  .thread::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(to bottom,#d4b060,#7d8eba)}
+  .thread-lbl{font-family:'Courier Prime',monospace;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:.6rem}
+  .thread-q{font-family:'Cormorant Garamond',serif;font-size:clamp(1rem,2vw,1.45rem);font-style:italic;color:#fff;line-height:1.6;max-width:82ch}
+  .thread-auth{margin-top:.65rem;font-family:'Courier Prime',monospace;font-size:9px;color:rgba(255,255,255,.3);letter-spacing:.08em}
+  /* SECTIONS */
+  .sw{max-width:1120px;margin:0 auto;padding:5rem 4rem;position:relative;z-index:1}
+  .sr{font-family:'Courier Prime',monospace;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-bottom:.75rem;display:flex;align-items:center;gap:.75rem}.sr::after{content:'';flex:1;height:1px;background:linear-gradient(to right,var(--gold-mid),transparent)}
+  h2.st{font-family:'Cormorant Garamond',serif;font-size:clamp(1.7rem,3vw,2.6rem);font-weight:700;color:var(--text);line-height:1.2;margin-bottom:.35rem}
+  .sl{font-style:italic;font-size:.93rem;color:var(--ink-muted);max-width:66ch;margin-bottom:2.5rem}
+  .c{padding:1.2rem 1.5rem;margin-bottom:1.75rem;font-size:.9rem;line-height:1.78;border-radius:1px}
+  .c.gold{background:var(--gold-dim);border:1px solid var(--gold-mid);border-left:4px solid var(--gold)}
+  .c.navy{background:var(--navy-dim);border:1px solid var(--navy-mid);border-left:4px solid var(--navy)}
+  .c.fo{background:var(--for-dim);border:1px solid var(--for-mid);border-left:4px solid var(--forest)}
+  .c.cr{background:var(--crim-dim);border:1px solid var(--crim-mid);border-left:4px solid var(--crimson)}
+  .ct{font-weight:700;font-size:.88rem;letter-spacing:.05em;text-transform:uppercase;margin-bottom:.4rem;color:var(--text)}
+  .c p{color:var(--text-dim)}.c strong{color:var(--text)}
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-bottom:2rem}
+  .story{background:#fffdf5;border:1px solid var(--gold-mid);border-left:5px solid var(--gold);padding:2rem 2.25rem;margin-bottom:2rem;position:relative}
+  .story::before{content:"COUNSEL'S STORY";position:absolute;top:-1px;left:-1px;font-family:'Courier Prime',monospace;font-size:8px;letter-spacing:.2em;background:var(--gold);color:#fff;padding:2px 8px;font-weight:700}
+  .story h4{font-family:'Cormorant Garamond',serif;font-size:1.15rem;font-weight:700;color:var(--text);margin-top:.85rem;margin-bottom:.5rem}
+  .story p{font-size:.9rem;color:var(--text-dim);line-height:1.78;margin-bottom:.65rem}
+  .story .pl{font-style:italic;color:var(--gold);font-size:.88rem;border-top:1px solid var(--gold-mid);padding-top:.8rem;margin-top:.5rem;line-height:1.65}
+  .pull{background:var(--navy);color:#fff;padding:2rem 3rem;margin:2.5rem 0;font-family:'Cormorant Garamond',serif;font-size:1.25rem;font-style:italic;font-weight:600;line-height:1.5;border-left:5px solid #d4b060;position:relative}
+  .pull::before{content:'\201C';position:absolute;left:1.5rem;top:.25rem;font-size:4rem;color:rgba(212,176,96,.15);line-height:1}
+  /* CROSS-EXAMINATION SIMULATOR */
+  .cx-box{background:var(--surface);border:1px solid var(--border);overflow:hidden;margin-bottom:2rem;box-shadow:var(--shadow)}
+  .cx-hd{background:var(--navy);padding:1.1rem 2rem;display:flex;align-items:center;justify-content:space-between}
+  .cx-title{font-family:'Courier Prime',monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#7da8f0}
+  .cx-stage{font-family:'Courier Prime',monospace;font-size:9px;color:rgba(255,255,255,.35)}
+  .cx-scenario{padding:2rem;border-bottom:1px solid var(--border);background:var(--surface2)}
+  .cx-q{font-family:'Cormorant Garamond',serif;font-size:1.05rem;font-style:italic;color:var(--text);line-height:1.6;margin-bottom:.5rem}
+  .cx-who{font-family:'Courier Prime',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+  .cx-options{display:flex;flex-direction:column;gap:.6rem;padding:2rem}
+  .cx-opt{padding:.85rem 1.2rem;border:1px solid var(--border);background:var(--surface2);cursor:pointer;font-size:.88rem;color:var(--text-dim);transition:all .2s;border-radius:1px;line-height:1.5;text-align:left;font-family:'Outfit',sans-serif}
+  .cx-opt:hover{background:var(--gold-dim);border-color:var(--gold-mid)}
+  .cx-opt.best{background:var(--for-dim);border-color:var(--for-mid);color:var(--forest)}
+  .cx-opt.poor{background:var(--crim-dim);border-color:var(--crim-mid);color:var(--crimson)}
+  .cx-result{padding:1.5rem 2rem;display:none;border-top:1px solid var(--border)}
+  .cx-result.show{display:block}
+  .cx-result h5{font-family:'Courier Prime',monospace;font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);margin-bottom:.5rem}
+  .cx-result p{font-size:.87rem;color:var(--text-dim);line-height:1.75}
+  .cx-next{margin:1rem 2rem 1.5rem;padding:8px 22px;background:var(--navy);color:#fff;border:none;font-family:'Courier Prime',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;font-weight:700;display:none;transition:background .2s;border-radius:1px}
+  .cx-next:hover{background:var(--gold)}
+  /* PRESENTATION STEPPER */
+  .pres-stepper{position:relative;padding-left:3.5rem;margin-bottom:2rem}
+  .pres-stepper::before{content:'';position:absolute;left:1rem;top:0;bottom:0;width:2px;background:linear-gradient(to bottom,var(--gold),rgba(122,90,16,.1))}
+  .ps-item{position:relative;margin-bottom:2rem;opacity:0;transform:translateX(-14px);transition:all .5s ease}
+  .ps-item.vis{opacity:1;transform:none}
+  .ps-dot{position:absolute;left:-2.6rem;top:.4rem;width:14px;height:14px;border-radius:50%;background:var(--gold);border:3px solid var(--bg);box-shadow:0 0 0 2px var(--gold)}
+  .ps-dot.navy{background:var(--navy);box-shadow:0 0 0 2px var(--navy)}
+  .ps-dot.fo{background:var(--forest);box-shadow:0 0 0 2px var(--forest)}
+  .ps-num{font-family:'Courier Prime',monospace;font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);margin-bottom:.2rem}
+  .ps-title{font-family:'Cormorant Garamond',serif;font-size:1.05rem;font-weight:700;color:var(--text);margin-bottom:.3rem}
+  .ps-text{font-size:.87rem;color:var(--text-dim);line-height:1.7}
+  .ps-law{margin-top:.5rem;font-family:'Courier Prime',monospace;font-size:.78rem;color:var(--gold);background:var(--gold-dim);padding:.4rem .7rem;border-radius:1px;line-height:1.5;display:inline-block}
+  /* UNIT III SYNTHESIS TABLE */
+  .synth-table{width:100%;border-collapse:collapse;margin-bottom:2rem;box-shadow:var(--shadow);font-size:.87rem}
+  .synth-table th{background:var(--ink);color:#fff;padding:.85rem 1.2rem;text-align:left;font-family:'Courier Prime',monospace;font-size:8px;letter-spacing:.12em;text-transform:uppercase}
+  .synth-table td{padding:.85rem 1.2rem;border-bottom:1px solid var(--border);background:var(--surface);vertical-align:top;line-height:1.65;color:var(--text-dim)}
+  .synth-table tr:nth-child(even) td{background:var(--surface2)}
+  .synth-table td:first-child{font-weight:700;color:var(--text);font-family:'Courier Prime',monospace;font-size:.82rem;white-space:nowrap}
+  /* VISUAL AIDS BOX */
+  .va-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.25rem;margin-bottom:2rem}
+  .va-card{background:var(--surface);border:1px solid var(--border);border-top:3px solid var(--gold);padding:1.5rem;box-shadow:var(--shadow)}
+  .va-card.navy{border-top-color:var(--navy)}.va-card.fo{border-top-color:var(--forest)}.va-card.cr{border-top-color:var(--crimson)}
+  .va-icon{font-size:1.6rem;margin-bottom:.5rem}
+  .va-card h3{font-family:'Cormorant Garamond',serif;font-size:1rem;font-weight:700;color:var(--text);margin-bottom:.4rem}
+  .va-card p{font-size:.84rem;color:var(--text-mid);line-height:1.65}
+  .div{border-top:1px solid var(--border);background:var(--surface2);padding:1rem 5rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+  .div span{font-family:'Courier Prime',monospace;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-muted)}
+  /* GLOSSARY */
+  .gl{margin-bottom:2rem}.gli{border-bottom:1px solid var(--border)}
+  .glt{width:100%;padding:1rem 0;background:none;border:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;text-align:left}
+  .term{font-family:'Cormorant Garamond',serif;font-size:1rem;font-weight:700;color:var(--text)}
+  .dom{font-family:'Courier Prime',monospace;font-size:8px;letter-spacing:.12em;padding:2px 6px;background:var(--gold-dim);color:var(--gold);text-transform:uppercase;margin-left:.65rem;border-radius:1px}
+  .chev{color:var(--gold);transition:transform .2s;font-size:.7rem}
+  .gli.open .chev{transform:rotate(180deg)}
+  .glb{max-height:0;overflow:hidden;transition:max-height .4s ease}
+  .glbi{padding:0 0 1.2rem;font-size:.88rem;color:var(--text-dim);line-height:1.8}
+  .gleg{margin-top:.6rem;font-style:italic;color:var(--ink-muted);font-size:.84rem;border-left:2px solid var(--gold);padding-left:.7rem}
+  .tkwy{background:var(--ink);color:#fff;border-left:5px solid #d4b060;padding:2rem 2.5rem;margin-bottom:2rem}
+  .tkwy-lbl{font-family:'Courier Prime',monospace;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:#d4b060;margin-bottom:.75rem}
+  .tkwy h3{font-family:'Cormorant Garamond',serif;font-size:1.2rem;font-weight:700;color:#fff;margin-bottom:1rem}
+  .tkwy ul{list-style:none;display:flex;flex-direction:column;gap:.5rem}
+  .tkwy li{font-size:.88rem;color:rgba(255,255,255,.75);padding-left:1.5rem;position:relative;line-height:1.65}
+  .tkwy li::before{content:'→';position:absolute;left:0;color:#d4b060}
+  /* QUIZ */
+  .qbox{background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow);padding:2.5rem;margin-bottom:2rem}
+  .qlbl{font-family:'Courier Prime',monospace;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-bottom:1.5rem;border-bottom:1px solid var(--border);padding-bottom:.75rem}
+  .qq{display:none}.qq.active{display:block}
+  .qqn{font-family:'Cormorant Garamond',serif;font-size:1.1rem;color:var(--text);margin-bottom:1.5rem;line-height:1.6}
+  .qopts{display:flex;flex-direction:column;gap:.6rem}
+  .qopt{padding:.85rem 1.2rem;background:var(--surface2);border:1px solid var(--border);cursor:pointer;font-size:.88rem;color:var(--text-dim);text-align:left;transition:all .2s;font-family:'Outfit',sans-serif;border-radius:1px;line-height:1.5}
+  .qopt:hover{background:var(--gold-dim);border-color:var(--gold-mid);color:var(--text)}
+  .qopt.correct{background:var(--for-dim);border-color:var(--for-mid);color:var(--forest)}
+  .qopt.wrong{background:var(--crim-dim);border-color:var(--crim-mid);color:var(--crimson)}
+  .qfb{margin-top:1rem;padding:.9rem 1.1rem;font-size:.87rem;display:none;line-height:1.7;color:var(--text-dim);border-radius:1px}
+  .qnxt{margin-top:1.25rem;padding:8px 22px;background:var(--gold);color:#fff;border:none;font-family:'Courier Prime',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;font-weight:700;display:none;transition:background .2s;border-radius:1px}
+  .qnxt:hover{background:var(--ink)}
+  .qscore{display:none;text-align:center;padding:2rem}
+  .sbig{font-family:'Cormorant Garamond',serif;font-size:5rem;font-weight:700;color:var(--gold);line-height:1}
+  .smsg{font-style:italic;color:var(--ink-muted);margin-top:1rem;font-size:.95rem;max-width:48ch;margin-left:auto;margin-right:auto}
+  /* UNIT COMPLETION BANNER */
+  .unit-complete{background:linear-gradient(135deg,var(--navy),var(--forest));color:#fff;padding:3rem 5rem;margin-top:0;border-top:4px solid var(--gold);text-align:center}
+  .uc-badge{font-family:'Courier Prime',monospace;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:#d4b060;margin-bottom:1rem}
+  .uc-title{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:700;color:#fff;margin-bottom:.75rem}
+  .uc-sub{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.05rem;color:rgba(255,255,255,.6);max-width:64ch;margin:0 auto 2rem}
+  .uc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:rgba(255,255,255,.08);max-width:900px;margin:0 auto;border:1px solid rgba(255,255,255,.08);border-radius:1px;overflow:hidden}
+  .uc-cell{background:rgba(255,255,255,.04);padding:1.25rem;text-align:center}
+  .uc-lec{font-family:'Courier Prime',monospace;font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:rgba(212,176,96,.6);margin-bottom:.3rem}
+  .uc-topic{font-family:'Outfit',sans-serif;font-size:.82rem;color:rgba(255,255,255,.7);line-height:1.4}
+  /* ROADMAP */
+  .rmo{background:var(--ink);padding:4rem 5rem}
+  .rmg{max-width:1120px;margin:2rem auto 0;display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.07);border-radius:1px;overflow:hidden}
+  .rmu{background:var(--ink);padding:1.5rem 1.25rem;border-top:3px solid transparent}
+  .rmu.cur{border-top-color:#d4b060;background:rgba(212,176,96,.06)}
+  .rmu.next{border-top-color:rgba(125,168,240,.4);background:rgba(125,168,240,.04)}
+  .rnum{font-family:'Courier Prime',monospace;font-size:8px;letter-spacing:.2em;color:rgba(212,176,96,.55);text-transform:uppercase;margin-bottom:.4rem}
+  .rtitle{font-family:'Cormorant Garamond',serif;font-size:.9rem;color:rgba(255,255,255,.6);margin-bottom:.75rem;line-height:1.3}
+  .rlec{font-family:'Courier Prime',monospace;font-size:8px;color:rgba(255,255,255,.22);letter-spacing:.04em;padding:3px 5px;background:rgba(255,255,255,.03);border-radius:1px;margin-bottom:4px;display:block}
+  .rlec.done{color:rgba(212,176,96,.6);background:rgba(212,176,96,.05)}
+  .rlec.active{color:#d4b060;background:rgba(212,176,96,.1);border:1px solid rgba(212,176,96,.22)}
+  .rlec.upcoming{color:rgba(125,168,240,.6);background:rgba(125,168,240,.05)}
+  footer{background:#0a0806;border-top:1px solid rgba(212,176,96,.15);padding:1.75rem 5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+  footer div{font-family:'Courier Prime',monospace;font-size:9px;letter-spacing:.08em;color:rgba(255,255,255,.25)}
+  footer .brand span{color:#d4b060}
+  @keyframes fadeInUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+  .anim{animation:fadeInUp .6s ease both}.d1{animation-delay:.1s}.d2{animation-delay:.2s}.d3{animation-delay:.3s}
+  .fi{opacity:0;transform:translateY(12px);transition:all .5s ease}.fi.vis{opacity:1;transform:none}
+  @media(max-width:900px){.g2{grid-template-columns:1fr}.uc-grid{grid-template-columns:1fr 1fr}.rmg{grid-template-columns:1fr 1fr}.sw{padding:3rem 2rem}.thread,.div,.rmo,.unit-complete,footer{padding-left:2rem;padding-right:2rem}.hero{padding:6rem 2rem 3rem}}
+  @media(max-width:600px){.nl{display:none}.rmg{grid-template-columns:1fr}.uc-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="pb"></div>
+<nav>
+  <div class="nb"><span>CYT·112</span> · Digital Forensics</div>
+  <ul class="nl">
+    <li><a href="#presenting">Presenting Evidence</a></li>
+    <li><a href="#expert">Expert Witness</a></li>
+    <li><a href="#crossex">Cross-Examination</a></li>
+    <li><a href="#visual">Visual Aids</a></li>
+    <li><a href="#synthesis">Unit III Synthesis</a></li>
+    <li><a href="#quiz">Quiz</a></li>
+  </ul>
+  <div class="nbadge">Unit III · Lecture 12 of 20</div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-wm">⚖</div>
+  <div class="unit3-badge anim">
+    <span>Unit III Capstone · Lecture 12 of 20 · Evidence Management & Presentation Complete</span>
+  </div>
+  <h1 class="hero-t anim d1"><em>Evidence</em><br>Presentation<br>in Court</h1>
+  <p class="hero-d anim d2">Everything we have built in Unit III — forensic mindset, evidence gathering, notification, probable cause — culminates here: the courtroom. This lecture masters expert witness testimony, cross-examination strategy, presenting digital evidence to non-technical judges, and the visual language of forensic presentation.</p>
+  <div class="hero-chips anim d3">
+    <div class="hchip acc">🏛 Courtroom Presentation</div>
+    <div class="hchip acc">🔬 Expert Witness Role</div>
+    <div class="hchip">⚔ Cross-Examination</div>
+    <div class="hchip">📊 Visual Evidence</div>
+    <div class="hchip">🧵 Unit III Synthesis</div>
+  </div>
+</div>
+
+<!-- THREAD -->
+<div class="thread">
+  <div class="thread-lbl">🧵 Lecture 12 — Unit III Closing Thread</div>
+  <div class="thread-q">"The courtroom is where all the work of the investigation is tested. A perfect investigation with poor courtroom presentation loses. A mediocre investigation with compelling, clear, well-structured presentation sometimes wins things it shouldn't. The lesson is not that presentation is more important than substance — it is that substance without presentation is incomplete."</div>
+  <div class="thread-auth">— The principle that Unit III has been building toward from Lecture 9</div>
+</div>
+
+<!-- SECTION 1: PRESENTING EVIDENCE -->
+<div class="sw" id="presenting">
+  <div class="sr">01 · Presenting Electronic Evidence in Court</div>
+  <h2 class="st">How Electronic Evidence Is Formally Presented in an Indian Court</h2>
+  <p class="sl">Presenting electronic evidence is a multi-step formal process governed by the Indian Evidence Act, the BNSS, and established courtroom procedure. Each step has legal requirements — skipping any one creates a vulnerability.</p>
+
+  <div class="c gold">
+    <div class="ct">The Legal Framework for Evidence Presentation</div>
+    <p>Electronic evidence is presented in Indian courts under Sections 65A and 65B of the Indian Evidence Act. The governing authority — confirmed by Arjun Panditrao Khotkar (2020) — is clear: <em>no electronic record can be admitted as primary evidence without a Section 65B certificate</em>, and that certificate must accompany the record when it is tendered as an exhibit, not filed as an afterthought.<br><br>
+    The process of tendering evidence is formal: the prosecution identifies the exhibit, produces it for court inspection, tenders it through a witness who can speak to its creation or authentication, and seeks its admission. The defence then has the opportunity to object to its admissibility before it is formally admitted as an exhibit.</p>
+  </div>
+
+  <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:var(--text);margin-bottom:.75rem">The Evidence Presentation Protocol — Step by Step</h3>
+  <div class="pres-stepper">
+    <div class="ps-item fi">
+      <div class="ps-dot"></div>
+      <div class="ps-num">Step 1</div>
+      <div class="ps-title">Exhibit Preparation — Before the Hearing</div>
+      <div class="ps-text">Before presenting electronic evidence in court, the prosecution must prepare: the physical exhibit (original device in sealed evidence bag, or certified copy from platform); the Section 65B certificate attached to the relevant record; the forensic examination report; and a plain-language summary of what the evidence shows and why it is relevant. The S.65B certificate must have been prepared by the responsible official — not created the night before trial.</div>
+      <span class="ps-law">Legal requirement: IEA S.65B certificate must accompany the exhibit when tendered — Khotkar (2020)</span>
+    </div>
+    <div class="ps-item fi">
+      <div class="ps-dot navy"></div>
+      <div class="ps-num">Step 2</div>
+      <div class="ps-title">Tendering Through a Witness</div>
+      <div class="ps-text">Electronic evidence is not admitted by simply handing it to the court. It must be tendered through a witness who can authenticate it — typically the forensic examiner for device-extracted evidence, or the institutional officer (bank official, telecom officer) for platform records. The witness identifies the exhibit, confirms it is the same item they dealt with, and confirms the S.65B certificate was issued by them or by the relevant responsible official.</div>
+      <span class="ps-law">Process: Witness identifies exhibit → Prosecution tenders it → Court marks it as an exhibit (e.g., "Exhibit P-7") → Defence given opportunity to object to admissibility</span>
+    </div>
+    <div class="ps-item fi">
+      <div class="ps-dot fo"></div>
+      <div class="ps-num">Step 3</div>
+      <div class="ps-title">Admissibility Objection and Ruling</div>
+      <div class="ps-text">The defence will raise admissibility objections at this stage — most commonly: absence of S.65B certificate, challenge to the certificate's adequacy, chain of custody challenges, or scope challenges (evidence obtained outside warrant scope). The court rules on admissibility before the evidence becomes formally part of the record. A ruling admitting the evidence does not prevent the defence from challenging its weight at a later stage.</div>
+      <span class="ps-law">Key distinction: Admissibility (legal gate — evidence admitted or excluded) vs Weight (factual assessment — how much the court relies on admitted evidence). Defence challenges operate on both levels, at different times.</span>
+    </div>
+    <div class="ps-item fi">
+      <div class="ps-dot"></div>
+      <div class="ps-num">Step 4</div>
+      <div class="ps-title">Expert Witness Examination</div>
+      <div class="ps-text">The forensic examiner is examined in chief by the prosecution — explaining their qualifications, their examination methodology, their findings, and their conclusions (in the appropriate form). Then cross-examined by the defence — which we explore in depth in Section 3. The expert's testimony is what connects the exhibited electronic record to the facts in dispute. Without compelling expert testimony, even well-certified electronic evidence may not achieve its purpose.</div>
+      <span class="ps-law">Legal basis: IEA S.45 — opinion of expert on science or technical questions is admissible. The expert's opinion supplements but does not replace the court's own assessment.</span>
+    </div>
+    <div class="ps-item fi">
+      <div class="ps-dot navy"></div>
+      <div class="ps-num">Step 5</div>
+      <div class="ps-title">Plain-Language Explanation for the Court</div>
+      <div class="ps-text">The single most underestimated skill in digital forensics: explaining technical findings in terms a non-technical judge can evaluate independently. A judge who does not understand what "hash verification" means cannot meaningfully assess whether the hash evidence proves integrity. The expert — and the prosecutor — must translate technical findings into legal significance without condescension and without oversimplification.</div>
+      <span class="ps-law">The test: Can the judge, after hearing the explanation, describe in their own words what the evidence shows and why it is relevant? If not, the explanation has not done its job — and the judgment may not reflect the full weight of the evidence.</span>
+    </div>
+  </div>
+</div>
+
+<div class="div"><span>Section 02 → The Expert Witness — Role, Duties and Preparation</span><span>● ● ○ ○ ○</span></div>
+
+<!-- SECTION 2: EXPERT WITNESS -->
+<div class="sw" id="expert">
+  <div class="sr">02 · The Expert Witness</div>
+  <h2 class="st">The Forensic Expert in Court — Role, Duties, and Preparation</h2>
+  <p class="sl">The forensic expert is the bridge between technical findings and legal proof. The quality of their testimony can make or break a case that is technically strong. Understanding the expert's role from both sides of the courtroom is essential.</p>
+
+  <div class="g2">
+    <div>
+      <div class="c navy">
+        <div class="ct">What IEA S.45 Says</div>
+        <p>Section 45 of the Indian Evidence Act provides that when the court has to form an opinion on a point of science or technical knowledge, the opinion of experts on those specific questions is relevant. The expert's role is advisory — not determinative. The court does not simply adopt the expert's opinion; it evaluates it in the context of all the evidence.<br><br>
+        <strong>Critical implication:</strong> An expert who presents their opinion as if it were a legal conclusion — "the accused committed the fraud" — oversteps their role. An expert who says "the data extracted from the device is consistent with the forensic profile of fraudulent account manipulation of this type" assists the court while staying within their competence.</p>
+      </div>
+    </div>
+    <div>
+      <div class="c fo">
+        <div class="ct">The Expert's Duties — The Four Obligations</div>
+        <p><strong>1. Duty to the court:</strong> The expert's primary duty is to the court — not to the party who engaged them. If findings favour the accused, they must be reported. If the methodology has limitations, they must be disclosed. Selective reporting or advocacy destroys the expert's credibility and may constitute contempt.<br><br>
+        <strong>2. Duty of competence:</strong> The expert must only opine on matters within their actual expertise. A digital forensics examiner is not qualified to give legal opinions. A malware analyst is not qualified to opine on network forensics. Staying within the bounds of demonstrated competence is essential.<br><br>
+        <strong>3. Duty of consistency:</strong> The expert must be consistent between their report and their testimony. Any discrepancy will be exploited in cross-examination.<br><br>
+        <strong>4. Duty of accessibility:</strong> Technical findings must be explained in terms the court can understand and evaluate. The expert who cannot explain their methodology in plain language has not done their job.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="c gold">
+    <div class="ct">Preparing the Expert — What the Prosecutor Must Do</div>
+    <p>A forensic expert who is technically brilliant but unprepared for the courtroom is a liability. The prosecutor must prepare the expert for:<br><br>
+    <strong>1. Qualification voir dire:</strong> The defence may challenge the expert's qualifications before allowing them to testify. The expert must be able to clearly articulate: their educational qualifications, their professional experience, their specific training in the relevant forensic discipline, and any published work or courses they have taught.<br><br>
+    <strong>2. Plain-language explanations:</strong> For every technical concept in the report, the expert and prosecutor must agree on a plain-language explanation. Practice this. The explanation should be tested on a non-technical person before trial.<br><br>
+    <strong>3. Known weaknesses:</strong> Every forensic methodology has known limitations. The expert must be prepared to acknowledge these limitations honestly under cross-examination — an expert who appears to hide weaknesses damages their credibility more than an expert who acknowledges them transparently.<br><br>
+    <strong>4. Alternative hypotheses:</strong> Defence counsel will propose alternative explanations for the evidence. The expert must have considered these before trial and be prepared to explain why they find the prosecution's interpretation more consistent with the evidence — without being dismissive of alternatives.</p>
+  </div>
+
+  <div class="story">
+    <h4>🏛 Counsel's Story: The Expert Who Prepared Too Well — and the One Who Didn't</h4>
+    <p>In a 2022 corporate espionage trial in Delhi, the prosecution called two expert witnesses. The first was a senior CFSL examiner with 20 years of experience. His report was technically flawless. On the stand, he could not explain hash verification in terms the judge could follow — three times the judge asked for clarification, and three times the examiner gave a more technical answer. The judge's written judgment noted that the court "did not fully comprehend the significance" of the hash evidence and declined to rely on it heavily.</p>
+    <p>The second expert was a consultant engaged by the prosecution specifically to testify. She had prepared for six weeks — working with the prosecutor to develop plain-language explanations for every technical concept. Under examination, she explained hash verification as follows: "Your Honour, imagine taking a photograph of a sealed envelope. The hash is like that photograph. If anyone opens the envelope — even for a second — and reseals it, the photograph will look different. If our photograph before and after examination look identical, nothing was opened." The judge cited this explanation verbatim in the judgment and relied heavily on the hash evidence.</p>
+    <div class="pl">The lesson: Twenty years of forensic expertise did not translate into effective courtroom communication. Six weeks of preparation did. Technical competence and courtroom effectiveness are distinct skills. Both are required. The second expert's analogy for hash verification is now used in training programmes for CFSL examiners across three states.</div>
+  </div>
+</div>
+
+<div class="div"><span>Section 03 → Cross-Examination — Both Sides</span><span>● ● ● ○ ○</span></div>
+
+<!-- SECTION 3: CROSS EXAMINATION SIMULATOR -->
+<div class="sw" id="crossex">
+  <div class="sr">03 · Cross-Examination — The Forensic Expert Under Fire</div>
+  <h2 class="st">Cross-Examination Strategy — From Both Sides</h2>
+  <p class="sl">Cross-examination of a forensic expert is where cases are won or lost. Work through these real scenarios — choose the best response or challenge for each situation.</p>
+
+  <div class="cx-box">
+    <div class="cx-hd">
+      <div class="cx-title">⬛ Cross-Examination Simulator</div>
+      <div class="cx-stage" id="cx-stage">Scenario 1 of 4</div>
+    </div>
+    <div id="cx-content"></div>
+  </div>
+</div>
+
+<div class="div"><span>Section 04 → Visual Aids & Plain-Language Evidence</span><span>● ● ● ● ○</span></div>
+
+<!-- SECTION 4: VISUAL AIDS -->
+<div class="sw" id="visual">
+  <div class="sr">04 · Visual Aids in Court</div>
+  <h2 class="st">Making Digital Evidence Visible — Visual Aids in Court</h2>
+  <p class="sl">Complex digital evidence — network diagrams, transaction flows, timeline reconstructions — is frequently misunderstood by non-technical judges. Visual aids bridge the gap between technical complexity and legal comprehension.</p>
+
+  <div class="c navy">
+    <div class="ct">The Legal Status of Visual Aids</div>
+    <p>Visual aids (charts, diagrams, timelines, maps) are not evidence — they are explanatory tools. The distinction matters legally: an exhibit is admitted into evidence and can be relied upon in the judgment. A visual aid is used to explain admitted evidence but is not itself admitted. Courts may permit visual aids under the court's general discretion to allow explanatory material where it assists comprehension.<br><br>
+    <strong>Practical implications:</strong> Visual aids must accurately represent the admitted evidence — they cannot introduce new facts or overstate what the evidence shows. A timeline that includes events not in evidence, or a network diagram that implies connections not proven by admitted evidence, is misleading and will be challenged. Visual aids should be prepared with the same care as exhibits.</p>
+  </div>
+
+  <div class="va-grid fi">
+    <div class="va-card">
+      <div class="va-icon">📅</div>
+      <h3>Timeline Visualisation</h3>
+      <p>Maps events in chronological order — fraud call, OTP submission, fund transfer, mule withdrawal. Makes the sequence of events clear to a judge who may not have followed technical testimony closely. Must be grounded in admitted evidence at every point.</p>
+    </div>
+    <div class="va-card navy">
+      <div class="va-icon">🌐</div>
+      <h3>Network Diagram</h3>
+      <p>Shows connections between devices, IP addresses, accounts, and servers. Essential in network intrusion, BEC, and ransomware cases. Each connection must be provable from admitted evidence — hypothetical or probable connections must be explicitly labelled as such.</p>
+    </div>
+    <div class="va-card fo">
+      <div class="va-icon">💸</div>
+      <h3>Money Flow Diagram</h3>
+      <p>Traces funds from victim account through mule accounts to final destination. Particularly powerful for the court — judges understand money movement intuitively. Each arrow must correspond to a specific bank record in evidence.</p>
+    </div>
+    <div class="va-card cr">
+      <div class="va-icon">📍</div>
+      <h3>Geographic Location Map</h3>
+      <p>Plots cell tower locations, device locations from GPS data, or transaction locations on a map. Helps judges visualise geographic patterns — particularly useful in cases involving accused persons claiming to be elsewhere.</p>
+    </div>
+    <div class="va-card">
+      <div class="va-icon">📊</div>
+      <h3>Comparative Data Chart</h3>
+      <p>Compares normal transaction patterns with fraudulent ones — or compares the accused's digital activity before and after the alleged crime. Visual pattern recognition is more intuitive for non-technical judges than rows of numbers in a spreadsheet.</p>
+    </div>
+    <div class="va-card navy">
+      <div class="va-icon">🔗</div>
+      <h3>Evidence Link Diagram</h3>
+      <p>Shows how different pieces of evidence connect to the accused — CDR links phone to accused, IMEI links phone to location, location links to crime scene. A "link diagram" makes circumstantial evidence chains visually comprehensible even to non-technical fact finders.</p>
+    </div>
+  </div>
+
+  <div class="c cr">
+    <div class="ct">Visual Aid Pitfalls — What Defence Counsel Will Challenge</div>
+    <p><strong>1. Overclaiming connections:</strong> A diagram that shows a direct line from "accused" to "crime" when the evidence actually shows the accused's phone was near the crime scene — not that the accused was there — overstates the evidence. Defence will point this out.<br><br>
+    <strong>2. Selective timelines:</strong> A timeline that shows only events favourable to the prosecution and omits events that are neutral or favourable to the accused is misleading. Completeness applies to visual aids as much as to forensic reports.<br><br>
+    <strong>3. Technical diagrams without explanation:</strong> A complex network diagram that the expert cannot explain in plain language is not helpful — it may confuse the court. Visual aids must be accompanied by explanation, not substituted for it.<br><br>
+    <strong>4. Unadmitted sources:</strong> A visual aid that draws on data sources not in evidence imports facts that have not been subjected to the admissibility process. Every fact in a visual aid must be traceable to admitted evidence.</p>
+  </div>
+</div>
+
+<div class="div"><span>Section 05 → Unit III Synthesis</span><span>● ● ● ● ●</span></div>
+
+<!-- SECTION 5: UNIT III SYNTHESIS -->
+<div class="sw" id="synthesis">
+  <div class="sr">05 · Unit III Synthesis — The Complete Evidence Management Framework</div>
+  <h2 class="st">Unit III in Review — How All Four Lectures Connect</h2>
+  <p class="sl">Unit III has built a complete framework for evidence management from forensic mindset to courtroom presentation. This synthesis shows how every lecture connects to every other — and to the central goal of a conviction that withstands appeal.</p>
+
+  <table class="synth-table">
+    <thead><tr><th>Lecture</th><th>Core Concept</th><th>How It Connects to Courtroom</th><th>The Failure Mode</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>L9 · Forensic Mindset</td>
+        <td>Objectivity, completeness, documentation discipline, duty to truth</td>
+        <td>A credible expert witness is one who can demonstrate the forensic mindset under cross-examination — they followed evidence, reported everything, acknowledged limitations, and served the court rather than the prosecution</td>
+        <td>An examiner who cherry-picked findings will be exposed under cross-examination; completeness violations may constitute contempt</td>
+      </tr>
+      <tr>
+        <td>L10 · Evidence Gathering</td>
+        <td>Six parts: identification, collection, preservation, analysis, authentication, presentation; probable cause doctrine</td>
+        <td>Each of the six parts produces or destroys evidence that reaches the courtroom. Probable cause inadequacies create admissibility challenges at the first step of presentation. Authentication failures (missing S.65B) create admissibility challenges at the last step</td>
+        <td>A gap in any of the six parts is the defence's opportunity. Probable cause defects exclude evidence entirely. Authentication defects exclude electronic records specifically</td>
+      </tr>
+      <tr>
+        <td>L11 · Who to Notify</td>
+        <td>Notification chain, workload realities, probable cause applied to scenarios, victim rights BNSS 2023</td>
+        <td>Evidence preserved through early notification is the evidence that reaches the courtroom. Evidence not preserved through early notification is the case that was never brought. Victim rights violations (failure to inform, failure to register FIR) create grounds for appeal</td>
+        <td>Evidence not preserved cannot be presented. Victim rights violations create grounds to challenge the prosecution's conduct of the investigation at the appellate stage</td>
+      </tr>
+      <tr>
+        <td>L12 · Presentation (This Lecture)</td>
+        <td>Evidence tendering procedure, expert witness role and duties, cross-examination strategy, visual aids, plain-language explanation</td>
+        <td>This is where all earlier work is tested. Evidence correctly gathered, preserved, and authenticated but poorly presented may not achieve its full evidentiary weight. Evidence incorrectly gathered but compellingly presented may still fail on admissibility</td>
+        <td>Poor courtroom communication wastes technically strong evidence. Admissibility objections unchallenged at the tendering stage cannot always be revived on appeal</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="pull">"The investigation and the trial are not two separate things. They are one continuous act of legal storytelling — where the investigation gathers the facts, and the trial tells the story of those facts to the court. The forensic mindset says: both must be truthful. The litigation mindset says: both must be comprehensible. The best forensic lawyers hold both truths simultaneously."</div>
+
+  <div class="tkwy">
+    <div class="tkwy-lbl">🧵 Lecture 12 & Unit III — Closing Thread</div>
+    <h3>"Substance without presentation is incomplete. Presentation without substance is dishonesty. The goal is both."</h3>
+    <ul>
+      <li>Electronic evidence must be tendered through a witness who can authenticate it, accompanied by the S.65B certificate at the moment of tendering — not after</li>
+      <li>The forensic expert's primary duty is to the court — not to the prosecution that engaged them. An expert who acts as an advocate damages their own credibility and potentially the case</li>
+      <li>Cross-examination of forensic experts focuses on: methodology (was it valid?), scope (was the warrant authority respected?), completeness (were all findings disclosed?), and alternative hypotheses (were other explanations considered?)</li>
+      <li>Visual aids are explanatory tools, not evidence — every fact in a visual aid must trace to admitted evidence. Overclaiming in visual aids is a common vulnerability that defence counsel will exploit</li>
+      <li>Plain-language explanation is a professional skill requiring preparation — the best technical expert who cannot explain their findings to a non-technical judge has not served the court</li>
+      <li>Unit III is complete: forensic mindset (L9) → evidence gathering and probable cause (L10) → notification and workload (L11) → courtroom presentation (L12). The thread is: a truthful, disciplined, preserved, and clearly communicated case</li>
+    </ul>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div class="sw" id="quiz" style="padding-top:0">
+  <div class="sr">06 · Assessment — Unit III Capstone</div>
+  <h2 class="st">Knowledge Check — Lecture 12 & Unit III</h2>
+  <div class="qbox">
+    <div class="qlbl">⚖ Assessment · Unit III · Lecture 12 — Presentation Capstone</div>
+    <div id="qc">
+      <div class="qq active" id="q0">
+        <div class="qqn">1. A prosecution forensic examiner testifies: "Based on the data I extracted from the accused's laptop, it is clear that the accused planned and executed the fraud." What is the most significant legal problem with this statement?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(0,0,'wrong')">The examiner is not qualified to make this statement without additional specialised training</button>
+          <button class="qopt" onclick="aQ(0,1,'correct')">The examiner has made a legal conclusion — determining guilt — which is the court's role under IEA S.45, not the expert's. The expert's opinion should be limited to what the data shows technically; whether that proves the accused's guilt is for the court to determine after evaluating all evidence</button>
+          <button class="qopt" onclick="aQ(0,2,'wrong')">The statement is fine — expert witnesses are entitled to give their full opinion including on guilt</button>
+          <button class="qopt" onclick="aQ(0,3,'wrong')">The statement is too vague — the examiner should specify which files prove planning and which prove execution</button>
+        </div>
+        <div class="qfb" id="fb0"></div>
+        <div><button class="qnxt" id="next0" onclick="nQ(1)">Next →</button></div>
+      </div>
+      <div class="qq" id="q1">
+        <div class="qqn">2. Defence counsel cross-examines the forensic examiner: "Did you consider the possibility that someone else accessed the accused's laptop and planted these files?" The examiner replies: "That is not possible — laptops cannot be remotely accessed." Is this a good answer?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(1,0,'wrong')">Yes — the examiner is stating a technical fact that resolves the defence's question</button>
+          <button class="qopt" onclick="aQ(1,1,'correct')">No — this answer is technically wrong (laptops can be remotely accessed via malware, RATs, etc.) and will be exposed by the defence if they have a competent technical expert. A good answer acknowledges the theoretical possibility, explains why the examiner's analysis makes it improbable in this specific case, and demonstrates methodological rigour rather than overconfident dismissal</button>
+          <button class="qopt" onclick="aQ(1,2,'wrong')">No — the examiner should not answer questions about alternative hypotheses during cross-examination</button>
+          <button class="qopt" onclick="aQ(1,3,'wrong')">Yes — the examiner is entitled to assert their expertise and dismiss speculative defence theories</button>
+        </div>
+        <div class="qfb" id="fb1"></div>
+        <div><button class="qnxt" id="next1" onclick="nQ(2)">Next →</button></div>
+      </div>
+      <div class="qq" id="q2">
+        <div class="qqn">3. The prosecution presents a money flow diagram showing funds moving from the victim's account through three mule accounts to the accused. The diagram draws one connection from sources not in admitted evidence — an inference the prosecutor made but which has not been proved. The defence objects. What should the court do?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(2,0,'wrong')">Admit the full diagram — it is only a visual aid, not evidence, so strict admissibility rules do not apply</button>
+          <button class="qopt" onclick="aQ(2,1,'correct')">Sustain the objection regarding the connection based on unadmitted sources — visual aids must be grounded in admitted evidence. The court may admit the diagram with that connection removed or specifically note that the unproved connection cannot be relied upon. Visual aids that introduce unadmitted facts mislead the court even if they are not technically "evidence"</button>
+          <button class="qopt" onclick="aQ(2,2,'wrong')">Overrule the objection — the inference is reasonable and the court can draw its own conclusions</button>
+          <button class="qopt" onclick="aQ(2,3,'wrong')">Exclude the entire diagram — a visual aid with any inaccuracy is inadmissible in its entirety</button>
+        </div>
+        <div class="qfb" id="fb2"></div>
+        <div><button class="qnxt" id="next2" onclick="nQ(3)">Next →</button></div>
+      </div>
+      <div class="qq" id="q3">
+        <div class="qqn">4. A forensic examiner explains hash verification to the court as follows: "The MD5 hash of the original drive was 3f7a8b2c and the hash of the forensic image was 3f7a8b2c — they match, proving integrity." The judge says: "I am not sure I understand the significance of that." What should the examiner do?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(3,0,'wrong')">Repeat the explanation more slowly and clearly — the technical definition is correct and should be understood</button>
+          <button class="qopt" onclick="aQ(3,1,'wrong')">Ask the judge to read the forensic report — all explanations are contained there</button>
+          <button class="qopt" onclick="aQ(3,2,'wrong')">Move on — if the judge doesn't understand, the prosecutor can address it in closing arguments</button>
+          <button class="qopt" onclick="aQ(3,3,'correct')">Offer a plain-language analogy: "Your Honour, imagine taking a photograph of a sealed envelope before sending it for examination. If anyone opened and resealed it — even briefly — the photograph would look different. The hash value is that photograph. Our before and after hashes are identical, which means the envelope was never opened — the evidence is exactly as we found it." Then confirm: "Does that help, Your Honour?"</button>
+        </div>
+        <div class="qfb" id="fb3"></div>
+        <div><button class="qnxt" id="next3" onclick="nQ(4)">Next →</button></div>
+      </div>
+      <div class="qq" id="q4">
+        <div class="qqn">5. Connecting Unit III as a whole: An investigation follows forensic mindset principles (L9), gathers evidence through all six parts correctly (L10), issues all notification obligations immediately (L11), but at trial the forensic expert presents conclusions that overstep their IEA S.45 role and a key visual aid draws on unadmitted evidence (L12). What is the likely outcome?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(4,0,'wrong')">Conviction — the underlying evidence gathering was correct and courts look past presentation errors</button>
+          <button class="qopt" onclick="aQ(4,1,'wrong')">Acquittal — presentation errors are as serious as evidence collection errors</button>
+          <button class="qopt" onclick="aQ(4,2,'wrong')">Mistrial — the court must discharge the case due to prosecution misconduct</button>
+          <button class="qopt" onclick="aQ(4,3,'correct')">The outcome is uncertain and compromised — the underlying evidence may still support conviction, but: the expert's legal conclusions overstepping their IEA S.45 role damages their credibility and may cause the court to rely less heavily on the expert's testimony overall; the visual aid's unadmitted connection will be excluded and may cause the judge to view the entire prosecution presentation with increased scepticism. A conviction is possible but more vulnerable on appeal than it would have been with correct presentation. This illustrates: substance AND presentation must both be correct</button>
+        </div>
+        <div class="qfb" id="fb4"></div>
+        <div><button class="qnxt" id="next4" onclick="showSc()">See Results →</button></div>
+      </div>
+      <div class="qscore" id="qscore">
+        <div class="sbig" id="snum">0/5</div>
+        <div class="smsg" id="smsg"></div>
+        <button class="qnxt" style="display:inline-block;margin-top:1.5rem" onclick="resetQ()">Retake</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- UNIT III COMPLETION BANNER -->
+<div class="unit-complete">
+  <div class="uc-badge">🎓 Unit III Complete — Evidence Management & Presentation</div>
+  <div class="uc-title">Four Lectures. One Complete Framework.</div>
+  <div class="uc-sub">From the forensic mindset that governs how investigators think, through evidence gathering and notification, to the courtroom where all work is tested — Unit III has built the complete evidentiary architecture of a cybercrime prosecution.</div>
+  <div class="uc-grid">
+    <div class="uc-cell"><div class="uc-lec">Lecture 9</div><div class="uc-topic">Forensic Mindset & The Normal Case</div></div>
+    <div class="uc-cell"><div class="uc-lec">Lecture 10</div><div class="uc-topic">Parts of Evidence & Probable Cause</div></div>
+    <div class="uc-cell"><div class="uc-lec">Lecture 11</div><div class="uc-topic">Who to Notify & Workload Reality</div></div>
+    <div class="uc-cell"><div class="uc-lec">Lecture 12</div><div class="uc-topic">Presentation, Expert Witness & Cross-Examination</div></div>
+  </div>
+</div>
+
+<div class="rmo">
+  <div style="max-width:1120px;margin:0 auto">
+    <div style="font-family:'Courier Prime',monospace;font-size:9px;letter-spacing:.25em;color:rgba(212,176,96,.55);text-transform:uppercase;margin-bottom:.4rem">Course Roadmap</div>
+    <div style="font-family:'Cormorant Garamond',serif;font-size:1.6rem;color:#fff;font-weight:700">CYT-112 · Digital Forensics — 20 Lectures</div>
+  </div>
+  <div class="rmg">
+    <div class="rmu"><div class="rnum">Unit I ✓</div><div class="rtitle">Digital Forensics Science</div><span class="rlec done">L1–L4 Complete ✓</span></div>
+    <div class="rmu"><div class="rnum">Unit II ✓</div><div class="rtitle">Cyber Crime Scene Analysis</div><span class="rlec done">L5–L8 Complete ✓</span></div>
+    <div class="rmu"><div class="rnum">Unit III ✓</div><div class="rtitle">Evidence Management</div><span class="rlec done">L9: Forensic Mindset ✓</span><span class="rlec done">L10: Evidence Gathering ✓</span><span class="rlec done">L11: Who to Notify ✓</span><span class="rlec active">L12: Presentation ← Complete</span></div>
+    <div class="rmu next"><div class="rnum">Unit IV · Next</div><div class="rtitle">Computer & Network Forensics</div><span class="rlec upcoming">L13: Preparing a Case</span><span class="rlec upcoming">L14: Workstations & Tools</span><span class="rlec upcoming">L15: Network Forensics</span><span class="rlec upcoming">L16: Case Critique</span></div>
+    <div class="rmu"><div class="rnum">Unit V</div><div class="rtitle">Mobile Forensics & Legal</div><span class="rlec">L17: Mobile Techniques</span><span class="rlec">L18: Mobile Tools</span><span class="rlec">L19: IT Act 2000 & 2008</span><span class="rlec">L20: Recent Trends</span></div>
+  </div>
+</div>
+<footer>
+  <div class="brand"><span>CYT·112</span> · Unit III Complete · Lecture 12 — Evidence Presentation in Court</div>
+  <div>VMSBUT Dehradun · B.Tech Cyber Security · 2024–25</div>
+  <div>Next → Unit IV, Lecture 13: Preparing a Case for Computer Forensics</div>
+</footer>
+
+<script>
+window.addEventListener('scroll',()=>{document.getElementById('pb').style.width=(window.scrollY/(document.body.scrollHeight-window.innerHeight)*100)+'%'});
+// CROSS-EXAMINATION SIMULATOR
+const cxScenarios=[
+  {
+    who:"Defence Counsel",
+    q:"You stated the files were created on 15 March. But you never told the court that the laptop's internal clock was incorrect — it was set 3 weeks ahead of actual time. Doesn't that mean the files could have been created in February?",
+    opts:[
+      {text:"You are correct that internal clock integrity must be verified. In my examination I cross-referenced the laptop's clock against network time protocol logs from the accused's ISP — which showed the laptop's clock was consistently synchronized and accurate during the period in question. The 15 March timestamp is correct.",label:"best",result:"This is the ideal answer. The examiner acknowledged the valid challenge, demonstrated they had already considered and addressed it, and provided specific corroborating evidence. This response shows methodological thoroughness and turns the challenge into a strength."},
+      {text:"That is not possible. The timestamp is what the timestamp is.",label:"poor",result:"This answer is dismissive and technically weak. Internal clocks can be wrong, and denying this possibility damages credibility. Defence counsel will present a technical expert to confirm that internal clocks can be incorrect, and the examiner will appear either incompetent or dishonest."},
+      {text:"I did not check the clock synchronisation.",label:"poor",result:"An honest answer — but devastating to the prosecution. If the examiner did not verify clock accuracy, all time-based conclusions from this device are unreliable. This would require the prosecution to either discredit the challenge or abandon time-based arguments."}
+    ]
+  },
+  {
+    who:"Defence Counsel",
+    q:"Your forensic report found 14 files relevant to the fraud. Did you also find files on the device that were inconsistent with the accused committing the fraud — files that suggested they were actively working on legitimate projects during the same period?",
+    opts:[
+      {text:"Yes — my report documents all files found, including the 34 files consistent with legitimate business activity. I reported them because my duty is to report all findings, not only those favourable to the prosecution.",label:"best",result:"This is the correct answer — and a demonstration of the completeness principle in action. The examiner who voluntarily acknowledges exculpatory evidence is far more credible than one who appears to hide it. Courts consistently give more weight to expert testimony that acknowledges complexity."},
+      {text:"I found only the 14 relevant files. The rest were not relevant to the investigation.",label:"poor",result:"If the examiner actually found additional files but omitted them from the report, this answer is potentially perjurious and certainly a violation of the duty of completeness under IEA S.45. Defence counsel with their own expert will find the other files and expose this omission. The entire examination will be discredited."},
+      {text:"I cannot comment on files that were not included in my report.",label:"poor",result:"This answer protects nothing — it confirms that the examiner found files they chose not to report. The omission of material findings is a fundamental breach of the forensic mindset's completeness principle and will be pressed hard in cross-examination."}
+    ]
+  },
+  {
+    who:"Prosecution (Examination in Chief)",
+    q:"Can you explain to the court what a hash value is and why the matching hashes in your examination prove the evidence was not tampered with?",
+    opts:[
+      {text:"A hash value is a cryptographic digest produced by passing data through a mathematical function. The SHA-256 algorithm produces a 256-bit output that is unique to the input data. Any modification to the input produces a completely different output due to the avalanche effect in the hash function.",label:"poor",result:"Technically accurate — but inaccessible to a non-technical judge. The judge who cannot understand this explanation cannot rely on the hash evidence. The examiner has failed the accessibility obligation."},
+      {text:"Think of a hash as a fingerprint for data. If I take a fingerprint of the original hard drive, and then take a fingerprint of my forensic copy, and both fingerprints are identical — it proves the copy is exact. If even one byte of data was changed — by anyone, for any reason — the fingerprint would look completely different. Our fingerprints matched perfectly. The copy I examined is identical to what was in the accused's device.",label:"best",result:"This is the ideal plain-language explanation — accurate, accessible, and uses an analogy the judge can evaluate independently. The judge can explain this in the judgment in their own words. Hash evidence explained this way carries its full evidentiary weight."},
+      {text:"The technical details are in my report at paragraph 3.2. I refer the court to that paragraph.",label:"poor",result:"This answer evades the obligation to explain. The judge's question — through the prosecution — is precisely because they need an oral explanation they can understand. Referring them to the report's technical language solves nothing and may frustrate the court."}
+    ]
+  },
+  {
+    who:"Defence Counsel",
+    q:"Your examination was conducted using Forensic Toolkit version 7.4. Are you aware that an independent study published in the Journal of Digital Forensics in 2023 found that version 7.4 had a known bug that produced incorrect timestamps in certain file system analyses?",
+    opts:[
+      {text:"I am not aware of that study.",label:"poor",result:"This answer may be honest, but it signals that the examiner is not current with literature in their field. A good follow-up question from defence will be: 'Would it not have been important for you to know this before testifying?' The examiner who keeps current with their field's literature is a more credible expert."},
+      {text:"I am aware of that study. The bug affects NTFS compressed folders only. The files I examined in this case were not in compressed folders — I specifically noted this in my examination log at step 4.3. The bug does not affect my timestamp analysis in this case.",label:"best",result:"This is excellent. The examiner demonstrates: current knowledge of the field's literature, pre-awareness of the issue (documented in their examination log), specific technical analysis of why it doesn't apply, and transparency. This answer enhances rather than damages credibility."},
+      {text:"Forensic Toolkit is industry standard software. Its reliability is not in question.",label:"poor",result:"A dismissive answer that dodges a legitimate technical challenge. No software is above scrutiny. A known bug in a specific version is a legitimate challenge that deserves a specific, documented response — not a generic endorsement of the tool's general reputation."}
+    ]
+  }
+];
+let cxCurrent=0;
+function renderCX(){
+  if(cxCurrent>=cxScenarios.length){
+    document.getElementById('cx-content').innerHTML=`<div style="padding:2.5rem;text-align:center"><div style="font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:700;color:var(--text);margin-bottom:.75rem">All Scenarios Complete</div><p style="font-size:.9rem;color:var(--text-mid)">You have worked through all four cross-examination scenarios. The patterns to remember: acknowledge valid challenges, demonstrate you already addressed them, report all findings including exculpatory ones, and always explain technical concepts in plain language.</p></div>`;
+    document.getElementById('cx-stage').textContent='Complete';
+    return;
+  }
+  const s=cxScenarios[cxCurrent];
+  document.getElementById('cx-stage').textContent=`Scenario ${cxCurrent+1} of ${cxScenarios.length}`;
+  document.getElementById('cx-content').innerHTML=`
+    <div class="cx-scenario">
+      <div class="cx-who">${s.who} asks:</div>
+      <div class="cx-q">"${s.q}"</div>
+    </div>
+    <div class="cx-options">${s.opts.map((o,i)=>`<button class="cx-opt" onclick="selectCX(${i})">${o.text}</button>`).join('')}</div>
+    <div class="cx-result" id="cx-result"></div>
+    <button class="cx-next" id="cx-next" onclick="nextCX()">Next Scenario →</button>`;
+}
+function selectCX(i){
+  const s=cxScenarios[cxCurrent];
+  const o=s.opts[i];
+  document.querySelectorAll('.cx-opt').forEach((b,j)=>{b.disabled=true;if(j===i)b.classList.add(o.label)});
+  const r=document.getElementById('cx-result');
+  r.innerHTML=`<h5>${o.label==='best'?'✅ Best Response':'⚠ Weaker Response'}</h5><p>${o.result}</p>`;
+  r.classList.add('show');
+  document.getElementById('cx-next').style.display='inline-block';
+}
+function nextCX(){cxCurrent++;renderCX()}
+renderCX();
+// OTHER JS
+const fi=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('vis')}),{threshold:.15});document.querySelectorAll('.fi,.ps-item').forEach(el=>fi.observe(el));
+function tG(item){const isO=item.classList.contains('open');document.querySelectorAll('.gli').forEach(i=>{i.classList.remove('open');i.querySelector('.glb').style.maxHeight='0'});if(!isO){item.classList.add('open');const b=item.querySelector('.glb');b.style.maxHeight=b.scrollHeight+'px'}}
+const fb={
+  fb0:{correct:'Correct. Under IEA S.45, a forensic expert is entitled to give their opinion on matters of science or technical expertise — but "the accused planned and executed the fraud" is a legal conclusion about guilt, not a scientific opinion. The court determines guilt after evaluating all evidence including the expert\'s technical findings. An expert who announces guilt is exceeding their role and positioning themselves as an advocate. Defence counsel will use this to challenge the expert\'s impartiality on everything they said.',wrong:'IEA S.45 limits expert opinion to scientific and technical matters. Legal conclusions about guilt — "the accused committed the fraud" — are the court\'s determination after evaluating all evidence, not the expert\'s prerogative to announce. An expert who makes legal conclusions damages their credibility as an independent expert and oversteps their role under the Evidence Act.'},
+  fb1:{correct:'Exactly right. Laptops absolutely can be remotely accessed through malware, remote access trojans, or by someone with physical access. Flatly denying this is technically wrong and will be exposed. The correct response acknowledges the theoretical possibility, explains why the examiner\'s specific analysis makes it improbable in this case, and demonstrates the methodological rigour that would detect such remote access if it had occurred. Overconfident denial destroys credibility more than acknowledgment of uncertainty.',wrong:'Remote access of laptops is technically possible through various means including malware and RATs. Flatly denying this is factually incorrect and will be exposed by any competent defence technical expert. An expert who appears to deny established technical facts loses credibility on everything they say. The correct response is: acknowledge the theoretical possibility, explain specifically why your examination addresses it.'},
+  fb2:{correct:'Correct. Visual aids must be grounded entirely in admitted evidence — they are explanatory tools for admitted evidence, not vehicles for introducing additional facts. A connection in a visual aid that draws on unadmitted sources introduces unadmitted facts to the court\'s consideration without subjecting them to the admissibility process. The objection is valid. The court can admit the diagram with that connection removed, or note that the specific connection cannot be relied upon.',wrong:'Visual aids are not exempt from accuracy requirements just because they are "only" explanatory tools. A visual aid that draws on unadmitted sources effectively introduces those sources into the court\'s consideration without admissibility scrutiny. The objection is legally valid. Excluding only the problematic connection is generally preferable to excluding the entire diagram — the rest of the visual aid, grounded in admitted evidence, may still be useful.'},
+  fb3:{correct:'The plain-language analogy approach is exactly what the situation requires. The judge\'s statement "I am not sure I understand" is a direct signal that the technical explanation has not done its job. Repeating the technical explanation more slowly would not help. The "sealed envelope photograph" analogy — or any similar comparison that translates cryptographic integrity into a concept the judge can evaluate independently — is what is needed. Confirming the judge\'s understanding at the end closes the loop.',wrong:'Repeating a technical explanation more slowly rarely helps a non-technical listener understand it better. Moving on without ensuring judicial comprehension means the hash evidence will not carry its full weight. A plain-language analogy that translates the technical concept into everyday terms the judge can independently evaluate is what is needed — and is what the examiner\'s duty of accessibility requires.'},
+  fb4:{correct:'This is the nuanced and correct analysis. The evidence gathering chain was correct (L9+L10+L11), so admissibility is preserved. But presentation errors in L12 damage two things: the expert\'s overstepping damages their credibility across all testimony, potentially causing the court to discount technically valid findings; and the unadmitted connection in the visual aid causes the judge to view the prosecution presentation with more scrutiny. The case may still result in conviction — but it is more vulnerable on appeal than it needed to be. This is the lesson of Unit III: all four parts must work together.',wrong:'Presentation errors after correct evidence gathering do not automatically lead to either conviction or acquittal. They compromise the case\'s strength without necessarily destroying it. The expert\'s legal conclusions will reduce their credibility. The visual aid error will cause the judge to scrutinise the prosecution more carefully. The underlying evidence, if properly admitted and still comprehensible, may still support conviction. But the case is weaker than it should be — and more vulnerable on appeal.'}
+};
+let score=0;
+function aQ(qn,oi,r){const q=document.getElementById('q'+qn);q.querySelectorAll('.qopt').forEach(o=>o.disabled=true);q.querySelectorAll('.qopt')[oi].classList.add(r);const isC=r==='correct';if(isC)score++;const el=document.getElementById('fb'+qn);el.innerHTML=(isC?'✅ ':'❌ ')+fb['fb'+qn][isC?'correct':'wrong'];el.style.display='block';el.style.background=isC?'var(--for-dim)':'var(--crim-dim)';el.style.border=`1px solid ${isC?'var(--for-mid)':'var(--crim-mid)'}`;el.style.padding='.85rem 1.1rem';document.getElementById('next'+qn).style.display='inline-block'}
+function nQ(n){document.querySelectorAll('.qq').forEach(q=>q.classList.remove('active'));document.getElementById('q'+n).classList.add('active')}
+function showSc(){document.querySelectorAll('.qq').forEach(q=>q.classList.remove('active'));document.getElementById('qscore').style.display='block';document.getElementById('snum').textContent=score+'/5';const msgs=['Review the expert witness role, cross-examination principles, and the visual aid accuracy requirement.','Good effort — focus on IEA S.45 limitations and the completeness principle in cross-examination.','Solid — refine your understanding of the plain-language explanation obligation and visual aid grounding.','Strong — very close to mastery. One presentation principle needs review.','Excellent — complete command of evidence presentation and Unit III as a whole.'];document.getElementById('smsg').textContent=msgs[score]}
+function resetQ(){score=0;document.querySelectorAll('.qq').forEach((q,i)=>{q.classList.toggle('active',i===0);q.querySelectorAll('.qopt').forEach(o=>{o.disabled=false;o.className='qopt'});const f=q.querySelector('.qfb');if(f){f.style.display='none';f.innerHTML=''}});document.querySelectorAll('.qnxt').forEach(b=>b.style.display='none');document.getElementById('qscore').style.display='none';document.getElementById('q0').classList.add('active')}
+</script>
+</body>
+</html>

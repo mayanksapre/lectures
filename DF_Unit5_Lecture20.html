@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Forensics | Unit V · Lecture 20 | Recent Trends — Course Capstone</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Merriweather:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0c10;--surface:#12151c;--surface2:#1a1e28;--surface3:#222736;
+    --cyan:#00d4ff;--cy-dim:rgba(0,212,255,0.08);--cy-mid:rgba(0,212,255,0.25);
+    --violet:#8b5cf6;--vi-dim:rgba(139,92,246,0.1);--vi-mid:rgba(139,92,246,0.25);
+    --green:#10b981;--gr-dim:rgba(16,185,129,0.1);--gr-mid:rgba(16,185,129,0.25);
+    --amber:#f59e0b;--am-dim:rgba(245,158,11,0.1);--am-mid:rgba(245,158,11,0.25);
+    --red:#ef4444;--rd-dim:rgba(239,68,68,0.1);--rd-mid:rgba(239,68,68,0.25);
+    --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.12);
+    --text:#f0f4ff;--text-dim:#c8d0e0;--text-mid:#8090b0;--text-muted:#5060808;
+    --shadow:0 4px 24px rgba(0,0,0,0.6);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:16px;line-height:1.75;overflow-x:hidden}
+  body::before{content:'';position:fixed;inset:0;background-image:radial-gradient(circle,rgba(0,212,255,0.03) 1px,transparent 1px);background-size:32px 32px;pointer-events:none;z-index:0}
+  #pb{position:fixed;top:0;left:0;height:2px;background:linear-gradient(90deg,var(--cyan),var(--violet),var(--green));width:0%;z-index:1001}
+  nav{position:fixed;top:0;left:0;right:0;z-index:200;background:rgba(10,12,16,0.95);backdrop-filter:blur(8px);height:50px;display:flex;align-items:center;justify-content:space-between;padding:0 3rem;border-bottom:1px solid var(--border)}
+  .nb{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.16em;color:rgba(255,255,255,.35);text-transform:uppercase}.nb span{color:var(--cyan)}
+  .nl{display:flex;gap:1.5rem;list-style:none}.nl a{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.25);text-decoration:none;transition:color .2s}.nl a:hover{color:var(--cyan)}
+  .nbadge{font-family:'JetBrains Mono',monospace;font-size:9px;padding:3px 10px;border:1px solid var(--cy-mid);color:var(--cyan);letter-spacing:.1em;border-radius:2px;background:var(--cy-dim)}
+  /* HERO */
+  .hero{min-height:100vh;background:var(--bg);position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;padding:8rem 5rem 5rem}
+  .hero-glow{position:absolute;top:-20%;left:50%;transform:translateX(-50%);width:100%;height:80%;background:radial-gradient(ellipse,rgba(139,92,246,0.06) 0%,rgba(0,212,255,0.04) 40%,transparent 70%);pointer-events:none}
+  .capstone-badge{display:inline-flex;align-items:center;gap:.75rem;padding:.65rem 1.25rem;border:1px solid rgba(0,212,255,.3);background:rgba(0,212,255,.05);margin-bottom:1.5rem;border-radius:2px}
+  .capstone-badge span{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--cyan)}
+  .hero-ey{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--cyan);margin-bottom:1rem;display:flex;align-items:center;gap:.75rem}.hero-ey::before{content:'20';opacity:.4}
+  h1.hero-t{font-family:'Inter',sans-serif;font-size:clamp(2.4rem,5vw,5.5rem);font-weight:900;line-height:1.0;color:var(--text);max-width:14ch;margin-bottom:1.25rem}
+  h1.hero-t em{background:linear-gradient(90deg,var(--cyan),var(--violet));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;font-style:normal}
+  .hero-d{font-family:'Merriweather',serif;font-size:clamp(1rem,1.7vw,1.15rem);font-style:italic;color:rgba(255,255,255,.4);max-width:54ch;line-height:1.7;border-left:2px solid var(--cy-mid);padding-left:1.25rem;margin-bottom:2rem}
+  .hero-chips{display:flex;flex-wrap:wrap;gap:.65rem}
+  .hchip{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.08em;text-transform:uppercase;padding:4px 11px;border:1px solid var(--border);color:var(--text-mid);border-radius:2px}
+  .hchip.acc{border-color:var(--cy-mid);color:var(--cyan);background:var(--cy-dim)}
+  /* THREAD */
+  .thread{background:var(--surface);color:var(--text);padding:2.5rem 5rem;position:relative;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+  .thread::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(to bottom,var(--cyan),var(--violet),var(--green))}
+  .thread-lbl{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--text-mid);margin-bottom:.6rem}
+  .thread-q{font-family:'Merriweather',serif;font-size:clamp(1rem,2vw,1.4rem);font-style:italic;color:var(--text-dim);line-height:1.6;max-width:82ch}
+  .thread-auth{margin-top:.65rem;font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--text-mid);letter-spacing:.08em}
+  /* SECTIONS */
+  .sw{max-width:1120px;margin:0 auto;padding:5rem 4rem;position:relative;z-index:1}
+  .sr{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--cyan);margin-bottom:.75rem;display:flex;align-items:center;gap:.75rem}.sr::after{content:'';flex:1;height:1px;background:linear-gradient(to right,var(--cy-mid),transparent)}
+  h2.st{font-family:'Inter',sans-serif;font-size:clamp(1.6rem,2.8vw,2.4rem);font-weight:700;color:var(--text);line-height:1.15;margin-bottom:.35rem}
+  .sl{font-style:italic;font-size:.93rem;color:var(--text-mid);max-width:66ch;margin-bottom:2.5rem;font-family:'Merriweather',serif}
+  .c{padding:1.2rem 1.5rem;margin-bottom:1.75rem;font-size:.9rem;line-height:1.78;border-radius:4px}
+  .c.cy{background:var(--cy-dim);border:1px solid var(--cy-mid);border-left:3px solid var(--cyan)}
+  .c.vi{background:var(--vi-dim);border:1px solid var(--vi-mid);border-left:3px solid var(--violet)}
+  .c.gr{background:var(--gr-dim);border:1px solid var(--gr-mid);border-left:3px solid var(--green)}
+  .c.am{background:var(--am-dim);border:1px solid var(--am-mid);border-left:3px solid var(--amber)}
+  .c.rd{background:var(--rd-dim);border:1px solid var(--rd-mid);border-left:3px solid var(--red)}
+  .ct{font-weight:700;font-size:.88rem;letter-spacing:.05em;text-transform:uppercase;margin-bottom:.4rem;color:var(--text);font-family:'JetBrains Mono',monospace}
+  .c p{color:var(--text-dim)}.c strong{color:var(--text)}
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-bottom:2rem}
+  .story{background:var(--surface2);border:1px solid var(--border);border-left:4px solid var(--amber);padding:2rem 2.25rem;margin-bottom:2rem;position:relative;border-radius:0 4px 4px 0}
+  .story::before{content:"COUNSEL'S STORY";position:absolute;top:-1px;left:-1px;font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:.2em;background:var(--amber);color:#000;padding:2px 8px;font-weight:700}
+  .story h4{font-family:'Inter',sans-serif;font-size:1.05rem;font-weight:700;color:var(--text);margin-top:.85rem;margin-bottom:.5rem}
+  .story p{font-size:.9rem;color:var(--text-dim);line-height:1.78;margin-bottom:.65rem}
+  .story .pl{font-style:italic;color:var(--amber);font-size:.88rem;border-top:1px solid var(--border);padding-top:.8rem;margin-top:.5rem;line-height:1.65;font-family:'Merriweather',serif}
+  /* TRENDS GRID */
+  .trends-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.25rem;margin-bottom:2rem}
+  .trend-card{background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:1.75rem;box-shadow:var(--shadow);transition:transform .2s,border-color .2s}
+  .trend-card:hover{transform:translateY(-3px);border-color:var(--cy-mid)}
+  .trend-card.vi:hover{border-color:var(--vi-mid)}.trend-card.gr:hover{border-color:var(--gr-mid)}.trend-card.am:hover{border-color:var(--am-mid)}.trend-card.rd:hover{border-color:var(--rd-mid)}
+  .tc-dot{width:10px;height:10px;border-radius:50%;background:var(--cyan);margin-bottom:.75rem}
+  .trend-card.vi .tc-dot{background:var(--violet)}.trend-card.gr .tc-dot{background:var(--green)}.trend-card.am .tc-dot{background:var(--amber)}.trend-card.rd .tc-dot{background:var(--red)}
+  .tc-label{font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:.18em;text-transform:uppercase;color:var(--cyan);margin-bottom:.3rem}
+  .trend-card.vi .tc-label{color:var(--violet)}.trend-card.gr .tc-label{color:var(--green)}.trend-card.am .tc-label{color:var(--amber)}.trend-card.rd .tc-label{color:var(--red)}
+  .tc-title{font-family:'Inter',sans-serif;font-size:.98rem;font-weight:700;color:var(--text);margin-bottom:.5rem}
+  .tc-desc{font-size:.84rem;color:var(--text-dim);line-height:1.65}
+  .tc-forensic{margin-top:.75rem;font-size:.8rem;color:var(--text-mid);padding:.5rem .75rem;background:var(--surface2);border-radius:2px;border-left:2px solid var(--cyan);line-height:1.6}
+  .trend-card.vi .tc-forensic{border-left-color:var(--violet)}.trend-card.gr .tc-forensic{border-left-color:var(--green)}.trend-card.am .tc-forensic{border-left-color:var(--amber)}
+  /* COURSE ROADMAP FINAL */
+  .course-map{background:var(--surface);border:1px solid var(--border);border-radius:4px;overflow:hidden;margin-bottom:2rem;box-shadow:var(--shadow)}
+  .cm-hd{background:linear-gradient(90deg,rgba(0,212,255,0.1),rgba(139,92,246,0.1));padding:1.25rem 2rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+  .cm-title{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--cyan)}
+  .cm-body{padding:2rem;display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--border)}
+  .cm-unit{background:var(--surface);padding:1.25rem 1rem}
+  .cm-un{font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:.15em;text-transform:uppercase;color:var(--text-mid);margin-bottom:.3rem}
+  .cm-ut{font-size:.85rem;font-weight:600;color:var(--text);margin-bottom:.75rem;line-height:1.3}
+  .cm-l{font-size:.78rem;color:var(--text-mid);padding:3px 0;display:flex;align-items:center;gap:.4rem;line-height:1.4}
+  .cm-l::before{content:'✓';color:var(--green);font-size:.7rem;flex-shrink:0}
+  .cm-l.cur::before{content:'★';color:var(--cyan)}
+  /* COMPLETION BANNER */
+  .complete-banner{background:linear-gradient(135deg,#0a0c10 0%,#1a0a2e 50%,#0a1a20 100%);border:1px solid var(--cy-mid);padding:4rem 5rem;text-align:center;position:relative;overflow:hidden}
+  .complete-banner::before{content:'🎓';position:absolute;top:-2rem;right:3rem;font-size:12rem;opacity:.05}
+  .cb-badge{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--cyan);margin-bottom:.75rem}
+  .cb-title{font-family:'Inter',sans-serif;font-size:2.5rem;font-weight:900;background:linear-gradient(90deg,var(--cyan),var(--violet),var(--green));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:.75rem;line-height:1.2}
+  .cb-sub{font-family:'Merriweather',serif;font-style:italic;font-size:1.05rem;color:rgba(255,255,255,.5);max-width:64ch;margin:0 auto 2.5rem;line-height:1.7}
+  .cb-stats{display:flex;justify-content:center;gap:3rem;flex-wrap:wrap;margin-bottom:2.5rem}
+  .cb-stat{text-align:center}
+  .cb-num{font-family:'Inter',sans-serif;font-size:3rem;font-weight:900;color:var(--cyan);line-height:1}
+  .cb-stat.vi .cb-num{color:var(--violet)}.cb-stat.gr .cb-num{color:var(--green)}
+  .cb-label{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--text-mid);margin-top:.3rem}
+  .cb-quote{max-width:64ch;margin:0 auto;font-family:'Merriweather',serif;font-style:italic;font-size:1.1rem;color:var(--text-dim);line-height:1.7;padding:1.5rem 2rem;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+  .cb-quote::before{content:'\201C';color:var(--cyan);font-size:2.5rem;line-height:0;vertical-align:-.5rem;margin-right:.3rem}
+  /* DIVIDER */
+  .div{border-top:1px solid var(--border);background:var(--surface2);padding:1rem 5rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+  .div span{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--text-mid)}
+  /* GLOSSARY */
+  .gl{margin-bottom:2rem}.gli{border-bottom:1px solid var(--border)}
+  .glt{width:100%;padding:1rem 0;background:none;border:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;text-align:left}
+  .term{font-family:'Inter',sans-serif;font-size:1rem;font-weight:700;color:var(--text)}
+  .dom{font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:.12em;padding:2px 6px;background:var(--cy-dim);color:var(--cyan);text-transform:uppercase;margin-left:.65rem;border-radius:2px}
+  .chev{color:var(--cyan);transition:transform .2s;font-size:.7rem}
+  .gli.open .chev{transform:rotate(180deg)}
+  .glb{max-height:0;overflow:hidden;transition:max-height .4s ease}
+  .glbi{padding:0 0 1.2rem;font-size:.88rem;color:var(--text-dim);line-height:1.8}
+  .gleg{margin-top:.6rem;font-style:italic;color:var(--text-mid);font-size:.84rem;border-left:2px solid var(--cyan);padding-left:.7rem;font-family:'Merriweather',serif}
+  .tkwy{background:var(--surface2);color:var(--text);border-left:4px solid var(--cyan);padding:2rem 2.5rem;margin-bottom:2rem;border-radius:0 4px 4px 0}
+  .tkwy-lbl{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--cyan);margin-bottom:.75rem}
+  .tkwy h3{font-family:'Inter',sans-serif;font-size:1.15rem;font-weight:700;color:var(--text);margin-bottom:1rem}
+  .tkwy ul{list-style:none;display:flex;flex-direction:column;gap:.5rem}
+  .tkwy li{font-size:.88rem;color:var(--text-dim);padding-left:1.5rem;position:relative;line-height:1.65}
+  .tkwy li::before{content:'→';position:absolute;left:0;color:var(--cyan)}
+  /* QUIZ */
+  .qbox{background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow);padding:2.5rem;margin-bottom:2rem;border-radius:4px}
+  .qlbl{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--cyan);margin-bottom:1.5rem;border-bottom:1px solid var(--border);padding-bottom:.75rem}
+  .qq{display:none}.qq.active{display:block}
+  .qqn{font-family:'Merriweather',serif;font-size:1.1rem;color:var(--text);margin-bottom:1.5rem;line-height:1.6}
+  .qopts{display:flex;flex-direction:column;gap:.6rem}
+  .qopt{padding:.85rem 1.2rem;background:var(--surface2);border:1px solid var(--border);cursor:pointer;font-size:.88rem;color:var(--text-dim);text-align:left;transition:all .2s;font-family:'Inter',sans-serif;border-radius:3px;line-height:1.5}
+  .qopt:hover{background:var(--cy-dim);border-color:var(--cy-mid);color:var(--text)}
+  .qopt.correct{background:var(--gr-dim);border-color:var(--gr-mid);color:var(--green)}
+  .qopt.wrong{background:var(--rd-dim);border-color:var(--rd-mid);color:var(--red)}
+  .qfb{margin-top:1rem;padding:.9rem 1.1rem;font-size:.87rem;display:none;line-height:1.7;color:var(--text-dim);border-radius:3px}
+  .qnxt{margin-top:1.25rem;padding:8px 22px;background:var(--cyan);color:#000;border:none;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;font-weight:700;display:none;transition:background .2s;border-radius:3px}
+  .qnxt:hover{background:var(--violet);color:#fff}
+  .qscore{display:none;text-align:center;padding:2rem}
+  .sbig{font-family:'Inter',sans-serif;font-size:5rem;font-weight:900;background:linear-gradient(90deg,var(--cyan),var(--violet));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1}
+  .smsg{font-style:italic;color:var(--text-mid);margin-top:1rem;font-size:.95rem;max-width:48ch;margin-left:auto;margin-right:auto;font-family:'Merriweather',serif}
+  /* FOOTER */
+  footer{background:#050608;border-top:1px solid var(--border);padding:1.75rem 5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+  footer div{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.08em;color:rgba(255,255,255,.2)}
+  footer .brand span{color:var(--cyan)}
+  @keyframes fadeInUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+  .anim{animation:fadeInUp .6s ease both}.d1{animation-delay:.1s}.d2{animation-delay:.2s}.d3{animation-delay:.3s}
+  .fi{opacity:0;transform:translateY(12px);transition:all .5s ease}.fi.vis{opacity:1;transform:none}
+  @media(max-width:900px){.g2{grid-template-columns:1fr}.cm-body{grid-template-columns:1fr 1fr}.cb-stats{gap:1.5rem}.sw{padding:3rem 2rem}.thread,.div,footer{padding-left:2rem;padding-right:2rem}.complete-banner{padding:3rem 2rem}.hero{padding:6rem 2rem 3rem}}
+  @media(max-width:600px){.nl{display:none}.cm-body{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="pb"></div>
+<nav>
+  <div class="nb"><span>CYT·112</span> · Digital Forensics</div>
+  <ul class="nl">
+    <li><a href="#trends">Recent Trends</a></li>
+    <li><a href="#deepfake">Deepfakes</a></li>
+    <li><a href="#crypto">Crypto Forensics</a></li>
+    <li><a href="#future">Future of Forensics</a></li>
+    <li><a href="#synthesis">Course Synthesis</a></li>
+    <li><a href="#quiz">Final Quiz</a></li>
+  </ul>
+  <div class="nbadge">Unit V · Lecture 20 · FINAL</div>
+</nav>
+
+<div class="hero">
+  <div class="hero-glow"></div>
+  <div class="capstone-badge anim"><span>🎓 Final Lecture · Course Capstone · 20 of 20</span></div>
+  <div class="hero-ey anim">Unit V · Lecture 20 · The Last Lecture</div>
+  <h1 class="hero-t anim d1">Recent<br>Trends &<br><em>Course<br>Capstone</em></h1>
+  <p class="hero-d anim d2">Digital forensics does not stand still. This final lecture examines the emerging frontiers — deepfakes as evidence, cryptocurrency forensics, AI-generated crime, and the Budapest Convention debate — and synthesises the entire CYT-112 course into a unified framework for legal practice.</p>
+  <div class="hero-chips anim d3">
+    <div class="hchip acc">🤖 AI & Deepfakes</div>
+    <div class="hchip acc">₿ Crypto Forensics</div>
+    <div class="hchip">🌐 Budapest Convention</div>
+    <div class="hchip">📱 SIM Swapping</div>
+    <div class="hchip">🧵 Course Synthesis</div>
+    <div class="hchip">🎓 Final Assessment</div>
+  </div>
+</div>
+
+<div class="thread">
+  <div class="thread-lbl">🧵 Lecture 20 — Final Thread</div>
+  <div class="thread-q">"The law changes slowly. Technology changes fast. The lawyer who understands both — who can read a forensic report and a statute in the same sitting, who can challenge a Cellebrite extraction and cite Khotkar in the same submission — is the lawyer that justice needs in the digital age."</div>
+  <div class="thread-auth">— The synthesis of everything CYT-112 has built</div>
+</div>
+
+<!-- SECTION 1: RECENT TRENDS -->
+<div class="sw" id="trends">
+  <div class="sr">01 · Recent Trends — The Emerging Forensic Frontiers</div>
+  <h2 class="st">Six Emerging Trends Every Cybercrime Lawyer Must Know</h2>
+  <p class="sl">These trends are reshaping what crimes are committed, how evidence is generated, and what forensic techniques are required. Each creates new legal questions that Indian courts have not yet fully answered.</p>
+
+  <div class="trends-grid fi">
+    <div class="trend-card">
+      <div class="tc-dot"></div>
+      <div class="tc-label">Trend 01 · Evidence Problem</div>
+      <div class="tc-title">AI-Generated Deepfakes as "Evidence"</div>
+      <div class="tc-desc">Generative AI can now produce video and audio of real people saying or doing things they never said or did — indistinguishable to the naked eye. Two evidence problems: (1) fake evidence fabricated by the accused; (2) real evidence dismissed as a deepfake by the defence.</div>
+      <div class="tc-forensic">Forensic response: Deepfake detection tools analyse facial inconsistencies, blinking patterns, lighting artifacts, and GAN fingerprints. Metadata analysis and provenance tracing. Indian courts have not yet established a standard for deepfake evidence admission.</div>
+    </div>
+    <div class="trend-card vi">
+      <div class="tc-dot"></div>
+      <div class="tc-label">Trend 02 · Financial Crime</div>
+      <div class="tc-title">Cryptocurrency Forensics</div>
+      <div class="tc-desc">Cybercriminals increasingly use cryptocurrency for ransom payments, fraud proceeds, and money laundering. Blockchain transactions are permanent and public — but wallet addresses are pseudonymous, not anonymous. Tracing crypto requires specialist blockchain analysis tools.</div>
+      <div class="tc-forensic">Tools: Chainalysis Reactor, Elliptic, CipherTrace. Method: Follow the blockchain trail from crime wallet → exchange → KYC records. Legal: Court order to exchange for KYC = identity. PMLA attachment of crypto assets possible post-conviction.</div>
+    </div>
+    <div class="trend-card gr">
+      <div class="tc-dot"></div>
+      <div class="tc-label">Trend 03 · Identity Crime</div>
+      <div class="tc-title">SIM Swapping & Synthetic Identity Fraud</div>
+      <div class="tc-desc">SIM swapping: convincing a telecom operator to transfer a victim's number to a fraudster's SIM — gaining control of all OTP-based authentication. Synthetic identity: combining real and fake personal information to create a new identity for financial fraud. Both are growing rapidly in India.</div>
+      <div class="tc-forensic">Investigation: Telecom operator records (which customer service rep authorised the SIM swap), mobile device analysis (IMEI tracking), UIDAI Aadhaar authentication logs, bank KYC records. IT Act: S.66C (identity theft), S.66D (personation).</div>
+    </div>
+    <div class="trend-card am">
+      <div class="tc-dot"></div>
+      <div class="tc-label">Trend 04 · AI-Enabled Crime</div>
+      <div class="tc-title">Vishing AI & Voice Cloning</div>
+      <div class="tc-desc">AI voice cloning tools can now replicate a person's voice from 30 seconds of audio — producing convincing fake audio of them saying anything. Used for: "grandparent scams" (cloning voice to call elderly relatives), CEO fraud (cloning executive voice for wire transfer authorisation), and political disinformation.</div>
+      <div class="tc-forensic">Forensic detection: Audio forensics tools analyse spectral patterns, background noise consistency, and AI generation artifacts. Voice biometric comparison against known authentic recordings. Metadata analysis of audio files for AI generation signatures.</div>
+    </div>
+    <div class="trend-card">
+      <div class="tc-dot"></div>
+      <div class="tc-label">Trend 05 · Jurisdictional</div>
+      <div class="tc-title">Budapest Convention — India's Non-Ratification</div>
+      <div class="tc-desc">The Budapest Convention on Cybercrime is the only international treaty on cybercrime — creating a framework for cross-border investigation and mutual legal assistance. India has not ratified it, citing sovereignty concerns. This creates significant barriers when Indian investigators need evidence from foreign servers.</div>
+      <div class="tc-forensic">Current mechanism: MLAT (Mutual Legal Assistance Treaties) — bilateral agreements that are slower and less standardised than Budapest. The debate: ratification would simplify cross-border evidence collection but may compromise national sovereignty over data flows.</div>
+    </div>
+    <div class="trend-card vi">
+      <div class="tc-dot"></div>
+      <div class="tc-label">Trend 06 · Evidence Integrity</div>
+      <div class="tc-title">AI-Assisted Forensics & Automated Analysis</div>
+      <div class="tc-desc">AI tools are being used to analyse large volumes of forensic data — automatically flagging relevant communications, identifying faces in images, and detecting anomalous behaviour patterns. Powerful but legally complex: how do you certify an AI's analysis under S.65B? Who is the "responsible official" for AI-generated findings?</div>
+      <div class="tc-forensic">Legal challenge: AI forensic analysis must be documented as a tool with a version number, validation records, and explanation of methodology. The human examiner who uses the AI tool remains the responsible official — they must understand what the AI did and be able to explain it in court.</div>
+    </div>
+  </div>
+</div>
+
+<div class="div"><span>Section 02 → Deepfakes & Cryptocurrency in Depth</span><span>● ● ○ ○ ○</span></div>
+
+<!-- SECTION 2: DEEPFAKES & CRYPTO -->
+<div class="sw" id="deepfake">
+  <div class="sr">02 · Deepfakes & Cryptocurrency — Two Deep Dives</div>
+  <h2 class="st">The Two Emerging Evidence Challenges Courts Must Learn to Handle</h2>
+  <p class="sl">Deepfakes and cryptocurrency forensics represent the two most significant emerging challenges for Indian digital forensics — both legally and technically.</p>
+
+  <div class="g2">
+    <div>
+      <div class="c cy">
+        <div class="ct">Deepfakes — The Evidence Authenticity Crisis</div>
+        <p><strong>The double-edged problem:</strong><br>
+        (1) <em>Fabricated evidence:</em> An accused can claim that real video evidence against them is a deepfake — creating doubt about genuine evidence.<br>
+        (2) <em>Deepfake as weapon:</em> Deepfake videos of real people used for extortion, political manipulation, or harassment. The victim has genuine harm from something they never did.<br><br>
+        <strong>Indian law:</strong> No specific deepfake provision yet. Current law relies on: IT Act S.66E (intimate deepfakes = violation of privacy), IT Act S.67/67A (sexually explicit deepfakes), IPC S.499 (defamation if reputation is harmed), IPC S.383/384 (extortion if used for sextortion).<br><br>
+        <strong>Forensic detection:</strong> Current deepfake detection tools have ~90%+ accuracy on lab-quality deepfakes but lower accuracy on compressed/social-media-degraded versions. No detection tool is 100% reliable — the forensic examiner must present both the detection finding and its confidence level honestly. Courts will need to develop standards for how much certainty is required before deepfake evidence is admitted or rejected.</p>
+      </div>
+    </div>
+    <div>
+      <div class="c vi">
+        <div class="ct">Cryptocurrency Forensics — Following the Blockchain</div>
+        <p><strong>Why crypto is traceable:</strong> Every Bitcoin/Ethereum transaction is permanently recorded on a public blockchain — visible to anyone. The challenge is linking pseudonymous wallet addresses to real-world identities.<br><br>
+        <strong>The forensic chain:</strong><br>
+        Crime → Crypto payment to wallet A → Wallet A transfers to B (possible mixing) → B transfers to C (exchange) → C is a registered exchange with KYC records → Court order to exchange → Identity of wallet C owner → Attribution.<br><br>
+        <strong>Mixing services / tumblers:</strong> Services that blend cryptocurrency from multiple sources to obscure its origins. Using a mixing service is itself forensically significant — it suggests knowledge that the funds were illicit.<br><br>
+        <strong>Indian legal framework:</strong> Cryptocurrency is not legal tender but is an asset. Proceeds of cybercrime in crypto can be attached under PMLA. VASP (Virtual Asset Service Provider) regulations under PMLA require crypto exchanges to maintain KYC records and report suspicious transactions to FIU-IND.<br><br>
+        <strong>ED's role:</strong> The Enforcement Directorate (ED) has increasingly investigated crypto money laundering — with the ability to attach crypto assets pre-conviction under PMLA's provisional attachment powers.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="story">
+    <h4>🏛 Counsel's Story: The Ransom That Was Traced</h4>
+    <p>In a 2023 ransomware case involving a Bengaluru tech company, the attacker demanded ₹2.4 crore in Bitcoin. The company — against law enforcement advice — paid the ransom to recover their data. The payment went to a Bitcoin wallet provided by the attackers. The investigators worked with a blockchain analytics firm (Chainalysis) and traced the Bitcoin through 14 subsequent wallet-to-wallet transfers over 6 days.</p>
+    <p>On the 14th transfer, a portion of the Bitcoin was sent to a Binance exchange account. Binance, in response to an MLAT request (India-Seychelles bilateral treaty, since Binance is registered there), provided the KYC records for the account — which revealed the identity of an accused in Uttar Pradesh. A second portion went to a peer-to-peer exchange — which had weaker KYC, making that portion harder to trace. The identified accused was arrested. The portion that went to the P2P exchange was never recovered.</p>
+    <div class="pl">The lesson: Cryptocurrency is not anonymous — it is pseudonymous. With sufficient resources and time, blockchain forensics can trace funds across dozens of transactions and pierce the pseudonymity at exchange entry/exit points where KYC is required. The weak link is P2P and decentralised exchanges with no KYC requirements — this is where crypto forensics currently hits its limits.</div>
+  </div>
+</div>
+
+<div class="div"><span>Section 03 → The Future of Digital Forensics</span><span>● ● ● ○ ○</span></div>
+
+<div class="sw" id="future">
+  <div class="sr">03 · The Future of Digital Forensics in India</div>
+  <h2 class="st">Where the Discipline Is Going — and What Lawyers Must Prepare For</h2>
+  <p class="sl">The next decade will transform digital forensics as profoundly as the last decade did. Understanding these trajectories helps lawyers prepare for what courts will be asked to evaluate.</p>
+
+  <div class="g2">
+    <div>
+      <div class="c gr">
+        <div class="ct">What Will Change — Technology</div>
+        <p><strong>Quantum computing:</strong> Future quantum computers may break current encryption — potentially making all currently encrypted communications vulnerable to retrospective decryption. Forensic evidence that is currently encrypted may become accessible. New quantum-resistant encryption is being developed in parallel.<br><br>
+        <strong>IoT explosion:</strong> Every smart device (CCTV, smart TV, car, home assistant, wearable) is a forensic evidence source. IoT forensics will become a mainstream discipline as devices proliferate — each with its own evidence format, access method, and chain of custody requirement.<br><br>
+        <strong>5G and edge computing:</strong> 5G networks process more data at the network edge — closer to the device. Evidence may be distributed across edge nodes rather than centralised cloud servers, complicating production orders.<br><br>
+        <strong>AI-generated synthetic evidence:</strong> As AI generation improves, authenticity verification becomes the central forensic challenge — not data recovery. The question shifts from "can we find the data?" to "is this data genuine?"</p>
+      </div>
+    </div>
+    <div>
+      <div class="c am">
+        <div class="ct">What Will Change — Law</div>
+        <p><strong>DPDPA 2023 implementation:</strong> When fully in force, DPDPA will create new constraints on how evidence can be collected and processed — and new rights for accused persons over their personal data in investigation files.<br><br>
+        <strong>Budapest Convention debate:</strong> India's decision on ratification will define the cross-border investigation landscape for the next decade. Non-ratification means continued reliance on slower bilateral MLATs; ratification enables faster, standardised cross-border evidence access.<br><br>
+        <strong>AI regulation:</strong> India is developing an AI governance framework. As AI tools are used in forensic analysis, courts will need to develop standards for AI-assisted evidence — who certifies it, how it is validated, what constitutes sufficient explainability.<br><br>
+        <strong>S.65B evolution:</strong> Khotkar 2020 resolved the core questions, but new challenges are emerging: who is the "responsible official" for AI-analysed evidence? Can an AI-generated forensic report be S.65B certified? These questions are coming to courts within the next 5 years.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="c rd">
+    <div class="ct">The Three Challenges That Will Define the Next Decade</div>
+    <p><strong>1. Evidence authenticity in the age of synthetic media:</strong> When any video or audio can be convincingly fabricated, courts will need new standards for verifying evidence authenticity. Forensic examiners will need new skills. Lawyers will need to know both how to challenge and how to defend synthetic media evidence.<br><br>
+    <strong>2. Cross-border evidence in a fragmented digital sovereignty world:</strong> Every country is asserting greater control over data flows. Getting evidence from foreign servers will become harder, not easier. Lawyers must understand MLAT processes, cloud provider compliance with Indian court orders, and the Budapest Convention debate.<br><br>
+    <strong>3. Privacy vs. investigation in a post-Puttaswamy India:</strong> The constitutional framework now requires proportionality in all digital investigation activities. Courts will increasingly scrutinise search warrants, production orders, and S.69 intercepts against the Puttaswamy standard. Investigators who do not internalise proportionality will have evidence excluded. Lawyers who do will shape the doctrine.</p>
+  </div>
+</div>
+
+<div class="div"><span>Section 04 → Complete Course Synthesis</span><span>● ● ● ● ○</span></div>
+
+<!-- SECTION 4: COURSE SYNTHESIS + MAP -->
+<div class="sw" id="synthesis">
+  <div class="sr">04 · Complete Course Synthesis — All 20 Lectures</div>
+  <h2 class="st">CYT-112 — The Complete Forensic Framework</h2>
+  <p class="sl">Twenty lectures. Five units. One continuous argument: forensic evidence is legally sound when it is technically correct, procedurally documented, and constitutionally grounded.</p>
+
+  <div class="course-map fi">
+    <div class="cm-hd">
+      <div class="cm-title">⬛ CYT-112 · Digital Forensics · Complete 20-Lecture Map</div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--text-mid)">All units complete ✓</div>
+    </div>
+    <div class="cm-body">
+      <div class="cm-unit">
+        <div class="cm-un">Unit I</div>
+        <div class="cm-ut">Digital Forensics Science</div>
+        <div class="cm-l">L1 Philosophy of Evidence</div>
+        <div class="cm-l">L2 Criminalistics</div>
+        <div class="cm-l">L3 Anatomy of Digital Crime</div>
+        <div class="cm-l">L4 Holistic Cyber-Forensics</div>
+      </div>
+      <div class="cm-unit">
+        <div class="cm-un">Unit II</div>
+        <div class="cm-ut">Cyber Crime Scene Analysis</div>
+        <div class="cm-l">L5 Court Orders & Scene Analysis</div>
+        <div class="cm-l">L6 Search & Seizure</div>
+        <div class="cm-l">L7 Communications Law</div>
+        <div class="cm-l">L8 Investigation Documents</div>
+      </div>
+      <div class="cm-unit">
+        <div class="cm-un">Unit III</div>
+        <div class="cm-ut">Evidence Management</div>
+        <div class="cm-l">L9 Forensic Mindset</div>
+        <div class="cm-l">L10 Evidence Gathering</div>
+        <div class="cm-l">L11 Who to Notify</div>
+        <div class="cm-l">L12 Presentation in Court</div>
+      </div>
+      <div class="cm-unit">
+        <div class="cm-un">Unit IV</div>
+        <div class="cm-ut">Computer & Network Forensics</div>
+        <div class="cm-l">L13 Case Preparation</div>
+        <div class="cm-l">L14 Tools & Techniques</div>
+        <div class="cm-l">L15 Network Forensics</div>
+        <div class="cm-l">L16 Case Critique</div>
+      </div>
+      <div class="cm-unit">
+        <div class="cm-un">Unit V</div>
+        <div class="cm-ut">Mobile & Legal Framework</div>
+        <div class="cm-l">L17 Mobile Techniques</div>
+        <div class="cm-l">L18 Mobile Tools</div>
+        <div class="cm-l">L19 IT Act 2000 & 2008</div>
+        <div class="cm-l cur">L20 Recent Trends ← Final</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tkwy">
+    <div class="tkwy-lbl">🧵 Course Synthesis — The Five Threads</div>
+    <h3>Every lecture in CYT-112 is a variation on five core themes.</h3>
+    <ul>
+      <li><strong>The Legal Thread:</strong> Every forensic action exists within legal authority — the warrant, the court order, the constitutional framework. Evidence collected outside this authority is inadmissible. The law is not a constraint on investigation — it is the architecture within which investigation has meaning</li>
+      <li><strong>The Technical Thread:</strong> Understanding what technology does is what enables lawyers to challenge or defend the findings it produces. The lawyer who cannot read a forensic report cannot protect their client or advance the prosecution's case</li>
+      <li><strong>The Documentation Thread:</strong> Chain of custody, S.65B certificates, scope logs, tool version numbers — documentation is not bureaucracy. It is the mechanism by which technical findings become legal evidence. Without it, evidence does not exist in court</li>
+      <li><strong>The Proportionality Thread:</strong> Post-Puttaswamy, every investigation activity must be proportionate to its aim. The least intrusive effective method is not just best practice — it is constitutional requirement. This thread runs through every search warrant, every production order, every S.69 intercept</li>
+      <li><strong>The Urgency Thread:</strong> Digital evidence is uniquely time-critical. DNS logs expire in days. PCAP cannot be recreated. SQLite free pages are overwritten. The investigator who acts immediately preserves the case. The investigator who delays loses evidence that no legal order can recover</li>
+    </ul>
+  </div>
+</div>
+
+<!-- COMPLETION BANNER -->
+<div class="complete-banner">
+  <div class="cb-badge">🎓 CYT-112 · Digital Forensics · 40 Hours · Complete</div>
+  <div class="cb-title">Course Complete</div>
+  <div class="cb-sub">You have covered the complete landscape of digital forensics — from Locard's Exchange Principle to cryptocurrency blockchain tracing, from the IT Act's founding provisions to the DPDPA 2023, from basic chain of custody to cross-examination of forensic experts in court.</div>
+  <div class="cb-stats">
+    <div class="cb-stat"><div class="cb-num">20</div><div class="cb-label">Lectures</div></div>
+    <div class="cb-stat vi"><div class="cb-num">5</div><div class="cb-label">Units</div></div>
+    <div class="cb-stat gr"><div class="cb-num">40</div><div class="cb-label">Hours</div></div>
+  </div>
+  <div class="cb-quote">The law changes slowly. Technology changes fast. The lawyer who understands both is the lawyer that justice needs in the digital age.</div>
+</div>
+
+<div class="sw" id="quiz" style="padding-top:3rem">
+  <div class="sr">05 · Final Assessment — Course Capstone</div>
+  <h2 class="st">Final Knowledge Check — Lecture 20 & Course Synthesis</h2>
+  <div class="qbox">
+    <div class="qlbl">⚖ Final Assessment · Unit V · Lecture 20 · CYT-112 Capstone</div>
+    <div id="qc">
+      <div class="qq active" id="q0">
+        <div class="qqn">1. A victim receives a video appearing to show them committing a crime — the video is a deepfake. Their lawyer claims the real evidence against them is also a deepfake. The prosecution wants to tender the real video as evidence. What is the current state of Indian law regarding deepfake evidence authentication?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(0,0,'wrong')">The IT Act's S.65B certificate is sufficient to authenticate any video evidence — deepfake concerns are not legally recognised</button>
+          <button class="qopt" onclick="aQ(0,1,'correct')">Indian law has no specific deepfake provision yet and no established court standard for deepfake evidence authentication. The prosecution must present: (a) S.65B certificate for the video's admissibility; (b) forensic expert testimony from a deepfake detection specialist presenting detection methodology, tool validation, and confidence level; (c) metadata and provenance evidence showing the video's original source. The defence may challenge the detection tool's accuracy and present its own expert. Courts are developing standards case by case — no settled doctrine exists yet.</button>
+          <button class="qopt" onclick="aQ(0,2,'wrong')">All video evidence is now presumptively a deepfake and must be authenticated by a government-approved deepfake detection laboratory before it can be admitted</button>
+          <button class="qopt" onclick="aQ(0,3,'wrong')">IT Act S.66E specifically covers deepfakes and provides the legal standard for authentication</button>
+        </div>
+        <div class="qfb" id="fb0"></div>
+        <div><button class="qnxt" id="next0" onclick="nQ(1)">Next →</button></div>
+      </div>
+      <div class="qq" id="q1">
+        <div class="qqn">2. Ransomware attackers received Bitcoin payment. Blockchain analysis shows the Bitcoin passed through 12 wallets before reaching a cryptocurrency exchange. Investigators want the exchange's KYC records. What legal mechanism is required and what is the key challenge?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(1,0,'wrong')">A simple email request to the exchange — cryptocurrency exchanges are required to cooperate with all law enforcement requests</button>
+          <button class="qopt" onclick="aQ(1,1,'correct')">If the exchange operates from a foreign jurisdiction, an MLAT (Mutual Legal Assistance Treaty) request to the relevant country is required — a formal government-to-government legal request that can take weeks to months. The key challenge is that India has not ratified the Budapest Convention, so there is no standardised rapid cross-border process; each MLAT request operates under its own bilateral treaty terms, with no guaranteed timeline. If the exchange is India-registered, a court order under CrPC S.91 suffices.</button>
+          <button class="qopt" onclick="aQ(1,2,'wrong')">A Section 69 government order — which authorises the government to access any computer system including foreign exchanges</button>
+          <button class="qopt" onclick="aQ(1,3,'wrong')">Blockchain analysis eliminates the need for exchange KYC records — the wallet address is itself sufficient identification</button>
+        </div>
+        <div class="qfb" id="fb1"></div>
+        <div><button class="qnxt" id="next1" onclick="nQ(2)">Next →</button></div>
+      </div>
+      <div class="qq" id="q2">
+        <div class="qqn">3. Applying the complete CYT-112 framework: A cybercrime FIR is registered. In what order should the following five actions occur, and why does sequence matter?<br><br>(A) Issue S.67C preservation notices to platforms<br>(B) Create forensic images of seized devices<br>(C) Issue S.65B certificates with examination reports<br>(D) Conduct the forensic examination<br>(E) File the charge sheet</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(2,0,'wrong')">B → D → A → C → E — preservation can wait until devices are seized</button>
+          <button class="qopt" onclick="aQ(2,1,'correct')">A → B → D → C → E — this sequence is mandatory because: (A) preservation notices must be issued within hours of FIR registration before evidence auto-deletes on platforms; (B) forensic images must be created before examination begins to protect original evidence; (D) examination can only begin on the forensic image with a written scope plan; (C) S.65B certificates must be prepared during examination by the responsible official who conducted it; (E) charge sheet is filed once all forensic evidence is documented and certified. Each step enables the next — sequence violations cause irreversible evidence loss or inadmissibility.</button>
+          <button class="qopt" onclick="aQ(2,2,'wrong')">D → B → A → C → E — examine first to know what to preserve</button>
+          <button class="qopt" onclick="aQ(2,3,'wrong')">E → A → B → D → C — file the charge sheet first to formally commence investigation, then gather evidence</button>
+        </div>
+        <div class="qfb" id="fb2"></div>
+        <div><button class="qnxt" id="next2" onclick="nQ(3)">Next →</button></div>
+      </div>
+      <div class="qq" id="q3">
+        <div class="qqn">4. An AI tool automatically analyses 50,000 WhatsApp messages extracted from a seized phone and flags 342 as "relevant to the alleged fraud" using a trained classification model. The forensic examiner includes these AI-flagged messages in the report without reviewing them individually. What is the primary problem with this approach?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(3,0,'wrong')">No problem — AI analysis is more accurate than human review and should be trusted</button>
+          <button class="qopt" onclick="aQ(3,1,'correct')">The forensic examiner is the responsible official who must be able to certify the examination methodology under S.65B and explain each finding in court. If they have not reviewed the AI-flagged messages individually, they cannot: (a) verify the AI's classification is correct; (b) explain why each message is relevant under cross-examination; (c) honestly certify that the examination was conducted correctly (they don't know if the AI made errors). The AI is a tool — the examiner must validate its outputs. Uncritical reliance on AI analysis without human review violates the forensic examiner's duty to the court.</button>
+          <button class="qopt" onclick="aQ(3,2,'wrong')">The AI cannot be used because it is not a validated forensic tool under CFSL guidelines</button>
+          <button class="qopt" onclick="aQ(3,3,'wrong')">Only 342 messages out of 50,000 is too few — more messages should be flagged to be thorough</button>
+        </div>
+        <div class="qfb" id="fb3"></div>
+        <div><button class="qnxt" id="next3" onclick="nQ(4)">Next →</button></div>
+      </div>
+      <div class="qq" id="q4">
+        <div class="qqn">5. Final synthesis question: A cybercrime prosecution has technically strong evidence — correct S.65B certificates, complete chain of custody, proper forensic imaging, documented scope. But the search warrant was obtained without specific probable cause — just a general assertion that the accused "was involved in cybercrime." Under the post-Puttaswamy framework, what is the fate of the evidence?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(4,0,'wrong')">The evidence is admissible — once collected through lawful means, its admissibility is not affected by warrant defects</button>
+          <button class="qopt" onclick="aQ(4,1,'correct')">The evidence faces a serious admissibility challenge. Puttaswamy requires all privacy intrusions to satisfy legality (in law), legitimate aim, proportionality, and procedural guarantees. A warrant issued without specific probable cause fails the proportionality and procedural requirements — the intrusion was broader than specific facts justified. Indian courts post-Puttaswamy are increasingly willing to exclude evidence obtained through unconstitutional searches. Even if admitted, the constitutional violation will be highlighted in appeal. This is the central lesson of CYT-112: technical correctness is necessary but not sufficient — constitutional compliance is equally required.</button>
+          <button class="qopt" onclick="aQ(4,2,'wrong')">The evidence is automatically excluded — any constitutional violation in the search process renders all evidence inadmissible under the exclusionary rule</button>
+          <button class="qopt" onclick="aQ(4,3,'wrong')">The evidence is admissible — the Puttaswamy judgment applies only to government surveillance, not to criminal investigations</button>
+        </div>
+        <div class="qfb" id="fb4"></div>
+        <div><button class="qnxt" id="next4" onclick="showSc()">Complete Course →</button></div>
+      </div>
+      <div class="qscore" id="qscore">
+        <div class="sbig" id="snum">0/5</div>
+        <div class="smsg" id="smsg"></div>
+        <div style="margin-top:1.5rem;font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--text-mid);letter-spacing:.1em">CYT-112 · DIGITAL FORENSICS · COMPLETE</div>
+        <button class="qnxt" style="display:inline-block;margin-top:1rem" onclick="resetQ()">Retake Final Quiz</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="brand"><span>CYT·112</span> · Unit V · Lecture 20 — Recent Trends & Course Capstone · FINAL LECTURE</div>
+  <div>VMSBUT Dehradun · B.Tech Cyber Security · 2024–25</div>
+  <div>All 20 Lectures Complete · 40 Hours · 5 Units</div>
+</footer>
+
+<script>
+window.addEventListener('scroll',()=>{document.getElementById('pb').style.width=(window.scrollY/(document.body.scrollHeight-window.innerHeight)*100)+'%'});
+const fi=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('vis')}),{threshold:.15});document.querySelectorAll('.fi').forEach(el=>fi.observe(el));
+function tG(item){const isO=item.classList.contains('open');document.querySelectorAll('.gli').forEach(i=>{i.classList.remove('open');i.querySelector('.glb').style.maxHeight='0'});if(!isO){item.classList.add('open');const b=item.querySelector('.glb');b.style.maxHeight=b.scrollHeight+'px'}}
+const fb={
+  fb0:{correct:'Correct — this is an accurate description of the current state of Indian law on deepfakes. There is no settled standard. Each case will be decided on its own forensic evidence. The prosecution must present detection methodology with expert testimony. The examiner must honestly present the tool\'s confidence level — not assert certainty they cannot have. Defence experts may challenge the detection method. Courts are building doctrine case by case. This uncertainty is itself important knowledge for lawyers — it means there is room to shape the law through well-argued cases.',wrong:'S.65B certifies authenticity of how the record was produced — it does not verify the content\'s genuineness against deepfake attack. IT Act S.66E covers intimate image privacy violations, not deepfake authenticity standards. No government-approved deepfake laboratory standard exists. The honest answer is that Indian courts are still developing doctrine for deepfake evidence — making it one of the most important emerging legal frontiers.'},
+  fb1:{correct:'Correct. India\'s non-ratification of the Budapest Convention means there is no standardised rapid cross-border evidence access mechanism. Each foreign jurisdiction requires its own MLAT process, governed by the specific bilateral treaty. The process is slower, less standardised, and less predictable than the Budapest Convention\'s 24/7 contact point mechanism. For Indian cybercrime investigations involving foreign-hosted evidence — which is most sophisticated cases — MLAT delay is one of the primary reasons investigations stall. This is the core consequence of India\'s Budapest non-ratification.',wrong:'Foreign cryptocurrency exchanges cannot be compelled by Indian police email requests — they are outside Indian jurisdiction. S.69 is India\'s domestic interception power — it has no extraterritorial application to foreign servers. Blockchain analysis identifies wallet addresses — it cannot by itself identify the real-world person behind the wallet without the exchange\'s KYC records. The MLAT process is the correct legal mechanism for foreign evidence.'},
+  fb2:{correct:'This sequence embodies the core operational framework of CYT-112: urgency of preservation (A) precedes everything; forensic imaging (B) must occur before examination to protect originals; examination (D) follows with a written scope plan on the image; S.65B certification (C) is prepared during examination by the responsible official; charge sheet (E) compiles everything. Reversing any step causes irreversible consequences — delayed preservation loses evidence, examination without imaging compromises originals, post-examination certificates cannot be retrospectively issued by departed examiners.',wrong:'Examining before imaging contaminates or risks the original evidence. Preserving after devices are seized but before platforms are notified loses cloud/platform evidence during the gap. Filing the charge sheet before gathering evidence is legally invalid. The correct sequence ensures each step protects the integrity of what comes after it — this is the architecture of a forensically sound investigation.'},
+  fb3:{correct:'The forensic examiner\'s duty to the court requires them to understand and be able to explain every finding they certify. Using AI as a filter that they then certify without individual review means they are certifying findings they did not personally verify. Under cross-examination: "Did you read each of the 342 messages?" "No — the AI flagged them." "So you don\'t actually know if they\'re relevant?" The examiner\'s authority collapses. AI tools must be used as assistance, not as a substitute for the examiner\'s professional judgment and personal verification of findings.',wrong:'AI is a tool that can be used in forensic analysis — but the examiner must validate its outputs. The issue is not AI use per se but uncritical reliance without individual review. Courts will not accept "the AI said so" as a substitute for expert human judgment. The responsible official for S.65B certification must understand what they are certifying — including why each piece of AI-flagged evidence is relevant.'},
+  fb4:{correct:'This is the most important synthesis of the entire course. Technical correctness — S.65B, chain of custody, forensic imaging — is necessary but insufficient if the underlying search was constitutionally unsound. Puttaswamy applies to all government privacy intrusions including criminal searches. A warrant without specific probable cause fails proportionality — the intrusion was broader than the facts justified. Indian courts are developing an exclusionary doctrine under Article 21 — evidence obtained through unconstitutional searches may be excluded. This is why constitutional compliance must be integrated into investigation planning from the warrant application stage, not treated as an afterthought.',wrong:'The exclusionary rule in India is not as automatic as in the US — courts have discretion to admit or exclude evidence obtained through constitutional violations based on the seriousness of the violation and the public interest in prosecution. But Puttaswamy applies to all government action including criminal investigation — it is not limited to surveillance. The warrant\'s constitutional defect creates serious admissibility risk that, even if the evidence is admitted at trial, will be fully exploited on appeal.'}
+};
+let score=0;
+function aQ(qn,oi,r){const q=document.getElementById('q'+qn);q.querySelectorAll('.qopt').forEach(o=>o.disabled=true);q.querySelectorAll('.qopt')[oi].classList.add(r);const isC=r==='correct';if(isC)score++;const el=document.getElementById('fb'+qn);el.innerHTML=(isC?'✅ ':'❌ ')+fb['fb'+qn][isC?'correct':'wrong'];el.style.display='block';el.style.background=isC?'var(--gr-dim)':'var(--rd-dim)';el.style.border=`1px solid ${isC?'var(--gr-mid)':'var(--rd-mid)'}`;el.style.padding='.85rem 1.1rem';document.getElementById('next'+qn).style.display='inline-block'}
+function nQ(n){document.querySelectorAll('.qq').forEach(q=>q.classList.remove('active'));document.getElementById('q'+n).classList.add('active')}
+function showSc(){document.querySelectorAll('.qq').forEach(q=>q.classList.remove('active'));document.getElementById('qscore').style.display='block';document.getElementById('snum').textContent=score+'/5';const msgs=['Review deepfake law, cryptocurrency MLAT process, and the investigation sequence. Revisit all 20 lectures.','Good effort — focus on the AI forensics obligation, the investigation sequence, and the post-Puttaswamy proportionality framework.','Solid understanding of the course — refine your synthesis of constitutional requirements with forensic procedure.','Strong command of the material — one nuance to review before the end.','Perfect score on the final assessment. Excellent command of all five units. CYT-112 complete.'];document.getElementById('smsg').textContent=msgs[score]}
+function resetQ(){score=0;document.querySelectorAll('.qq').forEach((q,i)=>{q.classList.toggle('active',i===0);q.querySelectorAll('.qopt').forEach(o=>{o.disabled=false;o.className='qopt'});const f=q.querySelector('.qfb');if(f){f.style.display='none';f.innerHTML=''}});document.querySelectorAll('.qnxt').forEach(b=>b.style.display='none');document.getElementById('qscore').style.display='none';document.getElementById('q0').classList.add('active')}
+</script>
+</body>
+</html>

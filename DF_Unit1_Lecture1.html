@@ -1,0 +1,2119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Forensics | Unit I · Lecture 1 | The Philosophy of Evidence</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=JetBrains+Mono:wght@300;400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0a0a0f;
+    --paper: #f5f0e8;
+    --cream: #ede7d5;
+    --gold: #c8973a;
+    --gold-light: #e8b85a;
+    --red: #8b1c1c;
+    --red-light: #c23030;
+    --steel: #2a3a4a;
+    --steel-mid: #3d5166;
+    --cyan: #00c4cc;
+    --dim: #6b7280;
+    --card-bg: #ffffff;
+    --border: rgba(200,151,58,0.25);
+    --shadow: 0 4px 24px rgba(10,10,15,0.12);
+    --shadow-lg: 0 16px 64px rgba(10,10,15,0.2);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE TEXTURE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  /* ── PROGRESS BAR ── */
+  #progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--gold), var(--red));
+    width: 0%;
+    z-index: 1000;
+    transition: width 0.1s;
+  }
+
+  /* ── STICKY NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    background: rgba(245,240,232,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+  }
+  .nav-brand {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--steel);
+  }
+  .nav-brand span { color: var(--gold); }
+  .nav-links {
+    display: flex;
+    gap: 1.5rem;
+    list-style: none;
+  }
+  .nav-links a {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--dim);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+  .nav-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    background: var(--red);
+    color: white;
+    padding: 2px 8px;
+    border-radius: 2px;
+    letter-spacing: 0.1em;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 8rem 4rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    right: -10%;
+    top: 10%;
+    width: 60vw;
+    height: 60vw;
+    background: radial-gradient(ellipse, rgba(200,151,58,0.07) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .hero-eyebrow::before {
+    content: '';
+    width: 32px;
+    height: 1px;
+    background: var(--gold);
+    display: block;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3rem, 6vw, 5.5rem);
+    font-weight: 900;
+    line-height: 1.05;
+    color: var(--ink);
+    max-width: 14ch;
+    margin-bottom: 0.5rem;
+  }
+  .hero h1 em {
+    font-style: italic;
+    color: var(--red);
+  }
+  .hero-subtitle {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.1rem, 2vw, 1.4rem);
+    font-weight: 400;
+    font-style: italic;
+    color: var(--dim);
+    max-width: 52ch;
+    margin-bottom: 3rem;
+    border-left: 3px solid var(--gold);
+    padding-left: 1rem;
+  }
+  .hero-meta {
+    display: flex;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+  .meta-pill {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 6px 14px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    color: var(--steel-mid);
+    letter-spacing: 0.1em;
+  }
+  .hero-scroll {
+    position: absolute;
+    bottom: 2rem;
+    left: 4rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--dim);
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    animation: bounce 2s infinite;
+  }
+  @keyframes bounce {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(6px); }
+  }
+
+  /* ── PHILOSOPHICAL THREAD BANNER ── */
+  .thread-banner {
+    background: var(--steel);
+    color: white;
+    padding: 2.5rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .thread-banner::before {
+    content: '"';
+    position: absolute;
+    left: 2rem;
+    top: -1rem;
+    font-family: 'Playfair Display', serif;
+    font-size: 12rem;
+    color: rgba(200,151,58,0.1);
+    line-height: 1;
+    pointer-events: none;
+  }
+  .thread-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.75rem;
+  }
+  .thread-quote {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.2rem, 2.5vw, 1.8rem);
+    font-style: italic;
+    line-height: 1.5;
+    max-width: 70ch;
+  }
+  .thread-author {
+    margin-top: 1rem;
+    font-size: 13px;
+    color: rgba(255,255,255,0.5);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* ── SECTION LAYOUT ── */
+  section {
+    padding: 5rem 4rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .section-number {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .section-number::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+  h2.section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 0.5rem;
+    color: var(--ink);
+  }
+  .section-lead {
+    font-size: 1.05rem;
+    color: var(--dim);
+    max-width: 60ch;
+    margin-bottom: 3rem;
+    font-style: italic;
+  }
+
+  /* ── DEFINITION CARDS ── */
+  .def-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+  }
+  .def-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--gold);
+    padding: 1.75rem;
+    border-radius: 2px;
+    box-shadow: var(--shadow);
+    position: relative;
+    transition: transform 0.25s, box-shadow 0.25s;
+    cursor: pointer;
+  }
+  .def-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+  }
+  .def-card.active { border-top-color: var(--red); }
+  .def-card-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.5rem;
+  }
+  .def-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+  }
+  .def-card p { font-size: 0.9rem; color: #444; line-height: 1.65; }
+  .def-card .expand-btn {
+    margin-top: 1rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--gold);
+    background: none;
+    border: none;
+    cursor: pointer;
+    text-transform: uppercase;
+    padding: 0;
+  }
+  .def-card .expanded-content {
+    display: none;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.85rem;
+    color: #555;
+    line-height: 1.7;
+  }
+  .def-card.expanded .expanded-content { display: block; }
+  .def-card.expanded .expand-btn::before { content: '− '; }
+  .def-card:not(.expanded) .expand-btn::before { content: '+ '; }
+
+  /* ── INTERACTIVE DISTINCTION DIAGRAM ── */
+  .venn-container {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 3rem;
+    box-shadow: var(--shadow);
+    margin-bottom: 2rem;
+  }
+  .venn-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--dim);
+    margin-bottom: 2rem;
+    text-align: center;
+  }
+  .venn-svg-wrap { text-align: center; }
+  svg.venn { width: 100%; max-width: 640px; height: 320px; }
+  .venn-info {
+    margin-top: 2rem;
+    min-height: 80px;
+    background: var(--cream);
+    border-left: 4px solid var(--gold);
+    padding: 1rem 1.25rem;
+    font-size: 0.9rem;
+    border-radius: 0 4px 4px 0;
+    transition: all 0.3s;
+  }
+  .venn-info strong { font-family: 'Playfair Display', serif; font-size: 1.05rem; display: block; margin-bottom: 0.25rem; }
+
+  /* ── TIMELINE ── */
+  .timeline { position: relative; padding-left: 3rem; }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 0.75rem;
+    top: 0; bottom: 0;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--gold), var(--red));
+  }
+  .tl-item {
+    position: relative;
+    margin-bottom: 2.5rem;
+    opacity: 0;
+    transform: translateX(-20px);
+    transition: all 0.5s ease;
+  }
+  .tl-item.visible { opacity: 1; transform: translateX(0); }
+  .tl-dot {
+    position: absolute;
+    left: -2.25rem;
+    top: 0.4rem;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: var(--gold);
+    border: 3px solid var(--paper);
+    box-shadow: 0 0 0 2px var(--gold);
+  }
+  .tl-year {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 0.25rem;
+  }
+  .tl-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 0.35rem;
+  }
+  .tl-desc { font-size: 0.88rem; color: #555; }
+  .tl-tag {
+    display: inline-block;
+    margin-top: 0.5rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    padding: 2px 8px;
+    border-radius: 2px;
+    background: rgba(200,151,58,0.1);
+    color: var(--gold);
+    text-transform: uppercase;
+  }
+
+  /* ── CASE STUDY CARDS ── */
+  .case-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 1.5rem;
+  }
+  .case-card {
+    background: var(--steel);
+    color: white;
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    transition: transform 0.25s;
+  }
+  .case-card:hover { transform: translateY(-4px); }
+  .case-header {
+    padding: 1.5rem 1.75rem 1rem;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+  .case-icon { font-size: 2rem; }
+  .case-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    padding: 3px 8px;
+    border-radius: 2px;
+    text-transform: uppercase;
+  }
+  .badge-criminal { background: rgba(139,28,28,0.6); color: #ff9999; }
+  .badge-civil { background: rgba(0,100,150,0.6); color: #99ddff; }
+  .badge-landmark { background: rgba(200,151,58,0.3); color: var(--gold-light); }
+  .case-body { padding: 1.25rem 1.75rem 1.75rem; }
+  .case-body h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    margin-bottom: 0.5rem;
+  }
+  .case-body p { font-size: 0.87rem; color: rgba(255,255,255,0.72); line-height: 1.65; margin-bottom: 1rem; }
+  .case-lesson {
+    font-size: 0.82rem;
+    background: rgba(200,151,58,0.12);
+    border-left: 3px solid var(--gold);
+    padding: 0.75rem 1rem;
+    border-radius: 0 4px 4px 0;
+    color: rgba(255,255,255,0.85);
+    font-style: italic;
+  }
+  .case-lesson strong { color: var(--gold-light); font-style: normal; }
+
+  /* ── LOCARD'S PRINCIPLE INTERACTIVE ── */
+  .locard-box {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 3rem;
+    box-shadow: var(--shadow);
+    margin-bottom: 2rem;
+  }
+  .locard-scene {
+    position: relative;
+    height: 280px;
+    background: linear-gradient(135deg, #1a2a3a 0%, #0d1821 100%);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 2rem;
+    cursor: pointer;
+  }
+  .scene-label {
+    position: absolute;
+    top: 1rem; left: 1rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+  .particle {
+    position: absolute;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--gold);
+    opacity: 0;
+    transition: all 1s ease;
+    pointer-events: none;
+  }
+  .digital-particle {
+    background: var(--cyan);
+    width: 6px; height: 6px;
+  }
+  .scene-figure {
+    position: absolute;
+    font-size: 3rem;
+    transition: all 1s ease;
+    user-select: none;
+  }
+  .fig-a { left: 15%; top: 50%; transform: translateY(-50%); }
+  .fig-b { right: 15%; top: 50%; transform: translateY(-50%); }
+  .scene-arrow {
+    position: absolute;
+    left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 2rem;
+    color: var(--gold);
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+  .scene-btn {
+    display: block;
+    margin: 0 auto;
+    padding: 10px 24px;
+    background: var(--steel);
+    color: white;
+    border: 1px solid var(--gold);
+    border-radius: 2px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .scene-btn:hover { background: var(--gold); color: var(--ink); }
+  .locard-text {
+    font-size: 0.92rem;
+    color: #444;
+    line-height: 1.75;
+    border-left: 4px solid var(--gold);
+    padding-left: 1.25rem;
+    margin-top: 1.5rem;
+  }
+  .locard-digital-box {
+    margin-top: 1.5rem;
+    background: #f0f8ff;
+    border: 1px solid rgba(0,196,204,0.3);
+    border-radius: 4px;
+    padding: 1.25rem 1.5rem;
+  }
+  .locard-digital-box h4 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    margin-bottom: 0.5rem;
+    color: var(--steel);
+  }
+  .locard-digital-box p { font-size: 0.88rem; color: #555; }
+
+  /* ── CRIME TYPE EXPLORER ── */
+  .crime-explorer {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    margin-bottom: 2rem;
+  }
+  .crime-tabs {
+    display: flex;
+    border-bottom: 2px solid var(--cream);
+    overflow-x: auto;
+  }
+  .crime-tab {
+    padding: 1rem 1.5rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--dim);
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    transition: all 0.2s;
+  }
+  .crime-tab.active { color: var(--red); border-bottom-color: var(--red); }
+  .crime-tab:hover { color: var(--ink); }
+  .crime-panel { display: none; padding: 2rem; }
+  .crime-panel.active { display: block; }
+  .crime-panel h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    margin-bottom: 1rem;
+    color: var(--ink);
+  }
+  .crime-detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+  }
+  .crime-detail-item h4 {
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--dim);
+    margin-bottom: 0.5rem;
+  }
+  .crime-detail-item p { font-size: 0.9rem; color: #444; }
+  .crime-scale {
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--cream);
+  }
+  .crime-scale h4 { font-size: 0.8rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); margin-bottom: 0.75rem; }
+  .scale-bar-wrap { display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem; }
+  .scale-label { font-size: 0.8rem; width: 100px; color: #555; }
+  .scale-bar { flex: 1; height: 8px; background: var(--cream); border-radius: 4px; overflow: hidden; }
+  .scale-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--gold), var(--red)); width: 0%; transition: width 1s ease; }
+
+  /* ── EVIDENCE CHAIN INTERACTIVE ── */
+  .chain-container {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2.5rem;
+    box-shadow: var(--shadow);
+    margin-bottom: 2rem;
+  }
+  .chain-steps {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    overflow-x: auto;
+    padding-bottom: 1rem;
+  }
+  .chain-step {
+    flex: 1;
+    min-width: 120px;
+    text-align: center;
+    cursor: pointer;
+  }
+  .chain-step-inner {
+    background: var(--cream);
+    border: 2px solid var(--border);
+    border-radius: 4px;
+    padding: 1rem 0.75rem;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .chain-step.active .chain-step-inner {
+    background: var(--steel);
+    border-color: var(--gold);
+    color: white;
+  }
+  .chain-step-icon { font-size: 1.5rem; margin-bottom: 0.35rem; }
+  .chain-step-name { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.05em; }
+  .chain-arrow {
+    color: var(--gold);
+    font-size: 1.2rem;
+    padding: 0 0.25rem;
+    flex-shrink: 0;
+  }
+  .chain-detail {
+    margin-top: 1.5rem;
+    min-height: 100px;
+    background: var(--cream);
+    border-radius: 4px;
+    padding: 1.25rem 1.5rem;
+    transition: all 0.3s;
+  }
+  .chain-detail h4 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    margin-bottom: 0.5rem;
+  }
+  .chain-detail p { font-size: 0.88rem; color: #555; }
+  .chain-detail .legal-note {
+    margin-top: 0.75rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--red);
+    background: rgba(139,28,28,0.06);
+    padding: 0.5rem 0.75rem;
+    border-radius: 2px;
+  }
+
+  /* ── GLOSSARY ACCORDION ── */
+  .glossary {
+    margin-bottom: 2rem;
+  }
+  .gloss-item {
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .gloss-trigger {
+    width: 100%;
+    padding: 1rem 0;
+    background: none;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-align: left;
+  }
+  .gloss-term {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .gloss-domain {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    padding: 2px 8px;
+    border-radius: 2px;
+    background: var(--cream);
+    color: var(--dim);
+    text-transform: uppercase;
+    margin-left: 0.75rem;
+  }
+  .gloss-chevron {
+    color: var(--gold);
+    transition: transform 0.2s;
+    font-size: 0.8rem;
+  }
+  .gloss-item.open .gloss-chevron { transform: rotate(180deg); }
+  .gloss-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease;
+  }
+  .gloss-body-inner {
+    padding: 0 0 1.25rem;
+    font-size: 0.9rem;
+    color: #444;
+    line-height: 1.75;
+  }
+  .gloss-example {
+    margin-top: 0.75rem;
+    font-style: italic;
+    color: var(--dim);
+    font-size: 0.85rem;
+    border-left: 3px solid var(--gold);
+    padding-left: 0.75rem;
+  }
+
+  /* ── KNOWLEDGE CHECK ── */
+  .quiz-box {
+    background: var(--steel);
+    color: white;
+    border-radius: 4px;
+    padding: 2.5rem;
+    box-shadow: var(--shadow-lg);
+    margin-bottom: 2rem;
+  }
+  .quiz-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+  }
+  .quiz-q {
+    display: none;
+  }
+  .quiz-q.active { display: block; }
+  .quiz-question {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    margin-bottom: 1.5rem;
+    line-height: 1.5;
+  }
+  .quiz-options { display: flex; flex-direction: column; gap: 0.75rem; }
+  .quiz-opt {
+    padding: 0.9rem 1.25rem;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+    text-align: left;
+  }
+  .quiz-opt:hover { background: rgba(200,151,58,0.15); border-color: var(--gold); }
+  .quiz-opt.correct { background: rgba(40,160,80,0.25); border-color: #5a5; }
+  .quiz-opt.wrong { background: rgba(180,40,40,0.25); border-color: #a55; }
+  .quiz-feedback {
+    margin-top: 1rem;
+    padding: 1rem;
+    border-radius: 4px;
+    font-size: 0.88rem;
+    display: none;
+    line-height: 1.6;
+  }
+  .quiz-nav {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+  .quiz-nav-btn {
+    padding: 8px 20px;
+    background: var(--gold);
+    color: var(--ink);
+    border: none;
+    border-radius: 2px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .quiz-nav-btn:hover { background: var(--gold-light); }
+  .quiz-score {
+    display: none;
+    text-align: center;
+    padding: 2rem;
+  }
+  .quiz-score .score-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 5rem;
+    font-weight: 900;
+    color: var(--gold);
+    line-height: 1;
+  }
+
+  /* ── FULL-WIDTH DIVIDER ── */
+  .full-divider {
+    width: 100%;
+    background: var(--cream);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 1.5rem 4rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+  .divider-text {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+  .divider-dots {
+    display: flex;
+    gap: 6px;
+  }
+  .divider-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--border);
+  }
+  .divider-dot.active { background: var(--gold); }
+
+  /* ── KEY TAKEAWAY BOX ── */
+  .takeaway {
+    background: linear-gradient(135deg, var(--steel) 0%, #1a2a3a 100%);
+    color: white;
+    border-radius: 4px;
+    padding: 2.5rem 3rem;
+    border-left: 5px solid var(--gold);
+    box-shadow: var(--shadow-lg);
+    margin-bottom: 2rem;
+  }
+  .takeaway-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1rem;
+  }
+  .takeaway h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    margin-bottom: 1rem;
+  }
+  .takeaway ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  .takeaway li {
+    font-size: 0.9rem;
+    color: rgba(255,255,255,0.85);
+    padding-left: 1.5rem;
+    position: relative;
+  }
+  .takeaway li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--gold);
+  }
+
+  /* ── COURSE ROADMAP ── */
+  .roadmap-outer {
+    background: var(--steel);
+    padding: 4rem;
+    margin: 0;
+  }
+  .roadmap-grid {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 1px;
+    background: rgba(255,255,255,0.08);
+  }
+  .roadmap-unit {
+    background: var(--steel);
+    padding: 2rem 1.5rem;
+    cursor: pointer;
+    transition: background 0.2s;
+    border-top: 3px solid transparent;
+  }
+  .roadmap-unit:hover { background: rgba(255,255,255,0.04); }
+  .roadmap-unit.current { border-top-color: var(--gold); background: rgba(200,151,58,0.1); }
+  .ru-number {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+  .ru-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.95rem;
+    color: white;
+    margin-bottom: 0.75rem;
+    line-height: 1.3;
+  }
+  .ru-lectures {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .ru-lecture {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 0.05em;
+    padding: 3px 6px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 2px;
+  }
+  .ru-lecture.done { color: var(--gold-light); background: rgba(200,151,58,0.1); }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--ink);
+    color: rgba(255,255,255,0.4);
+    padding: 2rem 4rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  footer .footer-brand {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+  }
+  footer .footer-brand span { color: var(--gold); }
+
+  /* ── HIGHLIGHT CALLOUT ── */
+  .callout {
+    background: rgba(200,151,58,0.08);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .callout-icon { font-size: 1.2rem; margin-bottom: 0.35rem; }
+  .callout h4 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+  }
+  .callout p { font-size: 0.88rem; color: #555; }
+
+  /* ── DIGITAL vs PHYSICAL TABLE ── */
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    box-shadow: var(--shadow);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 2rem;
+  }
+  .compare-table th {
+    background: var(--steel);
+    color: white;
+    padding: 1rem 1.25rem;
+    text-align: left;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .compare-table td {
+    padding: 0.85rem 1.25rem;
+    font-size: 0.88rem;
+    border-bottom: 1px solid var(--border);
+    background: white;
+    vertical-align: top;
+  }
+  .compare-table tr:nth-child(even) td { background: #fafafa; }
+  .compare-table td:first-child { font-weight: 600; color: var(--steel); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .fade-up { animation: fadeUp 0.7s ease both; }
+  .fade-up-d1 { animation-delay: 0.1s; }
+  .fade-up-d2 { animation-delay: 0.2s; }
+  .fade-up-d3 { animation-delay: 0.3s; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    .hero { padding: 6rem 1.5rem 3rem; }
+    section { padding: 3rem 1.5rem; }
+    .full-divider { padding: 1rem 1.5rem; }
+    .roadmap-outer { padding: 2rem 1.5rem; }
+    .roadmap-grid { grid-template-columns: 1fr 1fr; }
+    footer { padding: 1.5rem; }
+    .crime-detail-grid { grid-template-columns: 1fr; }
+    .nav-links { display: none; }
+    .thread-banner { padding: 2rem 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<div id="progress-bar"></div>
+
+<!-- ── NAVIGATION ── -->
+<nav>
+  <div class="nav-brand"><span>CYT·112</span> · Digital Forensics</div>
+  <ul class="nav-links">
+    <li><a href="#foundations">Foundations</a></li>
+    <li><a href="#locard">Locard's Exchange</a></li>
+    <li><a href="#crimes">Crime Types</a></li>
+    <li><a href="#evidence-chain">Evidence Chain</a></li>
+    <li><a href="#cases">Case Studies</a></li>
+    <li><a href="#glossary">Glossary</a></li>
+    <li><a href="#quiz">Quiz</a></li>
+  </ul>
+  <div class="nav-badge">Unit I · Lecture 1 of 4</div>
+</nav>
+
+<!-- ── HERO ── -->
+<div class="hero">
+  <div class="hero-eyebrow">Unit I · Lecture 1 · 2 Hours</div>
+  <h1 class="fade-up">What is <em>Digital</em> Forensics?</h1>
+  <p class="hero-subtitle fade-up fade-up-d1">
+    "Every contact leaves a trace" — and in the digital world, every action writes a story that cannot be fully erased.
+  </p>
+  <div class="hero-meta fade-up fade-up-d2">
+    <div class="meta-pill">📖 B.Tech Cyber Security</div>
+    <div class="meta-pill">⚖ Legal + Technical</div>
+    <div class="meta-pill">⏱ 2-Hour Session</div>
+    <div class="meta-pill">📌 VMSBUT Dehradun</div>
+  </div>
+  <div class="hero-scroll">↓ scroll to begin</div>
+</div>
+
+<!-- ── PHILOSOPHICAL THREAD ── -->
+<div class="thread-banner">
+  <div class="thread-label">🧵 The Philosophical Thread of This Lecture</div>
+  <div class="thread-quote">
+    "Evidence does not speak for itself. Evidence speaks only when someone who knows how to listen asks the right question."
+  </div>
+  <div class="thread-author">— The Central Idea This Lecture Will Keep Returning To</div>
+</div>
+
+<!-- ── SECTION 1: THREE SCIENCES ── -->
+<section id="foundations">
+  <div class="section-number">01 · Foundations</div>
+  <h2 class="section-title">Three Sciences, One Purpose</h2>
+  <p class="section-lead">Before we can do digital forensics, we must understand what forensics actually means — and why the word itself holds the answer.</p>
+
+  <div class="callout">
+    <div class="callout-icon">🏛</div>
+    <h4>Etymology: The Word "Forensic"</h4>
+    <p>From Latin <em>forensis</em> — meaning "of the forum." In ancient Rome, the forum was the public square where legal arguments were made. Forensic = <strong>that which is presented before a court of law</strong>. This is not a scientific word. It is a legal word applied to science.</p>
+  </div>
+
+  <div class="def-grid">
+    <div class="def-card" onclick="toggleCard(this)">
+      <div class="def-card-tag">Field 01</div>
+      <h3>Forensic Science</h3>
+      <p>The application of scientific methods and principles to matters of criminal or civil law. It is the umbrella — the parent discipline.</p>
+      <button class="expand-btn" onclick="event.stopPropagation(); toggleCard(this.parentElement)">Expand</button>
+      <div class="expanded-content">
+        <p>Forensic science is not a single subject — it is a family of disciplines. It includes toxicology (poisons in blood), ballistics (bullet paths), questioned documents (fake signatures), DNA profiling, fingerprint analysis, and much more.</p>
+        <p style="margin-top:0.75rem"><strong>Key principle:</strong> Forensic science always serves the legal system. A finding has value only if it can withstand legal scrutiny — meaning it must be repeatable, documented, and defensible in court.</p>
+        <p style="margin-top:0.75rem; font-style:italic; color:#888">🎓 Technical term: "Admissibility" — whether a court will allow certain evidence to be presented. Scientific evidence must meet legal standards to be admissible.</p>
+      </div>
+    </div>
+
+    <div class="def-card" onclick="toggleCard(this)">
+      <div class="def-card-tag">Field 02</div>
+      <h3>Computer Forensics</h3>
+      <p>The recovery and investigation of material found in computers and digital storage media for use in criminal or civil proceedings.</p>
+      <button class="expand-btn" onclick="event.stopPropagation(); toggleCard(this.parentElement)">Expand</button>
+      <div class="expanded-content">
+        <p>Computer forensics specifically deals with computers — desktops, laptops, hard drives, USB drives, and similar devices. The goal is to extract evidence in a way that preserves its integrity so it can be trusted in court.</p>
+        <p style="margin-top:0.75rem"><strong>Key challenge:</strong> Digital evidence is fragile. Turning on a computer can overwrite data. Even viewing a file changes its metadata (data about data — like when a file was last opened).</p>
+        <p style="margin-top:0.75rem; font-style:italic; color:#888">🎓 Technical term: "Metadata" — information about information. A photo file contains not just the image but also when it was taken, where (GPS coordinates), and with what device.</p>
+      </div>
+    </div>
+
+    <div class="def-card active" onclick="toggleCard(this)">
+      <div class="def-card-tag">Field 03 · Our Focus</div>
+      <h3>Digital Forensics</h3>
+      <p>The broader discipline that includes computers but extends to all digital devices, networks, the cloud, smartphones, and any electronic system that stores or transmits data.</p>
+      <button class="expand-btn" onclick="event.stopPropagation(); toggleCard(this.parentElement)">Expand</button>
+      <div class="expanded-content">
+        <p>Digital forensics is the evolution of computer forensics. As technology expanded beyond the desktop, the field had to expand too. Today, digital forensics covers smartphones, IoT devices (smart home gadgets), cloud servers in data centers on other continents, encrypted apps, and even gaming consoles that have been used to communicate about crimes.</p>
+        <p style="margin-top:0.75rem"><strong>Defining difference from Computer Forensics:</strong> Digital forensics acknowledges that the "scene of the crime" may not be a physical device at all — it might be a server log, a network packet capture, or an audit trail in the cloud.</p>
+        <p style="margin-top:0.75rem; font-style:italic; color:#888">🎓 Technical terms: "IoT" (Internet of Things) — everyday objects connected to the internet. "Packet" — a small unit of data traveling across a network. "Audit trail" — a chronological record of all system activities.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- VENN DIAGRAM -->
+  <div class="venn-container">
+    <div class="venn-title">Interactive Relationship Map — Hover over each circle</div>
+    <div class="venn-svg-wrap">
+      <svg class="venn" viewBox="0 0 640 280" xmlns="http://www.w3.org/2000/svg">
+        <!-- Forensic Science outer -->
+        <ellipse cx="320" cy="140" rx="290" ry="120" fill="rgba(200,151,58,0.06)" stroke="rgba(200,151,58,0.4)" stroke-width="2"
+          onmouseenter="showVennInfo('fs')" onmouseleave="hideVennInfo()" style="cursor:pointer"/>
+        <!-- Computer Forensics mid -->
+        <ellipse cx="280" cy="145" rx="170" ry="80" fill="rgba(42,58,74,0.08)" stroke="rgba(42,58,74,0.5)" stroke-width="2"
+          onmouseenter="showVennInfo('cf')" onmouseleave="hideVennInfo()" style="cursor:pointer"/>
+        <!-- Digital Forensics inner -->
+        <ellipse cx="300" cy="148" rx="100" ry="50" fill="rgba(139,28,28,0.12)" stroke="rgba(139,28,28,0.6)" stroke-width="2.5"
+          onmouseenter="showVennInfo('df')" onmouseleave="hideVennInfo()" style="cursor:pointer"/>
+
+        <!-- Labels -->
+        <text x="560" y="85" font-family="'DM Sans', sans-serif" font-size="13" fill="rgba(200,151,58,0.9)" text-anchor="middle" font-weight="600">Forensic</text>
+        <text x="560" y="102" font-family="'DM Sans', sans-serif" font-size="13" fill="rgba(200,151,58,0.9)" text-anchor="middle" font-weight="600">Science</text>
+        <text x="160" y="100" font-family="'DM Sans', sans-serif" font-size="12" fill="rgba(42,58,74,0.85)" text-anchor="middle">Computer</text>
+        <text x="160" y="116" font-family="'DM Sans', sans-serif" font-size="12" fill="rgba(42,58,74,0.85)" text-anchor="middle">Forensics</text>
+        <text x="300" y="152" font-family="'DM Sans', sans-serif" font-size="11" fill="rgba(139,28,28,0.9)" text-anchor="middle" font-weight="700">Digital</text>
+        <text x="300" y="167" font-family="'DM Sans', sans-serif" font-size="11" fill="rgba(139,28,28,0.9)" text-anchor="middle" font-weight="700">Forensics</text>
+
+        <!-- DNA icon for forensic science -->
+        <text x="520" y="185" font-size="28" fill="rgba(200,151,58,0.3)" text-anchor="middle">🧬</text>
+        <!-- Network icon -->
+        <text x="155" y="190" font-size="24" fill="rgba(42,58,74,0.3)" text-anchor="middle">💻</text>
+        <!-- phone icon -->
+        <text x="300" y="220" font-size="20" fill="rgba(139,28,28,0.35)" text-anchor="middle">📱</text>
+      </svg>
+    </div>
+    <div class="venn-info" id="venn-info">
+      <strong>Hover over any circle to explore the relationship</strong>
+      These three disciplines are nested. Digital Forensics lives inside Computer Forensics, which lives inside Forensic Science. Each layer adds specificity. Click to learn more about each.
+    </div>
+  </div>
+
+  <!-- Physical vs Digital Comparison -->
+  <h3 style="font-family:'Playfair Display',serif; font-size:1.4rem; margin-bottom:1rem;">Physical Evidence vs. Digital Evidence</h3>
+  <p style="font-size:0.9rem; color:#555; margin-bottom:1.25rem;">A fundamental comparison every student must internalize — because understanding the <em>difference</em> is what makes digital forensics a unique discipline.</p>
+  <table class="compare-table">
+    <thead>
+      <tr>
+        <th>Dimension</th>
+        <th>Physical Evidence (Traditional)</th>
+        <th>Digital Evidence (Our Focus)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Nature</td>
+        <td>Tangible — you can touch it (a weapon, a fingerprint)</td>
+        <td>Intangible — it is encoded information (a file, a log entry)</td>
+      </tr>
+      <tr>
+        <td>Fragility</td>
+        <td>Degrades slowly (DNA can last centuries)</td>
+        <td>Can be destroyed instantly — a single "delete" command</td>
+      </tr>
+      <tr>
+        <td>Volume</td>
+        <td>Limited by physical space</td>
+        <td>A single hard drive can contain millions of documents</td>
+      </tr>
+      <tr>
+        <td>Copying</td>
+        <td>Copying changes the original (e.g., fingerprint smudging)</td>
+        <td>Perfect copies possible — bit-for-bit identical duplicates</td>
+      </tr>
+      <tr>
+        <td>Invisibility</td>
+        <td>Usually visible to the eye (blood, damage)</td>
+        <td>Can be hidden, encrypted, or disguised entirely</td>
+      </tr>
+      <tr>
+        <td>Location</td>
+        <td>At the physical scene of crime</td>
+        <td>Can be in 10 countries simultaneously (cloud servers)</td>
+      </tr>
+      <tr>
+        <td>Time-stamping</td>
+        <td>Approximate (forensic estimates)</td>
+        <td>Often precise to the millisecond (system logs)</td>
+      </tr>
+      <tr>
+        <td>Legal standards</td>
+        <td>Chain of custody, physical integrity</td>
+        <td>Hash verification, write-blocking, chain of custody</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="callout">
+    <div class="callout-icon">🎓</div>
+    <h4>Key Technical Terms from the table above:</h4>
+    <p><strong>Bit-for-bit duplicate (Forensic Image):</strong> An exact copy of all data on a storage device, including deleted files and empty space, made so the original is never touched again.<br><br><strong>Hash Verification:</strong> A mathematical fingerprint of a file. If even one character changes, the hash changes. Used to prove that a forensic copy is identical to the original.<br><br><strong>Write-blocker:</strong> A hardware or software tool that allows investigators to read from a storage device without accidentally writing anything to it.</p>
+  </div>
+</section>
+
+<!-- ── DIVIDER ── -->
+<div class="full-divider">
+  <div class="divider-text">Progress through the lecture</div>
+  <div class="divider-dots">
+    <div class="divider-dot active"></div><div class="divider-dot active"></div>
+    <div class="divider-dot"></div><div class="divider-dot"></div>
+    <div class="divider-dot"></div><div class="divider-dot"></div>
+  </div>
+  <div class="divider-text">Section 02 → Locard's Exchange Principle</div>
+</div>
+
+<!-- ── SECTION 2: LOCARD ── -->
+<section id="locard">
+  <div class="section-number">02 · The Foundational Law</div>
+  <h2 class="section-title">Locard's Exchange Principle</h2>
+  <p class="section-lead">The single most important idea in all of forensic science — and its digital incarnation changes everything about how we think about crime on the internet.</p>
+
+  <div class="locard-box">
+    <div class="venn-title">Click to simulate the exchange — Physical, then Digital</div>
+    <div class="locard-scene" id="locard-scene">
+      <div class="scene-label" id="scene-label">Physical Crime Scene — Two People Meet</div>
+      <div class="scene-figure fig-a" id="fig-a">🧑</div>
+      <div class="scene-figure fig-b" id="fig-b">🕵️</div>
+      <div class="scene-arrow" id="scene-arrow">⟷</div>
+      <!-- particles injected by JS -->
+    </div>
+    <button class="scene-btn" id="locard-btn" onclick="runLocardSim()">▶ Simulate Exchange</button>
+
+    <div class="locard-text">
+      <strong>Edmond Locard (1877–1966)</strong> was a French criminologist who formulated what became the cornerstone of forensic science: <em>"Every contact between two objects leaves a trace — the person leaving traces, and the person taking traces away."</em>
+      <br><br>
+      In physical forensics: a criminal leaves fingerprints, hair, fibres, soil, DNA. But also takes things away: dust particles, fibres from the victim's clothing, paint transfer.
+    </div>
+
+    <div class="locard-digital-box">
+      <h4>🌐 The Digital Form of Locard's Principle</h4>
+      <p>Every digital interaction leaves a trace. When you visit a website, your browser leaves a log on the server. When you send an email, it passes through multiple servers, each logging timestamps and IP addresses. When you delete a file, the filename and location remain in the file system table even though the content may be gone. Even turning a device on writes to memory.
+      <br><br>
+      <strong>The profound implication for cybercrime:</strong> Digital criminals rarely "leave no trace" — they most often leave traces they don't know exist. The forensic investigator's job is to find those traces and interpret them in a legally sound manner.</p>
+    </div>
+  </div>
+
+  <!-- Brief timeline of key developments -->
+  <h3 style="font-family:'Playfair Display',serif; font-size:1.4rem; margin-bottom:0.5rem;">Brief History: From Crime Lab to Cybercrime Unit</h3>
+  <p style="font-size:0.9rem; color:#555; margin-bottom:2rem;">Digital forensics didn't emerge from nowhere — it is built on a century of forensic science progress.</p>
+  <div class="timeline" id="timeline">
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-year">1910</div>
+      <div class="tl-title">Locard's Exchange Principle Formalized</div>
+      <div class="tl-desc">Edmond Locard establishes the International Police Technical Institute in Lyon, France, creating the first forensic laboratory. His exchange principle becomes the cornerstone of all forensic science.</div>
+      <span class="tl-tag">Physical Forensics</span>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-year">1984</div>
+      <div class="tl-title">FBI Computer Analysis and Response Team (CART)</div>
+      <div class="tl-desc">The FBI forms the first dedicated computer forensics unit to investigate crimes where computers were used as tools or targets. This marks the formal birth of computer forensics as a discipline.</div>
+      <span class="tl-tag">Computer Forensics</span>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-year">1993</div>
+      <div class="tl-title">First International Conference on Computer Evidence</div>
+      <div class="tl-desc">Nations begin to coordinate on how digital evidence should be collected and treated. The challenge: a crime might start in India, route through Singapore, and land in the USA. Whose laws apply?</div>
+      <span class="tl-tag">International Law</span>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-year">2000</div>
+      <div class="tl-title">India's Information Technology Act</div>
+      <div class="tl-desc">India passes the IT Act 2000, one of Asia's first comprehensive cybercrime laws. It gave legal recognition to digital signatures, electronic records, and established a framework for cybercrimes — including hacking and data theft.</div>
+      <span class="tl-tag">Indian Law</span>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-year">2008</div>
+      <div class="tl-title">IT Act Amendment — Responding to New Threats</div>
+      <div class="tl-desc">Following the 2008 Mumbai attacks (where terrorists used digital communication tools), India amends the IT Act significantly — adding provisions for identity theft, cyberstalking, and expanding interception powers for law enforcement.</div>
+      <span class="tl-tag">Indian Law · Critical</span>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-year">2016–Now</div>
+      <div class="tl-title">Cloud, AI, and the New Frontier</div>
+      <div class="tl-desc">Evidence increasingly lives not on devices but in cloud servers. Forensic investigators now contend with end-to-end encryption (like WhatsApp), ephemeral apps (like Snapchat), and AI-generated deepfakes that blur the line between real and fabricated evidence.</div>
+      <span class="tl-tag">Current Era</span>
+    </div>
+  </div>
+</section>
+
+<!-- ── DIVIDER ── -->
+<div class="full-divider">
+  <div class="divider-text">Section 03 → Computer Crime Typology</div>
+  <div class="divider-dots">
+    <div class="divider-dot active"></div><div class="divider-dot active"></div>
+    <div class="divider-dot active"></div><div class="divider-dot"></div>
+    <div class="divider-dot"></div><div class="divider-dot"></div>
+  </div>
+  <div class="divider-text">Interactive Crime Explorer</div>
+</div>
+
+<!-- ── SECTION 3: COMPUTER CRIME ── -->
+<section id="crimes">
+  <div class="section-number">03 · Computer Crime</div>
+  <h2 class="section-title">Anatomy of Computer Crime</h2>
+  <p class="section-lead">Not all crimes involving computers are the same. Understanding the category of a crime determines who investigates, which laws apply, and what evidence is relevant.</p>
+
+  <div class="crime-explorer">
+    <div class="crime-tabs">
+      <button class="crime-tab active" onclick="showCrime('computer-as-tool')">Computer as Tool</button>
+      <button class="crime-tab" onclick="showCrime('computer-as-target')">Computer as Target</button>
+      <button class="crime-tab" onclick="showCrime('computer-incidental')">Computer Incidental</button>
+      <button class="crime-tab" onclick="showCrime('hybrid')">Hybrid Crimes</button>
+    </div>
+
+    <div class="crime-panel active" id="crime-computer-as-tool">
+      <h3>Computer as a Tool</h3>
+      <p style="font-size:0.9rem;color:#444;margin-bottom:1.5rem;">The criminal uses a computer to commit a crime that could, in theory, be committed without one. The computer is just a more efficient instrument.</p>
+      <div class="crime-detail-grid">
+        <div class="crime-detail-item">
+          <h4>Examples</h4>
+          <p>Online fraud (phishing emails), cyberstalking, child exploitation material distribution, financial scams, fake news dissemination, copyright infringement at scale</p>
+        </div>
+        <div class="crime-detail-item">
+          <h4>Indian Legal Provision</h4>
+          <p>IT Act 2000 Sections 66C (identity theft), 66D (cheating by personation), 67 (obscene content), 500 IPC (defamation) — often applied together</p>
+        </div>
+        <div class="crime-detail-item">
+          <h4>Forensic Challenge</h4>
+          <p>The computer is a means, not the crime scene itself. Evidence is the communication (emails, messages, transaction records) not necessarily the device's files</p>
+        </div>
+        <div class="crime-detail-item">
+          <h4>Real Example</h4>
+          <p>The 2021 "Bois Locker Room" case in Delhi — a private Instagram group used to share inappropriate content and plan assaults. Phones were tools; the crime was the plan</p>
+        </div>
+      </div>
+      <div class="crime-scale">
+        <h4>Prevalence Indicators (2023 NCRB Data — India)</h4>
+        <div class="scale-bar-wrap"><div class="scale-label">Fraud / OTP Scams</div><div class="scale-bar"><div class="scale-fill" data-width="82"></div></div><div style="font-size:0.8rem;color:#888">82%</div></div>
+        <div class="scale-bar-wrap"><div class="scale-label">Cyberstalking</div><div class="scale-bar"><div class="scale-fill" data-width="45"></div></div><div style="font-size:0.8rem;color:#888">45%</div></div>
+        <div class="scale-bar-wrap"><div class="scale-label">Online Defamation</div><div class="scale-bar"><div class="scale-fill" data-width="28"></div></div><div style="font-size:0.8rem;color:#888">28%</div></div>
+      </div>
+    </div>
+
+    <div class="crime-panel" id="crime-computer-as-target">
+      <h3>Computer as the Target</h3>
+      <p style="font-size:0.9rem;color:#444;margin-bottom:1.5rem;">The computer system itself is the victim. The crime could not exist without digital infrastructure.</p>
+      <div class="crime-detail-grid">
+        <div class="crime-detail-item">
+          <h4>Examples</h4>
+          <p>Hacking (unauthorized access), ransomware attacks, Distributed Denial of Service (DDoS) attacks, malware injection, database breaches, network intrusions</p>
+        </div>
+        <div class="crime-detail-item">
+          <h4>Indian Legal Provision</h4>
+          <p>IT Act Section 43 (unauthorized access — civil remedy), Section 66 (hacking — criminal), Section 66B (receiving stolen computer resources), Section 70 (protected systems)</p>
+        </div>
+        <div class="crime-detail-item">
+          <h4>Forensic Challenge</h4>
+          <p>The attack may come from another country. Attackers use proxy servers and VPNs to hide origins. Malware may self-delete after execution, leaving only traces in memory</p>
+        </div>
+        <div class="crime-detail-item">
+          <h4>Real Example</h4>
+          <p>The 2021 AIIMS Delhi ransomware attack — patient data for millions was encrypted and attackers demanded cryptocurrency. Servers were the target; lives were at risk</p>
+        </div>
+      </div>
+      <div class="crime-scale">
+        <h4>Technical Terms Explained</h4>
+        <div class="callout" style="margin-top:0.5rem">
+          <p><strong>DDoS (Distributed Denial of Service):</strong> Flooding a server with so many requests from thousands of compromised computers that it cannot respond to legitimate users — like 10,000 people jamming a phone line simultaneously.<br><br>
+          <strong>Ransomware:</strong> Malicious software that encrypts all your files and demands payment (usually cryptocurrency) for the decryption key.<br><br>
+          <strong>Proxy Server / VPN:</strong> Services that route internet traffic through intermediate servers, masking the user's real IP address (their digital "address").</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="crime-panel" id="crime-computer-incidental">
+      <h3>Computer Incidental to the Crime</h3>
+      <p style="font-size:0.9rem;color:#444;margin-bottom:1.5rem;">The computer is neither the tool nor the target — but it contains evidence. A drug dealer's phone holds contacts and transaction records. A murderer's laptop has their search history.</p>
+      <div class="crime-detail-grid">
+        <div class="crime-detail-item">
+          <h4>Examples</h4>
+          <p>Drug trafficking records on a phone, money laundering spreadsheets on a laptop, communication logs in a murder case, GPS history showing a suspect's location</p>
+        </div>
+        <div class="crime-detail-item">
+          <h4>Legal Challenge</h4>
+          <p>The investigator must obtain proper warrants (court orders) before accessing private devices. Evidence obtained illegally is inadmissible and may destroy an entire case</p>
+        </div>
+        <div class="crime-detail-item">
+          <h4>Forensic Focus</h4>
+          <p>Data recovery (deleted files), timeline reconstruction, location data analysis, communication mapping. The device is a witness, not a crime scene</p>
+        </div>
+        <div class="crime-detail-item">
+          <h4>Real Example</h4>
+          <p>In most organized crime cases today, digital evidence (Signal messages, crypto wallets, phone GPS) is the primary evidence — not physical evidence</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="crime-panel" id="crime-hybrid">
+      <h3>Hybrid / Blended Crimes</h3>
+      <p style="font-size:0.9rem;color:#444;margin-bottom:1.5rem;">Modern cybercrime often doesn't fit neatly into one category. Advanced cases blend all three types, requiring multi-disciplinary investigation teams.</p>
+      <div class="crime-detail-grid">
+        <div class="crime-detail-item">
+          <h4>Example: Cyber-Physical Attacks</h4>
+          <p>Hacking a power grid (computer as target) to cause a blackout that enables physical robbery (computer as tool) while avoiding CCTV (computer as incidental witness)</p>
+        </div>
+        <div class="crime-detail-item">
+          <h4>Example: State-Sponsored Cyberwarfare</h4>
+          <p>Nation-state actors using cyberattacks to steal data, disrupt infrastructure, and influence elections simultaneously — multi-dimensional crime with multiple legal frameworks</p>
+        </div>
+        <div class="crime-detail-item">
+          <h4>India's Response</h4>
+          <p>India established CERT-In (Computer Emergency Response Team) and NIA Cyber Wing to handle cases that cross technical, criminal, and national security boundaries</p>
+        </div>
+        <div class="crime-detail-item">
+          <h4>Current Trend (2024–25)</h4>
+          <p>AI-powered deepfakes and voice cloning now blend fraud, defamation, and impersonation in ways that challenge every existing legal category simultaneously</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── SECTION 4: EVIDENCE CHAIN ── -->
+<section id="evidence-chain">
+  <div class="section-number">04 · The Process</div>
+  <h2 class="section-title">Chain of Custody — The Spine of Digital Evidence</h2>
+  <p class="section-lead">Evidence is only as strong as its documentation. A single gap in the chain of custody can result in evidence being thrown out of court — and a criminal walking free.</p>
+
+  <div class="chain-container">
+    <div class="chain-steps" id="chain-steps">
+      <div class="chain-step active" onclick="selectChain(0)">
+        <div class="chain-step-inner"><div class="chain-step-icon">🔍</div><div class="chain-step-name">Identification</div></div>
+      </div>
+      <div class="chain-arrow">→</div>
+      <div class="chain-step" onclick="selectChain(1)">
+        <div class="chain-step-inner"><div class="chain-step-icon">🔒</div><div class="chain-step-name">Preservation</div></div>
+      </div>
+      <div class="chain-arrow">→</div>
+      <div class="chain-step" onclick="selectChain(2)">
+        <div class="chain-step-inner"><div class="chain-step-icon">📋</div><div class="chain-step-name">Collection</div></div>
+      </div>
+      <div class="chain-arrow">→</div>
+      <div class="chain-step" onclick="selectChain(3)">
+        <div class="chain-step-inner"><div class="chain-step-icon">🔬</div><div class="chain-step-name">Examination</div></div>
+      </div>
+      <div class="chain-arrow">→</div>
+      <div class="chain-step" onclick="selectChain(4)">
+        <div class="chain-step-inner"><div class="chain-step-icon">📊</div><div class="chain-step-name">Analysis</div></div>
+      </div>
+      <div class="chain-arrow">→</div>
+      <div class="chain-step" onclick="selectChain(5)">
+        <div class="chain-step-inner"><div class="chain-step-icon">📝</div><div class="chain-step-name">Reporting</div></div>
+      </div>
+      <div class="chain-arrow">→</div>
+      <div class="chain-step" onclick="selectChain(6)">
+        <div class="chain-step-inner"><div class="chain-step-icon">⚖</div><div class="chain-step-name">Presentation</div></div>
+      </div>
+    </div>
+    <div class="chain-detail" id="chain-detail">
+      <h4>🔍 Step 1: Identification</h4>
+      <p>Recognize that a crime has occurred and identify all potential sources of digital evidence. This requires both technical knowledge (knowing where data lives) and legal awareness (knowing what you're authorized to collect).</p>
+      <div class="legal-note">⚖ Legal Point: Investigators must identify the scope of evidence permitted by the warrant. Collecting beyond the warrant — even if valuable — is illegal and inadmissible.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── SECTION 5: CASE STUDIES ── -->
+<section id="cases">
+  <div class="section-number">05 · Real World</div>
+  <h2 class="section-title">Case Studies: When Digital Forensics Changed Everything</h2>
+  <p class="section-lead">Theory crystallizes when you see it applied. These landmark cases illustrate both the power and the limitations of digital forensics.</p>
+
+  <div class="case-grid">
+    <div class="case-card">
+      <div class="case-header">
+        <div class="case-icon">💌</div>
+        <div class="case-badge badge-criminal">Criminal · India</div>
+      </div>
+      <div class="case-body">
+        <h3>The Aarushi Talwar Case (2008)</h3>
+        <p>A 14-year-old girl was murdered in Noida. Her parents were eventually convicted and later acquitted. Central to the case: forensic analysis of call records, cell tower data, and laptop browsing history — all interpreted differently by prosecution and defence.</p>
+        <div class="case-lesson"><strong>Forensic Lesson:</strong> Digital evidence requires expert interpretation. Cell tower logs show you were near a location — but not inside it. The same data can support multiple narratives if not precisely analyzed.</div>
+      </div>
+    </div>
+
+    <div class="case-card">
+      <div class="case-header">
+        <div class="case-icon">💰</div>
+        <div class="case-badge badge-landmark">Landmark · International</div>
+      </div>
+      <div class="case-body">
+        <h3>The Silk Road Investigation (2013)</h3>
+        <p>Ross Ulbricht ran an anonymous dark web marketplace for drugs and weapons, believing Bitcoin and Tor made him untraceable. FBI analysts traced his username "Dread Pirate Roberts" to his real email through a single poorly anonymized forum post from years earlier.</p>
+        <div class="case-lesson"><strong>Forensic Lesson:</strong> Anonymity on the internet is extremely difficult to maintain. One mistake — made years before — can unravel an entire hidden identity. Metadata, writing patterns, and forum history are all evidence.</div>
+      </div>
+    </div>
+
+    <div class="case-card">
+      <div class="case-header">
+        <div class="case-icon">🏦</div>
+        <div class="case-badge badge-criminal">Criminal · India</div>
+      </div>
+      <div class="case-body">
+        <h3>The PNB Fraud — Nirav Modi (2018)</h3>
+        <p>₹13,000 crore bank fraud using fraudulent Letters of Undertaking. Digital forensics revealed the SWIFT messaging system (international bank communication) had been manipulated, with fraudulent messages inserted. Forensic analysis traced the exact terminal, timestamp, and user credentials used.</p>
+        <div class="case-lesson"><strong>Forensic Lesson:</strong> Financial systems generate detailed audit logs. Every transaction, every login, every message — all timestamped and logged. Digital forensics can reconstruct years of fraudulent activity from server logs alone.</div>
+      </div>
+    </div>
+
+    <div class="case-card">
+      <div class="case-header">
+        <div class="case-icon">🌏</div>
+        <div class="case-badge badge-landmark">Landmark · Global</div>
+      </div>
+      <div class="case-body">
+        <h3>Pegasus Spyware Investigation (2021)</h3>
+        <p>The "Forbidden Stories" consortium revealed that NSO Group's Pegasus spyware was used to hack the phones of journalists, activists, and political leaders worldwide — including in India. Forensic analysis of iPhones using Amnesty Tech's MVT toolkit revealed infection traces invisible to users.</p>
+        <div class="case-lesson"><strong>Forensic Lesson:</strong> State-level cybertools leave traces even when designed not to. Digital forensics can detect "zero-click" exploits (attacks requiring no user action) by examining crash logs, network connections, and process memory.</div>
+      </div>
+    </div>
+
+    <div class="case-card">
+      <div class="case-header">
+        <div class="case-icon">🤖</div>
+        <div class="case-badge badge-landmark">Emerging · 2024</div>
+      </div>
+      <div class="case-body">
+        <h3>Deepfake Evidence Challenges</h3>
+        <p>In 2024, courts in multiple jurisdictions began encountering AI-generated deepfake audio and video presented as evidence. In several fraud cases, defendants claimed that genuine recordings of them were "deepfakes." Forensic analysts now use compression artifact analysis, facial landmark inconsistencies, and AI detection models to authenticate video evidence.</p>
+        <div class="case-lesson"><strong>Forensic Lesson:</strong> Digital forensics is a moving target. As technology evolves, so does forgery. The field must constantly develop new methods to authenticate evidence — and the law must keep pace.</div>
+      </div>
+    </div>
+
+    <div class="case-card">
+      <div class="case-header">
+        <div class="case-icon">🔑</div>
+        <div class="case-badge badge-civil">Civil · Landmark</div>
+      </div>
+      <div class="case-body">
+        <h3>The Right to be Forgotten — WhatsApp Chats in Court</h3>
+        <p>Multiple Indian High Courts have ruled on the admissibility of WhatsApp messages as evidence. Key ruling: Screenshots of chats are not sufficient — the actual phone must be forensically examined. Courts have required Section 65B certificates (IT Act) to certify that electronic evidence is authentic.</p>
+        <div class="case-lesson"><strong>Forensic Lesson:</strong> In India, Section 65B of the Indian Evidence Act requires a certificate of authenticity for any electronic record to be admissible. A WhatsApp screenshot without this certificate can be challenged and rejected.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── DIVIDER ── -->
+<div class="full-divider">
+  <div class="divider-text">Section 06 → Glossary of Terms</div>
+  <div class="divider-dots">
+    <div class="divider-dot active"></div><div class="divider-dot active"></div>
+    <div class="divider-dot active"></div><div class="divider-dot active"></div>
+    <div class="divider-dot active"></div><div class="divider-dot"></div>
+  </div>
+  <div class="divider-text">Every term used in this lecture, defined</div>
+</div>
+
+<!-- ── SECTION 6: GLOSSARY ── -->
+<section id="glossary">
+  <div class="section-number">06 · Glossary</div>
+  <h2 class="section-title">Every Term, Defined</h2>
+  <p class="section-lead">Digital forensics sits at the intersection of law and technology. You must be fluent in both vocabularies. This glossary is your reference — bookmark it.</p>
+
+  <div class="glossary">
+    <!-- Terms -->
+    <div class="gloss-item">
+      <button class="gloss-trigger" onclick="toggleGloss(this.parentElement)">
+        <span><span class="gloss-term">Admissibility</span><span class="gloss-domain">Legal</span></span>
+        <span class="gloss-chevron">▼</span>
+      </button>
+      <div class="gloss-body"><div class="gloss-body-inner">
+        Whether a piece of evidence is legally allowed to be presented to a judge or jury in court. Evidence can be inadmissible if it was obtained illegally, has been tampered with, or doesn't meet the standards of reliability set by law.
+        <div class="gloss-example">Example: WhatsApp screenshots without a Section 65B certificate are likely inadmissible in Indian courts.</div>
+      </div></div>
+    </div>
+    <div class="gloss-item">
+      <button class="gloss-trigger" onclick="toggleGloss(this.parentElement)">
+        <span><span class="gloss-term">Chain of Custody</span><span class="gloss-domain">Legal + Technical</span></span>
+        <span class="gloss-chevron">▼</span>
+      </button>
+      <div class="gloss-body"><div class="gloss-body-inner">
+        A chronological documentation record showing who collected, handled, analyzed, and stored a piece of evidence — and when. Any gap in this chain creates doubt about whether evidence was tampered with.
+        <div class="gloss-example">Example: An investigator must log the exact time they picked up a seized phone, sealed it, transported it, and handed it to the lab — every step, every person.</div>
+      </div></div>
+    </div>
+    <div class="gloss-item">
+      <button class="gloss-trigger" onclick="toggleGloss(this.parentElement)">
+        <span><span class="gloss-term">Forensic Image</span><span class="gloss-domain">Technical</span></span>
+        <span class="gloss-chevron">▼</span>
+      </button>
+      <div class="gloss-body"><div class="gloss-body-inner">
+        A bit-for-bit (exact) copy of an entire storage device, including deleted files, empty space, and file system structures. Investigators always work on the forensic image — never the original — so the original device remains unchanged and legally uncontaminated.
+        <div class="gloss-example">Example: Before examining a suspect's hard drive, an investigator makes a forensic image using tools like FTK Imager or dd (a Linux command). The original drive goes into sealed evidence storage.</div>
+      </div></div>
+    </div>
+    <div class="gloss-item">
+      <button class="gloss-trigger" onclick="toggleGloss(this.parentElement)">
+        <span><span class="gloss-term">Hash Value (MD5, SHA-256)</span><span class="gloss-domain">Technical</span></span>
+        <span class="gloss-chevron">▼</span>
+      </button>
+      <div class="gloss-body"><div class="gloss-body-inner">
+        A mathematical algorithm that converts any file or data into a fixed-length string of characters. Changing even one byte of the data produces a completely different hash. Forensic investigators hash evidence at collection and at analysis — if the hashes match, the evidence is unchanged.
+        <div class="gloss-example">Example: MD5 hash of a text file: a87ff679a2f3e71d9181a67b7542122c. Change one letter in the file and the hash becomes completely different — proving tampering.</div>
+      </div></div>
+    </div>
+    <div class="gloss-item">
+      <button class="gloss-trigger" onclick="toggleGloss(this.parentElement)">
+        <span><span class="gloss-term">IP Address</span><span class="gloss-domain">Technical</span></span>
+        <span class="gloss-chevron">▼</span>
+      </button>
+      <div class="gloss-body"><div class="gloss-body-inner">
+        Internet Protocol Address — a unique numerical label assigned to every device connected to a network. Like a postal address for your computer on the internet. IPv4 looks like 192.168.1.1; IPv6 looks like 2001:0db8:85a3:0000:0000:8a2e:0370:7334.
+        <div class="gloss-example">Example: When you visit a website, your IP address is logged by that website's server. This log can tell investigators which geographic location and ISP (Internet Service Provider) you used.</div>
+      </div></div>
+    </div>
+    <div class="gloss-item">
+      <button class="gloss-trigger" onclick="toggleGloss(this.parentElement)">
+        <span><span class="gloss-term">Metadata</span><span class="gloss-domain">Technical</span></span>
+        <span class="gloss-chevron">▼</span>
+      </button>
+      <div class="gloss-body"><div class="gloss-body-inner">
+        Data about data. Every digital file carries metadata — hidden information about when it was created, modified, accessed, by whom, on which device, and often where (GPS coordinates in photos). Metadata can prove or disprove an alibi.
+        <div class="gloss-example">Example: A journalist once claimed to write a document on a certain date to prove they were whistleblowing before a specific event. Metadata analysis revealed the document was created weeks later — disproving the claim.</div>
+      </div></div>
+    </div>
+    <div class="gloss-item">
+      <button class="gloss-trigger" onclick="toggleGloss(this.parentElement)">
+        <span><span class="gloss-term">Write-Blocker</span><span class="gloss-domain">Technical</span></span>
+        <span class="gloss-chevron">▼</span>
+      </button>
+      <div class="gloss-body"><div class="gloss-body-inner">
+        A hardware device or software tool that allows an investigator to read data from a storage device without accidentally writing any data to it. When you plug a USB drive into a normal computer, the OS immediately writes to it (timestamps, indexing). A write-blocker prevents this, preserving evidence integrity.
+        <div class="gloss-example">Hardware example: Tableau TD3 Forensic USB Bridge. Software example: Enabling write-blocking in Windows Registry for forensic analysis mode.</div>
+      </div></div>
+    </div>
+    <div class="gloss-item">
+      <button class="gloss-trigger" onclick="toggleGloss(this.parentElement)">
+        <span><span class="gloss-term">Steganography</span><span class="gloss-domain">Technical</span></span>
+        <span class="gloss-chevron">▼</span>
+      </button>
+      <div class="gloss-body"><div class="gloss-body-inner">
+        The practice of hiding secret information within ordinary, non-secret data — such as concealing a text message within the pixel values of an innocent-looking image. Unlike encryption (which hides the content), steganography hides the existence of the communication itself.
+        <div class="gloss-example">Example: Terrorist networks have been known to embed coded messages in online images. Forensic analysts use statistical analysis tools to detect unusual pixel patterns that indicate hidden data.</div>
+      </div></div>
+    </div>
+    <div class="gloss-item">
+      <button class="gloss-trigger" onclick="toggleGloss(this.parentElement)">
+        <span><span class="gloss-term">Volatile vs Non-Volatile Data</span><span class="gloss-domain">Technical</span></span>
+        <span class="gloss-chevron">▼</span>
+      </button>
+      <div class="gloss-body"><div class="gloss-body-inner">
+        Volatile data exists only while a device is powered on — it disappears when the device is turned off. This includes RAM contents (running programs, encryption keys, active network connections). Non-volatile data persists after power loss — hard drives, SSDs, flash memory.
+        <div class="gloss-example">Critical implication: If a forensic investigator turns off a suspect's running computer without first capturing RAM, all volatile evidence — including potentially the encryption key to encrypted files — is permanently lost.</div>
+      </div></div>
+    </div>
+    <div class="gloss-item">
+      <button class="gloss-trigger" onclick="toggleGloss(this.parentElement)">
+        <span><span class="gloss-term">Section 65B — Indian Evidence Act</span><span class="gloss-domain">Legal · India</span></span>
+        <span class="gloss-chevron">▼</span>
+      </button>
+      <div class="gloss-body"><div class="gloss-body-inner">
+        A provision in the Indian Evidence Act, 1872 (as amended) that governs the admissibility of electronic records in Indian courts. A Section 65B certificate must be filed by a responsible official certifying that electronic evidence (emails, call records, device data) is authentic and was collected in the ordinary course of activity.
+        <div class="gloss-example">Landmark case: Arjun Panditrao Khotkar v. Kailash Kushanrao Gorantyal (2020) — Supreme Court clarified that a 65B certificate is mandatory for electronic evidence to be admissible. No certificate = evidence rejected.</div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── TAKEAWAY ── -->
+<section style="padding-top:0">
+  <div class="takeaway">
+    <div class="takeaway-label">🧵 Philosophical Thread — Closing This Lecture</div>
+    <h3>"Evidence does not speak for itself" — What did we learn?</h3>
+    <ul>
+      <li>Digital forensics is not just technology — it is technology made accountable to law</li>
+      <li>Locard's principle holds in the digital world: every interaction leaves a trace, even when the criminal tries to erase it</li>
+      <li>Evidence is only valuable if it is legally collected, properly preserved, and expertly interpreted</li>
+      <li>Understanding the category of crime (tool / target / incidental / hybrid) determines the entire investigative approach</li>
+      <li>India's IT Act 2000 and its 2008 amendments are the primary legal framework — but they are challenged daily by technology that evolves faster than legislation</li>
+      <li>The future of digital forensics includes AI authentication, cloud evidence, and deepfake detection — this field will evolve throughout your careers</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ── KNOWLEDGE CHECK ── -->
+<section id="quiz" style="padding-top:0">
+  <div class="section-number">07 · Self Assessment</div>
+  <h2 class="section-title">Knowledge Check</h2>
+  <p class="section-lead">Test your understanding before the next lecture. Answer honestly — these questions reflect what will appear in examination.</p>
+
+  <div class="quiz-box">
+    <div class="quiz-label">📝 Quick Assessment — Unit I · Lecture 1</div>
+    <div id="quiz-container">
+      <!-- Q1 -->
+      <div class="quiz-q active" id="q0">
+        <div class="quiz-question">1. The word "forensic" derives from the Latin word <em>forensis</em>, meaning — ?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="answerQ(0,0,'wrong')">Relating to the science of medicine</button>
+          <button class="quiz-opt" onclick="answerQ(0,1,'correct')">Of the forum — i.e., pertaining to the court of law</button>
+          <button class="quiz-opt" onclick="answerQ(0,2,'wrong')">The study of physical evidence</button>
+          <button class="quiz-opt" onclick="answerQ(0,3,'wrong')">Relating to investigation methods</button>
+        </div>
+        <div class="quiz-feedback" id="fb0"></div>
+        <div class="quiz-nav"><button class="quiz-nav-btn" onclick="nextQ(1)" style="display:none" id="next0">Next Question →</button></div>
+      </div>
+      <!-- Q2 -->
+      <div class="quiz-q" id="q1">
+        <div class="quiz-question">2. Locard's Exchange Principle states that every contact between two objects leaves a trace. In the digital world, which of these scenarios best illustrates this principle?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="answerQ(1,0,'wrong')">A hacker who uses a public WiFi hotspot leaves no traceable evidence</button>
+          <button class="quiz-opt" onclick="answerQ(1,1,'wrong')">Encrypted messages cannot leave any trace on a server</button>
+          <button class="quiz-opt" onclick="answerQ(1,2,'correct')">Every website visit logs the visitor's IP address and timestamp on the server</button>
+          <button class="quiz-opt" onclick="answerQ(1,3,'wrong')">Deleting a file removes all evidence of that file's existence</button>
+        </div>
+        <div class="quiz-feedback" id="fb1"></div>
+        <div class="quiz-nav"><button class="quiz-nav-btn" onclick="nextQ(2)" style="display:none" id="next1">Next Question →</button></div>
+      </div>
+      <!-- Q3 -->
+      <div class="quiz-q" id="q2">
+        <div class="quiz-question">3. In the AIIMS Delhi ransomware attack, how would you classify the crime according to the three-category framework of computer crime?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="answerQ(2,0,'wrong')">Computer as Tool — because computers were used to commit the attack</button>
+          <button class="quiz-opt" onclick="answerQ(2,1,'correct')">Computer as Target — because AIIMS's own computer systems were the victim of the attack</button>
+          <button class="quiz-opt" onclick="answerQ(2,2,'wrong')">Computer Incidental — because computers merely stored evidence of a physical crime</button>
+          <button class="quiz-opt" onclick="answerQ(2,3,'wrong')">Not a computer crime — it was a medical sector crime</button>
+        </div>
+        <div class="quiz-feedback" id="fb2"></div>
+        <div class="quiz-nav"><button class="quiz-nav-btn" onclick="nextQ(3)" style="display:none" id="next2">Next Question →</button></div>
+      </div>
+      <!-- Q4 -->
+      <div class="quiz-q" id="q3">
+        <div class="quiz-question">4. An investigator picks up a suspect's phone without using a write-blocker and plugs it into a laptop. What is the primary legal and technical problem with this action?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="answerQ(3,0,'wrong')">The phone's battery may drain during analysis</button>
+          <button class="quiz-opt" onclick="answerQ(3,1,'wrong')">The phone may be damaged by the connection</button>
+          <button class="quiz-opt" onclick="answerQ(3,2,'correct')">The laptop's operating system may write data to the phone, altering evidence and breaking the chain of custody</button>
+          <button class="quiz-opt" onclick="answerQ(3,3,'wrong')">The analysis will take too long without a write-blocker</button>
+        </div>
+        <div class="quiz-feedback" id="fb3"></div>
+        <div class="quiz-nav"><button class="quiz-nav-btn" onclick="nextQ(4)" style="display:none" id="next3">Next Question →</button></div>
+      </div>
+      <!-- Q5 -->
+      <div class="quiz-q" id="q4">
+        <div class="quiz-question">5. Under Indian law, what must accompany WhatsApp messages or electronic records for them to be admissible as evidence in court?</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="answerQ(4,0,'wrong')">A screenshot certified by a notary public</button>
+          <button class="quiz-opt" onclick="answerQ(4,1,'wrong')">A sworn affidavit from the phone's owner</button>
+          <button class="quiz-opt" onclick="answerQ(4,2,'wrong')">Testimony from a WhatsApp engineer confirming the message is genuine</button>
+          <button class="quiz-opt" onclick="answerQ(4,3,'correct')">A Section 65B certificate under the Indian Evidence Act, filed by a responsible official</button>
+        </div>
+        <div class="quiz-feedback" id="fb4"></div>
+        <div class="quiz-nav"><button class="quiz-nav-btn" onclick="showScore()" style="display:none" id="next4">See My Results →</button></div>
+      </div>
+      <!-- Score -->
+      <div class="quiz-score" id="quiz-score">
+        <div class="score-number" id="score-num">0/5</div>
+        <div style="font-family:'DM Sans',sans-serif; font-size:1rem; color:rgba(255,255,255,0.7); margin-top:1rem;" id="score-msg"></div>
+        <button class="quiz-nav-btn" style="margin-top:1.5rem" onclick="resetQuiz()">Retake Quiz</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── COURSE ROADMAP ── -->
+<div class="roadmap-outer">
+  <div style="max-width:1200px;margin:0 auto 2rem;">
+    <div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.25em;color:var(--gold);text-transform:uppercase;margin-bottom:0.5rem">Full Course Roadmap</div>
+    <div style="font-family:'Playfair Display',serif;font-size:1.8rem;color:white;font-weight:700">CYT-112 · Digital Forensics</div>
+    <div style="font-size:0.88rem;color:rgba(255,255,255,0.45);margin-top:0.5rem">40 hours · 5 Units · 4 Lectures each · 2 hours per lecture</div>
+  </div>
+  <div class="roadmap-grid">
+    <div class="roadmap-unit current">
+      <div class="ru-number">Unit I · 8 hrs</div>
+      <div class="ru-title">Digital Forensics Science & Computer Crime</div>
+      <div class="ru-lectures">
+        <div class="ru-lecture done">L1: Philosophy of Evidence ← You Are Here</div>
+        <div class="ru-lecture">L2: Criminalistics & Investigation</div>
+        <div class="ru-lecture">L3: Cybercriminalistics Anatomy</div>
+        <div class="ru-lecture">L4: Holistic Cyber-Forensics</div>
+      </div>
+    </div>
+    <div class="roadmap-unit">
+      <div class="ru-number">Unit II · 8 hrs</div>
+      <div class="ru-title">Cyber Crime Scene Analysis</div>
+      <div class="ru-lectures">
+        <div class="ru-lecture">L5: Court Orders & Warrants</div>
+        <div class="ru-lecture">L6: Search & Seizure Methods</div>
+        <div class="ru-lecture">L7: Electronic Communications Law</div>
+        <div class="ru-lecture">L8: Criminal Investigation Docs</div>
+      </div>
+    </div>
+    <div class="roadmap-unit">
+      <div class="ru-number">Unit III · 8 hrs</div>
+      <div class="ru-title">Evidence Management & Presentation</div>
+      <div class="ru-lectures">
+        <div class="ru-lecture">L9: Forensic Mindset & Workload</div>
+        <div class="ru-lecture">L10: Evidence Gathering Parts</div>
+        <div class="ru-lecture">L11: Probable Cause & Notification</div>
+        <div class="ru-lecture">L12: Shared Folders & OS Tools</div>
+      </div>
+    </div>
+    <div class="roadmap-unit">
+      <div class="ru-number">Unit IV · 8 hrs</div>
+      <div class="ru-title">Computer & Network Forensics</div>
+      <div class="ru-lectures">
+        <div class="ru-lecture">L13: Preparing & Starting a Case</div>
+        <div class="ru-lecture">L14: Forensic Workstations & Tools</div>
+        <div class="ru-lecture">L15: Network Forensics Tools</div>
+        <div class="ru-lecture">L16: Completing & Critiquing a Case</div>
+      </div>
+    </div>
+    <div class="roadmap-unit">
+      <div class="ru-number">Unit V · 8 hrs</div>
+      <div class="ru-title">Mobile Forensics & Legal Aspects</div>
+      <div class="ru-lectures">
+        <div class="ru-lecture">L17: Mobile Forensic Techniques</div>
+        <div class="ru-lecture">L18: Mobile Forensic Tools</div>
+        <div class="ru-lecture">L19: IT Act 2000 & 2008 in Depth</div>
+        <div class="ru-lecture">L20: Recent Trends & Future</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-brand"><span>CYT·112</span> · Digital Forensics · Unit I · Lecture 1</div>
+  <div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.1em">VMSBUT Dehradun · B.Tech Cyber Security · 2024–25</div>
+  <div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.1em">Next: Lecture 2 → Criminalistics & The Investigative Process</div>
+</footer>
+
+<script>
+// ── PROGRESS BAR ──
+window.addEventListener('scroll', () => {
+  const scrolled = (window.scrollY / (document.body.scrollHeight - window.innerHeight)) * 100;
+  document.getElementById('progress-bar').style.width = scrolled + '%';
+});
+
+// ── CARD TOGGLE ──
+function toggleCard(card) {
+  card.classList.toggle('expanded');
+}
+
+// ── VENN INFO ──
+const vennData = {
+  fs: {
+    title: 'Forensic Science',
+    text: 'The parent discipline. Applies all branches of science — biology, chemistry, physics, psychology — to legal proceedings. Includes DNA analysis, toxicology, ballistics, questioned documents, digital evidence, and more. Any scientific method used to answer a legal question is forensic science.'
+  },
+  cf: {
+    title: 'Computer Forensics',
+    text: 'A subset of forensic science focused specifically on computers, hard drives, and digital storage devices. Developed in the 1980s as personal computers became ubiquitous tools in both business and crime. Key focus: recovering deleted data, analyzing file systems, and establishing timelines of computer activity.'
+  },
+  df: {
+    title: 'Digital Forensics',
+    text: 'The modern evolution of computer forensics. Extends beyond computers to smartphones, IoT devices, cloud servers, networks, embedded systems, and any digital artifact. Digital forensics acknowledges that evidence is no longer confined to a physical device — it may be distributed across global infrastructure.'
+  }
+};
+function showVennInfo(key) {
+  const d = vennData[key];
+  document.getElementById('venn-info').innerHTML = `<strong>${d.title}</strong>${d.text}`;
+}
+function hideVennInfo() {
+  document.getElementById('venn-info').innerHTML = '<strong>Hover over any circle to explore</strong> These three disciplines are nested — each is a subset of the one containing it.';
+}
+
+// ── LOCARD SIMULATION ──
+let locardState = 0;
+function runLocardSim() {
+  const scene = document.getElementById('locard-scene');
+  const btn = document.getElementById('locard-btn');
+  const label = document.getElementById('scene-label');
+  const arrow = document.getElementById('scene-arrow');
+
+  // Clear old particles
+  scene.querySelectorAll('.particle').forEach(p => p.remove());
+
+  if (locardState === 0) {
+    // Physical exchange
+    label.textContent = 'Physical Exchange — fibres, DNA, fingerprints transfer...';
+    arrow.style.opacity = '1';
+    for (let i = 0; i < 12; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      const fromLeft = Math.random() > 0.5;
+      p.style.left = fromLeft ? '20%' : '75%';
+      p.style.top = (30 + Math.random() * 40) + '%';
+      p.style.background = ['#c8973a','#8b1c1c','#fff','#6b9','#a8d'][Math.floor(Math.random()*5)];
+      scene.appendChild(p);
+      setTimeout(() => {
+        p.style.opacity = '0.9';
+        p.style.left = fromLeft ? (60 + Math.random()*15) + '%' : (20 + Math.random()*15) + '%';
+        p.style.top = (20 + Math.random()*60) + '%';
+      }, 100 + i * 80);
+    }
+    btn.textContent = '▶ Now Simulate Digital Exchange';
+    locardState = 1;
+  } else {
+    // Digital exchange
+    label.textContent = 'Digital Exchange — IP logs, timestamps, MAC address, session cookies...';
+    arrow.style.opacity = '1';
+    document.getElementById('fig-a').textContent = '💻';
+    document.getElementById('fig-b').textContent = '🌐';
+    for (let i = 0; i < 16; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle digital-particle';
+      const fromLeft = Math.random() > 0.5;
+      p.style.left = fromLeft ? '18%' : '78%';
+      p.style.top = (25 + Math.random()*50) + '%';
+      p.style.background = ['#00c4cc','#58f','#0f9','#fff'][Math.floor(Math.random()*4)];
+      p.style.width = '5px'; p.style.height = '5px';
+      p.style.borderRadius = '1px';
+      scene.appendChild(p);
+      setTimeout(() => {
+        p.style.opacity = '0.85';
+        p.style.left = fromLeft ? (55 + Math.random()*20) + '%' : (22 + Math.random()*20) + '%';
+        p.style.top = (15 + Math.random()*70) + '%';
+      }, 50 + i * 60);
+    }
+    btn.textContent = '↺ Reset';
+    locardState = 2;
+  }
+  if (locardState === 2) {
+    btn.onclick = () => {
+      locardState = 0;
+      document.getElementById('fig-a').textContent = '🧑';
+      document.getElementById('fig-b').textContent = '🕵️';
+      arrow.style.opacity = '0';
+      label.textContent = 'Physical Crime Scene — Two People Meet';
+      scene.querySelectorAll('.particle').forEach(p => p.remove());
+      btn.textContent = '▶ Simulate Exchange';
+      btn.onclick = runLocardSim;
+    };
+  }
+}
+
+// ── TIMELINE INTERSECTION OBSERVER ──
+const tlItems = document.querySelectorAll('.tl-item');
+const tlObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.2 });
+tlItems.forEach(i => tlObserver.observe(i));
+
+// ── CRIME TABS ──
+function showCrime(id) {
+  document.querySelectorAll('.crime-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.crime-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('crime-' + id).classList.add('active');
+  event.target.classList.add('active');
+  // Animate scale bars
+  setTimeout(() => {
+    document.querySelectorAll('.scale-fill').forEach(f => {
+      f.style.width = f.getAttribute('data-width') + '%';
+    });
+  }, 100);
+}
+// Animate initial bars
+setTimeout(() => {
+  document.querySelectorAll('.scale-fill').forEach(f => {
+    f.style.width = f.getAttribute('data-width') + '%';
+  });
+}, 800);
+
+// ── CHAIN OF CUSTODY ──
+const chainData = [
+  { icon:'🔍', title:'Step 1: Identification', text:'Recognize that a crime has occurred and identify all potential sources of digital evidence. This requires technical knowledge of where data lives — RAM, hard drives, cloud accounts, network logs — and legal awareness of what you are authorized to examine.', note:'⚖ Legal Point: The scope of evidence collection is defined by the warrant. Collecting beyond it is illegal — even if the extra evidence is incriminating.' },
+  { icon:'🔒', title:'Step 2: Preservation', text:'Protect identified evidence from alteration, damage, or destruction. For digital evidence: use write-blockers on storage devices, isolate devices from networks (Faraday bags for phones to block signals), and document the exact state of every device at the time of seizure.', note:'⚖ Legal Point: Failure to preserve is as serious as tampering. If a phone receives a remote wipe command because it was not isolated, the evidence is gone — and someone may be criminally responsible.' },
+  { icon:'📋', title:'Step 3: Collection', text:'Create forensic images (bit-for-bit copies) of all storage media. Calculate and record hash values before and after imaging. Document every item in an evidence log with tag numbers, seals, and chain-of-custody forms signed by every person who handles the evidence.', note:'⚖ Legal Point: Every bag must be sealed, labeled, and signed. Every transfer requires a new signature. Unsealed bags without documentation are legally vulnerable.' },
+  { icon:'🔬', title:'Step 4: Examination', text:'Work exclusively on forensic images — never on original evidence. Use forensic software (Autopsy, FTK, EnCase) to explore file systems, recover deleted data, extract metadata, and document all findings. Every action is logged — forensic tools generate audit trails automatically.', note:'⚖ Legal Point: The examination must be reproducible. Another qualified examiner working on the same forensic image should reach the same findings. This is required for the Daubert/Frye standard of scientific reliability in courts.' },
+  { icon:'📊', title:'Step 5: Analysis', text:'Interpret the examined data to draw conclusions relevant to the investigation. Timeline analysis shows sequences of events. Link analysis maps relationships between individuals. Geographic analysis tracks movement. The analyst transforms raw data into investigative intelligence.', note:'⚖ Legal Point: The analyst must be qualified to opine — they may be called as an expert witness. Their credentials, methodology, and the tools they used are all open to challenge by the defence.' },
+  { icon:'📝', title:'Step 6: Reporting', text:'Produce a comprehensive written report of all findings, methodology, tools used, and conclusions. The report must be written so that both technical experts and non-technical legal professionals (judges, lawyers) can understand it. Clarity is as important as accuracy.', note:'⚖ Legal Point: The report must distinguish between fact ("the file was created on this date according to metadata") and interpretation ("this suggests the suspect was aware of X"). Confusing the two is fatal to credibility.' },
+  { icon:'⚖', title:'Step 7: Presentation', text:'The expert witness presents findings in court, explains the forensic process, defends methodology under cross-examination, and translates technical facts into language the judge and jury can understand. This is where law and forensic science finally meet — and where the entire chain of custody is tested.', note:'⚖ Legal Point: In India, the expert witness must be disclosed in advance, and opposing counsel has the right to cross-examine. A Section 65B certificate must accompany electronic records. Without it, the evidence may be inadmissible.' }
+];
+function selectChain(i) {
+  document.querySelectorAll('.chain-step').forEach((s,j) => {
+    s.classList.toggle('active', j===i);
+  });
+  const d = chainData[i];
+  document.getElementById('chain-detail').innerHTML = `
+    <h4>${d.icon} ${d.title}</h4>
+    <p>${d.text}</p>
+    <div class="legal-note">${d.note}</div>
+  `;
+}
+
+// ── GLOSSARY ──
+function toggleGloss(item) {
+  const isOpen = item.classList.contains('open');
+  document.querySelectorAll('.gloss-item').forEach(i => {
+    i.classList.remove('open');
+    i.querySelector('.gloss-body').style.maxHeight = '0';
+  });
+  if (!isOpen) {
+    item.classList.add('open');
+    const body = item.querySelector('.gloss-body');
+    body.style.maxHeight = body.scrollHeight + 'px';
+  }
+}
+
+// ── QUIZ ──
+const quizAnswers = {
+  fb0: { correct: 'Exactly right. "Forensic" comes from <em>forensis</em> — "of the forum." The forum was ancient Rome\'s public court. Forensic science = science applied to legal proceedings. The word itself tells you the purpose.', wrong: 'Not quite. Think about the Latin root — <em>forensis</em> — relating to the <em>forum</em>, which was the ancient Roman public court. Forensic always means "pertaining to law and courts."' },
+  fb1: { correct: 'Correct. Every web server logs the IP address, timestamp, and request details of every visitor. This is the digital equivalent of footprints at a crime scene — evidence that Locard\'s principle applies even in cyberspace.', wrong: 'Careful — this is a common misconception. Even public WiFi can be traced (via router logs, CCTV, device MAC addresses). Encryption hides content but not the fact of communication. Deleted files leave traces in file allocation tables. Locard applies universally in digital systems.' },
+  fb2: { correct: 'Well done. In the AIIMS attack, hospital computer systems were the victims — they were encrypted and held hostage. The crime could not have happened without targeting those specific systems. Classic "computer as target."', wrong: 'Re-examine the categories. In "computer as tool" crimes, the computer is just an instrument (like using a phone to plan a robbery). Here, AIIMS\'s computers were themselves attacked — they were the victim. That makes this "computer as target."' },
+  fb3: { correct: 'Precisely. When any OS sees a connected storage device, it immediately writes to it — updating directory listings, creating thumbnails, logging access times. This modifies the evidence, breaks chain of custody, and makes the evidence legally vulnerable to a challenge of tampering.', wrong: 'The core issue is evidence integrity. A write-blocker exists for one purpose: preventing any data from being written to the evidence device. Without it, the OS automatically modifies timestamps and other metadata — destroying the evidence\'s legal integrity.' },
+  fb4: { correct: 'Correct and very important for Indian law. Section 65B of the Indian Evidence Act is mandatory for electronic records to be admissible. The Supreme Court confirmed this in Arjun Panditrao Khotkar (2020). Screenshots alone — even certified by a notary — are insufficient.', wrong: 'In Indian law, Section 65B of the Indian Evidence Act (as per the Supreme Court\'s 2020 ruling in Arjun Panditrao Khotkar) mandates a specific certificate from a responsible official. No other form of authentication is sufficient for primary reliance on electronic records.' }
+};
+let scores = 0;
+function answerQ(qNum, optIdx, result) {
+  const q = document.getElementById('q' + qNum);
+  const opts = q.querySelectorAll('.quiz-opt');
+  opts.forEach(o => o.disabled = true);
+  opts[optIdx].classList.add(result);
+  const fb = document.getElementById('fb' + qNum);
+  const isCorrect = result === 'correct';
+  if (isCorrect) { scores++; opts[optIdx].classList.add('correct'); }
+  fb.innerHTML = (isCorrect ? '✅ ' : '❌ ') + (isCorrect ? quizAnswers['fb'+qNum].correct : quizAnswers['fb'+qNum].wrong);
+  fb.style.display = 'block';
+  fb.style.background = isCorrect ? 'rgba(40,160,80,0.15)' : 'rgba(180,40,40,0.15)';
+  fb.style.border = `1px solid ${isCorrect ? '#5a5' : '#a55'}`;
+  fb.style.borderRadius = '4px';
+  fb.style.padding = '0.75rem 1rem';
+  const nextBtn = document.getElementById('next' + qNum);
+  if (nextBtn) nextBtn.style.display = 'inline-block';
+}
+function nextQ(n) {
+  document.querySelectorAll('.quiz-q').forEach(q => q.classList.remove('active'));
+  document.getElementById('q' + n).classList.add('active');
+}
+function showScore() {
+  document.querySelectorAll('.quiz-q').forEach(q => q.classList.remove('active'));
+  const scoreEl = document.getElementById('quiz-score');
+  scoreEl.style.display = 'block';
+  document.getElementById('score-num').textContent = scores + '/5';
+  const msgs = ['Keep reviewing — re-read the sections and try again.','Good start — review the legal terms section especially.','Getting there — focus on the chain of custody steps.','Strong understanding — just refine the Indian law provisions.','Excellent! You have fully grasped the foundational concepts of Lecture 1.'];
+  document.getElementById('score-msg').textContent = msgs[scores];
+}
+function resetQuiz() {
+  scores = 0;
+  document.querySelectorAll('.quiz-q').forEach((q,i) => {
+    q.classList.toggle('active', i===0);
+    q.querySelectorAll('.quiz-opt').forEach(o => { o.disabled = false; o.className = 'quiz-opt'; });
+    const fb = q.querySelector('.quiz-feedback');
+    if (fb) { fb.style.display = 'none'; fb.innerHTML = ''; }
+  });
+  document.querySelectorAll('[id^="next"]').forEach(b => b.style.display = 'none');
+  document.getElementById('quiz-score').style.display = 'none';
+  document.getElementById('q0').classList.add('active');
+}
+</script>
+</body>
+</html>

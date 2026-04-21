@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Forensics | Unit II · Lecture 8 | Criminal Investigation Documents</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Mulish:wght@300;400;600;700&family=Roboto+Mono:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#f9f7f2; --surface:#fff; --surface2:#f0ede6; --surface3:#e6e2d9;
+    --ink:#14100a; --ink-dim:#3a3228; --ink-mid:#6b5e4e; --ink-muted:#a89880;
+    --brown:#5c3a1e; --br-dim:rgba(92,58,30,0.08); --br-mid:rgba(92,58,30,0.2);
+    --rust:#8b3a1a; --rust-dim:rgba(139,58,26,0.08); --rust-mid:rgba(139,58,26,0.2);
+    --forest:#1a4a2e; --for-dim:rgba(26,74,46,0.08); --for-mid:rgba(26,74,46,0.2);
+    --slate:#1a2c3d; --sl-dim:rgba(26,44,61,0.08); --sl-mid:rgba(26,44,61,0.2);
+    --border:rgba(92,58,30,0.12); --border2:rgba(92,58,30,0.25);
+    --shadow:0 2px 16px rgba(92,58,30,0.1); --shadow-lg:0 8px 40px rgba(92,58,30,0.18);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--ink);font-family:'Mulish',sans-serif;font-size:16px;line-height:1.75;overflow-x:hidden}
+  body::before{content:'';position:fixed;inset:0;background-image:repeating-linear-gradient(90deg,transparent 0,transparent 59px,rgba(92,58,30,0.03) 59px,rgba(92,58,30,0.03) 60px);pointer-events:none;z-index:0}
+  #pb{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--brown),var(--rust));width:0%;z-index:1001}
+  nav{position:fixed;top:0;left:0;right:0;z-index:200;background:var(--brown);height:50px;display:flex;align-items:center;justify-content:space-between;padding:0 3rem}
+  .nb{font-family:'Roboto Mono',monospace;font-size:10px;letter-spacing:.16em;color:rgba(255,255,255,.4);text-transform:uppercase}.nb span{color:#f0c080}
+  .nl{display:flex;gap:1.5rem;list-style:none}.nl a{font-family:'Roboto Mono',monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.28);text-decoration:none;transition:color .2s}.nl a:hover{color:#f0c080}
+  .nbadge{font-family:'Roboto Mono',monospace;font-size:9px;padding:3px 10px;border:1px solid rgba(240,192,128,.3);color:#f0c080;letter-spacing:.1em;border-radius:1px;background:rgba(240,192,128,.07)}
+  /* HERO */
+  .hero{min-height:100vh;background:linear-gradient(160deg,#2a1a0a 0%,#3d2510 50%,#1a0e05 100%);position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:8rem 5rem 5rem}
+  .hero::before{content:'';position:absolute;inset:0;background-image:repeating-linear-gradient(-30deg,transparent 0,transparent 80px,rgba(240,192,128,0.02) 80px,rgba(240,192,128,0.02) 81px);pointer-events:none}
+  .doc-watermark{position:absolute;right:4rem;top:50%;transform:translateY(-50%);font-size:18rem;color:rgba(240,192,128,.03);font-family:'Playfair Display',serif;pointer-events:none;user-select:none;line-height:1}
+  .hero-ey{font-family:'Roboto Mono',monospace;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:#f0c080;margin-bottom:1.5rem;display:flex;align-items:center;gap:.75rem}.hero-ey::before{content:'08';opacity:.4}
+  h1.hero-t{font-family:'Playfair Display',serif;font-size:clamp(2.4rem,5vw,4.8rem);font-weight:900;line-height:1.05;color:#fff;max-width:14ch;margin-bottom:1.25rem}
+  h1.hero-t em{font-style:italic;color:#f0c080;font-weight:400}
+  .hero-d{font-family:'Playfair Display',serif;font-size:clamp(.95rem,1.6vw,1.15rem);font-style:italic;color:rgba(255,255,255,.45);max-width:56ch;line-height:1.7;border-left:2px solid rgba(240,192,128,.3);padding-left:1.25rem;margin-bottom:2rem}
+  .hero-chips{display:flex;flex-wrap:wrap;gap:.65rem}
+  .hchip{font-family:'Roboto Mono',monospace;font-size:9px;letter-spacing:.08em;text-transform:uppercase;padding:4px 11px;border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.38);border-radius:1px}
+  .hchip.acc{border-color:rgba(240,192,128,.4);color:#f0c080;background:rgba(240,192,128,.06)}
+  /* THREAD */
+  .thread{background:var(--slate);color:#fff;padding:2.5rem 5rem;position:relative}
+  .thread::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(to bottom,#f0c080,#c06020)}
+  .thread-lbl{font-family:'Roboto Mono',monospace;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:.6rem}
+  .thread-q{font-family:'Playfair Display',serif;font-size:clamp(1rem,2vw,1.4rem);font-style:italic;color:#fff;line-height:1.6;max-width:82ch}
+  .thread-auth{margin-top:.65rem;font-family:'Roboto Mono',monospace;font-size:9px;color:rgba(255,255,255,.3);letter-spacing:.08em}
+  /* SECTIONS */
+  .sw{max-width:1120px;margin:0 auto;padding:5rem 4rem;position:relative;z-index:1}
+  .sr{font-family:'Roboto Mono',monospace;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--brown);margin-bottom:.75rem;display:flex;align-items:center;gap:.75rem}.sr::after{content:'';flex:1;height:1px;background:linear-gradient(to right,var(--br-mid),transparent)}
+  h2.st{font-family:'Playfair Display',serif;font-size:clamp(1.7rem,3vw,2.5rem);font-weight:700;color:var(--ink);line-height:1.2;margin-bottom:.35rem}
+  .sl{font-style:italic;font-size:.93rem;color:var(--ink-muted);max-width:66ch;margin-bottom:2.5rem}
+  /* CALLOUTS */
+  .c{padding:1.2rem 1.5rem;margin-bottom:1.75rem;font-size:.9rem;line-height:1.78;border-radius:1px}
+  .c.br{background:var(--br-dim);border:1px solid var(--br-mid);border-left:4px solid var(--brown)}
+  .c.rs{background:var(--rust-dim);border:1px solid var(--rust-mid);border-left:4px solid var(--rust)}
+  .c.fo{background:var(--for-dim);border:1px solid var(--for-mid);border-left:4px solid var(--forest)}
+  .c.sl2{background:var(--sl-dim);border:1px solid var(--sl-mid);border-left:4px solid var(--slate)}
+  .ct{font-weight:700;font-size:.88rem;letter-spacing:.05em;text-transform:uppercase;margin-bottom:.4rem;color:var(--ink)}
+  .c p{color:var(--ink-dim)}.c strong{color:var(--ink)}
+  /* GRID */
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-bottom:2rem}
+  /* STORY */
+  .story{background:#fdf8f0;border:1px solid var(--br-mid);border-left:5px solid var(--brown);padding:2rem 2.25rem;margin-bottom:2rem;position:relative}
+  .story::before{content:"COUNSEL'S STORY";position:absolute;top:-1px;left:-1px;font-family:'Roboto Mono',monospace;font-size:8px;letter-spacing:.2em;background:var(--brown);color:#fff;padding:2px 8px;font-weight:700}
+  .story h4{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:var(--ink);margin-top:.85rem;margin-bottom:.5rem}
+  .story p{font-size:.9rem;color:var(--ink-dim);line-height:1.78;margin-bottom:.65rem}
+  .story .pl{font-style:italic;color:var(--brown);font-size:.88rem;border-top:1px solid var(--br-mid);padding-top:.8rem;margin-top:.5rem;line-height:1.65}
+  /* PULL */
+  .pull{background:var(--slate);color:#fff;padding:2rem 3rem;margin:2.5rem 0;font-family:'Playfair Display',serif;font-size:1.2rem;font-style:italic;font-weight:600;line-height:1.5;border-left:5px solid #f0c080;position:relative}
+  .pull::before{content:'\201C';position:absolute;left:1.5rem;top:.25rem;font-size:4rem;color:rgba(240,192,128,.15);line-height:1}
+  /* DOCUMENT BUILDER — tabbed */
+  .dbox{background:var(--surface);border:1px solid var(--border);overflow:hidden;margin-bottom:2rem;box-shadow:var(--shadow)}
+  .dbox-hd{background:var(--brown);padding:1.1rem 2rem;display:flex;align-items:center;justify-content:space-between}
+  .dbox-hdtitle{font-family:'Roboto Mono',monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#f0c080}
+  .dtabs{display:flex;border-bottom:2px solid var(--border);background:var(--surface2);overflow-x:auto}
+  .dtab{padding:.9rem 1.5rem;font-family:'Roboto Mono',monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;background:none;border:none;cursor:pointer;color:var(--ink-muted);white-space:nowrap;border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .2s}
+  .dtab.active{color:var(--brown);border-bottom-color:var(--brown);background:var(--surface);font-weight:700}
+  .dtab:hover{color:var(--ink)}
+  .dpanel{display:none;padding:2.5rem}.dpanel.active{display:block}
+  .dpanel h3{font-family:'Playfair Display',serif;font-size:1.45rem;font-weight:700;color:var(--ink);margin-bottom:.4rem}
+  .dpanel>.lead{font-style:italic;color:var(--ink-muted);font-size:.92rem;margin-bottom:1.5rem;max-width:68ch;line-height:1.7}
+  /* DOCUMENT CARD */
+  .doc-card{background:var(--surface2);border:1px solid var(--border);border-left:4px solid var(--brown);padding:1.5rem 1.75rem;margin-bottom:1.25rem}
+  .doc-card.rust{border-left-color:var(--rust)}
+  .doc-card.forest{border-left-color:var(--forest)}
+  .doc-ref{font-family:'Roboto Mono',monospace;font-size:8px;letter-spacing:.2em;text-transform:uppercase;color:var(--brown);margin-bottom:.3rem}
+  .doc-name{font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;color:var(--ink);margin-bottom:.5rem}
+  .doc-desc{font-size:.87rem;color:var(--ink-dim);line-height:1.7;margin-bottom:.65rem}
+  .doc-law{font-family:'Roboto Mono',monospace;font-size:.78rem;color:var(--brown);background:var(--br-dim);padding:.4rem .7rem;border-radius:1px;line-height:1.5}
+  /* CASE LIFECYCLE STEPPER */
+  .lifeline{position:relative;padding-left:3.5rem;margin-bottom:2rem}
+  .lifeline::before{content:'';position:absolute;left:1rem;top:0;bottom:0;width:2px;background:linear-gradient(to bottom,var(--brown),var(--rust))}
+  .ll-item{position:relative;margin-bottom:2.25rem;opacity:0;transform:translateX(-14px);transition:all .5s ease}
+  .ll-item.vis{opacity:1;transform:none}
+  .ll-dot{position:absolute;left:-2.6rem;top:.4rem;width:14px;height:14px;border-radius:50%;background:var(--brown);border:3px solid var(--bg);box-shadow:0 0 0 2px var(--brown)}
+  .ll-dot.rs{background:var(--rust);box-shadow:0 0 0 2px var(--rust)}
+  .ll-dot.fo{background:var(--forest);box-shadow:0 0 0 2px var(--forest)}
+  .ll-lbl{font-family:'Roboto Mono',monospace;font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--brown);margin-bottom:.2rem}
+  .ll-title{font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;color:var(--ink);margin-bottom:.3rem}
+  .ll-text{font-size:.87rem;color:var(--ink-dim);line-height:1.7}
+  .ll-tag{display:inline-block;margin-top:.4rem;font-family:'Roboto Mono',monospace;font-size:8px;letter-spacing:.1em;padding:2px 7px;border-radius:1px;text-transform:uppercase;font-weight:700}
+  .tg-law{background:var(--br-dim);color:var(--brown)}
+  .tg-tech{background:var(--for-dim);color:var(--forest)}
+  .tg-court{background:var(--sl-dim);color:var(--slate)}
+  /* TABLE */
+  .rtable{width:100%;border-collapse:collapse;margin-bottom:2rem;box-shadow:var(--shadow);font-size:.87rem}
+  .rtable th{background:var(--brown);color:#fff;padding:.85rem 1.2rem;text-align:left;font-family:'Roboto Mono',monospace;font-size:8px;letter-spacing:.12em;text-transform:uppercase}
+  .rtable td{padding:.85rem 1.2rem;border-bottom:1px solid var(--border);background:var(--surface);vertical-align:top;line-height:1.65;color:var(--ink-dim)}
+  .rtable tr:nth-child(even) td{background:var(--surface2)}
+  .rtable td:first-child{font-weight:700;color:var(--ink);font-family:'Roboto Mono',monospace;font-size:.8rem;white-space:nowrap}
+  /* DIVIDER */
+  .div{border-top:1px solid var(--border);background:var(--surface2);padding:1rem 5rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+  .div span{font-family:'Roboto Mono',monospace;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-muted)}
+  /* GLOSSARY */
+  .gl{margin-bottom:2rem}.gli{border-bottom:1px solid var(--border)}
+  .glt{width:100%;padding:1rem 0;background:none;border:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;text-align:left}
+  .glt .term{font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;color:var(--ink)}
+  .glt .dom{font-family:'Roboto Mono',monospace;font-size:8px;letter-spacing:.12em;padding:2px 6px;background:var(--br-dim);color:var(--brown);text-transform:uppercase;margin-left:.65rem;border-radius:1px}
+  .glt .chev{color:var(--brown);transition:transform .2s;font-size:.7rem}
+  .gli.open .chev{transform:rotate(180deg)}
+  .glb{max-height:0;overflow:hidden;transition:max-height .4s ease}
+  .glbi{padding:0 0 1.2rem;font-size:.88rem;color:var(--ink-dim);line-height:1.8}
+  .gleg{margin-top:.6rem;font-style:italic;color:var(--ink-muted);font-size:.84rem;border-left:2px solid var(--brown);padding-left:.7rem}
+  /* TAKEAWAY */
+  .tkwy{background:var(--slate);color:#fff;border-left:5px solid #f0c080;padding:2rem 2.5rem;margin-bottom:2rem}
+  .tkwy-lbl{font-family:'Roboto Mono',monospace;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:#f0c080;margin-bottom:.75rem}
+  .tkwy h3{font-family:'Playfair Display',serif;font-size:1.25rem;font-weight:700;color:#fff;margin-bottom:1rem}
+  .tkwy ul{list-style:none;display:flex;flex-direction:column;gap:.5rem}
+  .tkwy li{font-size:.88rem;color:rgba(255,255,255,.75);padding-left:1.5rem;position:relative;line-height:1.65}
+  .tkwy li::before{content:'→';position:absolute;left:0;color:#f0c080}
+  /* QUIZ */
+  .qbox{background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow);padding:2.5rem;margin-bottom:2rem}
+  .qlbl{font-family:'Roboto Mono',monospace;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--brown);margin-bottom:1.5rem;border-bottom:1px solid var(--border);padding-bottom:.75rem}
+  .qq{display:none}.qq.active{display:block}
+  .qqn{font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--ink);margin-bottom:1.5rem;line-height:1.6}
+  .qopts{display:flex;flex-direction:column;gap:.6rem}
+  .qopt{padding:.85rem 1.2rem;background:var(--surface2);border:1px solid var(--border);cursor:pointer;font-size:.88rem;color:var(--ink-dim);text-align:left;transition:all .2s;font-family:'Mulish',sans-serif;border-radius:1px;line-height:1.5}
+  .qopt:hover{background:var(--br-dim);border-color:var(--br-mid);color:var(--ink)}
+  .qopt.correct{background:var(--for-dim);border-color:var(--for-mid);color:var(--forest)}
+  .qopt.wrong{background:var(--rust-dim);border-color:var(--rust-mid);color:var(--rust)}
+  .qfb{margin-top:1rem;padding:.9rem 1.1rem;font-size:.87rem;display:none;line-height:1.7;color:var(--ink-dim);border-radius:1px}
+  .qnxt{margin-top:1.25rem;padding:8px 22px;background:var(--brown);color:#fff;border:none;font-family:'Roboto Mono',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;font-weight:700;display:none;transition:background .2s;border-radius:1px}
+  .qnxt:hover{background:var(--rust)}
+  .qscore{display:none;text-align:center;padding:2rem}
+  .sbig{font-family:'Playfair Display',serif;font-size:5rem;font-weight:900;color:var(--brown);line-height:1}
+  .smsg{font-style:italic;color:var(--ink-muted);margin-top:1rem;font-size:.95rem;max-width:48ch;margin-left:auto;margin-right:auto}
+  /* ROADMAP */
+  .rmo{background:var(--brown);padding:4rem 5rem}
+  .rmg{max-width:1120px;margin:2rem auto 0;display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.1);border-radius:1px;overflow:hidden}
+  .rmu{background:var(--brown);padding:1.5rem 1.25rem;border-top:3px solid transparent}
+  .rmu.cur{border-top-color:#f0c080;background:rgba(240,192,128,.08)}
+  .rmu .rnum{font-family:'Roboto Mono',monospace;font-size:8px;letter-spacing:.2em;color:rgba(240,192,128,.55);text-transform:uppercase;margin-bottom:.4rem}
+  .rmu .rtitle{font-family:'Playfair Display',serif;font-size:.9rem;color:rgba(255,255,255,.6);margin-bottom:.75rem;line-height:1.3}
+  .rlec{font-family:'Roboto Mono',monospace;font-size:8px;color:rgba(255,255,255,.22);letter-spacing:.04em;padding:3px 5px;background:rgba(255,255,255,.03);border-radius:1px;margin-bottom:4px;display:block}
+  .rlec.done{color:rgba(240,192,128,.6);background:rgba(240,192,128,.05)}
+  .rlec.active{color:#f0c080;background:rgba(240,192,128,.1);border:1px solid rgba(240,192,128,.22)}
+  footer{background:#1a0e05;border-top:1px solid rgba(255,255,255,.05);padding:1.75rem 5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+  footer div{font-family:'Roboto Mono',monospace;font-size:9px;letter-spacing:.08em;color:rgba(255,255,255,.25)}
+  footer .brand span{color:#f0c080}
+  @keyframes fadeInUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+  .anim{animation:fadeInUp .6s ease both}.d1{animation-delay:.1s}.d2{animation-delay:.2s}.d3{animation-delay:.3s}
+  .fi{opacity:0;transform:translateY(12px);transition:all .5s ease}.fi.vis{opacity:1;transform:none}
+  @media(max-width:900px){.g2{grid-template-columns:1fr}.rmg{grid-template-columns:1fr 1fr}.sw{padding:3rem 2rem}.thread,.div,.rmo,footer{padding-left:2rem;padding-right:2rem}.hero{padding:6rem 2rem 3rem}}
+  @media(max-width:600px){.nl{display:none}.rmg{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="pb"></div>
+<nav>
+  <div class="nb"><span>CYT·112</span> · Digital Forensics</div>
+  <ul class="nl">
+    <li><a href="#docs">Investigation Docs</a></li>
+    <li><a href="#lifecycle">Case Lifecycle</a></li>
+    <li><a href="#management">Case Management</a></li>
+    <li><a href="#court-docs">Court Documents</a></li>
+    <li><a href="#glossary">Glossary</a></li>
+    <li><a href="#quiz">Quiz</a></li>
+  </ul>
+  <div class="nbadge">Unit II · Lecture 8 of 20</div>
+</nav>
+
+<div class="hero">
+  <div class="doc-watermark">§</div>
+  <div class="hero-ey anim">Unit II · Lecture 8 · Unit II Capstone</div>
+  <h1 class="hero-t anim d1">Criminal<br>Investigation<br><em>Documents</em></h1>
+  <p class="hero-d anim d2">Every criminal case is a paper trail. The documents you create — or fail to create — define the legal architecture of the prosecution. This lecture masters every document a cybercrime investigation generates, from the FIR to the charge sheet.</p>
+  <div class="hero-chips anim d3">
+    <div class="hchip acc">📄 FIR & Charge Sheet</div>
+    <div class="hchip acc">⚖ Court Documents</div>
+    <div class="hchip">📁 Case Management</div>
+    <div class="hchip">🔗 Warrant Register</div>
+    <div class="hchip">📝 Expert Reports</div>
+    <div class="hchip">🏛 BNSS 2023 Updates</div>
+  </div>
+</div>
+
+<div class="thread">
+  <div class="thread-lbl">🧵 Lecture 8 — Philosophical Thread</div>
+  <div class="thread-q">"A case without documents is a story without proof. A document without a case is paper without purpose. The art of criminal investigation is the art of ensuring that every fact which exists in reality is also recorded, dated, signed, and filed — in the right form, at the right time, before the right authority."</div>
+  <div class="thread-auth">— The principle that unifies legal procedure and investigative discipline</div>
+</div>
+
+<div class="sw" id="docs">
+  <div class="sr">01 · The Document Architecture of a Cybercrime Case</div>
+  <h2 class="st">Every Document a Cybercrime Investigation Generates</h2>
+  <p class="sl">A cybercrime case generates dozens of formal documents — each with a specific purpose, specific legal requirements, and specific consequences if not properly prepared. This is a complete taxonomy.</p>
+
+  <div class="c br">
+    <div class="ct">Why Documents Are Not Bureaucracy — They Are Evidence</div>
+    <p>In criminal law, a fact that is not documented is a fact that can be disputed. An investigator who acted correctly but did not document their actions cannot prove they acted correctly. An investigator who acted incorrectly but carefully documented plausible-sounding reasons for their actions has created a paper shield. This is why document discipline is a legal skill — not an administrative one.<br><br>
+    <strong>The fundamental principle:</strong> Every document created in a criminal investigation is itself a piece of evidence — about the investigation, its scope, its methodology, and the state of mind of the investigators at each stage. Defence counsel reads investigation documents not just for what they say but for what they omit, what they contradict, and what they reveal about investigative errors.</p>
+  </div>
+
+  <div class="dbox">
+    <div class="dbox-hd">
+      <div class="dbox-hdtitle">⬛ Complete Investigation Document Reference</div>
+    </div>
+    <div class="dtabs">
+      <button class="dtab active" onclick="showDTab('phase1')">Pre-Investigation</button>
+      <button class="dtab" onclick="showDTab('phase2')">Investigation Phase</button>
+      <button class="dtab" onclick="showDTab('phase3')">Forensic Documents</button>
+      <button class="dtab" onclick="showDTab('phase4')">Court Documents</button>
+      <button class="dtab" onclick="showDTab('phase5')">Post-Trial</button>
+    </div>
+
+    <div class="dpanel active" id="dph-phase1">
+      <h3>Pre-Investigation Documents</h3>
+      <p class="lead">Documents created before a formal investigation begins — they define the legal basis on which everything that follows rests.</p>
+      <div class="doc-card">
+        <div class="doc-ref">Document 01 · Foundation</div>
+        <div class="doc-name">FIR — First Information Report</div>
+        <div class="doc-desc">The foundational document of every criminal case. Recorded by the officer in charge of a police station when information about a cognizable offence is received. Must record: the substance of the information, the informant's details, the nature of the offence, and the date and time. In cybercrime cases, the FIR must specify the IT Act and IPC sections alleged — because section selection determines jurisdiction, bail eligibility, and investigation authority.</div>
+        <div class="doc-law">Legal basis: CrPC S.154 (now BNSS S.173) · Cannot be refused for cognizable offences · Copy to complainant is a right · Delayed FIR must be explained — courts scrutinise unexplained delay</div>
+      </div>
+      <div class="doc-card rust">
+        <div class="doc-ref">Document 02 · Preliminary</div>
+        <div class="doc-name">Preliminary Enquiry Report (Non-Cognizable Offences)</div>
+        <div class="doc-desc">For non-cognizable offences, the police cannot investigate without a Magistrate's direction. A preliminary enquiry is conducted first, followed by an application to the Magistrate under CrPC S.155 (BNSS S.174). The report documents the initial information received and the grounds for seeking the Magistrate's direction to investigate.</div>
+        <div class="doc-law">Legal basis: CrPC S.155 (BNSS S.174) · Many IT Act offences are cognizable — requiring FIR, not preliminary enquiry · Section classification errors at this stage can compromise the entire investigation</div>
+      </div>
+      <div class="doc-card forest">
+        <div class="doc-ref">Document 03 · Victim</div>
+        <div class="doc-name">Complaint / Cyber Crime Reporting Portal Submission</div>
+        <div class="doc-desc">Cybercrime complaints in India are primarily received through the National Cyber Crime Reporting Portal (cybercrime.gov.in) or directly at the nearest police station or Cyber Crime Cell. The portal submission generates a complaint reference number. A formal FIR is registered based on the complaint if the offence is cognizable. The original complaint becomes part of the case diary.</div>
+        <div class="doc-law">Legal basis: BNSS S.173 · Portal complaints are not FIRs — they initiate the process. Victim's right: complainant can approach the Magistrate directly if police refuse to register FIR (CrPC S.156(3) / BNSS S.175(3))</div>
+      </div>
+    </div>
+
+    <div class="dpanel" id="dph-phase2">
+      <h3>Investigation Phase Documents</h3>
+      <p class="lead">Documents created during the active investigation — they record every action taken, every witness examined, and every piece of evidence collected.</p>
+      <div class="doc-card">
+        <div class="doc-ref">Document 04 · Continuous Record</div>
+        <div class="doc-name">Case Diary (Station Diary / General Diary)</div>
+        <div class="doc-desc">A day-by-day chronological record maintained by the investigating officer of all steps taken in the investigation — interviews conducted, locations visited, warrants obtained and executed, evidence seized, and decisions made. The case diary is the investigative journal of record. It is not produced in court as evidence — but the defence can apply to the court to inspect it to check for inconsistencies with the charge sheet.</div>
+        <div class="doc-law">Legal basis: CrPC S.172 (BNSS S.192) · Case diary is NOT part of the trial record but can be used by defence to contradict the IO's testimony · Must be maintained contemporaneously — not retrospectively created</div>
+      </div>
+      <div class="doc-card rust">
+        <div class="doc-ref">Document 05 · Witness</div>
+        <div class="doc-name">Section 161 Statement (Witness Statement)</div>
+        <div class="doc-desc">Statements recorded by the investigating officer from witnesses during investigation. Not made under oath. Not admissible as evidence directly — but can be used to contradict a witness if their court testimony differs from their investigation statement. In cybercrime cases, technical witnesses (IT staff, bank officials, platform representatives) give these statements explaining the technical context of the crime.</div>
+        <div class="doc-law">Legal basis: CrPC S.161 (BNSS S.180) · S.161 statements cannot be signed by the witness — to prevent them being treated as binding admissions · Significant discrepancy between S.161 statement and court testimony weakens witness credibility</div>
+      </div>
+      <div class="doc-card forest">
+        <div class="doc-ref">Document 06 · Accused</div>
+        <div class="doc-name">Section 164 Statement (Confession / Magistrate's Statement)</div>
+        <div class="doc-desc">A statement made by the accused or a witness before a Judicial Magistrate — recorded under oath and with the Magistrate satisfying themselves that the statement is voluntary. Unlike S.161 statements, S.164 statements are admissible as evidence. A confession under S.164 is powerful prosecution evidence. Critically: an accused must be informed they have the right not to make a statement and that any statement may be used against them.</div>
+        <div class="doc-law">Legal basis: CrPC S.164 (BNSS S.183) · Magistrate must certify: (a) statement was voluntary; (b) accused was warned of right to silence · A S.164 confession obtained by coercion is not merely inadmissible — it creates liability for the police</div>
+      </div>
+      <div class="doc-card">
+        <div class="doc-ref">Document 07 · Seizure</div>
+        <div class="doc-name">Mahazar / Panchanama (Seizure List)</div>
+        <div class="doc-desc">The formal seizure list prepared at the scene of every search — the legal birth certificate of all seized evidence. Covered extensively in Lecture 6. In cybercrime cases: must include hash values of all storage media, IMEI/serial numbers of all devices, powered state at time of seizure, and Section 65B certificate planning notes. Every item's legal chain of custody begins with this document.</div>
+        <div class="doc-law">Legal basis: CrPC S.100 (BNSS S.105) · Must be prepared at scene — not at station · Two independent witness signatures mandatory · Copy to occupant mandatory</div>
+      </div>
+    </div>
+
+    <div class="dpanel" id="dph-phase3">
+      <h3>Forensic Documents</h3>
+      <p class="lead">Documents generated by the forensic examination process — the technical spine of the prosecution's evidence.</p>
+      <div class="doc-card">
+        <div class="doc-ref">Document 08 · Technical Core</div>
+        <div class="doc-name">Forensic Examination Report (CFSL / FSL Report)</div>
+        <div class="doc-desc">The comprehensive technical report prepared by the forensic examiner documenting: the exhibits received, the examination methodology (tools, versions, hash values), the findings (files recovered, communications extracted, deleted data recovered, timeline analysis), and conclusions. This report is the primary technical evidence document — it will be examined by all parties and challenged in court. It must also serve as the Section 65B certificate for all electronic records it covers.</div>
+        <div class="doc-law">Legal basis: IEA S.45 (expert opinion) · Must be prepared by qualified forensic examiner · Must include S.65B certification language covering all electronic records examined · Examiner will be called as expert witness and cross-examined on the report's contents and methodology</div>
+      </div>
+      <div class="doc-card rust">
+        <div class="doc-ref">Document 09 · Authentication</div>
+        <div class="doc-name">Section 65B Certificate</div>
+        <div class="doc-desc">The mandatory certificate required for all electronic records produced in court. May be a standalone document or incorporated into the forensic examination report. Must certify that: (a) the computer was in regular use during the relevant period; (b) information was fed in the ordinary course; (c) the computer was functioning properly; (d) the output accurately reproduces the stored information. Must be signed by the responsible official — typically the forensic examiner for device-extracted data.</div>
+        <div class="doc-law">Legal basis: IEA S.65B · Confirmed mandatory by Arjun Panditrao Khotkar (2020) · Must accompany the electronic record when it is tendered as evidence — not filed later as an afterthought · Cannot be substituted by oral testimony</div>
+      </div>
+      <div class="doc-card forest">
+        <div class="doc-ref">Document 10 · Continuity</div>
+        <div class="doc-name">Chain of Custody Register</div>
+        <div class="doc-desc">A document recording every transfer of every evidence item — from seizure through forensic lab examination, to court production, and finally to evidence storage or return after trial. Every person who touches the evidence must sign and timestamp the register. Every seal broken and resealed must be recorded. This register is the legal proof that evidence has not been tampered with between seizure and courtroom.</div>
+        <div class="doc-law">Legal basis: General forensic best practice · CFSL guidelines · Any unexplained gap in the chain of custody register creates a "tampering" argument for the defence · The register is as important as the evidence itself</div>
+      </div>
+    </div>
+
+    <div class="dpanel" id="dph-phase4">
+      <h3>Court Documents</h3>
+      <p class="lead">Documents filed with the court — the formal legal architecture of the prosecution.</p>
+      <div class="doc-card">
+        <div class="doc-ref">Document 11 · Prosecution Core</div>
+        <div class="doc-name">Charge Sheet (Police Report / Challan)</div>
+        <div class="doc-desc">Filed by the investigating officer in court after investigation is complete, within the statutory time limit. Contains: names of accused, sections under which they are charged, summary of evidence against each accused, list of prosecution witnesses, list of documents relied upon (with section 65B certificates attached), and the investigating officer's conclusion that the accused should be tried. The charge sheet is the prosecution's formal commitment — it cannot be easily changed after filing.</div>
+        <div class="doc-law">Legal basis: CrPC S.173 (BNSS S.193) · Time limit: 60 days (custody) or 90 days (offences with 10+ years' imprisonment) · Failure to file within time: accused entitled to bail as of right · All S.65B certificates must be attached to the charge sheet with the relevant electronic records</div>
+      </div>
+      <div class="doc-card rust">
+        <div class="doc-ref">Document 12 · Judicial Authority</div>
+        <div class="doc-name">Warrant Register & Warrant Returns</div>
+        <div class="doc-desc">A register maintained at the police station recording all warrants issued and received — arrest warrants, search warrants, production orders. Each warrant entry must record: the warrant number, date issued, issuing court, purpose, executing officer, and the return (result of execution). The warrant return is filed with the issuing court reporting what was found and seized. This register creates an auditable record of all judicial authorisations used in the investigation.</div>
+        <div class="doc-law">Legal basis: CrPC S.77-78 (BNSS S.80-82) · Warrant returns must be filed with the issuing Magistrate after execution · Unexecuted warrants must be returned with explanation · Defence can inspect warrant register to check consistency between warrant scope and what was actually seized</div>
+      </div>
+      <div class="doc-card forest">
+        <div class="doc-ref">Document 13 · Bail</div>
+        <div class="doc-name">Opposition to Bail / Bail Application Documents</div>
+        <div class="doc-desc">In cybercrime cases, the prosecution's opposition to bail must address specific digital concerns: the accused's ability to remotely destroy evidence if released (remote wipe of servers), their ability to continue the offence through other devices, and their access to technical means of evading investigation. Bail conditions in cyber cases increasingly include: surrender of all devices and passwords, restriction on internet access, and reporting obligations. These documents establish the bail framework for the case.</div>
+        <div class="doc-law">Legal basis: CrPC S.437-439 (BNSS S.479-483) · Cybercrime-specific bail conditions now well-established in Indian courts · The prosecution must specifically argue why standard bail conditions are insufficient and why digital-specific restrictions are necessary</div>
+      </div>
+    </div>
+
+    <div class="dpanel" id="dph-phase5">
+      <h3>Post-Trial Documents</h3>
+      <p class="lead">Documents created after verdict — governing appeal rights, evidence return, and case closure.</p>
+      <div class="doc-card">
+        <div class="doc-ref">Document 14 · Conviction</div>
+        <div class="doc-name">Judgment and Order on Sentence</div>
+        <div class="doc-desc">The court's reasoned judgment on guilt and the separate order on sentence. In cybercrime cases, courts are increasingly including: orders for confiscation of digital devices used in the crime, orders for publication of conviction details (for serious cases), and rehabilitation conditions. The judgment must specifically address all electronic evidence admitted and the weight given to it — making the quality of the forensic and evidentiary documentation directly visible in the final outcome.</div>
+        <div class="doc-law">Legal basis: CrPC S.353-365 (BNSS S.390-402) · The judgment's treatment of electronic evidence is a direct reflection of the quality of S.65B compliance and forensic reporting throughout the case</div>
+      </div>
+      <div class="doc-card rust">
+        <div class="doc-ref">Document 15 · Closure</div>
+        <div class="doc-name">Evidence Return / Disposal Order</div>
+        <div class="doc-desc">After trial, seized evidence must be returned or disposed of under court order. Seized computers and phones are particularly sensitive — they contain personal data of the accused, their family, and potentially innocent third parties. Courts must balance the victim's right to return of their property (if seized from victims), the accused's right to return of their property (if convicted, subject to confiscation orders), and the public interest in destroying devices used in crime.</div>
+        <div class="doc-law">Legal basis: CrPC S.451-459 (BNSS S.497-505) · Digital Personal Data Protection Act 2023 implications — personal data on seized devices must be handled appropriately even after trial · Standard practice: forensic images retained in evidence storage; physical devices returned or destroyed by court order</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="div"><span>Section 02 → The Criminal Investigation Case Lifecycle</span><span>● ● ○ ○ ○</span></div>
+
+<div class="sw" id="lifecycle">
+  <div class="sr">02 · The Case Lifecycle</div>
+  <h2 class="st">A Cybercrime Case from Complaint to Conviction</h2>
+  <p class="sl">Understanding the full lifecycle of a cybercrime case — with the documents required at each stage and the legal consequences of getting each stage wrong.</p>
+
+  <div class="lifeline">
+    <div class="ll-item fi">
+      <div class="ll-dot"></div>
+      <div class="ll-lbl">Stage 1 · Entry</div>
+      <div class="ll-title">Complaint Received — Portal or Police Station</div>
+      <div class="ll-text">Victim approaches cybercrime.gov.in or the nearest police station. Complaint reference number generated (portal) or General Diary entry made (station). Preliminary assessment: is this a cognizable offence? Which sections apply? If cognizable → FIR must be registered. If refused → victim can approach Magistrate under CrPC S.156(3).</div>
+      <span class="ll-tag tg-law">Legal Gate: FIR Registration</span>
+    </div>
+    <div class="ll-item fi">
+      <div class="ll-dot rs"></div>
+      <div class="ll-lbl">Stage 2 · Evidence Risk</div>
+      <div class="ll-title">Emergency Preservation — The Most Time-Sensitive Stage</div>
+      <div class="ll-text">Immediately after FIR: Issue S.67C preservation notices to relevant platforms. Request CDR preservation from telecom operators. Identify whether any evidence is about to reach its retention deadline. This stage is often skipped — and its omission causes irreversible evidence loss that no subsequent legal process can remedy. This is where most cybercrime cases begin to fail, months before trial.</div>
+      <span class="ll-tag tg-law">Legal Gate: S.67C Preservation Notice</span>
+      <span class="ll-tag tg-tech" style="margin-left:.4rem">Technical: Retention Windows</span>
+    </div>
+    <div class="ll-item fi">
+      <div class="ll-dot"></div>
+      <div class="ll-lbl">Stage 3 · Authority</div>
+      <div class="ll-title">Warrant and Court Order Applications</div>
+      <div class="ll-text">Search warrants for devices. Production orders for account records. Preservation orders for cloud data. Each application requires the IO to demonstrate reasonable grounds to the Magistrate. Applications that are too vague produce warrants that are too vague — creating scope challenges when evidence is challenged at trial.</div>
+      <span class="ll-tag tg-law">Legal Gate: Magistrate Approval</span>
+    </div>
+    <div class="ll-item fi">
+      <div class="ll-dot rs"></div>
+      <div class="ll-lbl">Stage 4 · Execution</div>
+      <div class="ll-title">Search, Seizure, and Mahazar</div>
+      <div class="ll-text">Execution of warrants with two independent witnesses. Devices seized, Faraday-bagged, photographed in situ. Mahazar prepared with device identifiers and hash values. Chain of custody begins. Devices transported to forensic lab under seal. This stage is covered in depth in Lecture 6 — but its documentation feeds directly into the charge sheet documents.</div>
+      <span class="ll-tag tg-law">Legal Gate: Mahazar Validity</span>
+      <span class="ll-tag tg-tech" style="margin-left:.4rem">Technical: Write-blockers, Hashing</span>
+    </div>
+    <div class="ll-item fi">
+      <div class="ll-dot fo"></div>
+      <div class="ll-lbl">Stage 5 · Analysis</div>
+      <div class="ll-title">Forensic Examination and Report</div>
+      <div class="ll-text">CFSL examiner creates forensic image, hashes verified, analysis of image. Report drafted covering all four S.65B(2) conditions, hash verifications, tools used, findings, and conclusions. The report is simultaneously the technical findings document and the S.65B certificate for all electronic records it covers. Witness statements from technical experts recorded under S.161.</div>
+      <span class="ll-tag tg-tech">Technical: CFSL Report</span>
+      <span class="ll-tag tg-law" style="margin-left:.4rem">Legal Gate: S.65B Certificate</span>
+    </div>
+    <div class="ll-item fi">
+      <div class="ll-dot"></div>
+      <div class="ll-lbl">Stage 6 · Charge</div>
+      <div class="ll-title">Filing the Charge Sheet — Within the Time Limit</div>
+      <div class="ll-text">Charge sheet filed with all supporting documents: FIR, witness statements, mahazar, forensic report with S.65B certificates, warrant records. Sections carefully chosen — adding or deleting sections after filing requires court permission. Failure to file within the time limit (60/90 days) means the accused is entitled to bail as of right. This is a hard deadline — the investigation must be substantially complete by this date.</div>
+      <span class="ll-tag tg-law">Legal Gate: Charge Sheet Filing Deadline</span>
+    </div>
+    <div class="ll-item fi">
+      <div class="ll-dot rs"></div>
+      <div class="ll-lbl">Stage 7 · Trial</div>
+      <div class="ll-title">The Trial — Where All Documents Face Scrutiny</div>
+      <div class="ll-text">Every document created at every earlier stage is now examined in court. The investigating officer is cross-examined on the case diary, the mahazar, the warrant applications. The forensic examiner is cross-examined on their methodology, tool versions, and S.65B certificate. The entire investigation's documentation is on trial as much as the accused. Cases built on sloppy documentation do not survive sophisticated defence counsel.</div>
+      <span class="ll-tag tg-court">Court Stage</span>
+    </div>
+  </div>
+</div>
+
+<div class="div"><span>Section 03 → Case Management in Cybercrime Investigations</span><span>● ● ● ○ ○</span></div>
+
+<div class="sw" id="management">
+  <div class="sr">03 · Case Management</div>
+  <h2 class="st">Managing a Cybercrime Investigation — The Operational Framework</h2>
+  <p class="sl">Cybercrime investigations are multi-month, multi-agency, document-intensive operations. Without disciplined case management, investigations become disorganised, evidence is missed, and deadlines are lost.</p>
+
+  <div class="g2">
+    <div>
+      <div class="c br">
+        <div class="ct">The Multi-Agency Challenge</div>
+        <p>A single cybercrime case may involve: the State Cyber Crime Cell (primary investigator), CERT-In (technical advisory), the Enforcement Directorate (money laundering), TRAI and telecom operators (CDR data), multiple banks (transaction records), foreign platform companies (account data), and Interpol (if suspects are abroad). Each agency has its own document requirements, timelines, and communication channels.<br><br>
+        <strong>The coordination failure:</strong> The most common cause of multi-agency investigation collapse is not lack of evidence — it is lack of information sharing between agencies, resulting in duplicated efforts, inconsistent statements, and evidence that one agency has which another agency doesn't know exists.</p>
+      </div>
+    </div>
+    <div>
+      <div class="c fo">
+        <div class="ct">The BNSS 2023 — What Changed for Case Management</div>
+        <p>The Bharatiya Nagarik Suraksha Sanhita 2023 introduced several case management improvements:<br><br>
+        <strong>Electronic case records:</strong> FIRs can now be filed electronically, stored digitally, and transmitted to courts digitally. The paper-only case file is being phased out.<br><br>
+        <strong>Video examination of witnesses:</strong> Witnesses can now be examined by video conference — reducing delays caused by witnesses being in different states or cities.<br><br>
+        <strong>Time-bound trials:</strong> The BNSS introduces stricter timelines for various trial stages — though enforcement remains a challenge in India's court system.<br><br>
+        <strong>Digital summons:</strong> Summons and notices can be served electronically — significantly speeding up the service process in cybercrime cases where accused persons may be difficult to locate.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="story">
+    <h4>🏛 Counsel's Story: The Charge Sheet That Was Filed One Day Late</h4>
+    <p>In a major online financial fraud case in Bengaluru, 14 accused persons were arrested and detained. The investigation was complex — involving four states, multiple bank accounts, and a cryptocurrency trail. The investigating team was working round the clock. On the 89th day of custody, the charge sheet was almost ready — but the forensic lab report had not yet been finalised. The IO decided to file the charge sheet the next day once the report arrived.</p>
+    <p>The next morning — day 90 — before the charge sheet was filed, all 14 accused applied for default bail. The Magistrate had no choice: the charge sheet had not been filed within 90 days for an offence carrying a potential sentence exceeding 10 years. All 14 accused were released on bail as of right. Within three weeks, two of them had fled the country. The forensic report arrived on day 91.</p>
+    <div class="pl">The lesson: The charge sheet filing deadline is a constitutional requirement under Article 22 — not a procedural technicality. Missing it by one day has the same legal consequence as missing it by one year. Investigation teams must track this deadline from the day of arrest as the single most important date in the case calendar. A partial charge sheet filed on time is legally preferable to a complete charge sheet filed one day late.</div>
+  </div>
+
+  <!-- REQUIRED DOCUMENTS TABLE -->
+  <h3 style="font-family:'Playfair Display',serif;font-size:1.35rem;color:var(--ink);margin-bottom:.75rem" id="court-docs">Court Documents Required at Each Stage</h3>
+  <table class="rtable">
+    <thead><tr><th>Stage</th><th>Document Required</th><th>Legal Basis</th><th>Deadline</th><th>Consequence of Non-Compliance</th></tr></thead>
+    <tbody>
+      <tr><td>Arrest</td><td>Arrest memo, Grounds of arrest in writing, Intimation to family/friend</td><td>BNSS S.47, Art.22 Constitution</td><td>At time of arrest</td><td>Illegal detention; contempt of court; damages for wrongful confinement</td></tr>
+      <tr><td>Remand</td><td>Remand application with grounds, Case diary extract</td><td>BNSS S.187</td><td>Within 24 hours of arrest</td><td>Accused must be released; any confession obtained during illegal detention is inadmissible</td></tr>
+      <tr><td>Search</td><td>Warrant application, Executed warrant return, Mahazar</td><td>BNSS S.185, 105</td><td>Warrant return: promptly after execution</td><td>Evidence obtained under invalid warrant is challengeable; IO may face personal liability</td></tr>
+      <tr><td>Charge sheet</td><td>Charge sheet with S.65B certificates, witness list, document list</td><td>BNSS S.193</td><td>60 days (custody) or 90 days (serious offences)</td><td>Default bail as of right for all accused — regardless of evidence strength</td></tr>
+      <tr><td>Committal</td><td>Sessions commitment order request (for sessions-triable offences)</td><td>BNSS S.232</td><td>After charge sheet, before framing of charges</td><td>Trial conducted by wrong court — jurisdictional defect</td></tr>
+      <tr><td>Evidence</td><td>S.65B certificate with each electronic record when tendered</td><td>IEA S.65B (Khotkar 2020)</td><td>When evidence is produced — not later</td><td>Electronic record inadmissible as primary evidence</td></tr>
+      <tr><td>Expert testimony</td><td>Expert's report, CV/qualifications, prior notice to defence</td><td>IEA S.45, BNSS S.319</td><td>Expert notice: before trial, after charge sheet</td><td>Defence may challenge expert's qualifications and methodology without prior notice</td></tr>
+    </tbody>
+  </table>
+
+  <div class="pull">"Every document in a case is a legal commitment. The FIR commits to which offences occurred. The charge sheet commits to which evidence will be relied upon. The S.65B certificate commits to the authenticity of the electronic record. Once made, these commitments are examined for consistency — by the court, and by the defence."</div>
+</div>
+
+<div class="div"><span>Section 04 → Glossary & Assessment</span><span>● ● ● ● ○</span></div>
+
+<div class="sw" id="glossary">
+  <div class="sr">04 · Glossary</div>
+  <h2 class="st">Key Terms from Lecture 8</h2>
+  <div class="gl">
+    <div class="gli">
+      <button class="glt" onclick="tG(this.parentElement)"><span><span class="term">Case Diary (Station Diary)</span><span class="dom">Criminal Procedure</span></span><span class="chev">▼</span></button>
+      <div class="glb"><div class="glbi">A continuous, chronological record maintained by the investigating officer of every step taken in the investigation — from the date of the FIR to the filing of the charge sheet. Not producible in court as evidence directly, but the defence can apply to inspect it to identify inconsistencies with the investigating officer's oral testimony. A case diary prepared retrospectively (rather than contemporaneously) is a serious procedural breach.
+        <div class="gleg">Example: If the IO testifies that they visited the crime scene on Day 5, but the case diary entry for Day 5 makes no mention of a site visit, the defence will use this inconsistency to challenge the IO's credibility.</div>
+      </div></div>
+    </div>
+    <div class="gli">
+      <button class="glt" onclick="tG(this.parentElement)"><span><span class="term">Default Bail (Statutory Bail)</span><span class="dom">Constitutional Right</span></span><span class="chev">▼</span></button>
+      <div class="glb"><div class="glbi">The right of an accused to be released on bail as a matter of right — without the court exercising judicial discretion — when the investigating agency fails to file a charge sheet within the statutory time limit (60 days for offences with up to 7 years' punishment; 90 days for offences with 10+ years' punishment). Flowing from Article 22 of the Constitution. Cannot be denied even if the accused is dangerous or a flight risk.
+        <div class="gleg">Critical point: Default bail is triggered by the failure to file the charge sheet within time — not by the failure to complete the investigation. A partial charge sheet filed on time prevents default bail. This is why investigation teams sometimes file preliminary charge sheets on time, with supplementary charge sheets filed later as investigation continues.</div>
+      </div></div>
+    </div>
+    <div class="gli">
+      <button class="glt" onclick="tG(this.parentElement)"><span><span class="term">Charge Sheet (Police Report)</span><span class="dom">Criminal Procedure · Core Document</span></span><span class="chev">▼</span></button>
+      <div class="glb"><div class="glbi">The formal document filed by the investigating agency in court after completion of the investigation, setting out: the names of all accused, the offences with which they are charged, the evidence against each accused, and the list of witnesses and documents. In India, unlike some other jurisdictions, the charge sheet is prepared by the police — not by the prosecutor. Adding or deleting accused or charges after filing requires court permission.
+        <div class="gleg">Cybercrime note: The charge sheet must list all electronic records relied upon and attach the corresponding S.65B certificates. A charge sheet that lists "WhatsApp messages" without attaching the S.65B certificate for those messages has laid a trap for the prosecution — the defence will challenge admissibility at trial and the prosecution may not be able to obtain the certificate retrospectively.</div>
+      </div></div>
+    </div>
+    <div class="gli">
+      <button class="glt" onclick="tG(this.parentElement)"><span><span class="term">S.164 Statement (Magistrate's Statement)</span><span class="dom">Indian Criminal Procedure</span></span><span class="chev">▼</span></button>
+      <div class="glb"><div class="glbi">A statement recorded by a Judicial Magistrate — either a confession by the accused or a statement by a witness — that is admissible as evidence in court. Distinguished from S.161 statements (recorded by police, not admissible directly). The Magistrate must satisfy themselves that the statement is voluntary before recording it, and must warn the accused that they need not make a statement and that anything said may be used against them.
+        <div class="gleg">In cybercrime cases: Technical witnesses (e.g., a bank's IT head explaining the fraud detection system) often give S.164 statements rather than waiting to testify at trial — speeding up the process and creating a durable admissible record of technical facts.</div>
+      </div></div>
+    </div>
+    <div class="gli">
+      <button class="glt" onclick="tG(this.parentElement)"><span><span class="term">Supplementary Charge Sheet</span><span class="dom">Criminal Procedure</span></span><span class="chev">▼</span></button>
+      <div class="glb"><div class="glbi">A charge sheet filed after the initial charge sheet, adding additional accused, evidence, or offences discovered during continued investigation after the initial charge sheet was filed. Common in complex cybercrime cases where the investigation continues to uncover new evidence and new accused after the initial filing. Requires court permission. Must be carefully coordinated with the existing charge sheet to avoid inconsistencies.
+        <div class="gleg">Strategic use: Many investigating agencies file a preliminary charge sheet within the time limit to prevent default bail, then file supplementary charge sheets as the investigation matures. This approach preserves the right to continue investigating while protecting against default bail triggered by a filing deadline.</div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="tkwy">
+    <div class="tkwy-lbl">🧵 Lecture 8 & Unit II — Closing Thread</div>
+    <h3>"Every document in an investigation is a legal commitment — make each one as if it will be the last line of defence at trial."</h3>
+    <ul>
+      <li>The FIR's section selection determines jurisdiction, bail eligibility, and investigation authority — errors here cascade through the entire case</li>
+      <li>Emergency preservation (S.67C notices) must be the first action after FIR registration — before any evidence reaches the end of its retention window</li>
+      <li>The charge sheet filing deadline is a constitutional obligation — missing it by even one day triggers default bail for all accused as of right</li>
+      <li>S.65B certificates must be attached to the charge sheet with the relevant electronic records — not filed later as a trial-stage afterthought</li>
+      <li>The case diary is the investigative journal of record — it must be maintained contemporaneously and will be used to challenge the IO's testimony at trial</li>
+      <li>Unit II is now complete: we have studied the full cyber crime scene analysis framework — from legal authority (Lecture 5), to search methodology (Lecture 6), to communications law (Lecture 7), to case documentation (Lecture 8). Unit III now moves inside the courtroom.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="sw" id="quiz" style="padding-top:0">
+  <div class="sr">05 · Assessment</div>
+  <h2 class="st">Knowledge Check — Lecture 8</h2>
+  <div class="qbox">
+    <div class="qlbl">⚖ Assessment · Unit II · Lecture 8 — Criminal Investigation Documents</div>
+    <div id="qc">
+      <div class="qq active" id="q0">
+        <div class="qqn">1. A cybercrime accused has been in custody for 91 days. The investigating team files the charge sheet on day 91, explaining that the forensic report arrived only on day 91. The accused immediately applies for default bail. What must the court do?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(0,0,'wrong')">Deny default bail — the delay was reasonable given the complexity of the forensic analysis</button>
+          <button class="qopt" onclick="aQ(0,1,'correct')">Grant default bail as of right — default bail is a constitutional right triggered automatically when the charge sheet is not filed within the statutory time limit, regardless of the reason for the delay</button>
+          <button class="qopt" onclick="aQ(0,2,'wrong')">Extend the filing deadline to 120 days given the complexity of the cybercrime investigation</button>
+          <button class="qopt" onclick="aQ(0,3,'wrong')">Reject the bail application and ask the accused to re-apply after 180 days</button>
+        </div>
+        <div class="qfb" id="fb0"></div>
+        <div><button class="qnxt" id="next0" onclick="nQ(1)">Next →</button></div>
+      </div>
+      <div class="qq" id="q1">
+        <div class="qqn">2. A defence counsel at trial cross-examines the investigating officer: "Show me the case diary entry for the day you claim to have visited the crime scene." The IO admits there is no entry for that date — they forgot to make it. What is the legal significance of this admission?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(1,0,'wrong')">No significance — the case diary is not evidence and the IO's oral testimony is sufficient</button>
+          <button class="qopt" onclick="aQ(1,1,'correct')">The absence of the contemporaneous case diary entry significantly weakens the IO's credibility — it creates an inference that the visit may not have occurred as claimed, or that the diary was not properly maintained, both of which the defence will use to cast doubt on the investigation's reliability</button>
+          <button class="qopt" onclick="aQ(1,2,'wrong')">The IO can make a retrospective diary entry to cure the deficiency</button>
+          <button class="qopt" onclick="aQ(1,3,'wrong')">The case diary must be produced to the court as evidence, which will prove the visit occurred</button>
+        </div>
+        <div class="qfb" id="fb1"></div>
+        <div><button class="qnxt" id="next1" onclick="nQ(2)">Next →</button></div>
+      </div>
+      <div class="qq" id="q2">
+        <div class="qqn">3. A prosecutor files a charge sheet listing WhatsApp messages as prosecution evidence but does not attach the Section 65B certificate. At trial, the defence objects. The prosecutor asks for time to obtain the certificate. What will the court likely do based on Khotkar (2020)?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(2,0,'wrong')">Grant the prosecutor time to obtain the certificate — the court has discretion to allow late filing</button>
+          <button class="qopt" onclick="aQ(2,1,'wrong')">Allow the forensic examiner to orally testify about the messages instead of producing the certificate</button>
+          <button class="qopt" onclick="aQ(2,2,'correct')">The court may exercise its discretion to call for the certificate under S.65B(4), but this is a discretionary power — not an automatic right of the prosecution. Without the certificate, the messages are inadmissible as primary evidence, and the prosecution cannot force the court to wait indefinitely while they attempt to obtain it retrospectively</button>
+          <button class="qopt" onclick="aQ(2,3,'wrong')">Admit the messages as secondary evidence under IEA S.63 — certificates are only required for primary evidence</button>
+        </div>
+        <div class="qfb" id="fb2"></div>
+        <div><button class="qnxt" id="next2" onclick="nQ(3)">Next →</button></div>
+      </div>
+      <div class="qq" id="q3">
+        <div class="qqn">4. Which of the following correctly distinguishes a Section 161 statement from a Section 164 statement under the Criminal Procedure Code?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(3,0,'wrong')">Section 161 statements are admissible as evidence; Section 164 statements are only for reference purposes</button>
+          <button class="qopt" onclick="aQ(3,1,'correct')">Section 161 statements are recorded by the investigating officer during investigation and are NOT directly admissible as evidence (they can only be used to contradict a witness); Section 164 statements are recorded by a Judicial Magistrate, are made voluntarily under warning, and ARE admissible as evidence in court</button>
+          <button class="qopt" onclick="aQ(3,2,'wrong')">Both are equally admissible as primary evidence in court</button>
+          <button class="qopt" onclick="aQ(3,3,'wrong')">Section 164 statements can only be used for confessions — not for witness statements</button>
+        </div>
+        <div class="qfb" id="fb3"></div>
+        <div><button class="qnxt" id="next3" onclick="nQ(4)">Next →</button></div>
+      </div>
+      <div class="qq" id="q4">
+        <div class="qqn">5. An investigating officer discovers key evidence in a cybercrime investigation on day 85 of the accused's custody — only 5 days before the charge sheet deadline. The forensic report covering this new evidence will take 10 days to prepare. What is the legally correct course of action?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(4,0,'wrong')">Apply to the Magistrate for a 15-day extension of the charge sheet filing deadline to allow the forensic report to be completed</button>
+          <button class="qopt" onclick="aQ(4,1,'wrong')">Wait for the forensic report even if it takes past the deadline — courts will understand given the investigation's complexity</button>
+          <button class="qopt" onclick="aQ(4,2,'correct')">File a preliminary charge sheet within the 90-day deadline covering the evidence already available, specifically noting that investigation is continuing and a supplementary charge sheet will follow — this prevents default bail while preserving the right to file supplementary charges when the forensic report is complete</button>
+          <button class="qopt" onclick="aQ(4,3,'wrong')">Release the accused, continue the investigation, and re-arrest when the investigation is complete</button>
+        </div>
+        <div class="qfb" id="fb4"></div>
+        <div><button class="qnxt" id="next4" onclick="showSc()">See Results →</button></div>
+      </div>
+      <div class="qscore" id="qscore">
+        <div class="sbig" id="snum">0/5</div>
+        <div class="smsg" id="smsg"></div>
+        <button class="qnxt" style="display:inline-block;margin-top:1.5rem" onclick="resetQ()">Retake</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="rmo">
+  <div style="max-width:1120px;margin:0 auto">
+    <div style="font-family:'Roboto Mono',monospace;font-size:9px;letter-spacing:.25em;color:rgba(240,192,128,.55);text-transform:uppercase;margin-bottom:.4rem">Course Roadmap</div>
+    <div style="font-family:'Playfair Display',serif;font-size:1.6rem;color:#fff;font-weight:700">CYT-112 · Digital Forensics — 20 Lectures</div>
+  </div>
+  <div class="rmg">
+    <div class="rmu"><div class="rnum">Unit I ✓</div><div class="rtitle">Digital Forensics Science</div><span class="rlec done">L1–L4: Complete ✓</span></div>
+    <div class="rmu"><div class="rnum">Unit II ✓</div><div class="rtitle">Cyber Crime Scene Analysis</div><span class="rlec done">L5: Court Orders ✓</span><span class="rlec done">L6: Search & Seizure ✓</span><span class="rlec done">L7: E-Communications ✓</span><span class="rlec active">L8: Investigation Docs ← Complete</span></div>
+    <div class="rmu cur"><div class="rnum">Unit III · Next</div><div class="rtitle">Evidence Management & Presentation</div><span class="rlec">L9: Forensic Mindset</span><span class="rlec">L10: Evidence Gathering</span><span class="rlec">L11: Probable Cause</span><span class="rlec">L12: OS & Presentation</span></div>
+    <div class="rmu"><div class="rnum">Unit IV</div><div class="rtitle">Computer & Network Forensics</div><span class="rlec">L13–L16</span></div>
+    <div class="rmu"><div class="rnum">Unit V</div><div class="rtitle">Mobile Forensics & Legal</div><span class="rlec">L17–L20</span></div>
+  </div>
+</div>
+<footer>
+  <div class="brand"><span>CYT·112</span> · Unit II · Lecture 8 — Criminal Investigation Documents</div>
+  <div>VMSBUT Dehradun · 2024–25</div>
+  <div>Next → Unit III, Lecture 9: The Forensic Mindset & The Normal Case</div>
+</footer>
+
+<script>
+window.addEventListener('scroll',()=>{document.getElementById('pb').style.width=(window.scrollY/(document.body.scrollHeight-window.innerHeight)*100)+'%'});
+function showDTab(id){document.querySelectorAll('.dpanel').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.dtab').forEach(t=>t.classList.remove('active'));document.getElementById('dph-'+id).classList.add('active');event.target.classList.add('active')}
+const fi=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('vis')}),{threshold:.15});document.querySelectorAll('.fi,.ll-item').forEach(el=>fi.observe(el));
+function tG(item){const isO=item.classList.contains('open');document.querySelectorAll('.gli').forEach(i=>{i.classList.remove('open');i.querySelector('.glb').style.maxHeight='0'});if(!isO){item.classList.add('open');const b=item.querySelector('.glb');b.style.maxHeight=b.scrollHeight+'px'}}
+const fb={
+  fb0:{correct:'Correct. Default bail is a constitutional right under Article 22 — not a discretionary power. The moment the charge sheet is not filed within the statutory time limit, the right to default bail crystallises. Courts cannot deny it by evaluating the merits of the delay. The only exceptions are narrow and do not include forensic complexity. This is why the charge sheet deadline is the single most important date in any investigation.',wrong:'Default bail under CrPC S.167(2) / BNSS S.187(2) is a right that accrues automatically on the expiry of the time limit — not a discretionary bail. No extension of the deadline is available. Courts cannot assess whether the delay was "reasonable." The constitutional imperative is clear: charge sheet not filed in time = default bail must be granted.'},
+  fb1:{correct:'Exactly right. The case diary is the contemporaneous record of the investigation. Its absence on a key date creates an inference — either the IO did not do what they claimed (weakening the evidence gathered on that date) or the diary is not being properly maintained (weakening the IO\'s overall credibility). A retrospective entry would be even more damaging if discovered, as it would suggest falsification of official records.',wrong:'The case diary\'s absence on a key date is a significant credibility issue for the investigating officer. While the case diary is not directly produced as evidence, the IO\'s oral testimony that they visited a specific location cannot be corroborated if the contemporaneous diary makes no mention of it. Courts do scrutinise this — especially in high-value cases with sophisticated defence teams.'},
+  fb2:{correct:'Correct. Khotkar (2020) was clear: the S.65B certificate must accompany the electronic record when it is tendered. The Magistrate has a power — under S.65B(4) — to call for the certificate, but this is discretionary, not automatic. The court cannot be compelled to wait indefinitely. If the court exercises its discretion and calls for the certificate, the prosecution gets a chance. If not, the messages are inadmissible. This is why certificates must be prepared before trial, not at trial.',wrong:'Khotkar (2020) specifically rejected the argument that the certificate can be filed as a late afterthought or substituted by oral testimony. The S.65B certificate is a condition precedent to admissibility — not a procedural formality that can be cured later. The Magistrate\'s power to call for the certificate is discretionary and not a right of the prosecution to invoke at will.'},
+  fb3:{correct:'Precisely right. This distinction is foundational. S.161 statements — recorded by police during investigation — are inadmissible as primary evidence. They can only be used to contradict a witness if the witness testifies inconsistently at trial. S.164 statements — recorded by a Magistrate with the witness\'s free and voluntary consent after warning — are admissible as evidence. The Magistrate\'s involvement is what gives S.164 statements their evidentiary status.',wrong:'The key distinction is who records the statement and under what conditions. S.161: police officer, during investigation, no oath, no warning — not admissible as evidence. S.164: Judicial Magistrate, voluntary, after warning, under conditions designed to ensure reliability — admissible as evidence. S.164 confessions are particularly powerful prosecution evidence when properly recorded.'},
+  fb4:{correct:'This is the correct strategic approach — and it is well-established in Indian practice. A preliminary charge sheet filed within the time limit prevents default bail from crystallising. The charge sheet need not be complete — it must contain sufficient material for the court to frame charges against at least one accused. The right to file supplementary charge sheets after further investigation is well-recognised. Experienced prosecutors routinely file preliminary charge sheets on time, knowing that supplementary sheets will follow.',wrong:'No extension of the filing deadline exists — courts cannot grant it. Waiting past the deadline triggers default bail automatically. Releasing and re-arresting is legally problematic and practically disruptive. The solution is the preliminary charge sheet — file what you have within the deadline, preserve the right to supplement, and prevent the constitutional right to default bail from crystallising.'}
+};
+let score=0;
+function aQ(qn,oi,r){const q=document.getElementById('q'+qn);q.querySelectorAll('.qopt').forEach(o=>o.disabled=true);q.querySelectorAll('.qopt')[oi].classList.add(r);const isC=r==='correct';if(isC)score++;const el=document.getElementById('fb'+qn);el.innerHTML=(isC?'✅ ':'❌ ')+fb['fb'+qn][isC?'correct':'wrong'];el.style.display='block';el.style.background=isC?'var(--for-dim)':'var(--rust-dim)';el.style.border=`1px solid ${isC?'var(--for-mid)':'var(--rust-mid)'}`;el.style.padding='.85rem 1.1rem';document.getElementById('next'+qn).style.display='inline-block'}
+function nQ(n){document.querySelectorAll('.qq').forEach(q=>q.classList.remove('active'));document.getElementById('q'+n).classList.add('active')}
+function showSc(){document.querySelectorAll('.qq').forEach(q=>q.classList.remove('active'));document.getElementById('qscore').style.display='block';document.getElementById('snum').textContent=score+'/5';const msgs=['Review document types, default bail, and S.65B timing requirements.','Good effort — focus on the charge sheet deadline and S.161 vs S.164 distinction.','Solid — refine your understanding of Khotkar\'s impact on prosecution strategy.','Strong — minor gap in one procedural area.','Excellent — complete mastery of criminal investigation documents.'];document.getElementById('smsg').textContent=msgs[score]}
+function resetQ(){score=0;document.querySelectorAll('.qq').forEach((q,i)=>{q.classList.toggle('active',i===0);q.querySelectorAll('.qopt').forEach(o=>{o.disabled=false;o.className='qopt'});const f=q.querySelector('.qfb');if(f){f.style.display='none';f.innerHTML=''}});document.querySelectorAll('.qnxt').forEach(b=>b.style.display='none');document.getElementById('qscore').style.display='none';document.getElementById('q0').classList.add('active')}
+</script>
+</body>
+</html>

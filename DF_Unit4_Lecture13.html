@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Forensics | Unit IV · Lecture 13 | Preparing a Case for Computer Forensics</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Serif+Display:ital@0;1&family=Azeret+Mono:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f0eee8;--surface:#fff;--surface2:#e8e5de;--surface3:#dedad2;
+    --rust:#8b2a10;--rust-dim:rgba(139,42,16,0.08);--rust-mid:rgba(139,42,16,0.2);
+    --charcoal:#1e1e1e;--ch-dim:rgba(30,30,30,0.07);--ch-mid:rgba(30,30,30,0.17);
+    --olive:#4a5c1a;--oli-dim:rgba(74,92,26,0.08);--oli-mid:rgba(74,92,26,0.2);
+    --steel:#1e3a5c;--ste-dim:rgba(30,58,92,0.08);--ste-mid:rgba(30,58,92,0.2);
+    --border:rgba(30,30,30,0.12);--border2:rgba(30,30,30,0.24);
+    --text:#111;--text-dim:#2a2a2a;--text-mid:#555;--text-muted:#888;
+    --shadow:0 2px 16px rgba(0,0,0,0.09);--shadow-lg:0 8px 40px rgba(0,0,0,0.16);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:'DM Serif Display',serif;font-size:17px;line-height:1.75;overflow-x:hidden}
+  body::before{content:'';position:fixed;inset:0;background-image:repeating-linear-gradient(-45deg,transparent 0,transparent 20px,rgba(0,0,0,0.015) 20px,rgba(0,0,0,0.015) 21px);pointer-events:none;z-index:0}
+  #pb{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--rust),#c04020);width:0%;z-index:1001}
+  nav{position:fixed;top:0;left:0;right:0;z-index:200;background:var(--charcoal);height:50px;display:flex;align-items:center;justify-content:space-between;padding:0 3rem;border-bottom:2px solid var(--rust)}
+  .nb{font-family:'Azeret Mono',monospace;font-size:10px;letter-spacing:.16em;color:rgba(255,255,255,.4);text-transform:uppercase}.nb span{color:#e08060}
+  .nl{display:flex;gap:1.5rem;list-style:none}.nl a{font-family:'Azeret Mono',monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.28);text-decoration:none;transition:color .2s}.nl a:hover{color:#e08060}
+  .nbadge{font-family:'Azeret Mono',monospace;font-size:9px;padding:3px 10px;border:1px solid rgba(224,128,96,.3);color:#e08060;letter-spacing:.1em;border-radius:1px;background:rgba(224,128,96,.07)}
+  /* HERO */
+  .hero{min-height:100vh;background:var(--charcoal);position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;padding:8rem 5rem 5rem}
+  .hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 20% 80%,rgba(139,42,16,0.12),transparent)}
+  .hero-num{position:absolute;right:4rem;top:50%;transform:translateY(-50%);font-family:'Syne',sans-serif;font-size:20rem;font-weight:800;color:rgba(224,128,96,0.04);pointer-events:none;line-height:1}
+  .hero-ey{font-family:'Azeret Mono',monospace;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:#e08060;margin-bottom:1.5rem;display:flex;align-items:center;gap:.75rem}.hero-ey::before{content:'13';opacity:.4}
+  h1.hero-t{font-family:'Syne',sans-serif;font-size:clamp(2.2rem,5vw,5rem);font-weight:800;line-height:1.0;color:#fff;max-width:12ch;margin-bottom:1.25rem}
+  h1.hero-t em{font-style:italic;color:#e08060;font-family:'DM Serif Display',serif;font-weight:400}
+  .hero-d{font-family:'DM Serif Display',serif;font-size:clamp(1rem,1.7vw,1.2rem);font-style:italic;color:rgba(255,255,255,.45);max-width:54ch;line-height:1.7;border-left:2px solid rgba(224,128,96,.3);padding-left:1.25rem;margin-bottom:2rem}
+  .hero-chips{display:flex;flex-wrap:wrap;gap:.65rem}
+  .hchip{font-family:'Azeret Mono',monospace;font-size:9px;letter-spacing:.08em;text-transform:uppercase;padding:4px 11px;border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.38);border-radius:1px}
+  .hchip.acc{border-color:rgba(224,128,96,.4);color:#e08060;background:rgba(224,128,96,.06)}
+  /* THREAD */
+  .thread{background:var(--rust);color:#fff;padding:2.5rem 5rem;position:relative}
+  .thread::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(to bottom,#e8d060,#e08060)}
+  .thread-lbl{font-family:'Azeret Mono',monospace;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:rgba(255,255,255,.5);margin-bottom:.6rem}
+  .thread-q{font-family:'DM Serif Display',serif;font-size:clamp(1rem,2vw,1.45rem);font-style:italic;color:#fff;line-height:1.6;max-width:84ch}
+  .thread-auth{margin-top:.65rem;font-family:'Azeret Mono',monospace;font-size:9px;color:rgba(255,255,255,.35);letter-spacing:.08em}
+  /* SECTIONS */
+  .sw{max-width:1120px;margin:0 auto;padding:5rem 4rem;position:relative;z-index:1}
+  .sr{font-family:'Azeret Mono',monospace;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--rust);margin-bottom:.75rem;display:flex;align-items:center;gap:.75rem}.sr::after{content:'';flex:1;height:1px;background:linear-gradient(to right,var(--rust-mid),transparent)}
+  h2.st{font-family:'Syne',sans-serif;font-size:clamp(1.6rem,3vw,2.5rem);font-weight:700;color:var(--text);line-height:1.15;margin-bottom:.35rem}
+  .sl{font-style:italic;font-size:.93rem;color:var(--text-muted);max-width:66ch;margin-bottom:2.5rem;font-family:'DM Serif Display',serif}
+  .c{padding:1.2rem 1.5rem;margin-bottom:1.75rem;font-size:.9rem;line-height:1.78;border-radius:1px;font-family:sans-serif}
+  .c.rust{background:var(--rust-dim);border:1px solid var(--rust-mid);border-left:4px solid var(--rust)}
+  .c.ch{background:var(--ch-dim);border:1px solid var(--ch-mid);border-left:4px solid var(--charcoal)}
+  .c.oli{background:var(--oli-dim);border:1px solid var(--oli-mid);border-left:4px solid var(--olive)}
+  .c.ste{background:var(--ste-dim);border:1px solid var(--ste-mid);border-left:4px solid var(--steel)}
+  .ct{font-weight:700;font-size:.88rem;letter-spacing:.05em;text-transform:uppercase;margin-bottom:.4rem;color:var(--text);font-family:'Azeret Mono',monospace}
+  .c p{color:var(--text-dim);font-family:sans-serif}.c strong{color:var(--text)}
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-bottom:2rem}
+  .story{background:#fffaf5;border:1px solid var(--rust-mid);border-left:5px solid var(--rust);padding:2rem 2.25rem;margin-bottom:2rem;position:relative}
+  .story::before{content:"COUNSEL'S STORY";position:absolute;top:-1px;left:-1px;font-family:'Azeret Mono',monospace;font-size:8px;letter-spacing:.2em;background:var(--rust);color:#fff;padding:2px 8px;font-weight:700}
+  .story h4{font-family:'Syne',sans-serif;font-size:1.05rem;font-weight:700;color:var(--text);margin-top:.85rem;margin-bottom:.5rem}
+  .story p{font-size:.9rem;color:var(--text-dim);line-height:1.78;margin-bottom:.65rem;font-family:sans-serif}
+  .story .pl{font-style:italic;color:var(--rust);font-size:.88rem;border-top:1px solid var(--rust-mid);padding-top:.8rem;margin-top:.5rem;line-height:1.65;font-family:'DM Serif Display',serif}
+  .pull{background:var(--charcoal);color:#fff;padding:2rem 3rem;margin:2.5rem 0;font-family:'DM Serif Display',serif;font-size:1.2rem;font-style:italic;line-height:1.5;border-left:5px solid #e08060;position:relative}
+  .pull::before{content:'\201C';position:absolute;left:1.5rem;top:.25rem;font-size:4rem;color:rgba(224,128,96,.15);line-height:1}
+  /* CASE PREP WORKFLOW */
+  .cpw{background:var(--surface);border:1px solid var(--border);overflow:hidden;margin-bottom:2rem;box-shadow:var(--shadow)}
+  .cpw-hd{background:var(--charcoal);padding:1.1rem 2rem;font-family:'Azeret Mono',monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#e08060}
+  .cpw-tabs{display:flex;border-bottom:2px solid var(--border);background:var(--surface2);overflow-x:auto}
+  .cpw-tab{padding:.9rem 1.5rem;font-family:'Azeret Mono',monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;background:none;border:none;cursor:pointer;color:var(--text-muted);white-space:nowrap;border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .2s}
+  .cpw-tab.active{color:var(--rust);border-bottom-color:var(--rust);background:var(--surface);font-weight:700}
+  .cpw-tab:hover{color:var(--text)}
+  .cpw-panel{display:none;padding:2.5rem}.cpw-panel.active{display:block}
+  .cpw-panel h3{font-family:'Syne',sans-serif;font-size:1.35rem;font-weight:700;color:var(--text);margin-bottom:.4rem}
+  .cpw-panel>.lead{font-style:italic;color:var(--text-muted);font-size:.92rem;margin-bottom:1.5rem;max-width:68ch;line-height:1.7;font-family:'DM Serif Display',serif}
+  /* CHECKLIST CARDS */
+  .ck-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem;margin-bottom:2rem}
+  .ck-card{background:var(--surface);border:1px solid var(--border);border-top:3px solid var(--rust);padding:1.5rem;box-shadow:var(--shadow)}
+  .ck-card.ch{border-top-color:var(--charcoal)}.ck-card.oli{border-top-color:var(--olive)}.ck-card.ste{border-top-color:var(--steel)}
+  .ck-icon{font-size:1.6rem;margin-bottom:.4rem}
+  .ck-title{font-family:'Syne',sans-serif;font-size:.95rem;font-weight:700;color:var(--text);margin-bottom:.4rem}
+  .ck-desc{font-size:.84rem;color:var(--text-mid);line-height:1.65;font-family:sans-serif}
+  /* INTERACTIVE PREP CHECKLIST */
+  .prep-cl{background:var(--surface);border:1px solid var(--border);overflow:hidden;margin-bottom:2rem;box-shadow:var(--shadow)}
+  .prep-cl-hd{background:var(--charcoal);padding:1rem 1.75rem;display:flex;align-items:center;justify-content:space-between}
+  .prep-cl-title{font-family:'Azeret Mono',monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#e08060}
+  .prep-cl-prog{font-family:'Azeret Mono',monospace;font-size:10px;color:rgba(255,255,255,.35)}
+  .prep-cl-body{padding:2rem;display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+  .prep-item{display:flex;gap:.65rem;padding:.65rem .85rem;border:1px solid var(--border);border-radius:1px;cursor:pointer;transition:all .2s;align-items:flex-start;font-size:.85rem;color:var(--text-dim);background:var(--surface2);font-family:sans-serif}
+  .prep-item:hover{border-color:var(--rust-mid);background:var(--rust-dim);color:var(--text)}
+  .prep-item.done{background:var(--oli-dim);border-color:var(--oli-mid);color:var(--olive)}
+  .prep-box{width:16px;height:16px;border:1.5px solid var(--text-muted);border-radius:2px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:10px;transition:all .2s;margin-top:1px}
+  .prep-item.done .prep-box{background:var(--olive);border-color:var(--olive);color:#fff}
+  .prep-cl-foot{padding:1rem 2rem;border-top:1px solid var(--border);background:var(--surface2);display:flex;align-items:center;gap:1.5rem}
+  .prep-cl-bar-wrap{flex:1;height:6px;background:var(--border);border-radius:3px;overflow:hidden}
+  .prep-cl-bar{height:100%;background:linear-gradient(90deg,var(--olive),#6a8a2a);border-radius:3px;transition:width .4s;width:0%}
+  .prep-cl-pct{font-family:'Azeret Mono',monospace;font-size:10px;color:var(--text-muted);width:60px}
+  .prep-cl-reset{font-family:'Azeret Mono',monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;background:none;border:1px solid var(--border2);color:var(--text-muted);padding:5px 12px;cursor:pointer;border-radius:1px;transition:all .2s}
+  .prep-cl-reset:hover{background:var(--rust-dim);border-color:var(--rust-mid);color:var(--rust)}
+  /* TABLE */
+  .rt{width:100%;border-collapse:collapse;margin-bottom:2rem;box-shadow:var(--shadow);font-size:.87rem;font-family:sans-serif}
+  .rt th{background:var(--charcoal);color:#fff;padding:.85rem 1.2rem;text-align:left;font-family:'Azeret Mono',monospace;font-size:8px;letter-spacing:.12em;text-transform:uppercase}
+  .rt td{padding:.85rem 1.2rem;border-bottom:1px solid var(--border);background:var(--surface);vertical-align:top;line-height:1.65;color:var(--text-dim)}
+  .rt tr:nth-child(even) td{background:var(--surface2)}
+  .rt td:first-child{font-weight:700;color:var(--text)}
+  /* DIVIDER */
+  .div{border-top:1px solid var(--border);background:var(--surface2);padding:1rem 5rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+  .div span{font-family:'Azeret Mono',monospace;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--text-muted)}
+  /* GLOSSARY */
+  .gl{margin-bottom:2rem}.gli{border-bottom:1px solid var(--border)}
+  .glt{width:100%;padding:1rem 0;background:none;border:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;text-align:left}
+  .term{font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;color:var(--text)}
+  .dom{font-family:'Azeret Mono',monospace;font-size:8px;letter-spacing:.12em;padding:2px 6px;background:var(--rust-dim);color:var(--rust);text-transform:uppercase;margin-left:.65rem;border-radius:1px}
+  .chev{color:var(--rust);transition:transform .2s;font-size:.7rem}
+  .gli.open .chev{transform:rotate(180deg)}
+  .glb{max-height:0;overflow:hidden;transition:max-height .4s ease}
+  .glbi{padding:0 0 1.2rem;font-size:.88rem;color:var(--text-dim);line-height:1.8;font-family:sans-serif}
+  .gleg{margin-top:.6rem;font-style:italic;color:var(--text-muted);font-size:.84rem;border-left:2px solid var(--rust);padding-left:.7rem;font-family:'DM Serif Display',serif}
+  /* TAKEAWAY */
+  .tkwy{background:var(--charcoal);color:#fff;border-left:5px solid #e08060;padding:2rem 2.5rem;margin-bottom:2rem}
+  .tkwy-lbl{font-family:'Azeret Mono',monospace;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:#e08060;margin-bottom:.75rem}
+  .tkwy h3{font-family:'Syne',sans-serif;font-size:1.15rem;font-weight:700;color:#fff;margin-bottom:1rem}
+  .tkwy ul{list-style:none;display:flex;flex-direction:column;gap:.5rem}
+  .tkwy li{font-size:.88rem;color:rgba(255,255,255,.75);padding-left:1.5rem;position:relative;line-height:1.65;font-family:sans-serif}
+  .tkwy li::before{content:'→';position:absolute;left:0;color:#e08060}
+  /* QUIZ */
+  .qbox{background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow);padding:2.5rem;margin-bottom:2rem}
+  .qlbl{font-family:'Azeret Mono',monospace;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--rust);margin-bottom:1.5rem;border-bottom:1px solid var(--border);padding-bottom:.75rem}
+  .qq{display:none}.qq.active{display:block}
+  .qqn{font-family:'DM Serif Display',serif;font-size:1.15rem;color:var(--text);margin-bottom:1.5rem;line-height:1.6}
+  .qopts{display:flex;flex-direction:column;gap:.6rem}
+  .qopt{padding:.85rem 1.2rem;background:var(--surface2);border:1px solid var(--border);cursor:pointer;font-size:.88rem;color:var(--text-dim);text-align:left;transition:all .2s;font-family:sans-serif;border-radius:1px;line-height:1.5}
+  .qopt:hover{background:var(--rust-dim);border-color:var(--rust-mid);color:var(--text)}
+  .qopt.correct{background:var(--oli-dim);border-color:var(--oli-mid);color:var(--olive)}
+  .qopt.wrong{background:var(--rust-dim);border-color:var(--rust-mid);color:var(--rust)}
+  .qfb{margin-top:1rem;padding:.9rem 1.1rem;font-size:.87rem;display:none;line-height:1.7;color:var(--text-dim);border-radius:1px;font-family:sans-serif}
+  .qnxt{margin-top:1.25rem;padding:8px 22px;background:var(--rust);color:#fff;border:none;font-family:'Azeret Mono',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;font-weight:700;display:none;transition:background .2s;border-radius:1px}
+  .qnxt:hover{background:#6b1a08}
+  .qscore{display:none;text-align:center;padding:2rem}
+  .sbig{font-family:'Syne',sans-serif;font-size:5rem;font-weight:800;color:var(--rust);line-height:1}
+  .smsg{font-style:italic;color:var(--text-muted);margin-top:1rem;font-size:.95rem;max-width:48ch;margin-left:auto;margin-right:auto;font-family:'DM Serif Display',serif}
+  /* ROADMAP */
+  .rmo{background:var(--charcoal);padding:4rem 5rem}
+  .rmg{max-width:1120px;margin:2rem auto 0;display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.07);overflow:hidden}
+  .rmu{background:var(--charcoal);padding:1.5rem 1.25rem;border-top:3px solid transparent}
+  .rmu.cur{border-top-color:#e08060;background:rgba(224,128,96,.06)}
+  .rnum{font-family:'Azeret Mono',monospace;font-size:8px;letter-spacing:.2em;color:rgba(224,128,96,.55);text-transform:uppercase;margin-bottom:.4rem}
+  .rtitle{font-family:'DM Serif Display',serif;font-size:.9rem;color:rgba(255,255,255,.6);margin-bottom:.75rem;line-height:1.3}
+  .rlec{font-family:'Azeret Mono',monospace;font-size:8px;color:rgba(255,255,255,.22);letter-spacing:.04em;padding:3px 5px;background:rgba(255,255,255,.03);border-radius:1px;margin-bottom:4px;display:block}
+  .rlec.done{color:rgba(224,128,96,.6);background:rgba(224,128,96,.05)}
+  .rlec.active{color:#e08060;background:rgba(224,128,96,.1);border:1px solid rgba(224,128,96,.22)}
+  footer{background:#0a0806;border-top:2px solid var(--rust);padding:1.75rem 5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+  footer div{font-family:'Azeret Mono',monospace;font-size:9px;letter-spacing:.08em;color:rgba(255,255,255,.25)}
+  footer .brand span{color:#e08060}
+  @keyframes fadeInUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+  .anim{animation:fadeInUp .6s ease both}.d1{animation-delay:.1s}.d2{animation-delay:.2s}.d3{animation-delay:.3s}
+  .fi{opacity:0;transform:translateY(12px);transition:all .5s ease}.fi.vis{opacity:1;transform:none}
+  @media(max-width:900px){.g2,.prep-cl-body,.ck-grid{grid-template-columns:1fr}.rmg{grid-template-columns:1fr 1fr}.sw{padding:3rem 2rem}.thread,.div,.rmo,footer{padding-left:2rem;padding-right:2rem}.hero{padding:6rem 2rem 3rem}}
+  @media(max-width:600px){.nl{display:none}.rmg{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="pb"></div>
+<nav>
+  <div class="nb"><span>CYT·112</span> · Digital Forensics</div>
+  <ul class="nl">
+    <li><a href="#briefing">Case Briefing</a></li>
+    <li><a href="#scoping">Scoping</a></li>
+    <li><a href="#planning">Exam Planning</a></li>
+    <li><a href="#handover">Evidence Handover</a></li>
+    <li><a href="#glossary">Glossary</a></li>
+    <li><a href="#quiz">Quiz</a></li>
+  </ul>
+  <div class="nbadge">Unit IV · Lecture 13 of 20</div>
+</nav>
+
+<div class="hero">
+  <div class="hero-num">13</div>
+  <div class="hero-ey anim">Unit IV · Lecture 13 · Computer Forensics Begins</div>
+  <h1 class="hero-t anim d1">Preparing<br>a Case for<br><em>Computer<br>Forensics</em></h1>
+  <p class="hero-d anim d2">Unit IV moves from law to laboratory. Before any forensic tool is launched, a case must be properly prepared — the examining officer must understand the investigation's legal scope, the technical landscape, the exhibit list, and the examination objectives. Preparation is where cases are won before they begin.</p>
+  <div class="hero-chips anim d3">
+    <div class="hchip acc">📋 Case Briefing</div>
+    <div class="hchip acc">🔍 Scope Definition</div>
+    <div class="hchip">📦 Exhibit Management</div>
+    <div class="hchip">🗂 Examination Planning</div>
+    <div class="hchip">⚖ Legal-Technical Interface</div>
+    <div class="hchip">🏛 CFSL Protocols</div>
+  </div>
+</div>
+
+<div class="thread">
+  <div class="thread-lbl">🧵 Lecture 13 — Philosophical Thread</div>
+  <div class="thread-q">"The forensic examiner who begins without preparation is like a surgeon who picks up a scalpel without reading the patient's file. The cut may be technically precise — but it may be in entirely the wrong place. Preparation is what converts technical skill into purposeful investigation."</div>
+  <div class="thread-auth">— The principle that separates competent examination from purposeful examination</div>
+</div>
+
+<!-- SECTION 1 -->
+<div class="sw" id="briefing">
+  <div class="sr">01 · The Case Briefing — Understanding the Investigation Before You Begin</div>
+  <h2 class="st">What the Forensic Examiner Must Know Before Opening a Single File</h2>
+  <p class="sl">Every forensic examination begins not with a tool — but with a conversation. The examiner must understand the case before they understand the exhibits.</p>
+
+  <div class="c rust">
+    <div class="ct">Why Briefing Matters — The Scope Constraint</div>
+    <p>The forensic examiner operates under the legal authority of the search warrant or court order that produced the exhibits. That warrant defines a scope — specific offences, specific date ranges, specific types of evidence. An examiner who begins without understanding that scope risks:<br><br>
+    <strong>Over-examination:</strong> Examining data outside the warrant's scope — creating unlawful search findings that the defence will challenge and potentially exclude.<br><br>
+    <strong>Under-examination:</strong> Failing to examine relevant data categories because they didn't know the investigation required them.<br><br>
+    <strong>Misaligned findings:</strong> Producing a technically accurate report that addresses the wrong questions — useful to no one and potentially misleading to the court.<br><br>
+    The briefing converts the legal investigation into a technical examination plan. Without it, the examination is technically purposeless.</p>
+  </div>
+
+  <div class="g2">
+    <div>
+      <div class="c ch">
+        <div class="ct">What the Examiner Must Know About the Case</div>
+        <p><strong>1. The alleged offence:</strong> Which IT Act / IPC provisions? What are the elements? What does the prosecution need to prove? Each element requires specific evidence types — understanding the charge determines the examination's priorities.<br><br>
+        <strong>2. The accused's alleged role:</strong> Was the accused an administrator who modified files? A user who exfiltrated data? A network operator who facilitated access? The technical examination differs depending on the alleged role.<br><br>
+        <strong>3. The relevant time period:</strong> All examination activities should be focused on the period specified in the warrant. Findings outside this period are outside scope — potentially creating over-examination challenges.<br><br>
+        <strong>4. The key questions:</strong> What specific questions does the investigation need answered? "Did the accused access File X?" is a different examination from "What did the accused do on Date Y?" Both are valid — but require different approaches.</p>
+      </div>
+    </div>
+    <div>
+      <div class="c oli">
+        <div class="ct">What the Examiner Must Know About the Exhibits</div>
+        <p><strong>1. What was seized:</strong> A complete list of every exhibit — make, model, serial number, operating system if known, storage capacity, and the circumstances of seizure (was it on? encrypted? damaged?).<br><br>
+        <strong>2. Chain of custody status:</strong> Are all seals intact? Is the chain of custody documentation complete? Are there gaps that need to be addressed before examination begins?<br><br>
+        <strong>3. Technical environment:</strong> What operating system? What file system? Is there encryption (BitLocker, FileVault)? Is the device mobile or desktop? What forensic tool will be appropriate?<br><br>
+        <strong>4. Priority:</strong> Which exhibits are most likely to contain the key evidence? In a resource-constrained environment, examination priority must be established before beginning — not discovered by examining everything.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="story">
+    <h4>🏛 Counsel's Story: The Examiner Who Examined the Wrong Hard Drive First</h4>
+    <p>In a 2021 corporate espionage case in Pune, the forensic team received four seized exhibits: two laptops belonging to the accused, one external hard drive, and one USB stick. The examiner, without briefing, began examination in order of receipt — starting with the first laptop. The examination took 18 days. The first laptop yielded no useful evidence related to the alleged IP theft.</p>
+    <p>Had the examiner been briefed on the investigation, they would have known: the IO had specifically identified the USB stick as the likely source of exfiltration, based on the company's internal monitoring logs showing a USB connection on the day of the alleged theft. The USB stick should have been examined first. When it was eventually examined — on day 19 — it contained the complete exfiltrated file set with timestamps matching the alleged theft date exactly. The charge sheet deadline was day 25. Had examination not been prioritised correctly from the beginning, the forensic report would not have been completed in time.</p>
+    <div class="pl">The lesson: Examination priority is not determined by convenience of exhibit order. It is determined by the investigation's intelligence — which exhibit is most likely to contain the key evidence? This can only be determined through proper briefing before examination begins.</div>
+  </div>
+</div>
+
+<div class="div"><span>Section 02 → Scoping the Examination</span><span>● ● ○ ○ ○</span></div>
+
+<!-- SECTION 2 -->
+<div class="sw" id="scoping">
+  <div class="sr">02 · Scoping the Examination</div>
+  <h2 class="st">Defining the Scope — What Will Be Examined and Why</h2>
+  <p class="sl">Scope definition is simultaneously a legal and technical decision. It is where the warrant's authority is translated into examination instructions.</p>
+
+  <div class="cpw">
+    <div class="cpw-hd">⬛ Case Preparation Workflow — Click Each Phase</div>
+    <div class="cpw-tabs">
+      <button class="cpw-tab active" onclick="showCPW('legal')">Legal Scope</button>
+      <button class="cpw-tab" onclick="showCPW('technical')">Technical Scope</button>
+      <button class="cpw-tab" onclick="showCPW('priority')">Priority Matrix</button>
+      <button class="cpw-tab" onclick="showCPW('keyword')">Keyword Strategy</button>
+      <button class="cpw-tab" onclick="showCPW('report')">Report Planning</button>
+    </div>
+
+    <div class="cpw-panel active" id="cp-legal">
+      <h3>Legal Scope — What the Warrant Authorises</h3>
+      <p class="lead">The warrant defines the legal boundary of the examination. Every examination activity must be within this boundary — or there must be a documented justification for why it is not.</p>
+      <div class="g2">
+        <div>
+          <div class="c rust">
+            <div class="ct">Reading the Warrant for Examination Scope</div>
+            <p>The examiner must extract from the warrant (or court order):<br><br>
+            <strong>Device scope:</strong> Which specific devices are covered? A warrant for "the accused's laptop" does not cover a desktop found in the same room.<br><br>
+            <strong>Data scope:</strong> What types of data are within scope? Financial records? Communications? Location data? A fraud warrant may not cover personal medical records found on the same device.<br><br>
+            <strong>Time scope:</strong> What date range is specified? Data outside this range is likely outside scope — and searching it without justification creates an over-examination challenge.<br><br>
+            <strong>Person scope:</strong> Whose data is covered? A corporate device may contain data of multiple employees — data of employees not named in the warrant may not be accessible without further authority.</p>
+          </div>
+        </div>
+        <div>
+          <div class="c ste">
+            <div class="ct">The Plain View Problem in Examination</div>
+            <p>During examination within scope, the examiner may encounter evidence of offences not specified in the warrant — child exploitation material during a fraud examination, evidence of murder during a cybercrime examination. As established in Lecture 10: stop examining that area, document the discovery, secure the exhibit, seek new authority.<br><br>
+            <strong>The scope log:</strong> Every examination activity should be logged — which directories were examined, which keyword searches were run, which tools were used, and the justification for each. This log is the examiner's proof that they stayed within scope. A scope log that cannot be produced is a scope that cannot be verified.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cpw-panel" id="cp-technical">
+      <h3>Technical Scope — What the Device Architecture Requires</h3>
+      <p class="lead">The technical scope is determined by the device's characteristics — operating system, file system, encryption status, and storage architecture.</p>
+      <div class="g2">
+        <div>
+          <div class="c ch">
+            <div class="ct">Device Architecture Assessment</div>
+            <p><strong>Operating system identification:</strong> Windows, macOS, Linux, Android, iOS — each has a different file system, different artefact locations, and requires different forensic tools. A Windows NTFS examination using tools designed for macOS HFS+ will miss critical artefacts.<br><br>
+            <strong>File system type:</strong> NTFS (Windows), HFS+/APFS (macOS), ext4 (Linux), FAT32/exFAT (USB drives). Each has different metadata structures, different deleted file recovery mechanics, and different journal systems.<br><br>
+            <strong>Encryption status:</strong> Is the device encrypted? Was it powered on at seizure (meaning the key may have been in RAM)? Was a passcode/password obtained? Can commercial forensic tools bypass the encryption? Encryption status determines whether the device contents are accessible at all.</p>
+          </div>
+        </div>
+        <div>
+          <div class="c oli">
+            <div class="ct">Storage Architecture Considerations</div>
+            <p><strong>HDD vs SSD:</strong> Hard Disk Drives store data in sectors — deleted files remain until overwritten, making recovery highly effective. Solid State Drives use TRIM, which may automatically zero out deleted sectors, making recovery much less reliable. The examiner must document the storage type and its implications for deleted file recovery.<br><br>
+            <strong>Multiple storage locations:</strong> Modern devices have multiple storage areas — internal storage, SD card slots, cloud synchronisation caches. A complete examination must account for all storage locations, not just the primary drive.<br><br>
+            <strong>Wear levelling (SSD):</strong> SSDs distribute writes across cells to prevent uneven wear — meaning a file's data may be spread across non-contiguous physical locations. This affects both forensic imaging and deleted file recovery strategies.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cpw-panel" id="cp-priority">
+      <h3>Priority Matrix — Which Exhibit First, Which Data First</h3>
+      <p class="lead">When multiple exhibits are received, examination priority must be established rationally — based on the investigation's intelligence, not on convenience.</p>
+      <div class="c rust">
+        <div class="ct">The Four-Factor Priority Matrix</div>
+        <p><strong>Factor 1 — Evidence Likelihood:</strong> Which exhibit is most likely to contain the key evidence? Based on: the IO's intelligence (surveillance, CDRs, witness statements), the alleged offence type (data theft → USB drives first; financial fraud → financial device first), and the nature of the accused's alleged role.<br><br>
+        <strong>Factor 2 — Volatility:</strong> Is any evidence at risk of loss? An exhibit still connected to a network (if examined off-site) may sync changes. An exhibit with a dying battery may lose volatile data. Volatile or at-risk evidence must be prioritised.<br><br>
+        <strong>Factor 3 — Charge Sheet Deadline:</strong> How much time remains before the charge sheet must be filed? If 30 days remain and there are 5 exhibits, all 5 cannot receive equal time. Priority must be weighted toward the exhibits most likely to yield charge-sheet-quality evidence.<br><br>
+        <strong>Factor 4 — Accessibility:</strong> Is any exhibit encrypted or damaged? Encrypted or damaged exhibits require additional processing time and may need specialist support. These should be identified early so specialist assistance can be sought without delaying the examination of accessible exhibits.</p>
+      </div>
+    </div>
+
+    <div class="cpw-panel" id="cp-keyword">
+      <h3>Keyword Strategy — Building a Warrant-Compliant Search</h3>
+      <p class="lead">Keyword searches must be designed to find evidence relevant to the alleged offence — not to explore broadly for any wrongdoing.</p>
+      <div class="g2">
+        <div>
+          <div class="c oli">
+            <div class="ct">How to Build a Legal Keyword List</div>
+            <p>A keyword list for a forensic examination must be:<br><br>
+            <strong>Connected to the alleged offence:</strong> Each keyword must be explainable in terms of why it would appear in evidence of the specific offence being investigated.<br><br>
+            <strong>Reviewed by the IO and prosecutor:</strong> The keyword list should be approved before the search begins — creating a documented, pre-approved scope that demonstrates intentionality rather than opportunistic browsing.<br><br>
+            <strong>Proportionate:</strong> The number of keywords should not be so broad as to effectively search the entire device content. If every English word of interest is a keyword, the search is not a keyword search — it is a general exploration.<br><br>
+            <strong>Documented:</strong> Every keyword run, the number of hits, and the examiner's decision on each hit (relevant/not relevant) must be logged in the examination audit trail.</p>
+          </div>
+        </div>
+        <div>
+          <div class="c ste">
+            <div class="ct">Categories of Keywords — With Examples</div>
+            <p><strong>Offence-specific:</strong> Terms directly related to the offence — account numbers, victim names, company names, specific file names mentioned in the FIR.<br><br>
+            <strong>Operational:</strong> Terms associated with the alleged criminal operation — "transfer," "OTP," "withdrawal" in a fraud case; "source code," "confidential," "proprietary" in an IP theft case.<br><br>
+            <strong>Communication:</strong> Known phone numbers, email addresses, usernames of co-accused or victims — to find communications evidence.<br><br>
+            <strong>Anti-forensic indicators:</strong> Terms like "wipe," "delete," "clean," "eraser" — which may indicate the accused attempted to destroy evidence.<br><br>
+            <strong>Do NOT include:</strong> Generic personal terms (spouse's name, children's school), political or religious terms, health terms — unless specifically relevant to the alleged offence.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cpw-panel" id="cp-report">
+      <h3>Report Planning — Designing the Output Before Beginning</h3>
+      <p class="lead">The forensic report is not written after the examination — it is planned before it. Understanding what the report must contain shapes how the examination is conducted.</p>
+      <div class="c ch">
+        <div class="ct">What the Forensic Report Must Address</div>
+        <p><strong>1. Exhibit documentation:</strong> Every exhibit received — its identifying details, condition on receipt, seal status, chain of custody verification.<br><br>
+        <strong>2. Examination methodology:</strong> Tools used (with version numbers), write-blocker details, imaging process, hash values (pre and post imaging), verification confirmation.<br><br>
+        <strong>3. Findings:</strong> What was found — objective reporting of data discovered. Not interpretation. Not conclusion. What the data actually shows.<br><br>
+        <strong>4. Analysis:</strong> What the findings mean in the context of the investigation — interpreted, but within the examiner's technical competence. Not legal conclusions.<br><br>
+        <strong>5. S.65B certificate elements:</strong> The report must certify the four conditions of S.65B(2) for every electronic record it covers. The report format must be designed to double as the S.65B certificate.<br><br>
+        <strong>6. Limitations:</strong> What could NOT be determined, and why. An honest account of examination limitations is a sign of professional rigour — not weakness.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="div"><span>Section 03 → Evidence Handover & Lab Intake Protocol</span><span>● ● ● ○ ○</span></div>
+
+<!-- SECTION 3 -->
+<div class="sw" id="planning">
+  <div class="sr">03 · The Examination Planning Document</div>
+  <h2 class="st">Building the Examination Plan — The Written Foundation</h2>
+  <p class="sl">Before any tool is launched, the examination plan must be documented. This document is the examiner's commitment to a defined, legally sound approach — and their protection if the approach is later challenged.</p>
+
+  <div class="c oli">
+    <div class="ct">Why a Written Examination Plan?</div>
+    <p>An examination plan that exists only in the examiner's head is not a plan — it is an intention. Written plans serve three purposes:<br><br>
+    <strong>Legal protection:</strong> The plan documents that the examiner's scope decisions were made deliberately and in advance — not discovered opportunistically after examination began.<br><br>
+    <strong>Supervisory oversight:</strong> Senior forensic officers and the IO can review and approve the plan before examination begins — ensuring alignment between investigative needs and technical approach.<br><br>
+    <strong>Reproducibility:</strong> Another examiner reviewing the same evidence with the same plan should reach the same findings. Without the plan, reproducibility cannot be demonstrated.</p>
+  </div>
+
+  <!-- INTERACTIVE PREP CHECKLIST -->
+  <h3 style="font-family:'Syne',sans-serif;font-size:1.35rem;color:var(--text);margin-bottom:.5rem">The Pre-Examination Checklist — Tick Each Before Beginning</h3>
+  <div class="prep-cl">
+    <div class="prep-cl-hd">
+      <div class="prep-cl-title">⬛ Pre-Examination Preparation Checklist</div>
+      <div class="prep-cl-prog" id="prep-prog">0 / 18 completed</div>
+    </div>
+    <div class="prep-cl-body" id="prep-body"></div>
+    <div class="prep-cl-foot">
+      <span style="font-family:'Azeret Mono',monospace;font-size:9px;color:var(--text-muted);letter-spacing:.1em;text-transform:uppercase">Progress</span>
+      <div class="prep-cl-bar-wrap"><div class="prep-cl-bar" id="prep-bar"></div></div>
+      <div class="prep-cl-pct" id="prep-pct">0%</div>
+      <button class="prep-cl-reset" onclick="resetPrep()">Reset</button>
+    </div>
+  </div>
+
+  <div class="c ste">
+    <div class="ct">The Examination Plan Document — Required Sections</div>
+    <p><strong>Section 1 — Case Reference:</strong> FIR number, date of FIR, alleged offences with section numbers, name of IO, charge sheet deadline date.<br><br>
+    <strong>Section 2 — Exhibit List:</strong> Every exhibit with identifying details, condition on receipt, seal verification status, and preliminary technical assessment.<br><br>
+    <strong>Section 3 — Legal Scope:</strong> Summary of what the warrant authorises, the date range in scope, the data categories in scope, and any specific restrictions noted.<br><br>
+    <strong>Section 4 — Examination Priority:</strong> Order of examination with justification for prioritisation.<br><br>
+    <strong>Section 5 — Technical Approach:</strong> Tools to be used (with version numbers), imaging approach, keyword list (attached as appendix), and specific examination activities planned for each exhibit.<br><br>
+    <strong>Section 6 — S.65B Planning:</strong> Identification of who will issue the S.65B certificate for each electronic record category and confirmation that they are the responsible official.<br><br>
+    <strong>Section 7 — Deliverable and Deadline:</strong> When the report will be ready, in what format, and to whom it will be delivered.</p>
+  </div>
+</div>
+
+<div class="div"><span>Section 04 → Evidence Handover, Intake & CFSL Protocols</span><span>● ● ● ● ○</span></div>
+
+<div class="sw" id="handover">
+  <div class="sr">04 · Evidence Handover & CFSL Lab Protocols</div>
+  <h2 class="st">Handing Evidence to the Lab — The Critical Interface</h2>
+  <p class="sl">The moment of handover from the investigating officer to the forensic lab is one of the most legally sensitive moments in the entire chain of custody. Everything must be documented precisely.</p>
+
+  <div class="g2">
+    <div>
+      <div class="c rust">
+        <div class="ct">What Must Be Verified at Handover</div>
+        <p><strong>Seal integrity:</strong> Every evidence bag seal must be intact and unbroken. If any seal is broken or shows signs of tampering — stop. Document. Escalate. Do not proceed with examination until the discrepancy is investigated and recorded.<br><br>
+        <strong>Label accuracy:</strong> Every bag label must match the mahazar entry — exhibit number, case number, description of contents. Any discrepancy between the label and the mahazar is a chain of custody problem that must be resolved before examination.<br><br>
+        <strong>Physical condition:</strong> Document the physical condition of every exhibit as received — damage, cracks, visible wear. Photograph every exhibit upon receipt. This "intake photograph" becomes part of the chain of custody record.<br><br>
+        <strong>Signature transfer:</strong> The IO and the receiving lab officer both sign the chain of custody register at the moment of transfer — with date, time, and location.</p>
+      </div>
+    </div>
+    <div>
+      <div class="c ch">
+        <div class="ct">CFSL Intake Protocol — What the Lab Does on Receipt</div>
+        <p><strong>Exhibit registration:</strong> Each exhibit is assigned a lab reference number — separate from the police exhibit number. The lab number is used in all internal lab documentation. The police exhibit number remains on the external packaging.<br><br>
+        <strong>Condition logging:</strong> Every exhibit's condition is logged — powered state if applicable, visible damage, seal condition, and any anomalies.<br><br>
+        <strong>Technical assessment:</strong> Initial technical assessment before formal examination begins — what operating system, what storage type, is there encryption, is the device functional?<br><br>
+        <strong>Secure storage:</strong> Evidence not currently being examined is stored in the lab's secure evidence vault — access controlled, climate regulated, anti-static and anti-magnetic. The vault access log is part of the chain of custody.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- TYPES OF CASES TABLE -->
+  <h3 style="font-family:'Syne',sans-serif;font-size:1.35rem;color:var(--text);margin-bottom:.75rem">Case Type → Examination Approach — Quick Reference</h3>
+  <table class="rt">
+    <thead><tr><th>Case Type</th><th>Key Exhibits</th><th>Primary Evidence Targets</th><th>Key Forensic Artefacts</th><th>S.65B Certifier</th></tr></thead>
+    <tbody>
+      <tr><td>OTP / Vishing Fraud</td><td>Accused's phone(s); SIM cards</td><td>Call logs, SMS databases, contact lists, messaging app databases, browser history (phishing scripts)</td><td>Call logs, WhatsApp msgstore.db, browser history SQLite, device location history</td><td>Mobile forensic examiner</td></tr>
+      <tr><td>Financial Fraud / BEC</td><td>Laptop/desktop; USB drives; email account records</td><td>Financial spreadsheets, email databases, browser-saved passwords, bank portal session history</td><td>Email client databases (PST/OST), browser cache, Registry (recently accessed files), VSS copies of modified documents</td><td>Forensic examiner + bank officer (for bank records)</td></tr>
+      <tr><td>Data Theft / IP Theft</td><td>Work laptop; USB drives; personal devices</td><td>Exfiltrated files, USB connection history, cloud upload logs, compressed archives</td><td>Registry (USBSTOR), LNK files, Prefetch (archivers run), browser upload history, VSS (pre-deletion versions)</td><td>Forensic examiner</td></tr>
+      <tr><td>Ransomware Attack</td><td>Infected servers (forensic images); network capture</td><td>Malware samples, infection vector, C2 communications, ransom notes, encrypted file lists</td><td>System event logs (attack timeline), network logs (C2 traffic), malware artifacts in %TEMP%, scheduled task entries</td><td>Forensic examiner + network forensics specialist</td></tr>
+      <tr><td>Child Exploitation</td><td>All devices; cloud accounts</td><td>Image/video files, P2P client data, browser history, communication records</td><td>Hash matching against NCMEC database, thumbnail cache (thumbs.db), browser history, P2P client logs</td><td>Forensic examiner (images identified by hash match — examiner may not need to open them)</td></tr>
+      <tr><td>Online Harassment</td><td>Accused's devices; platform account records</td><td>Social media posts, messaging records, email threats, account creation evidence</td><td>Browser history, email client databases, social media cached data, IP login records from platform</td><td>Forensic examiner + platform officer (for platform records)</td></tr>
+    </tbody>
+  </table>
+
+  <div class="story">
+    <h4>🏛 Counsel's Story: The Broken Seal Nobody Noticed</h4>
+    <p>In a 2023 cyber fraud case in Kolkata, a seized USB drive was received by the CFSL lab in an evidence bag. The receiving officer — pressed for time with a queue of 12 exhibits — did not carefully check the seal. He signed the chain of custody register and placed the exhibit in the queue. Three days later, when the examiner retrieved the exhibit for examination, they noticed the tamper-evident seal tape was lifted at one corner — not fully broken, but visibly disturbed.</p>
+    <p>The examiner flagged this immediately. An investigation into the chain of custody revealed that the IO had briefly opened the bag to photograph the exhibit after its original sealing — and had resealed it with fresh tape that didn't perfectly match the original seal position. There was no tampering — but the visual discrepancy was there. At trial, the defence challenged the USB drive's chain of custody on the basis of the disturbed seal. The trial court admitted the evidence but noted the irregularity. The High Court on appeal held that while the seal issue alone did not exclude the evidence, it "must be considered alongside all other circumstances" — introducing an element of doubt where none would have existed with proper seal management.</p>
+    <div class="pl">The lesson: Seal integrity verification at intake is not a formality — it is the moment at which the chain of custody's integrity is confirmed or questioned. A 30-second careful visual inspection of every seal at intake would have caught this immediately. Instead, a chain of custody question followed the case through two levels of courts.</div>
+  </div>
+</div>
+
+<div class="div"><span>Section 05 → Glossary & Assessment</span><span>● ● ● ● ●</span></div>
+
+<div class="sw" id="glossary">
+  <div class="sr">05 · Glossary</div>
+  <h2 class="st">Key Terms from Lecture 13</h2>
+  <div class="gl">
+    <div class="gli">
+      <button class="glt" onclick="tG(this.parentElement)"><span><span class="term">Examination Plan</span><span class="dom">Forensic Practice</span></span><span class="chev">▼</span></button>
+      <div class="glb"><div class="glbi">A written document prepared before any forensic examination begins, specifying: the legal scope (what the warrant authorises), the technical approach (tools, methods, keyword list), the examination priority (which exhibits first and why), the S.65B planning (who will certify what), and the deliverable timeline. The examination plan converts the legal investigation into a structured technical examination — and documents that the examiner's approach was deliberate and within scope.
+        <div class="gleg">Best practice: The examination plan should be reviewed and approved by the IO and senior forensic supervisor before examination begins. Any deviation from the plan during examination must be documented with the reason — creating an audit trail of the entire examination's decision-making process.</div>
+      </div></div>
+    </div>
+    <div class="gli">
+      <button class="glt" onclick="tG(this.parentElement)"><span><span class="term">TRIM (SSD Forensic Issue)</span><span class="dom">Technical · Storage</span></span><span class="chev">▼</span></button>
+      <div class="glb"><div class="glbi">A command issued by the operating system to an SSD, instructing it to zero out sectors marked as deleted — so they are ready for immediate reuse without requiring the SSD to erase them at write time. From a forensic perspective, TRIM means that on SSDs, deleted files may be permanently and immediately unrecoverable — unlike HDDs where deleted data remains in unallocated space until overwritten. TRIM significantly complicates deleted file recovery from SSDs.
+        <div class="gleg">Practical implication: The examiner must identify whether the seized device uses an SSD and whether TRIM is enabled. If so, the report must clearly state that deleted file recovery from unallocated space may be limited — and this limitation must be acknowledged as a genuine technical constraint, not a methodology failure.</div>
+      </div></div>
+    </div>
+    <div class="gli">
+      <button class="glt" onclick="tG(this.parentElement)"><span><span class="term">Scope Log</span><span class="dom">Examination Documentation</span></span><span class="chev">▼</span></button>
+      <div class="glb"><div class="glbi">A continuous record maintained during examination documenting every significant examination action: which directories were browsed, which keyword searches were run (with hit counts), which files were opened and why, and every tool command executed. The scope log is the examiner's proof that they stayed within the warrant's scope. Without it, the examiner cannot demonstrate that they did not examine data outside their authority.
+        <div class="gleg">Legal significance: If the defence challenges that the examiner examined data outside the warrant's scope, the scope log is the primary defence. Modern forensic tools (Autopsy, FTK, EnCase) automatically generate examination logs — but the examiner must ensure these logs are preserved as part of the case file and are available for inspection if challenged.</div>
+      </div></div>
+    </div>
+    <div class="gli">
+      <button class="glt" onclick="tG(this.parentElement)"><span><span class="term">CFSL (Central Forensic Science Laboratory)</span><span class="dom">Indian Institution</span></span><span class="chev">▼</span></button>
+      <div class="glb"><div class="glbi">The primary government forensic science laboratories in India under the Ministry of Home Affairs. CFSLs (in Hyderabad, Chandigarh, Kolkata, Pune, Guwahati, and Bhopal) and their state-level counterparts (State FSLs) provide forensic examination services for criminal investigations. CFSL examiners are typically qualified as expert witnesses under IEA S.45. CFSL examination reports carry significant evidentiary weight — courts treat CFSL certifications as strong evidence of forensic methodology compliance.
+        <div class="gleg">Practical limitation: CFSL capacity is severely strained — typical examination queues are 6–18 months. This creates pressure to prioritise exhibits correctly (examination plan is essential) and to explore whether private forensic laboratories can supplement CFSL capacity in high-volume or time-sensitive cases.</div>
+      </div></div>
+    </div>
+    <div class="gli">
+      <button class="glt" onclick="tG(this.parentElement)"><span><span class="term">File System Journal</span><span class="dom">Technical · Evidence Recovery</span></span><span class="chev">▼</span></button>
+      <div class="glb"><div class="glbi">A log maintained by modern file systems (NTFS: $LogFile and $UsnJrnl; ext4: journal; APFS: transaction log) recording file system operations — file creation, modification, deletion, and movement — with timestamps. Even after a file has been deleted and its data overwritten, the file system journal may retain records of the file's existence and the deletion event. The journal is a forensic record of what the file system did — independent of the files themselves.
+        <div class="gleg">Forensic value: In a data destruction case, the NTFS $UsnJrnl (Update Sequence Number Journal) may show that a specific file existed, was modified multiple times, and was deleted — even if the file itself has been overwritten. This journal evidence is independent of file carving and may prove the existence and deletion of evidence even when the file is unrecoverable.</div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="tkwy">
+    <div class="tkwy-lbl">🧵 Lecture 13 — Thread Closing</div>
+    <h3>"Preparation is where the examination's legal soundness is established — before a single tool is launched."</h3>
+    <ul>
+      <li>Case briefing converts the legal investigation into a technical examination — the examiner must know the alleged offence, the accused's alleged role, the relevant time period, and the key questions</li>
+      <li>Scope definition is a legal obligation: every examination activity must be within the warrant's authority, documented in a scope log, and justifiable if challenged</li>
+      <li>Examination priority must be determined before beginning — based on evidence likelihood, volatility, charge sheet deadline, and exhibit accessibility</li>
+      <li>Keyword searches must be warrant-compliant — connected to the alleged offence, pre-approved in writing, and documented with hit counts and relevance decisions</li>
+      <li>The forensic report must be planned before examination begins — and must be designed to double as the S.65B certificate for all electronic records it covers</li>
+      <li>Seal integrity verification at lab intake is a chain of custody obligation — 30 seconds of careful inspection per exhibit prevents chain of custody challenges that follow cases through multiple court levels</li>
+    </ul>
+  </div>
+</div>
+
+<div class="sw" id="quiz" style="padding-top:0">
+  <div class="sr">06 · Assessment</div>
+  <h2 class="st">Knowledge Check — Lecture 13</h2>
+  <div class="qbox">
+    <div class="qlbl">⚖ Assessment · Unit IV · Lecture 13</div>
+    <div id="qc">
+      <div class="qq active" id="q0">
+        <div class="qqn">1. A forensic examiner receives 4 exhibits without a briefing from the IO. They begin examination in order of receipt. The last exhibit — a USB drive — turns out to contain the key evidence, but is not examined until 3 days before the charge sheet deadline. There is insufficient time for a complete examination report. Who bears primary responsibility for this outcome?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(0,0,'wrong')">The forensic examiner — they should have started with the USB drive regardless</button>
+          <button class="qopt" onclick="aQ(0,1,'correct')">Both the IO and the examiner share responsibility — the IO for failing to brief the examiner on investigation intelligence that would have determined priority, and the examiner for beginning examination without seeking that briefing. Examination priority cannot be rationally determined without case briefing, and both parties have a professional obligation to ensure this step occurs</button>
+          <button class="qopt" onclick="aQ(0,2,'wrong')">The IO alone — the examiner can only work with what they are given</button>
+          <button class="qopt" onclick="aQ(0,3,'wrong')">Neither — examination order is determined by exhibit receipt order as a matter of standard protocol</button>
+        </div>
+        <div class="qfb" id="fb0"></div>
+        <div><button class="qnxt" id="next0" onclick="nQ(1)">Next →</button></div>
+      </div>
+      <div class="qq" id="q1">
+        <div class="qqn">2. A forensic examiner is examining a laptop seized under a financial fraud warrant. While running a keyword search for "transfer" and "OTP," they get hits in a folder containing the accused's personal health records, which are clearly outside the fraud investigation's scope. What is the correct action?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(1,0,'wrong')">Examine the health records — they were found in a keyword search that was within scope</button>
+          <button class="qopt" onclick="aQ(1,1,'correct')">Do not examine the health records — they are outside the fraud warrant's scope. Log that the keyword search returned hits in that folder but that those results were not examined due to scope constraints. If the IO believes the health records are relevant, they must seek additional warrant authority covering that data category</button>
+          <button class="qopt" onclick="aQ(1,2,'wrong')">Note the health records' existence but continue the examination — the warrant covers the device so all content is accessible</button>
+          <button class="qopt" onclick="aQ(1,3,'wrong')">Examine the health records and include a note in the report that they were outside scope — transparency cures the scope issue</button>
+        </div>
+        <div class="qfb" id="fb1"></div>
+        <div><button class="qnxt" id="next1" onclick="nQ(2)">Next →</button></div>
+      </div>
+      <div class="qq" id="q2">
+        <div class="qqn">3. A forensic examiner finds that a seized laptop uses an SSD with TRIM enabled. They attempt to recover deleted files from unallocated space but find very little recoverable data. What should the forensic report say about this?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(2,0,'wrong')">The report should not mention it — negative findings are not relevant to the prosecution</button>
+          <button class="qopt" onclick="aQ(2,1,'wrong')">The report should state that no deleted files were found — without explaining why</button>
+          <button class="qopt" onclick="aQ(2,2,'correct')">The report should clearly state: the device uses an SSD with TRIM enabled; TRIM causes deleted sectors to be immediately zeroed out, making deleted file recovery from unallocated space significantly limited; and the limited recovery of deleted files is a technical consequence of the storage architecture, not a reflection of whether files were deleted. This is the examiner's duty of completeness — explaining what could not be found and why</button>
+          <button class="qopt" onclick="aQ(2,3,'wrong')">The examiner should attempt more advanced recovery techniques until deleted files are found before writing the report</button>
+        </div>
+        <div class="qfb" id="fb2"></div>
+        <div><button class="qnxt" id="next2" onclick="nQ(3)">Next →</button></div>
+      </div>
+      <div class="qq" id="q3">
+        <div class="qqn">4. A receiving lab officer notices that one evidence bag seal appears to be intact but is slightly misaligned — the tape does not perfectly cover the original seal position. What should the officer do?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(3,0,'wrong')">Accept the exhibit and proceed — minor seal alignment issues are not legally significant</button>
+          <button class="qopt" onclick="aQ(3,1,'correct')">Document the seal anomaly in detail — photograph the seal, note the misalignment precisely, record the observation in the chain of custody register, and notify the submitting IO immediately. Do not proceed with examination until the IO has investigated and explained the seal condition. The anomaly must be resolved through investigation before examination begins, not ignored</button>
+          <button class="qopt" onclick="aQ(3,2,'wrong')">Re-seal the bag properly and proceed — the contents are clearly intact</button>
+          <button class="qopt" onclick="aQ(3,3,'wrong')">Reject the exhibit entirely — any seal anomaly renders the evidence legally compromised</button>
+        </div>
+        <div class="qfb" id="fb3"></div>
+        <div><button class="qnxt" id="next3" onclick="nQ(4)">Next →</button></div>
+      </div>
+      <div class="qq" id="q4">
+        <div class="qqn">5. Why must the forensic report be planned before examination begins, rather than written after examination is complete based on what was found?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(4,0,'wrong')">It does not matter when the report is planned — the findings are the same either way</button>
+          <button class="qopt" onclick="aQ(4,1,'wrong')">Because CFSL regulations require a pre-examination report template to be filed</button>
+          <button class="qopt" onclick="aQ(4,2,'correct')">Planning the report before examination ensures: (a) the S.65B certificate requirements are built into the examination methodology from the start — not retrofitted afterwards; (b) the examination collects all data the report will need to address, rather than discovering gaps after examination is complete; (c) the examination scope is defined in advance rather than shaped by what happens to be found; and (d) the report's planned format doubles as the S.65B certificate, requiring the responsible official to be identified and committed before any data is produced</button>
+          <button class="qopt" onclick="aQ(4,3,'wrong')">Because it reduces examination time by limiting what the examiner looks for</button>
+        </div>
+        <div class="qfb" id="fb4"></div>
+        <div><button class="qnxt" id="next4" onclick="showSc()">See Results →</button></div>
+      </div>
+      <div class="qscore" id="qscore">
+        <div class="sbig" id="snum">0/5</div>
+        <div class="smsg" id="smsg"></div>
+        <button class="qnxt" style="display:inline-block;margin-top:1.5rem" onclick="resetQ()">Retake</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="rmo">
+  <div style="max-width:1120px;margin:0 auto">
+    <div style="font-family:'Azeret Mono',monospace;font-size:9px;letter-spacing:.25em;color:rgba(224,128,96,.55);text-transform:uppercase;margin-bottom:.4rem">Course Roadmap</div>
+    <div style="font-family:'Syne',sans-serif;font-size:1.6rem;color:#fff;font-weight:800">CYT-112 · Digital Forensics — 20 Lectures</div>
+  </div>
+  <div class="rmg">
+    <div class="rmu"><div class="rnum">Units I–III ✓</div><div class="rtitle">Complete</div><span class="rlec done">L1–L12 Complete ✓</span></div>
+    <div class="rmu cur"><div class="rnum">Unit IV · Active</div><div class="rtitle">Computer & Network Forensics</div><span class="rlec active">L13: Case Preparation ← Here</span><span class="rlec">L14: Workstations & Tools</span><span class="rlec">L15: Network Forensics</span><span class="rlec">L16: Case Critique</span></div>
+    <div class="rmu"><div class="rnum">Unit V</div><div class="rtitle">Mobile Forensics & Legal</div><span class="rlec">L17: Mobile Techniques</span><span class="rlec">L18: Mobile Tools</span><span class="rlec">L19: IT Act Deep Dive</span><span class="rlec">L20: Recent Trends</span></div>
+    <div class="rmu"><div class="rnum">Course</div><div class="rtitle">40 Hours Total</div><span class="rlec">5 Units · 20 Lectures</span></div>
+    <div class="rmu"><div class="rnum">Progress</div><div class="rtitle">13 of 20 Complete</div><span class="rlec">Units I, II, III done</span><span class="rlec">Unit IV in progress</span></div>
+  </div>
+</div>
+<footer>
+  <div class="brand"><span>CYT·112</span> · Unit IV · Lecture 13 — Preparing a Case for Computer Forensics</div>
+  <div>VMSBUT Dehradun · 2024–25</div>
+  <div>Next → Lecture 14: Forensic Workstations, Tools & Examination Techniques</div>
+</footer>
+
+<script>
+window.addEventListener('scroll',()=>{document.getElementById('pb').style.width=(window.scrollY/(document.body.scrollHeight-window.innerHeight)*100)+'%'});
+function showCPW(id){document.querySelectorAll('.cpw-panel').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.cpw-tab').forEach(t=>t.classList.remove('active'));document.getElementById('cp-'+id).classList.add('active');event.target.classList.add('active')}
+// PREP CHECKLIST
+const prepItems=[
+  'Received and read the FIR and warrant document in full',
+  'Briefed by IO on investigation background and key questions',
+  'Confirmed which IT Act / IPC sections are alleged',
+  'Identified the relevant time period for the examination',
+  'Received complete exhibit list matching the mahazar entries',
+  'Verified all evidence bag seals are intact — photographed each',
+  'Confirmed chain of custody is complete with no unexplained gaps',
+  'Conducted preliminary technical assessment of each exhibit',
+  'Identified operating system and file system type for each device',
+  'Assessed encryption status — is any exhibit encrypted?',
+  'Established examination priority with written justification',
+  'Prepared and obtained IO approval for keyword search list',
+  'Confirmed all keywords are connected to the alleged offence scope',
+  'Identified who will issue S.65B certificate for each evidence type',
+  'Confirmed forensic tool versions and write-blocker availability',
+  'Written examination plan document prepared and supervisor-reviewed',
+  'Charge sheet deadline date noted — backward-planned examination schedule',
+  'Scope log system initialised in forensic examination software'
+];
+let prepState=new Array(18).fill(false);
+function buildPrep(){
+  const body=document.getElementById('prep-body');
+  body.innerHTML=prepItems.map((item,i)=>`
+    <div class="prep-item ${prepState[i]?'done':''}" onclick="togglePrep(${i})">
+      <div class="prep-box">${prepState[i]?'✓':''}</div>
+      <span>${item}</span>
+    </div>`).join('');
+  const done=prepState.filter(Boolean).length;
+  document.getElementById('prep-prog').textContent=`${done} / 18 completed`;
+  document.getElementById('prep-bar').style.width=(done/18*100)+'%';
+  document.getElementById('prep-pct').textContent=Math.round(done/18*100)+'%';
+}
+function togglePrep(i){prepState[i]=!prepState[i];buildPrep()}
+function resetPrep(){prepState=new Array(18).fill(false);buildPrep()}
+buildPrep();
+const fi=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('vis')}),{threshold:.15});document.querySelectorAll('.fi').forEach(el=>fi.observe(el));
+function tG(item){const isO=item.classList.contains('open');document.querySelectorAll('.gli').forEach(i=>{i.classList.remove('open');i.querySelector('.glb').style.maxHeight='0'});if(!isO){item.classList.add('open');const b=item.querySelector('.glb');b.style.maxHeight=b.scrollHeight+'px'}}
+const fb={
+  fb0:{correct:'Both parties share responsibility — this is the correct analysis. The IO has investigative intelligence that the examiner lacks; the examiner has technical expertise the IO lacks. Case preparation requires both to interface correctly. The IO must brief the examiner on what the investigation has established. The examiner must proactively seek that briefing before beginning. The written examination plan, approved by both, is the mechanism that ensures this interface happens before examination begins rather than after damage is done.',wrong:'Examination order is not determined by receipt order — it is determined by investigation intelligence filtered through the examination plan. The IO holds information the examiner needs to prioritise correctly. The examiner has a professional obligation to seek briefing before beginning. When neither step occurs, both parties bear responsibility for the resulting examination failure.'},
+  fb1:{correct:'Correct. The warrant\'s scope determines what may be examined — not what the device contains. The fact that a keyword search returned hits in a folder containing health records does not make those records within scope. A fraud warrant covering financial records does not automatically cover personal health data — these are distinct categories of sensitive personal information. The examiner must document that hits appeared in an out-of-scope folder but were not examined, and the IO must seek additional warrant authority if the health records are genuinely relevant.',wrong:'A warrant covers specific data categories within its scope — not everything on a device just because the device is seized. The keyword hits in the health records folder show the records contain one of the fraud-related terms — they do not bring those records within the fraud warrant\'s scope. Examining them without specific authority is an unlawful search of that data category. The correct response is to document and not examine, then seek additional authority if needed.'},
+  fb2:{correct:'Exactly right. The duty of completeness includes explaining what could not be found and why. An honest technical explanation of TRIM\'s impact on deleted file recovery is not a weakness — it is professional rigour. It tells the court: (a) deleted files may have existed; (b) their unrecoverability is a technical artifact of the storage architecture, not proof they were never deleted; (c) other evidence sources (journals, event logs, Registry) may still reveal deletion events even when the files themselves cannot be recovered.',wrong:'Reporting only positive findings while omitting technical limitations that explain negative findings violates the duty of completeness. A court evaluating the evidence without understanding TRIM may incorrectly assume that no deleted files means nothing was deleted — when in fact the storage architecture made recovery impossible regardless. The report must explain what could not be done and why, as honestly as it explains what was found.'},
+  fb3:{correct:'Correct procedure. A seal anomaly — even a minor misalignment — is a chain of custody question that must be addressed before examination begins. Photographing and documenting preserves a contemporaneous record of the condition. Notifying the IO immediately creates the opportunity to investigate and explain the anomaly before trial. Re-sealing without documentation would destroy evidence of the issue and potentially create a worse situation if the discrepancy is later discovered. Rejection alone is too drastic if there is an innocent explanation.',wrong:'A seal anomaly must be documented, not resolved by re-sealing or ignored. Re-sealing destroys the contemporaneous evidence of the original condition. Ignoring it creates the risk that the discrepancy is discovered at trial without prior investigation. Outright rejection may be unnecessary if there is an innocent explanation (as in the Kolkata case study). The correct response is always: document precisely, notify the IO, investigate before proceeding.'},
+  fb4:{correct:'This is the complete and correct answer. S.65B planning is particularly critical: if the responsible official who will issue the certificate is not identified before examination, there is a risk that the person best placed to issue it (the examiner who conducted the examination) will not be available when it is needed for trial — which may be years later. Pre-examination report planning ensures the certificate\'s requirements are built into the examination methodology from the start, rather than discovered as gaps when the trial approaches.',wrong:'Report planning before examination is not merely about efficiency or regulation compliance. It ensures: S.65B certificate requirements are embedded in the examination methodology; all required evidence categories are collected during examination (not after discovering gaps); scope is defined in advance; and the responsible official for S.65B certification is identified and committed before any electronic records are produced. These purposes cannot be achieved by writing the report after examination is complete.'}
+};
+let score=0;
+function aQ(qn,oi,r){const q=document.getElementById('q'+qn);q.querySelectorAll('.qopt').forEach(o=>o.disabled=true);q.querySelectorAll('.qopt')[oi].classList.add(r);const isC=r==='correct';if(isC)score++;const el=document.getElementById('fb'+qn);el.innerHTML=(isC?'✅ ':'❌ ')+fb['fb'+qn][isC?'correct':'wrong'];el.style.display='block';el.style.background=isC?'var(--oli-dim)':'var(--rust-dim)';el.style.border=`1px solid ${isC?'var(--oli-mid)':'var(--rust-mid)'}`;el.style.padding='.85rem 1.1rem';document.getElementById('next'+qn).style.display='inline-block'}
+function nQ(n){document.querySelectorAll('.qq').forEach(q=>q.classList.remove('active'));document.getElementById('q'+n).classList.add('active')}
+function showSc(){document.querySelectorAll('.qq').forEach(q=>q.classList.remove('active'));document.getElementById('qscore').style.display='block';document.getElementById('snum').textContent=score+'/5';const msgs=['Review case briefing, scope constraints, and the TRIM limitation.','Good effort — focus on scope log requirements and the seal integrity protocol.','Solid — refine your understanding of report planning and S.65B pre-planning.','Strong — very close to mastery.','Excellent — complete command of case preparation for computer forensics.'];document.getElementById('smsg').textContent=msgs[score]}
+function resetQ(){score=0;document.querySelectorAll('.qq').forEach((q,i)=>{q.classList.toggle('active',i===0);q.querySelectorAll('.qopt').forEach(o=>{o.disabled=false;o.className='qopt'});const f=q.querySelector('.qfb');if(f){f.style.display='none';f.innerHTML=''}});document.querySelectorAll('.qnxt').forEach(b=>b.style.display='none');document.getElementById('qscore').style.display='none';document.getElementById('q0').classList.add('active')}
+</script>
+</body>
+</html>

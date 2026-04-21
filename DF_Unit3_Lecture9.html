@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Forensics | Unit III · Lecture 9 | The Forensic Mindset & The Normal Case</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f0f4f0;--surface:#fff;--surface2:#e6ece6;--surface3:#d8e0d8;
+    --pine:#1a3a1e;--pine-dim:rgba(26,58,30,0.08);--pine-mid:rgba(26,58,30,0.2);
+    --moss:#2d5a32;--gold:#7a6a1a;--gold-dim:rgba(122,106,26,0.09);--gold-mid:rgba(122,106,26,0.2);
+    --stone:#3a3a3a;--st-dim:rgba(58,58,58,0.07);--st-mid:rgba(58,58,58,0.18);
+    --rust:#6b2a1a;--rust-dim:rgba(107,42,26,0.08);--rust-mid:rgba(107,42,26,0.2);
+    --border:rgba(26,58,30,0.12);--border2:rgba(26,58,30,0.25);
+    --text:#0e1a0e;--text-dim:#2a3a2a;--text-mid:#4a5a4a;--text-muted:#7a8a7a;
+    --shadow:0 2px 16px rgba(26,58,30,0.1);--shadow-lg:0 8px 40px rgba(26,58,30,0.18);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:'Crimson Pro',serif;font-size:17px;line-height:1.78;overflow-x:hidden}
+  body::before{content:'';position:fixed;inset:0;background-image:radial-gradient(circle,rgba(26,58,30,0.04) 1px,transparent 1px);background-size:32px 32px;pointer-events:none;z-index:0}
+  #pb{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--pine),var(--moss));width:0%;z-index:1001}
+  nav{position:fixed;top:0;left:0;right:0;z-index:200;background:var(--pine);height:50px;display:flex;align-items:center;justify-content:space-between;padding:0 3rem}
+  .nb{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.16em;color:rgba(255,255,255,.4);text-transform:uppercase}.nb span{color:#a8c8a0}
+  .nl{display:flex;gap:1.5rem;list-style:none}.nl a{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.28);text-decoration:none;transition:color .2s}.nl a:hover{color:#a8c8a0}
+  .nbadge{font-family:'JetBrains Mono',monospace;font-size:9px;padding:3px 10px;border:1px solid rgba(168,200,160,.3);color:#a8c8a0;letter-spacing:.1em;border-radius:1px;background:rgba(168,200,160,.07)}
+  /* HERO */
+  .hero{min-height:100vh;background:var(--pine);position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;padding:8rem 5rem 5rem}
+  .hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 80% at 80% 50%,rgba(168,200,160,0.04) 0%,transparent 70%)}
+  .hero-ey{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:#a8c8a0;margin-bottom:1.5rem;display:flex;align-items:center;gap:.75rem}.hero-ey::before{content:'09';opacity:.4}
+  h1.hero-t{font-family:'Cinzel',serif;font-size:clamp(2.2rem,4.5vw,4.2rem);font-weight:700;line-height:1.1;color:#fff;max-width:14ch;margin-bottom:1.25rem}
+  h1.hero-t em{font-style:italic;color:#a8c8a0;font-family:'Crimson Pro',serif;font-weight:400}
+  .hero-d{font-family:'Crimson Pro',serif;font-size:clamp(1rem,1.7vw,1.2rem);font-style:italic;color:rgba(255,255,255,.5);max-width:54ch;line-height:1.7;border-left:2px solid rgba(168,200,160,.3);padding-left:1.25rem;margin-bottom:2rem}
+  .hero-chips{display:flex;flex-wrap:wrap;gap:.65rem}
+  .hchip{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.08em;text-transform:uppercase;padding:4px 11px;border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.38);border-radius:1px}
+  .hchip.acc{border-color:rgba(168,200,160,.4);color:#a8c8a0;background:rgba(168,200,160,.06)}
+  /* THREAD */
+  .thread{background:var(--stone);color:#fff;padding:2.5rem 5rem;position:relative}
+  .thread::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(to bottom,#a8c8a0,#c8a860)}
+  .thread-lbl{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:.6rem}
+  .thread-q{font-family:'Crimson Pro',serif;font-size:clamp(1rem,2vw,1.4rem);font-style:italic;color:#fff;line-height:1.6;max-width:82ch}
+  .thread-auth{margin-top:.65rem;font-family:'JetBrains Mono',monospace;font-size:9px;color:rgba(255,255,255,.3);letter-spacing:.08em}
+  /* SECTIONS */
+  .sw{max-width:1120px;margin:0 auto;padding:5rem 4rem;position:relative;z-index:1}
+  .sr{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--pine);margin-bottom:.75rem;display:flex;align-items:center;gap:.75rem}.sr::after{content:'';flex:1;height:1px;background:linear-gradient(to right,var(--pine-mid),transparent)}
+  h2.st{font-family:'Cinzel',serif;font-size:clamp(1.5rem,2.8vw,2.3rem);font-weight:600;color:var(--text);line-height:1.2;margin-bottom:.35rem}
+  .sl{font-style:italic;font-size:.95rem;color:var(--text-muted);max-width:66ch;margin-bottom:2.5rem}
+  /* CALLOUTS */
+  .c{padding:1.2rem 1.5rem;margin-bottom:1.75rem;font-size:.92rem;line-height:1.78;border-radius:1px}
+  .c.pine{background:var(--pine-dim);border:1px solid var(--pine-mid);border-left:4px solid var(--pine)}
+  .c.gold{background:var(--gold-dim);border:1px solid var(--gold-mid);border-left:4px solid var(--gold)}
+  .c.rust{background:var(--rust-dim);border:1px solid var(--rust-mid);border-left:4px solid var(--rust)}
+  .c.stone{background:var(--st-dim);border:1px solid var(--st-mid);border-left:4px solid var(--stone)}
+  .ct{font-weight:700;font-size:.88rem;letter-spacing:.05em;text-transform:uppercase;margin-bottom:.4rem;color:var(--text);font-family:'JetBrains Mono',monospace}
+  .c p{color:var(--text-dim)}.c strong{color:var(--text)}
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-bottom:2rem}
+  .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-bottom:2rem}
+  /* STORY */
+  .story{background:#f5faf5;border:1px solid var(--pine-mid);border-left:5px solid var(--pine);padding:2rem 2.25rem;margin-bottom:2rem;position:relative}
+  .story::before{content:"COUNSEL'S STORY";position:absolute;top:-1px;left:-1px;font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:.2em;background:var(--pine);color:#fff;padding:2px 8px;font-weight:700}
+  .story h4{font-family:'Cinzel',serif;font-size:1.05rem;font-weight:600;color:var(--text);margin-top:.85rem;margin-bottom:.5rem}
+  .story p{font-size:.92rem;color:var(--text-dim);line-height:1.78;margin-bottom:.65rem}
+  .story .pl{font-style:italic;color:var(--pine);font-size:.9rem;border-top:1px solid var(--pine-mid);padding-top:.8rem;margin-top:.5rem;line-height:1.65}
+  /* PULL */
+  .pull{background:var(--pine);color:#fff;padding:2rem 3rem;margin:2.5rem 0;font-family:'Crimson Pro',serif;font-size:1.2rem;font-style:italic;font-weight:600;line-height:1.5;border-left:5px solid #a8c8a0;position:relative}
+  .pull::before{content:'\201C';position:absolute;left:1.5rem;top:.25rem;font-size:4rem;color:rgba(168,200,160,.15);line-height:1}
+  /* MINDSET CARDS */
+  .mcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.25rem;margin-bottom:2rem}
+  .mcard{background:var(--surface);border:1px solid var(--border);border-top:3px solid var(--pine);padding:1.75rem;box-shadow:var(--shadow);transition:transform .2s}
+  .mcard:hover{transform:translateY(-3px)}
+  .mcard.gold-top{border-top-color:var(--gold)}
+  .mcard.rust-top{border-top-color:var(--rust)}
+  .mc-num{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--pine);margin-bottom:.4rem}
+  .mc-icon{font-size:1.8rem;margin-bottom:.5rem}
+  .mcard h3{font-family:'Cinzel',serif;font-size:1rem;font-weight:600;color:var(--text);margin-bottom:.5rem;line-height:1.3}
+  .mcard p{font-size:.87rem;color:var(--text-mid);line-height:1.65}
+  /* WORKLOAD VISUALISER */
+  .wkld-box{background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow);margin-bottom:2rem;overflow:hidden}
+  .wkld-hd{background:var(--pine);padding:1.1rem 2rem;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#a8c8a0}
+  .wkld-body{padding:2.5rem}
+  .wkld-row{display:flex;align-items:center;gap:1rem;margin-bottom:1.25rem}
+  .wkld-label{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.08em;text-transform:uppercase;width:200px;flex-shrink:0;color:var(--text-mid)}
+  .wkld-bar-wrap{flex:1;height:28px;background:var(--surface2);border-radius:2px;overflow:hidden;position:relative}
+  .wkld-bar{height:100%;border-radius:2px;transition:width 1.2s ease;width:0%;display:flex;align-items:center;padding-left:.75rem}
+  .wkld-bar span{font-family:'JetBrains Mono',monospace;font-size:9px;color:#fff;white-space:nowrap;font-weight:700;opacity:0;transition:opacity .5s .8s}
+  .wkld-bar.filled span{opacity:1}
+  .wkld-pct{font-family:'JetBrains Mono',monospace;font-size:10px;width:40px;text-align:right;color:var(--text-mid)}
+  /* NORMAL CASE FRAMEWORK */
+  .ncf{background:var(--surface);border:1px solid var(--border);overflow:hidden;margin-bottom:2rem;box-shadow:var(--shadow)}
+  .ncf-hd{background:var(--stone);padding:1.1rem 2rem;display:flex;justify-content:space-between;align-items:center}
+  .ncf-title{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#c8d8b0}
+  .ncf-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border)}
+  .ncf-cell{background:var(--surface);padding:1.75rem 1.25rem;border-bottom:3px solid transparent;cursor:pointer;transition:all .2s}
+  .ncf-cell:hover,.ncf-cell.act{background:var(--surface2);border-bottom-color:var(--pine)}
+  .ncf-phase{font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:.18em;text-transform:uppercase;color:var(--pine);margin-bottom:.35rem}
+  .ncf-cell h4{font-family:'Cinzel',serif;font-size:.95rem;font-weight:600;color:var(--text);margin-bottom:.4rem;line-height:1.3}
+  .ncf-cell p{font-size:.82rem;color:var(--text-mid);line-height:1.6}
+  .ncf-detail{background:var(--pine-dim);border-top:1px solid var(--pine-mid);padding:2rem;display:none}
+  .ncf-detail.show{display:block}
+  .ncf-detail h4{font-family:'Cinzel',serif;font-size:1.1rem;font-weight:600;color:var(--text);margin-bottom:.75rem}
+  .ncf-dg{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+  .ncf-di h5{font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:.15em;text-transform:uppercase;color:var(--pine);margin-bottom:.4rem}
+  .ncf-di p{font-size:.87rem;color:var(--text-dim);line-height:1.7}
+  /* INDICATORS */
+  .indicators{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin-bottom:2rem}
+  .ind-card{background:var(--surface);border:1px solid var(--border);padding:1.5rem;text-align:center;box-shadow:var(--shadow)}
+  .ind-num{font-family:'Cinzel',serif;font-size:2.5rem;font-weight:700;color:var(--pine);line-height:1;margin-bottom:.3rem}
+  .ind-lbl{font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-muted)}
+  .ind-sub{font-size:.8rem;color:var(--text-mid);margin-top:.25rem}
+  /* TABLE */
+  .rt{width:100%;border-collapse:collapse;margin-bottom:2rem;box-shadow:var(--shadow);font-size:.88rem}
+  .rt th{background:var(--pine);color:#fff;padding:.85rem 1.2rem;text-align:left;font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:.12em;text-transform:uppercase}
+  .rt td{padding:.85rem 1.2rem;border-bottom:1px solid var(--border);background:var(--surface);vertical-align:top;line-height:1.65;color:var(--text-dim)}
+  .rt tr:nth-child(even) td{background:var(--surface2)}
+  .rt td:first-child{font-weight:700;color:var(--text)}
+  /* DIVIDER */
+  .div{border-top:1px solid var(--border);background:var(--surface2);padding:1rem 5rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+  .div span{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--text-muted)}
+  /* GLOSSARY */
+  .gl{margin-bottom:2rem}.gli{border-bottom:1px solid var(--border)}
+  .glt{width:100%;padding:1rem 0;background:none;border:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;text-align:left}
+  .term{font-family:'Cinzel',serif;font-size:1rem;font-weight:600;color:var(--text)}
+  .dom{font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:.12em;padding:2px 6px;background:var(--pine-dim);color:var(--pine);text-transform:uppercase;margin-left:.65rem;border-radius:1px}
+  .chev{color:var(--pine);transition:transform .2s;font-size:.7rem}
+  .gli.open .chev{transform:rotate(180deg)}
+  .glb{max-height:0;overflow:hidden;transition:max-height .4s ease}
+  .glbi{padding:0 0 1.2rem;font-size:.9rem;color:var(--text-dim);line-height:1.8}
+  .gleg{margin-top:.6rem;font-style:italic;color:var(--text-muted);font-size:.85rem;border-left:2px solid var(--pine);padding-left:.7rem}
+  /* TAKEAWAY */
+  .tkwy{background:var(--pine);color:#fff;border-left:5px solid #a8c8a0;padding:2rem 2.5rem;margin-bottom:2rem}
+  .tkwy-lbl{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:#a8c8a0;margin-bottom:.75rem}
+  .tkwy h3{font-family:'Cinzel',serif;font-size:1.2rem;font-weight:600;color:#fff;margin-bottom:1rem}
+  .tkwy ul{list-style:none;display:flex;flex-direction:column;gap:.5rem}
+  .tkwy li{font-size:.9rem;color:rgba(255,255,255,.75);padding-left:1.5rem;position:relative;line-height:1.65}
+  .tkwy li::before{content:'→';position:absolute;left:0;color:#a8c8a0}
+  /* QUIZ */
+  .qbox{background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow);padding:2.5rem;margin-bottom:2rem}
+  .qlbl{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--pine);margin-bottom:1.5rem;border-bottom:1px solid var(--border);padding-bottom:.75rem}
+  .qq{display:none}.qq.active{display:block}
+  .qqn{font-family:'Crimson Pro',serif;font-size:1.1rem;color:var(--text);margin-bottom:1.5rem;line-height:1.6}
+  .qopts{display:flex;flex-direction:column;gap:.6rem}
+  .qopt{padding:.85rem 1.2rem;background:var(--surface2);border:1px solid var(--border);cursor:pointer;font-size:.9rem;color:var(--text-dim);text-align:left;transition:all .2s;font-family:'Crimson Pro',serif;border-radius:1px;line-height:1.5}
+  .qopt:hover{background:var(--pine-dim);border-color:var(--pine-mid);color:var(--text)}
+  .qopt.correct{background:var(--pine-dim);border-color:var(--pine-mid);color:var(--pine)}
+  .qopt.wrong{background:var(--rust-dim);border-color:var(--rust-mid);color:var(--rust)}
+  .qfb{margin-top:1rem;padding:.9rem 1.1rem;font-size:.88rem;display:none;line-height:1.7;color:var(--text-dim);border-radius:1px}
+  .qnxt{margin-top:1.25rem;padding:8px 22px;background:var(--pine);color:#fff;border:none;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;font-weight:700;display:none;transition:background .2s;border-radius:1px}
+  .qnxt:hover{background:var(--moss)}
+  .qscore{display:none;text-align:center;padding:2rem}
+  .sbig{font-family:'Cinzel',serif;font-size:5rem;font-weight:700;color:var(--pine);line-height:1}
+  .smsg{font-style:italic;color:var(--text-muted);margin-top:1rem;font-size:.95rem;max-width:48ch;margin-left:auto;margin-right:auto}
+  /* ROADMAP */
+  .rmo{background:var(--stone);padding:4rem 5rem}
+  .rmg{max-width:1120px;margin:2rem auto 0;display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.07);border-radius:1px;overflow:hidden}
+  .rmu{background:var(--stone);padding:1.5rem 1.25rem;border-top:3px solid transparent}
+  .rmu.cur{border-top-color:#a8c8a0;background:rgba(168,200,160,.06)}
+  .rnum{font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:.2em;color:rgba(168,200,160,.55);text-transform:uppercase;margin-bottom:.4rem}
+  .rtitle{font-family:'Crimson Pro',serif;font-size:.9rem;color:rgba(255,255,255,.6);margin-bottom:.75rem;line-height:1.3}
+  .rlec{font-family:'JetBrains Mono',monospace;font-size:8px;color:rgba(255,255,255,.22);letter-spacing:.04em;padding:3px 5px;background:rgba(255,255,255,.03);border-radius:1px;margin-bottom:4px;display:block}
+  .rlec.done{color:rgba(168,200,160,.6);background:rgba(168,200,160,.05)}
+  .rlec.active{color:#a8c8a0;background:rgba(168,200,160,.1);border:1px solid rgba(168,200,160,.22)}
+  footer{background:#0a140a;border-top:1px solid rgba(255,255,255,.05);padding:1.75rem 5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+  footer div{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.08em;color:rgba(255,255,255,.25)}
+  footer .brand span{color:#a8c8a0}
+  @keyframes fadeInUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+  .anim{animation:fadeInUp .6s ease both}.d1{animation-delay:.1s}.d2{animation-delay:.2s}.d3{animation-delay:.3s}
+  .fi{opacity:0;transform:translateY(12px);transition:all .5s ease}.fi.vis{opacity:1;transform:none}
+  @media(max-width:900px){.g2,.g3,.ncf-grid,.ncf-dg{grid-template-columns:1fr}.rmg{grid-template-columns:1fr 1fr}.sw{padding:3rem 2rem}.thread,.div,.rmo,footer{padding-left:2rem;padding-right:2rem}.hero{padding:6rem 2rem 3rem}}
+  @media(max-width:600px){.nl{display:none}.rmg{grid-template-columns:1fr}.indicators{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div id="pb"></div>
+<nav>
+  <div class="nb"><span>CYT·112</span> · Digital Forensics</div>
+  <ul class="nl">
+    <li><a href="#mindset">Forensic Mindset</a></li>
+    <li><a href="#workload">LE Workload</a></li>
+    <li><a href="#normal">The Normal Case</a></li>
+    <li><a href="#notification">Who to Notify</a></li>
+    <li><a href="#glossary">Glossary</a></li>
+    <li><a href="#quiz">Quiz</a></li>
+  </ul>
+  <div class="nbadge">Unit III · Lecture 9 of 20</div>
+</nav>
+
+<div class="hero">
+  <div class="hero-ey anim">Unit III · Lecture 9 · Evidence Management Begins</div>
+  <h1 class="hero-t anim d1">The <em>Forensic<br>Mindset</em> and<br>the Normal Case</h1>
+  <p class="hero-d anim d2">Unit III moves from crime scene to evidence management. We begin with the most important ingredient in any investigation — the quality of the investigator's mind. How do you think like a forensic professional? And what does a "normal" cybercrime case actually look like?</p>
+  <div class="hero-chips anim d3">
+    <div class="hchip acc">🧠 Forensic Mindset</div>
+    <div class="hchip acc">⚖ LE Workload</div>
+    <div class="hchip">📋 The Normal Case</div>
+    <div class="hchip">🔔 Notification Duties</div>
+    <div class="hchip">📊 Case Triage</div>
+    <div class="hchip">🏛 Real Statistics</div>
+  </div>
+</div>
+
+<div class="thread">
+  <div class="thread-lbl">🧵 Lecture 9 — Philosophical Thread</div>
+  <div class="thread-q">"The forensic mindset is not a way of finding evidence. It is a way of being in the world — one that separates what is known from what is assumed, what is documented from what is remembered, and what proves from what merely suggests. Without this mindset, a brilliant investigator is just a well-informed guesser."</div>
+  <div class="thread-auth">— The distinction that Unit III is built to instil</div>
+</div>
+
+<div class="sw" id="mindset">
+  <div class="sr">01 · The Forensic Mindset</div>
+  <h2 class="st">What Is the Forensic Mindset — and Why Does It Matter Legally?</h2>
+  <p class="sl">The forensic mindset is not taught in technology textbooks. It is the disciplined way of thinking that ensures an investigator's work can withstand legal scrutiny — in cross-examination, in court, and in the pages of the judgement.</p>
+
+  <div class="c pine">
+    <div class="ct">A Lawyer's Definition</div>
+    <p>The forensic mindset has five components that every forensic professional — and every lawyer who works with forensic professionals — must understand:<br><br>
+    <strong>1. Objectivity:</strong> The investigator follows the evidence — not the theory. If the evidence contradicts the initial hypothesis, the hypothesis must change, not the evidence.<br><br>
+    <strong>2. Scepticism:</strong> Nothing is accepted at face value. Every claim — including claims by the victim — is tested against documented evidence.<br><br>
+    <strong>3. Rigour:</strong> Every action is documented. Every methodology is recorded. Every tool is validated. Rigour is what makes findings reproducible — and reproducible findings are what courts trust.<br><br>
+    <strong>4. Completeness:</strong> The forensic professional examines all the evidence — not just the evidence that supports the prosecution's theory. Exculpatory evidence must be reported. Findings that complicate the narrative must not be suppressed.<br><br>
+    <strong>5. Legal Awareness:</strong> The forensic professional understands the legal framework within which their work will be evaluated. A technically perfect finding that was obtained unlawfully is worthless. A methodologically sound analysis that fails S.65B certification is inadmissible. Technical skill without legal awareness is incomplete.</p>
+  </div>
+
+  <div class="mcards">
+    <div class="mcard">
+      <div class="mc-num">Principle 01</div>
+      <div class="mc-icon">🎯</div>
+      <h3>Evidence Leads — Not Theory</h3>
+      <p>The investigator's job is to follow evidence wherever it leads — even if it contradicts the initial theory, even if it helps the accused, and even if it makes the case more complicated. An investigator who starts with a conclusion and works backwards is not a forensic professional — they are a storyteller with a badge.</p>
+    </div>
+    <div class="mcard gold-top">
+      <div class="mc-num">Principle 02</div>
+      <div class="mc-icon">📝</div>
+      <h3>If It's Not Documented, It Didn't Happen</h3>
+      <p>In legal proceedings, undocumented actions have no legal existence. An investigator who found critical evidence but failed to document when, where, and how they found it has, in legal terms, found nothing that can be relied upon. Documentation is not administrative overhead — it is the substance of the investigation.</p>
+    </div>
+    <div class="mcard rust-top">
+      <div class="mc-num">Principle 03</div>
+      <div class="mc-icon">🔍</div>
+      <h3>The Duty of Completeness</h3>
+      <p>The forensic professional is not the prosecution's agent — they are an officer of truth. The duty of completeness means reporting everything found — including evidence that favours the accused. As established in Lecture 4, the forensic expert's duty under IEA S.45 runs to the court, not to the appointing party. Selective reporting is professional misconduct — and potentially a criminal offence.</p>
+    </div>
+    <div class="mcard">
+      <div class="mc-num">Principle 04</div>
+      <div class="mc-icon">⚖</div>
+      <h3>Proportionality in Collection</h3>
+      <p>The forensic mindset includes knowing when to stop. Collecting more data than is relevant to the investigation is not thoroughness — it is overreach. The Puttaswamy proportionality test applies to collection: only collect what is necessary; minimise intrusion on third parties; return or destroy irrelevant personal data after the case is resolved.</p>
+    </div>
+    <div class="mcard gold-top">
+      <div class="mc-num">Principle 05</div>
+      <div class="mc-icon">🔄</div>
+      <h3>Reproducibility</h3>
+      <p>A forensic finding that cannot be reproduced by another qualified examiner is not a finding — it is an opinion. Every methodology must be documented to the level of detail that allows independent replication. This is the scientific standard that gives forensic evidence its legal weight. Without reproducibility, cross-examination can destroy any finding.</p>
+    </div>
+    <div class="mcard rust-top">
+      <div class="mc-num">Principle 06</div>
+      <div class="mc-icon">🛡</div>
+      <h3>Protecting the Innocent</h3>
+      <p>The forensic mindset treats every person involved — suspect, victim, and witness — as innocent until proven otherwise by documented evidence. This prevents the confirmation bias that leads to tunnel vision investigations. In cybercrime cases, where digital evidence is circumstantial and susceptible to multiple interpretations, this principle is not just ethical — it is practically essential to avoiding wrongful convictions.</p>
+    </div>
+  </div>
+
+  <div class="story">
+    <h4>🏛 Counsel's Story: The Investigator Who Found the Wrong Man — and Knew It</h4>
+    <p>In a 2018 banking fraud case in Chandigarh, an investigating officer recovered from the accused's laptop a folder containing what appeared to be detailed financial records of the fraud — spreadsheets, customer databases, transaction logs. The officer was elated: they had found the smoking gun. The charge sheet was filed, the accused was denied bail.</p>
+    <p>Two months before trial, the forensic examiner was going through the full examination report for a final review. She noticed something: the metadata on the spreadsheets showed they had been created from a template — a template that was publicly available on a government website for small business accounting. The "customer databases" were actually practice templates with auto-generated fictional data. The "transaction logs" were exercise files from an accounting training course. None of the data was real. The accused had been learning accounting software and had accidentally saved the practice files in a folder with an ambiguous name.</p>
+    <p>The examiner included these findings in her report — even though it effectively exonerated the accused on the central piece of evidence. The prosecutor was furious. The accused was acquitted on the key charge. The actual fraudster, who had remotely accessed the bank system from a different device, was identified six months later through network logs the original investigation had not examined.</p>
+    <div class="pl">The lesson: The forensic mindset — specifically the duty of completeness — prevented a wrongful conviction. The examiner who buried those metadata findings would have damaged an innocent person's life and allowed the real criminal to remain free. Forensic objectivity is not just a professional standard. It is a justice standard.</div>
+  </div>
+</div>
+
+<div class="div"><span>Section 02 → Law Enforcement Workload in Cybercrime</span><span>● ● ○ ○ ○</span></div>
+
+<div class="sw" id="workload">
+  <div class="sr">02 · Understanding Law Enforcement Workload</div>
+  <h2 class="st">The Reality of Cybercrime Investigation — Workload and Capacity</h2>
+  <p class="sl">Understanding the workload of law enforcement is not just an administrative observation. It is legally significant — because workload pressures explain (though they do not excuse) many of the procedural errors that create challenges in cybercrime prosecutions.</p>
+
+  <div class="c gold">
+    <div class="ct">India's Cybercrime Volume — The Scale of the Problem</div>
+    <p>The National Cyber Crime Reporting Portal (cybercrime.gov.in) received over <strong>15.56 lakh (1.55 million) complaints</strong> in 2023 — up from 9.66 lakh in 2022. Of these, approximately 14% were registered as FIRs (around 2.17 lakh). The remaining 86% were either resolved, rejected, or remain in pending status. The gap between complaints received and FIRs registered reflects not just jurisdictional complexity but severe capacity constraints in India's cyber crime investigation infrastructure.<br><br>
+    <strong>The per-investigator reality:</strong> India has approximately 2,000–3,000 dedicated cybercrime investigators across all state forces — handling over 2 lakh active cases annually. This translates to roughly 70–100 active cases per investigator at any given time. In this environment, investigation quality is systemically compromised not by incompetence but by impossible workload.</p>
+  </div>
+
+  <!-- WORKLOAD VISUALISER -->
+  <div class="wkld-box">
+    <div class="wkld-hd">⬛ Law Enforcement Resource Allocation — Cybercrime vs General Crime (Illustrative)</div>
+    <div class="wkld-body">
+      <div class="wkld-row">
+        <div class="wkld-label">FIRs per investigator (cyber)</div>
+        <div class="wkld-bar-wrap"><div class="wkld-bar" style="background:linear-gradient(90deg,#1a3a1e,#2d5a32)" data-w="85"><span>~70–100 active cases</span></div></div>
+        <div class="wkld-pct">85%</div>
+      </div>
+      <div class="wkld-row">
+        <div class="wkld-label">Cases with forensic delays</div>
+        <div class="wkld-bar-wrap"><div class="wkld-bar" style="background:linear-gradient(90deg,#6b2a1a,#8b3a2a)" data-w="72"><span>~72% face CFSL backlog</span></div></div>
+        <div class="wkld-pct">72%</div>
+      </div>
+      <div class="wkld-row">
+        <div class="wkld-label">Cross-state jurisdiction cases</div>
+        <div class="wkld-bar-wrap"><div class="wkld-bar" style="background:linear-gradient(90deg,#1a3a6b,#2a4a8b)" data-w="60"><span>~60% involve multiple states</span></div></div>
+        <div class="wkld-pct">60%</div>
+      </div>
+      <div class="wkld-row">
+        <div class="wkld-label">Cases requiring MLAT</div>
+        <div class="wkld-bar-wrap"><div class="wkld-bar" style="background:linear-gradient(90deg,#3a2a1a,#5a4a2a)" data-w="18"><span>~18% need foreign cooperation</span></div></div>
+        <div class="wkld-pct">18%</div>
+      </div>
+      <div class="wkld-row">
+        <div class="wkld-label">Conviction rate (cybercrime)</div>
+        <div class="wkld-bar-wrap"><div class="wkld-bar" style="background:linear-gradient(90deg,#1a6b1a,#2a8b2a)" data-w="24"><span>~24% (NCRB 2023 estimate)</span></div></div>
+        <div class="wkld-pct">24%</div>
+      </div>
+      <p style="font-size:.82rem;color:var(--text-muted);font-style:italic;margin-top:.75rem;font-family:'JetBrains Mono',monospace">Note: Statistics are approximate estimates based on NCRB data and published reporting. They illustrate systemic challenges, not precise measurements.</p>
+    </div>
+  </div>
+
+  <div class="c rust">
+    <div class="ct">The 24% Conviction Rate — What It Tells Us</div>
+    <p>India's cybercrime conviction rate is approximately 24% (compared to 90%+ for IPC offences generally). This dramatic gap is not primarily because cybercriminals are harder to identify — it is because:<br><br>
+    <strong>1. Evidentiary failures:</strong> Missing S.65B certificates, inadequate mahazars, broken chains of custody — procedural errors that are preventable with training and discipline.<br><br>
+    <strong>2. Witness unavailability:</strong> Key witnesses (bank officials, platform representatives, technical experts) fail to appear or become unavailable during the 3–7 year typical trial duration.<br><br>
+    <strong>3. Jurisdictional confusion:</strong> Cases tried in wrong courts due to section selection errors at FIR stage.<br><br>
+    <strong>4. Acquittals on technical grounds:</strong> Many cybercrime acquittals are not on the merits — they are on procedural grounds. The accused walks free not because they are innocent but because the investigation's documentation was inadequate.<br><br>
+    <strong>The implication for this course:</strong> Everything we are studying — forensic methodology, chain of custody, S.65B certification, mahazar preparation — is not abstract academic content. It is the infrastructure that would push the conviction rate from 24% toward the 90%+ benchmark that the Indian criminal justice system achieves for other offences.</p>
+  </div>
+
+  <!-- INDICATORS -->
+  <div class="indicators fi">
+    <div class="ind-card"><div class="ind-num">1.55M</div><div class="ind-lbl">Cyber complaints (2023)</div><div class="ind-sub">National Cyber Crime Portal</div></div>
+    <div class="ind-card"><div class="ind-num">24%</div><div class="ind-lbl">Conviction rate</div><div class="ind-sub">vs 90%+ for general IPC offences</div></div>
+    <div class="ind-card"><div class="ind-num">3–7</div><div class="ind-lbl">Years average trial duration</div><div class="ind-sub">For serious cybercrime cases</div></div>
+    <div class="ind-card"><div class="ind-num">70+</div><div class="ind-lbl">Cases per investigator</div><div class="ind-sub">Active cases simultaneously</div></div>
+    <div class="ind-card"><div class="ind-num">180</div><div class="ind-lbl">Days data retention</div><div class="ind-sub">Significant Social Media Intermediaries</div></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       NEW LEGAL SECTION: THE DOCTRINE OF BURDEN OF PROOF
+       Why the forensic mindset must be understood as an instrument
+       for discharging the burden that the law places on the prosecution
+       ═══════════════════════════════════════════════════════════════ -->
+  <div style="margin-top:3rem;border-top:2px solid rgba(200,160,60,0.4);padding-top:2.5rem;">
+
+    <div style="font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--acc,#c8a03a);margin-bottom:.6rem;">02-A · The Legal Doctrine That Explains the 24% Conviction Gap</div>
+    <h3 style="font-family:'Cinzel',serif;font-size:1.5rem;color:var(--text);margin-bottom:1rem;">The Burden of Proof — IEA Sections 101–106</h3>
+
+    <div class="c gold" style="margin-bottom:2rem;">
+      <div class="ct">⚖ Why This Is the Foundational Legal Concept of This Course</div>
+      <p>Every forensic activity in a cybercrime investigation — every byte of data collected, every hash verified, every chain of custody form signed — exists to discharge one legal obligation: the <strong>burden of proof</strong>. Without understanding this doctrine, a forensic investigator does not understand <em>why</em> any of the procedures they follow actually matter. The forensic mindset is not a set of good habits. It is the disciplined application of evidence law — beginning with the question: what must be proved, by whom, and to what standard?</p>
+    </div>
+
+    <!-- IEA 101-106 GRID -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-bottom:2rem;">
+
+      <div style="background:var(--surface,#1a1a2a);border:1px solid rgba(200,160,60,0.2);border-left:4px solid var(--acc,#c8a03a);border-radius:8px;padding:1.5rem;">
+        <div style="font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--acc,#c8a03a);margin-bottom:.5rem;">Section 101 · IEA</div>
+        <h4 style="color:var(--text);font-size:1rem;margin-bottom:.7rem;">Burden of Proof — The Foundational Provision</h4>
+        <p style="font-size:.87rem;color:var(--text-dim);line-height:1.75;margin-bottom:1rem;">Whoever desires any court to give judgment as to any legal right or liability dependent on the existence of facts which they assert, must prove those facts exist. When a person is bound to prove the existence of any fact, it is said that the burden of proof lies on that person.</p>
+        <div style="background:rgba(200,160,60,0.08);border-radius:6px;padding:1rem;font-size:.84rem;">
+          <strong style="color:var(--text);">The Criminal Consequence:</strong> In a cybercrime prosecution, the burden of proving every element of the offence lies entirely on the State — the prosecution. The accused does not have to prove anything. They only have to create a reasonable doubt. This asymmetry is the most important legal reality in any criminal trial — and it is why incomplete forensic investigation is so lethal to prosecutions. Every unexamined device, every missing log, every unsigned evidence bag is a potential reasonable doubt.
+        </div>
+      </div>
+
+      <div style="background:var(--surface,#1a1a2a);border:1px solid rgba(200,160,60,0.2);border-left:4px solid #3d7a8a;border-radius:8px;padding:1.5rem;">
+        <div style="font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#3d7a8a;margin-bottom:.5rem;">Section 102 · IEA</div>
+        <h4 style="color:var(--text);font-size:1rem;margin-bottom:.7rem;">On Whom Burden of Proof Lies</h4>
+        <p style="font-size:.87rem;color:var(--text-dim);line-height:1.75;margin-bottom:1rem;">The burden of proof in a suit or proceeding lies on that person who would fail if no evidence at all were given on either side.</p>
+        <div style="background:rgba(61,122,138,0.08);border-radius:6px;padding:1rem;font-size:.84rem;">
+          <strong style="color:var(--text);">The Practical Test — "Who Fails If No Evidence Is Given?"</strong><br><br>
+          Apply this test to a cybercrime case: if no evidence were produced in court at all, who would lose? The prosecution — because the accused is presumed innocent. Therefore the burden lies on the prosecution throughout. This seems obvious but has subtle implications: even when the accused offers an alternative explanation (I was in Bengaluru, not Mumbai), the burden does not shift to the accused to prove their alibi. The prosecution must disprove it beyond reasonable doubt. The defence only has to raise the doubt.
+        </div>
+      </div>
+
+      <div style="background:var(--surface,#1a1a2a);border:1px solid rgba(200,160,60,0.2);border-left:4px solid #7a4a8a;border-radius:8px;padding:1.5rem;">
+        <div style="font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#7a4a8a;margin-bottom:.5rem;">Section 103 · IEA</div>
+        <h4 style="color:var(--text);font-size:1rem;margin-bottom:.7rem;">Burden of Proof as to Particular Fact</h4>
+        <p style="font-size:.87rem;color:var(--text-dim);line-height:1.75;margin-bottom:1rem;">The burden of proof as to any particular fact lies on that person who wishes the court to believe in its existence — unless it is provided by any law that the proof of that fact shall lie on any particular person.</p>
+        <div style="background:rgba(122,74,138,0.08);border-radius:6px;padding:1rem;font-size:.84rem;">
+          <strong style="color:var(--text);">The Exception — Specific Burdens and Their Digital Implications:</strong><br><br>
+          The phrase "unless it is provided by any law" is critical. The IT Act 2000 creates specific presumptions (Section 85) that shift the burden as to particular facts. For example: when a digital signature is affixed to a document, Section 85 presumes it was affixed by the subscriber — shifting the burden of disproving this to the person challenging it. Similarly, where electronic records are produced with a valid Section 65B certificate, their integrity is presumed — the accused must challenge it, not the prosecution prove it anew.
+        </div>
+      </div>
+
+      <div style="background:var(--surface,#1a1a2a);border:1px solid rgba(200,160,60,0.2);border-left:4px solid #4a7a5a;border-radius:8px;padding:1.5rem;">
+        <div style="font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#4a7a5a;margin-bottom:.5rem;">Section 105 · IEA</div>
+        <h4 style="color:var(--text);font-size:1rem;margin-bottom:.7rem;">Burden of Proving Exception — When the Accused Must Prove</h4>
+        <p style="font-size:.87rem;color:var(--text-dim);line-height:1.75;margin-bottom:1rem;">When a person is accused of any offence, the burden of proving the existence of circumstances bringing the case within any of the General Exceptions in the Indian Penal Code, or within any special exception or proviso contained in any other part of the same Code, or in any law defining the offence, is upon him, and the court shall presume the absence of such circumstances.</p>
+        <div style="background:rgba(74,122,90,0.08);border-radius:6px;padding:1rem;font-size:.84rem;">
+          <strong style="color:var(--text);">The Accused's Burden — Section 79 IT Act Safe Harbour:</strong><br><br>
+          Section 105 applies directly to Section 79 IT Act safe harbour claims. When an accused intermediary (platform, ISP, hosting provider) claims it is not liable for third-party content because it qualifies for safe harbour, Section 105 places the burden of proving that safe harbour qualification on the accused intermediary — not on the prosecution to disprove it. Courts presume the absence of the safe harbour conditions unless the accused proves them.
+        </div>
+      </div>
+
+    </div>
+
+    <!-- THE STANDARD OF PROOF — central box -->
+    <div style="background:var(--surface,#1a1a2a);border:1px solid rgba(200,160,60,0.3);border-radius:10px;padding:2rem;margin-bottom:2rem;">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--acc,#c8a03a);margin-bottom:.75rem;">⚖ The Standard of Proof — Beyond Reasonable Doubt vs Balance of Probabilities</div>
+      <h4 style="color:var(--text);font-size:1.15rem;margin-bottom:1.25rem;">Two Standards, Two Contexts — the Most Consequential Legal Distinction in Evidence Law</h4>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem;">
+        <div style="background:rgba(139,28,28,0.1);border:1px solid rgba(139,28,28,0.25);border-radius:8px;padding:1.25rem;">
+          <div style="font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#c23030;margin-bottom:.5rem;">Criminal Standard</div>
+          <h5 style="color:var(--text);font-size:1rem;margin-bottom:.6rem;">Beyond Reasonable Doubt</h5>
+          <p style="font-size:.86rem;color:var(--text-dim);line-height:1.75;">The prosecution must make the court sure of guilt — not merely persuade it that guilt is probable. A reasonable doubt is not a fanciful, imaginary, or speculative doubt. It is a doubt based on reason and common sense — one for which a reason can be given. If such a doubt exists, the accused must be acquitted.</p>
+          <div style="margin-top:.75rem;font-size:.83rem;color:var(--text-dim);border-top:1px solid rgba(139,28,28,0.2);padding-top:.75rem;">
+            <strong style="color:var(--text);">Applies in:</strong> All criminal proceedings under IT Act Chapter XI offences, cybercrime prosecutions, criminal contempt, and any matter where punishment (imprisonment, fine) may result.
+          </div>
+        </div>
+        <div style="background:rgba(26,60,139,0.1);border:1px solid rgba(26,60,139,0.25);border-radius:8px;padding:1.25rem;">
+          <div style="font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#3060c0;margin-bottom:.5rem;">Civil Standard</div>
+          <h5 style="color:var(--text);font-size:1rem;margin-bottom:.6rem;">Balance of Probabilities</h5>
+          <p style="font-size:.86rem;color:var(--text-dim);line-height:1.75;">The party bearing the burden must show that their version of events is more probable than not — that on the available evidence, their case is more likely true than false. A 51% probability satisfies this standard. This is a much lower threshold than criminal proof.</p>
+          <div style="margin-top:.75rem;font-size:.83rem;color:var(--text-dim);border-top:1px solid rgba(26,60,139,0.25);padding-top:.75rem;">
+            <strong style="color:var(--text);">Applies in:</strong> Civil compensation claims under IT Act Section 43A, intermediary liability disputes under Section 79, data protection breach claims under DPDPA 2023, and civil cyber torts generally.
+          </div>
+        </div>
+      </div>
+
+      <div style="background:rgba(60,130,60,0.08);border:1px solid rgba(60,130,60,0.2);border-radius:8px;padding:1.25rem;font-size:.87rem;">
+        <strong style="color:var(--text);">Why the Standard of Proof Determines Forensic Methodology</strong><br><br>
+        The criminal standard of proof — beyond reasonable doubt — is the legal reality that explains every forensic procedure you have studied. Write-blockers exist because modifying evidence creates a reasonable doubt about the data's integrity. Hash verification exists because it eliminates the reasonable doubt that the copy differs from the original. Section 65B certificates exist because their absence creates a reasonable doubt about the authenticity of electronic records. Chain of custody documentation exists because gaps create a reasonable doubt about who had access to the evidence and whether it was tampered with.<br><br>
+        <strong>The forensic mindset, properly understood, is the applied pursuit of eliminating every reasonable doubt before it can be articulated by defence counsel.</strong> The investigator who internalises this is not following procedures — they are thinking like a lawyer about what will be challenged in court.
+      </div>
+    </div>
+
+    <!-- IT ACT SECTION 85 PRESUMPTIONS -->
+    <div style="background:var(--surface,#1a1a2a);border:1px solid rgba(200,160,60,0.2);border-radius:10px;padding:2rem;margin-bottom:2rem;">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--acc,#c8a03a);margin-bottom:.6rem;">Section 85 · IT Act 2000 — Presumptions as to Electronic Records</div>
+      <h4 style="color:var(--text);font-size:1.1rem;margin-bottom:1rem;">The Statutory Presumptions That Lighten the Prosecution's Burden</h4>
+      <p style="font-size:.87rem;color:var(--text-dim);line-height:1.75;margin-bottom:1.25rem;">Section 85 of the IT Act creates a set of legal presumptions regarding electronic records. Presumptions are legally significant because they shift the burden of proof — instead of the prosecution proving a fact from scratch, the law presumes it, and the accused must disprove it. This is an exception to the general rule in Section 101 IEA.</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;margin-bottom:1.25rem;">
+        <div style="background:rgba(200,160,60,0.07);border-radius:6px;padding:1rem;font-size:.83rem;">
+          <strong style="color:var(--text);display:block;margin-bottom:.4rem;">S.85A — Electronic Agreements</strong>
+          <span style="color:var(--text-dim);">A secure electronic record shall be presumed to have been — until the contrary is proved — unaltered since the specific point in time to which the secure status relates.</span>
+        </div>
+        <div style="background:rgba(200,160,60,0.07);border-radius:6px;padding:1rem;font-size:.83rem;">
+          <strong style="color:var(--text);display:block;margin-bottom:.4rem;">S.85B — Secure Digital Signature</strong>
+          <span style="color:var(--text-dim);">A secure digital signature affixed to an electronic record is presumed to have been affixed by the subscriber with the intention of signing the record — until the contrary is proved by the accused.</span>
+        </div>
+        <div style="background:rgba(200,160,60,0.07);border-radius:6px;padding:1rem;font-size:.83rem;">
+          <strong style="color:var(--text);display:block;margin-bottom:.4rem;">S.85C — Digital Signature Certificates</strong>
+          <span style="color:var(--text-dim);">Every Certifying Authority's Digital Signature Certificate is presumed to contain the public key of the person named in the certificate — until the contrary is proved.</span>
+        </div>
+      </div>
+      <div style="background:rgba(139,28,28,0.08);border:1px solid rgba(139,28,28,0.2);border-radius:8px;padding:1.1rem;font-size:.86rem;">
+        <strong style="color:var(--text);">The Defence's Response to Presumptions — What Counsel Must Understand:</strong><br><br>
+        When Section 85 presumptions operate, the accused bears what is called an "evidential burden" — they must produce sufficient evidence to raise a credible doubt about the presumed fact. This is less than a full burden of proof but more than mere assertion. In practice: if the prosecution produces a digitally signed agreement under S.85A, the defence cannot simply assert "it was tampered with." They must produce evidence — a counter-forensic report, an expert witness, specific technical challenges to the hash or timestamp — sufficient to displace the presumption. The forensic expert for the prosecution must be prepared to rebut whatever challenge the defence raises.
+      </div>
+    </div>
+
+    <!-- COUNSEL'S STORY -->
+    <div style="background:var(--surface,#1a1a2a);border:1px solid rgba(200,160,60,0.2);border-radius:10px;padding:2rem;">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--acc,#c8a03a);margin-bottom:.5rem;">🏛 Counsel's Story — Burden of Proof as the Deciding Factor</div>
+      <h4 style="color:var(--text);font-size:1.05rem;margin-bottom:.9rem;">The Case That Was Won on Burden and Lost on Standard</h4>
+      <p style="font-size:.87rem;color:var(--text-dim);line-height:1.75;margin-bottom:1rem;">In 2022, a Sessions Court in Hyderabad was hearing a prosecution under IT Act Section 66 (computer-related offence) against a former employee accused of exfiltrating confidential customer data before joining a competitor. The evidence was strong: server logs showing the accused's credentials accessing 47,000 records in a single session, USB device connection logs on the day of resignation, and CDRs placing the accused at the office during the breach window.</p>
+      <p style="font-size:.87rem;color:var(--text-dim);line-height:1.75;margin-bottom:1rem;">The prosecution's forensic expert testified confidently. The server logs were clear. But under cross-examination, defence counsel established three points: (1) the server logs had been examined on the live server without forensic imaging, raising doubt about timestamp integrity; (2) the USB log showed a device was connected but could not confirm what data was transferred; and (3) the server had administrator-level access shared by six employees, any of whom could have used the accused's credentials.</p>
+      <p style="font-size:.87rem;color:var(--text-dim);line-height:1.75;margin-bottom:1rem;">The court acquitted on the criminal charge. Its reasoning: three specific doubts — each reasonable, each based on the evidence, each articulable — meant the prosecution had not proved guilt beyond reasonable doubt. The accused may well have done it. But the burden required the court to be <em>sure</em>, and the investigation's procedural gaps prevented that certainty.</p>
+      <div style="background:rgba(60,130,60,0.08);border-radius:6px;padding:1rem;font-size:.85rem;margin-top:.75rem;">
+        <strong style="color:var(--text);">The civil claim succeeded:</strong> The company simultaneously pursued a civil action under IT Act Section 43A for compensation. The civil standard — balance of probabilities — was satisfied by the same evidence that failed the criminal standard. The accused was ordered to pay compensation. The lesson: the <em>same forensic evidence</em>, submitted to two different standards of proof, can produce opposite outcomes. Standard of proof is not background information — it is the single most consequential legal variable in any forensic investigation.
+      </div>
+    </div>
+
+  </div>
+  <!-- END BURDEN OF PROOF SECTION -->
+
+</div>
+
+<div class="div"><span>Section 03 → The Normal Cybercrime Case</span><span>● ● ● ○ ○</span></div>
+
+<div class="sw" id="normal">
+  <div class="sr">03 · The Normal Case</div>
+  <h2 class="st">What Does a "Normal" Cybercrime Case Actually Look Like?</h2>
+  <p class="sl">This course necessarily uses dramatic examples — PNB frauds, AIIMS ransomware attacks, state-sponsored espionage. But the vast majority of cybercrime cases that reach Indian courts are much simpler. Understanding the "normal case" is essential for calibrating realistic expectations.</p>
+
+  <div class="c pine">
+    <div class="ct">The Most Common Cybercrime Cases in India (NCRB 2023)</div>
+    <p>
+      <strong>1. OTP/Vishing Fraud (42%):</strong> A caller impersonates a bank official or government officer and tricks the victim into sharing an OTP. Funds transferred immediately to mule accounts. Average loss: ₹50,000–₹5 lakh per victim. Prosecution: IT Act S.66C, 66D + IPC 420.<br><br>
+      <strong>2. Online Shopping Fraud (18%):</strong> Fake e-commerce listings or fraudulent refund claims. Evidence: payment gateway records, platform account logs, CDRs. Usually straightforward to prove when records are preserved early.<br><br>
+      <strong>3. Social Media Harassment (12%):</strong> Fake profiles, morphed photographs, threatening messages. Evidence: platform records (with production order), device forensics, CDRs. Challenge: proving account belongs to accused.<br><br>
+      <strong>4. Investment/Cryptocurrency Scams (11%):</strong> Growing rapidly. Promise of high returns. Evidence: blockchain records, payment gateway, platform accounts. Challenge: funds often moved to foreign wallets quickly.<br><br>
+      <strong>5. Sextortion (8%):</strong> Victim manipulated into sharing intimate images, then threatened with disclosure. Evidence: messaging app records, device forensics. Particularly sensitive case type requiring trauma-informed investigation protocols.
+    </p>
+  </div>
+
+  <!-- NORMAL CASE FRAMEWORK — interactive -->
+  <div class="ncf">
+    <div class="ncf-hd">
+      <div class="ncf-title">⬛ The Normal Case Framework — Click Any Phase</div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:9px;color:rgba(200,216,176,.5)">OTP Fraud · The Archetypal Indian Cybercrime</div>
+    </div>
+    <div class="ncf-grid" id="ncf-grid">
+      <div class="ncf-cell act" onclick="showNCF(0)">
+        <div class="ncf-phase">Phase 1</div>
+        <h4>Complaint</h4>
+        <p>Victim reports loss. Initial assessment. FIR consideration.</p>
+      </div>
+      <div class="ncf-cell" onclick="showNCF(1)">
+        <div class="ncf-phase">Phase 2</div>
+        <h4>Evidence Freeze</h4>
+        <p>Preservation notices. CDR requests. Account freeze.</p>
+      </div>
+      <div class="ncf-cell" onclick="showNCF(2)">
+        <div class="ncf-phase">Phase 3</div>
+        <h4>Trail Following</h4>
+        <p>Money trail. Device identification. Suspect location.</p>
+      </div>
+      <div class="ncf-cell" onclick="showNCF(3)">
+        <div class="ncf-phase">Phase 4</div>
+        <h4>Prosecution</h4>
+        <p>Arrest, charge sheet, trial. What actually happens.</p>
+      </div>
+    </div>
+    <div class="ncf-detail show" id="ncf-detail">
+      <h4>Phase 1: Complaint to FIR — The First 24 Hours Are Critical</h4>
+      <div class="ncf-dg">
+        <div class="ncf-di"><h5>What the Victim Reports</h5><p>Victim contacts bank immediately after realising funds are gone. Bank may be able to flag the transfer if it's within 4–6 hours. Victim then files complaint — either on cybercrime.gov.in or at the nearest police station. The complaint includes: victim's details, approximate time of fraud, the phone number used by the fraudster, and the amount lost.</p></div>
+        <div class="ncf-di"><h5>The Investigation Decision</h5><p>Officers assess: Is this a cognizable offence? (Yes — IT Act S.66D is cognizable.) Is the amount significant enough to warrant active investigation given workload? Which sections apply? Where did the call originate — which state? (Jurisdiction issues.) The FIR is registered under IT Act S.66C and/or 66D, plus IPC 420. Section selection determines which court has jurisdiction.</p></div>
+        <div class="ncf-di"><h5>Legal Gate: FIR Registration</h5><p>Police cannot refuse to register an FIR for a cognizable offence. If refused, victim can approach the Magistrate under CrPC S.156(3) for a direction to investigate. In practice, many OTP fraud complaints of smaller amounts are closed without FIR — a practice that denies victims justice and is legally questionable.</p></div>
+        <div class="ncf-di"><h5>Immediate Action Required</h5><p>The moment the FIR is registered: notify the bank to freeze destination accounts (cybercrime.gov.in has a helpline for this — 1930); send S.67C preservation notice to the telecom operator for CDRs from the fraudster's number; notify the payment gateway (if identifiable) to preserve transaction records. Every hour of delay increases the chance the money is withdrawn or transferred onward.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pull">"The 'normal case' is not glamorous. There are no nation-state actors, no cryptocurrency mixers, no Pegasus-level sophistication. There is a victim who lost ₹2 lakh to an OTP fraud, a mule account in another state, and a four-minute phone call. The forensic and legal work required to build this into a conviction is every bit as demanding as the dramatic cases — and there are tens of thousands of them."</div>
+
+  <!-- NEW: HOW BURDEN OF PROOF OPERATES IN THE NORMAL CASE -->
+  <div style="margin-top:2.5rem;border-top:1px solid rgba(200,160,60,0.25);padding-top:2.5rem;">
+    <div style="font-size:.7rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--acc,#c8a03a);margin-bottom:.6rem;">03-A · Applying the Burden of Proof to the Normal Case</div>
+    <h3 style="font-family:'Cinzel',serif;font-size:1.35rem;color:var(--text);margin-bottom:1rem;">What Must Be Proved, Element by Element, in a Typical OTP Fraud Prosecution</h3>
+    <p style="font-size:.88rem;color:var(--text-dim);line-height:1.75;margin-bottom:1.5rem;">Understanding the burden of proof in the abstract is necessary. Applying it to the actual elements of a specific offence is where that understanding becomes practical. The table below maps every element the prosecution must prove beyond reasonable doubt in the most common cybercrime in India — an OTP fraud under IT Act Section 66C and IPC Section 420 — and the specific forensic evidence required to discharge that burden for each element.</p>
+
+    <div style="overflow-x:auto;margin-bottom:1.75rem;">
+      <table class="rt" style="font-size:.84rem;">
+        <thead>
+          <tr>
+            <th style="width:22%">Legal Element</th>
+            <th style="width:28%">What Must Be Proved (Burden on Prosecution)</th>
+            <th style="width:28%">Forensic Evidence That Discharges It</th>
+            <th style="width:22%">What Creates Reasonable Doubt</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Identity of Accused</strong><br><span style="font-size:.78rem;color:var(--text-dim)">IT Act S.66C / IPC S.420</span></td>
+            <td>That this specific person (not someone who looks like them, not someone using their device) committed the act</td>
+            <td>IMEI + SIM registration in accused's name; biometric KYC of SIM; call records from accused's known locations; voice sample match (if available)</td>
+            <td>SIM registered in a third party's name; device found with another person; shared device without exclusive access evidence</td>
+          </tr>
+          <tr>
+            <td><strong>Actus Reus</strong><br><span style="font-size:.78rem;color:var(--text-dim)">The fraudulent act itself</span></td>
+            <td>That a call was made to the victim, that a false representation was made, and that the victim was induced to share the OTP</td>
+            <td>CDRs showing call between accused's number and victim's number; victim's bank statement showing OTP-triggered transfer; telecom records confirming call content (if recorded)</td>
+            <td>CDRs not preserved within retention window; bank unable to confirm OTP was the authentication method; victim's recollection inconsistent</td>
+          </tr>
+          <tr>
+            <td><strong>Mens Rea / Dishonest Intent</strong><br><span style="font-size:.78rem;color:var(--text-dim)">IPC S.420 requires intention to deceive</span></td>
+            <td>That the accused intended to cause wrongful gain to themselves and wrongful loss to the victim — knowingly and intentionally</td>
+            <td>S.8 IEA evidence: prior similar calls from same number; search history on device; membership in fraud syndicate Telegram groups; pattern of mule account usage</td>
+            <td>Accused claims they were themselves deceived by a third party; no prior conduct establishing fraudulent pattern; no personal financial gain proven</td>
+          </tr>
+          <tr>
+            <td><strong>Financial Consequence</strong><br><span style="font-size:.78rem;color:var(--text-dim)">Wrongful gain / wrongful loss</span></td>
+            <td>That money was actually transferred as a result of the fraud, and the amount</td>
+            <td>Bank statement showing debit; UPI transaction record with timestamp; confirmation that transfer was OTP-authenticated; amount received in mule account linked to accused</td>
+            <td>Bank records not certified under S.65B; mule account not proved to be controlled by accused; transfer amount disputed</td>
+          </tr>
+          <tr>
+            <td><strong>Authentication of All Electronic Records</strong><br><span style="font-size:.78rem;color:var(--text-dim)">IEA S.65B — mandatory</span></td>
+            <td>That all electronic records (CDRs, bank records, UPI logs) are produced with a valid S.65B certificate from the responsible official of the issuing institution</td>
+            <td>Separate S.65B certificate from: (a) telecom operator for CDRs, (b) bank for transaction records, (c) forensic examiner for device-extracted data — each signed by the responsible official</td>
+            <td>Any electronic record without its own S.65B certificate is potentially inadmissible — Khotkar (2020) applies strictly. One missing certificate can collapse the entire evidentiary chain.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="c rust" style="margin-bottom:1.5rem;">
+      <div class="ct">⚖ The Defence Strategy in the Normal Case — Creating Reasonable Doubt Element by Element</div>
+      <p style="font-size:.87rem;line-height:1.75;">A competent defence counsel in an OTP fraud case does not need to disprove all five elements above. They only need to create a reasonable doubt about <em>one</em>. This explains why experienced cybercrime defence lawyers focus their cross-examination entirely on the weakest link in the prosecution's chain — typically either the identity of the accused (could another person have used the phone?) or the authentication of electronic records (is the S.65B certificate properly issued by the right responsible official?). Understanding this strategy tells prosecutors and investigators exactly where to concentrate their forensic efforts: seal every possible element before trial, because the defence only needs one gap.</p>
+    </div>
+
+    <div style="background:var(--surface,#1a1a2a);border:1px solid rgba(200,160,60,0.2);border-radius:8px;padding:1.5rem;">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--acc,#c8a03a);margin-bottom:.5rem;">The Presumption in the Accused's Favour — Section 101 in Criminal Trials</div>
+      <p style="font-size:.87rem;color:var(--text-dim);line-height:1.75;">There is one presumption that operates silently throughout every criminal trial — the presumption of innocence. Though not codified in the Indian Evidence Act in those exact words, it flows from the combined operation of Section 101 (burden on prosecution), Article 21 of the Constitution (right to life and liberty, which includes freedom from unjust conviction), and Article 20 (protection against arbitrary arrest and conviction). The Supreme Court affirmed in <em>Narendra Singh v. State of M.P.</em> (2004) that the presumption of innocence is a fundamental human right, not merely a procedural rule, and must be given full effect throughout the trial — including in the interpretation of forensic evidence. When in doubt, the court resolves the doubt in favour of the accused. This is not a technicality. It is the core value of the entire system.</p>
+    </div>
+  </div>
+  <!-- END BURDEN OF PROOF IN NORMAL CASE -->
+
+  <h3 style="font-family:'Cinzel',serif;font-size:1.35rem;color:var(--text);margin-bottom:.75rem">Comparison: The Normal Case vs The Complex Case</h3>
+  <table class="rt">
+    <thead><tr><th>Dimension</th><th>Normal Case (OTP Fraud)</th><th>Complex Case (Ransomware / State Actor)</th></tr></thead>
+    <tbody>
+      <tr><td>Perpetrator location</td><td>Usually within India — often a specific "cybercrime hub" state</td><td>Often abroad — multiple jurisdictions, state actors</td></tr>
+      <tr><td>Primary evidence</td><td>CDRs, mule account records, SIM registration</td><td>Malware analysis, network packet captures, OSINT</td></tr>
+      <tr><td>S.65B challenge</td><td>CDR certification (telco officer) — usually straightforward</td><td>Blockchain forensics, foreign platform records — complex multi-authority certification</td></tr>
+      <tr><td>Investigation duration</td><td>2–6 months (if evidence preserved early)</td><td>2–5 years (MLAT, international cooperation)</td></tr>
+      <tr><td>Conviction likelihood</td><td>Higher when trail followed quickly and CDRs preserved</td><td>Lower — jurisdictional barriers, technical complexity, witness availability</td></tr>
+      <tr><td>Primary legal challenge</td><td>Proving accused held the phone making the calls (IMEI linking)</td><td>Proving attribution — who actually conducted the attack</td></tr>
+      <tr><td>Key forensic skill needed</td><td>CDR analysis, mule account tracing, SIM provisioning records</td><td>Malware reverse engineering, network forensics, blockchain analysis</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="div"><span>Section 04 → Notification Duties & Case Triage</span><span>● ● ● ● ○</span></div>
+
+<div class="sw" id="notification">
+  <div class="sr">04 · Who Must Be Notified of a Crime</div>
+  <h2 class="st">Notification Duties — Who Must Know, When, and Why</h2>
+  <p class="sec-lead" style="font-style:italic;font-size:.93rem;color:var(--text-muted);max-width:66ch;margin-bottom:2.5rem">When a cybercrime occurs, multiple authorities, organisations, and individuals must be notified — each with different legal obligations and time windows. Missing any notification creates both legal liability and investigation failure.</p>
+
+  <div class="g2">
+    <div>
+      <div class="c pine">
+        <div class="ct">Mandatory Notifications — The Legal Framework</div>
+        <p>
+          <strong>CERT-In (Computer Emergency Response Team — India):</strong> Under the IT Act and CERT-In Rules 2013, certain cybersecurity incidents must be reported to CERT-In within specific timeframes — as short as 6 hours for critical incidents (data breaches, ransomware, critical infrastructure attacks). Failure to report is an offence for service providers and enterprises. CERT-In provides technical guidance and can coordinate law enforcement involvement.<br><br>
+          <strong>RBI Reporting (for financial institutions):</strong> Banks and payment platforms must report cyber fraud incidents to the RBI within prescribed timeframes. Failure to report may constitute violations of banking regulation.<br><br>
+          <strong>SEBI Reporting (for securities sector):</strong> Cybersecurity incidents affecting stock brokers, depositories, and listed companies must be reported to SEBI under its cybersecurity circular framework.
+        </p>
+      </div>
+    </div>
+    <div>
+      <div class="c gold">
+        <div class="ct">Victim Notifications — Rights and Obligations</div>
+        <p>
+          <strong>The victim's right to information:</strong> Under BNSS 2023, victims have enhanced rights — including the right to be informed of the progress of the investigation, the right to be heard at bail hearings in serious offences, and the right to receive a copy of the charge sheet.<br><br>
+          <strong>Bank notification duty:</strong> Banks have a legal duty to inform customers of suspected fraudulent transactions promptly — under RBI guidelines and the Consumer Protection Act. Delay in notification that allows funds to be withdrawn is a regulatory violation.<br><br>
+          <strong>Notification to relevant authorities:</strong> In cases involving specific sectors — healthcare (AIIMS ransomware), power grid attacks, telecom infrastructure — relevant sector regulators must be notified alongside criminal investigation authorities.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="c stone">
+    <div class="ct">The CERT-In 6-Hour Reporting Requirement — What It Means in Practice</div>
+    <p>In April 2022, CERT-In issued directions requiring organisations to report 20 categories of cybersecurity incidents within 6 hours of discovery. This list includes: data breaches, ransomware attacks, website defacement, network intrusions, targeted scanning attacks, and identity theft. Organisations affected include: service providers, intermediaries, data centres, cloud service providers, and VPN providers.<br><br>
+    <strong>The legal consequence of non-reporting:</strong> Failure to report to CERT-In as required is a contravention under the IT Act. But more practically — failing to notify CERT-In promptly means losing access to their technical assistance, which can be critical in containing damage and preserving evidence in the critical hours after an incident.<br><br>
+    <strong>For lawyers:</strong> When advising corporate clients who have suffered a cyberattack, the first legal question is not "should we file a police complaint?" but "have we complied with the CERT-In 6-hour reporting obligation?" — because that obligation is mandatory, time-critical, and applies regardless of whether the client wants to pursue criminal prosecution.</p>
+  </div>
+
+  <!-- NOTIFICATION MATRIX -->
+  <h3 style="font-family:'Cinzel',serif;font-size:1.35rem;color:var(--text);margin-bottom:.75rem">Notification Matrix — Who Tells Whom and When</h3>
+  <table class="rt">
+    <thead><tr><th>Incident Type</th><th>Notify Whom</th><th>Time Limit</th><th>Legal Basis</th><th>Consequence of Non-Notification</th></tr></thead>
+    <tbody>
+      <tr><td>Data breach (any sector)</td><td>CERT-In</td><td>6 hours</td><td>CERT-In Directions 2022</td><td>Contravention under IT Act; regulatory action</td></tr>
+      <tr><td>Bank/payment fraud</td><td>RBI + Cyber Crime Portal (1930)</td><td>Immediately + within 24 hours</td><td>RBI Circular on Cyber Fraud; IT Act</td><td>RBI regulatory action; loss of indemnity protections</td></tr>
+      <tr><td>Critical infrastructure attack</td><td>CERT-In + NCIIPC + Sector regulator</td><td>6 hours</td><td>CERT-In Directions 2022; NCIIPC guidelines</td><td>National security implications; regulatory and potential criminal liability</td></tr>
+      <tr><td>Child exploitation material discovered</td><td>Police + NCMEC (if US platform) + Platform</td><td>Immediately</td><td>IT Act S.67B; POCSO Act; ICMEC framework</td><td>Criminal liability for possessing/transmitting CSAM; professional duty to report</td></tr>
+      <tr><td>Cyberattack on securities market</td><td>SEBI + Exchange + CERT-In</td><td>6 hours</td><td>SEBI Cybersecurity Circular 2023</td><td>SEBI enforcement action; trading suspension</td></tr>
+      <tr><td>Any cognizable cybercrime offence</td><td>Police (FIR) + cybercrime.gov.in</td><td>As soon as practicable</td><td>BNSS S.173; IT Act</td><td>Delayed reporting affects evidence availability; victim's rights may be compromised</td></tr>
+    </tbody>
+  </table>
+
+  <div class="story">
+    <h4>🏛 Counsel's Story: The CERT-In Report That Saved the Evidence</h4>
+    <p>In 2023, a major logistics company in Pune discovered at 2 AM that their servers had been encrypted by ransomware. The IT team's instinct was to immediately shut everything down and call in a recovery service. Their in-house counsel was reached by phone and gave a critical instruction: before doing anything else, trigger the CERT-In 6-hour reporting obligation. He also instructed them not to reboot any systems — because volatile RAM on infected servers might contain decryption keys or attacker artifacts that would be destroyed on restart.</p>
+    <p>CERT-In was notified at 2:47 AM. By 6 AM, CERT-In had provided technical guidance and connected the company with a specialised incident response team. The incident response team arrived by 9 AM — before the company had taken any action that would have disturbed the forensic state of the servers. They captured RAM images from 14 servers, identifying the attacker's command-and-control server infrastructure. The malware was identified as a variant of a known ransomware family with active infections across Southeast Asia. CERT-In shared intelligence with regional partners. The group was identified and prosecuted by a foreign authority. The logistics company recovered most of its data without paying the ransom.</p>
+    <div class="pl">The lesson: The legal obligation to notify CERT-In is also an investigation opportunity. Early CERT-In involvement provides technical expertise, intelligence sharing, and evidence preservation guidance that no individual company can replicate on its own. Lawyers advising corporate clients must understand this — because the CERT-In notification decision belongs in the first ten minutes, not the first ten days.</div>
+  </div>
+</div>
+
+<div class="div"><span>Section 05 → Glossary & Assessment</span><span>● ● ● ● ●</span></div>
+
+<div class="sw" id="glossary">
+  <div class="sr">05 · Glossary</div>
+  <h2 class="st">Key Terms from Lecture 9</h2>
+  <div class="gl">
+    <div class="gli">
+      <button class="glt" onclick="tG(this.parentElement)"><span><span class="term">Forensic Mindset</span><span class="dom">Professional Framework</span></span><span class="chev">▼</span></button>
+      <div class="glb"><div class="glbi">The disciplined approach to investigation that prioritises: objectivity (following evidence, not theory), rigour (documenting everything), completeness (reporting all findings including exculpatory ones), scepticism (testing all claims against evidence), and legal awareness (understanding the legal framework that will evaluate the work). The forensic mindset is what distinguishes a forensic professional from an investigator with technical skills.
+        <div class="gleg">Courtroom implication: A forensic examiner who can demonstrate the forensic mindset under cross-examination — explaining their methodology, acknowledging limitations, and confirming they reported all findings including those favouring the accused — is a credible expert witness. One who cannot is vulnerable to destruction on cross-examination.</div>
+      </div></div>
+    </div>
+    <div class="gli">
+      <button class="glt" onclick="tG(this.parentElement)"><span><span class="term">Confirmation Bias</span><span class="dom">Cognitive Psychology · Forensics</span></span><span class="chev">▼</span></button>
+      <div class="glb"><div class="glbi">The tendency to interpret new evidence as confirming one's existing beliefs or hypotheses — and to discount evidence that contradicts them. The forensic mindset's greatest enemy. An investigator who believes the accused is guilty and searches for confirming evidence while dismissing exculpatory evidence is exhibiting confirmation bias — and creating the conditions for a wrongful conviction.
+        <div class="gleg">In digital forensics: An examiner who runs keyword searches only for terms that support the prosecution's theory, and does not run searches that might identify alternative explanations for the evidence found, is exhibiting confirmation bias. This will be challenged on cross-examination.</div>
+      </div></div>
+    </div>
+    <div class="gli">
+      <button class="glt" onclick="tG(this.parentElement)"><span><span class="term">CERT-In (Computer Emergency Response Team — India)</span><span class="dom">Regulatory Body</span></span><span class="chev">▼</span></button>
+      <div class="glb"><div class="glbi">India's national nodal agency for cybersecurity incident response, established under the IT Act. Operates 24/7. Functions: receiving and analysing cybersecurity incident reports; issuing advisories, guidelines, and alerts; coordinating incident response; sharing threat intelligence with government and industry. Mandatory reporting to CERT-In is required within 6 hours for 20 categories of cybersecurity incidents under the 2022 directions.
+        <div class="gleg">Practical role: CERT-In is the technical first responder in major cyber incidents — like a forensic fire brigade. They do not investigate crimes (that is law enforcement's role) but they help preserve evidence, contain damage, and provide technical expertise that most organisations lack. Early notification enables better investigation outcomes.</div>
+      </div></div>
+    </div>
+    <div class="gli">
+      <button class="glt" onclick="tG(this.parentElement)"><span><span class="term">Mule Account</span><span class="dom">Financial Crime · Covered in L5 — Deepened Here</span></span><span class="chev">▼</span></button>
+      <div class="glb"><div class="glbi">A bank account opened by an unwitting or paid third party through which stolen funds are temporarily held and laundered. In the context of the "normal case" (OTP fraud), mule accounts are the first destination of stolen funds — typically held for minutes to hours before the cash is withdrawn by a local agent. Identifying the mule account holders and tracing them back to the masterminds is the primary forensic challenge in OTP fraud investigation.
+        <div class="gleg">Prosecution strategy: Mule account holders are often low-level participants — paid ₹500–₹1000 to open accounts with their own IDs. Courts distinguish between masterminds (charged under PMLA with serious offences) and mule holders (charged under IT Act S.66B with lesser offences). The forensic trail from victim account → mule account → cash withdrawal → mastermind is the evidence architecture of most OTP fraud prosecutions.</div>
+      </div></div>
+    </div>
+    <div class="gli">
+      <button class="glt" onclick="tG(this.parentElement)"><span><span class="term">Case Triage</span><span class="dom">Investigation Management</span></span><span class="chev">▼</span></button>
+      <div class="glb"><div class="glbi">The process of prioritising cybercrime investigations based on severity, evidence availability, and prosecution prospects. Given the volume of cybercrime complaints and limited investigative resources, triage is an operational necessity — not all complaints can receive equal attention. Triage criteria typically include: amount of financial loss, organisational vs individual victim, evidence preservation status, cross-state/cross-border complexity, and public interest.
+        <div class="gleg">Legal implication: Triage decisions can be challenged if they appear discriminatory — e.g., consistently prioritising complaints from wealthy victims over poorer ones. The constitutional right to equality (Article 14) and the duty to investigate cognizable offences creates tension with the practical necessity of triage in an under-resourced system.</div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="tkwy">
+    <div class="tkwy-lbl">🧵 Lecture 9 — Thread Closing</div>
+    <h3>"The forensic mindset is not a technique — it is a discipline of truthfulness."</h3>
+    <ul>
+      <li>The six principles of the forensic mindset (objectivity, documentation, completeness, scepticism, reproducibility, proportionality) are the professional and legal standards against which all forensic work is measured</li>
+      <li>India's 24% cybercrime conviction rate reflects systemic evidentiary failures that are preventable — every procedure we study in this course directly addresses a root cause of that failure rate</li>
+      <li>The "normal case" is an OTP fraud — not a state-sponsored cyberattack. Understanding the volume and typology of actual cases helps calibrate realistic forensic and legal expectations</li>
+      <li>Notification duties — to CERT-In (6 hours), RBI, sector regulators, and police — are mandatory legal obligations whose timing can determine whether evidence is preserved or lost</li>
+      <li>Confirmation bias is the forensic mindset's greatest enemy — investigators who seek confirming evidence rather than truthful evidence create the conditions for wrongful conviction</li>
+    </ul>
+  </div>
+</div>
+
+<div class="sw" id="quiz" style="padding-top:0">
+  <div class="sr">06 · Assessment</div>
+  <h2 class="st">Knowledge Check — Lecture 9</h2>
+  <div class="qbox">
+    <div class="qlbl">⚖ Assessment · Unit III · Lecture 9 — Forensic Mindset & The Normal Case</div>
+    <div id="qc">
+      <div class="qq active" id="q0">
+        <div class="qqn">1. A forensic examiner has been appointed by the prosecution to examine a laptop in a fraud case. During examination, they find files that strongly support the prosecution's case. They also find metadata indicating those files may have been planted from an external drive two days after the accused's arrest. Which principle of the forensic mindset requires the examiner to include the metadata finding in their report?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(0,0,'wrong')">The principle of rigour — all examination steps must be documented</button>
+          <button class="qopt" onclick="aQ(0,1,'correct')">The principle of completeness — all findings must be reported regardless of which party they favour, and the examiner's duty under IEA S.45 runs to the court, not the appointing prosecution</button>
+          <button class="qopt" onclick="aQ(0,2,'wrong')">The principle of objectivity — the examiner should form no opinion until all evidence is gathered</button>
+          <button class="qopt" onclick="aQ(0,3,'wrong')">The principle of reproducibility — another examiner should verify the finding first</button>
+        </div>
+        <div class="qfb" id="fb0"></div>
+        <div><button class="qnxt" id="next0" onclick="nQ(1)">Next →</button></div>
+      </div>
+      <div class="qq" id="q1">
+        <div class="qqn">2. A company discovers a ransomware attack at 11 PM on a Tuesday. Their IT team wants to immediately reboot all infected servers to begin recovery. As the company's legal counsel, what is your most time-critical instruction?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(1,0,'wrong')">Authorize the reboot immediately — business continuity is the priority</button>
+          <button class="qopt" onclick="aQ(1,1,'correct')">Do NOT reboot any servers. Trigger the CERT-In mandatory 6-hour reporting obligation immediately, and preserve the current state of all infected systems — rebooting destroys volatile RAM contents that may contain decryption keys and attacker artifacts critical for investigation</button>
+          <button class="qopt" onclick="aQ(1,2,'wrong')">File a police FIR first — law enforcement notification takes priority over CERT-In</button>
+          <button class="qopt" onclick="aQ(1,3,'wrong')">Contact the insurance company first to begin the cyber insurance claim</button>
+        </div>
+        <div class="qfb" id="fb1"></div>
+        <div><button class="qnxt" id="next1" onclick="nQ(2)">Next →</button></div>
+      </div>
+      <div class="qq" id="q2">
+        <div class="qqn">3. Under Section 101 of the Indian Evidence Act, the burden of proof in a cybercrime prosecution lies on whom — and what does this mean practically for the investigation?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(2,0,'wrong')">On the accused — they must prove they did not commit the offence by producing an alibi or alternative explanation</button>
+          <button class="qopt" onclick="aQ(2,1,'wrong')">Equally on both parties — the prosecution proves guilt and the accused must disprove it simultaneously</button>
+          <button class="qopt" onclick="aQ(2,2,'correct')">Entirely on the prosecution — every element of the offence must be proved beyond reasonable doubt by the State. The accused does not have to prove anything; they only need to raise a reasonable doubt. This means every forensic gap, every missing certificate, and every broken chain of custody is a potential acquittal.</button>
+          <button class="qopt" onclick="aQ(2,3,'wrong')">On whoever first produces evidence — whichever party introduces a fact bears the burden of proving it</button>
+        </div>
+        <div class="qfb" id="fb2"></div>
+        <div><button class="qnxt" id="next2" onclick="nQ(3)">Next →</button></div>
+      </div>
+      <div class="qq" id="q3">
+        <div class="qqn">4. A company sues a former employee for data theft under IT Act Section 43A (civil remedy) while the State simultaneously prosecutes the same person criminally under IT Act Section 66 (criminal offence). The forensic evidence is identical in both proceedings. The civil court finds in the company's favour. Can the criminal court acquit — and if so, why?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(3,0,'wrong')">No — a civil court finding of liability is binding on the criminal court under principles of res judicata</button>
+          <button class="qopt" onclick="aQ(3,1,'wrong')">No — if the forensic evidence is identical, both courts must reach the same conclusion</button>
+          <button class="qopt" onclick="aQ(3,2,'wrong')">Yes — because civil and criminal cases use different laws, so a finding in one does not affect the other in any circumstance</button>
+          <button class="qopt" onclick="aQ(3,3,'correct')">Yes — because the two proceedings apply different standards of proof. Civil liability requires balance of probabilities (51% likelihood of guilt is enough). Criminal conviction requires proof beyond reasonable doubt (the court must be sure). The same forensic evidence that satisfies the civil standard may fall short of the criminal standard if it leaves open reasonable doubts — as when evidence was obtained without forensic imaging, or S.65B certificates are absent.</button>
+        </div>
+        <div class="qfb" id="fb3"></div>
+        <div><button class="qnxt" id="next3" onclick="nQ(4)">Next →</button></div>
+      </div>
+      <div class="qq" id="q4">
+        <div class="qqn">5. In an OTP fraud prosecution, the accused's defence counsel concedes that the accused's phone number made the call to the victim. But they argue the SIM could have been used by someone else on that day, since the accused claims his phone was stolen 48 hours before the fraud and recovered after. The accused has no FIR for the theft. Under the burden of proof framework, how should the prosecutor respond?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(4,0,'wrong')">Ask the court to reject the defence argument as there is no FIR to support the theft claim — burden shifts to the accused to prove theft</button>
+          <button class="qopt" onclick="aQ(4,1,'wrong')">Accept that the burden now lies on the accused to prove someone else used the phone</button>
+          <button class="qopt" onclick="aQ(4,2,'correct')">The burden remains on the prosecution throughout under Section 101 IEA. The prosecutor must adduce evidence that makes the theft claim improbable — for example: cell tower data showing the accused's phone was used from locations consistent with the accused's known movements; biometric or face unlock data from the device logs; CDRs showing the accused's pattern of calls on the stolen phone both before and after the alleged theft; or witness evidence placing the accused at a location consistent with the call origin. The theft claim creates a reasonable doubt which the prosecution must proactively eliminate.</button>
+          <button class="qopt" onclick="aQ(4,3,'wrong')">File a counter-application under Section 105 IEA to shift the burden of proving theft to the accused</button>
+        </div>
+        <div class="qfb" id="fb4"></div>
+        <div><button class="qnxt" id="next4" onclick="showSc()">See Results →</button></div>
+      </div>
+
+      <div class="qscore" id="qscore">
+        <div class="sbig" id="snum">0/5</div>
+        <div class="smsg" id="smsg"></div>
+        <button class="qnxt" style="display:inline-block;margin-top:1.5rem" onclick="resetQ()">Retake</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="rmo">
+  <div style="max-width:1120px;margin:0 auto">
+    <div style="font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.25em;color:rgba(168,200,160,.55);text-transform:uppercase;margin-bottom:.4rem">Course Roadmap</div>
+    <div style="font-family:'Cinzel',serif;font-size:1.6rem;color:#fff;font-weight:600">CYT-112 · Digital Forensics — 20 Lectures</div>
+  </div>
+  <div class="rmg">
+    <div class="rmu"><div class="rnum">Units I+II ✓</div><div class="rtitle">Complete</div><span class="rlec done">L1–L8: All Complete ✓</span></div>
+    <div class="rmu cur"><div class="rnum">Unit III · Active</div><div class="rtitle">Evidence Management & Presentation</div><span class="rlec active">L9: Forensic Mindset ← Here</span><span class="rlec">L10: Evidence Gathering</span><span class="rlec">L11: Probable Cause</span><span class="rlec">L12: Presentation</span></div>
+    <div class="rmu"><div class="rnum">Unit IV</div><div class="rtitle">Computer & Network Forensics</div><span class="rlec">L13–L16</span></div>
+    <div class="rmu"><div class="rnum">Unit V</div><div class="rtitle">Mobile Forensics & Legal</div><span class="rlec">L17–L20</span></div>
+    <div class="rmu"><div class="rnum">Course</div><div class="rtitle">40 Hours Total</div><span class="rlec">5 Units · 20 Lectures</span><span class="rlec">4 Lectures × 2 Hours</span></div>
+  </div>
+</div>
+<footer>
+  <div class="brand"><span>CYT·112</span> · Unit III · Lecture 9 — The Forensic Mindset</div>
+  <div>VMSBUT Dehradun · 2024–25</div>
+  <div>Next → Lecture 10: Parts of Gathering Evidence & Probable Cause</div>
+</footer>
+
+<script>
+window.addEventListener('scroll',()=>{document.getElementById('pb').style.width=(window.scrollY/(document.body.scrollHeight-window.innerHeight)*100)+'%'});
+// workload bars
+window.addEventListener('load',()=>{setTimeout(()=>{document.querySelectorAll('.wkld-bar').forEach(b=>{const w=b.getAttribute('data-w');b.style.width=w+'%';b.classList.add('filled')})},600)});
+// NCF
+const ncfData=[
+  {h:'Phase 1: Complaint to FIR — The First 24 Hours Are Critical',cols:[{t:'What the Victim Reports',p:'Victim contacts bank immediately after realising funds are gone. Bank may be able to flag the transfer if within 4–6 hours. Victim files complaint — cybercrime.gov.in or nearest police station. Complaint includes: victim details, time of fraud, the fraudster\'s phone number, amount lost.'},{t:'The Investigation Decision',p:'Officers assess: Is this cognizable? (Yes — IT Act S.66D.) Is amount significant enough given workload? Which sections apply? Which state did the call originate from (jurisdiction)? FIR registered under IT Act S.66C/66D + IPC 420.'},{t:'Legal Gate: FIR Registration',p:'Police cannot refuse to register an FIR for a cognizable offence. If refused, victim can approach Magistrate under CrPC S.156(3). In practice, many small-amount OTP fraud complaints are closed without FIR — a practice that is legally questionable.'},{t:'Immediate Action Required',p:'Moment FIR is registered: notify bank to freeze destination accounts (helpline: 1930); send S.67C preservation notice to telecom operator for CDRs from fraudster\'s number; notify payment gateway to preserve transaction records. Every hour of delay increases money loss.'}]},
+  {h:'Phase 2: Evidence Freeze — Racing Against Retention Windows',cols:[{t:'CDR Preservation Notice',p:'Issued under IT Act S.67C to the telecom operator. Freezes CDRs for the fraudster\'s number for the relevant time window. Telecom operators must retain CDRs for 1 year under TRAI — but for specific account activity flagged by S.67C, retention can be extended beyond this.'},{t:'Bank Account Freeze',p:'Application to the bank and/or cybercrime helpline (1930) to freeze mule accounts identified in the FIR. Speed is critical — mule accounts are typically emptied within minutes of the fraud by local cash withdrawal agents. A frozen account with funds still in it provides restitution opportunity.'},{t:'SIM Card Registration',p:'Application to the telecom operator for the SIM registration details of the fraudster\'s number. In most OTP fraud cases, the SIM was registered using forged identity documents. The registration details may still lead to a geographic area or a SIM card retailer who can identify who purchased it.'},{t:'Platform Preservation',p:'If the fraud involved a social media or messaging platform (e.g., WhatsApp account used to send fraudulent messages), a S.67C notice to the platform to preserve account details, IP logs, and account creation information.'}]},
+  {h:'Phase 3: Following the Trail — Money, Calls, and Devices',cols:[{t:'Money Trail',p:'Financial forensics: trace the path of stolen funds from victim account → mule account → cash withdrawal. Bank records (obtained by production order) show the movement. Multiple mule accounts in different names and cities are common — each one is a separate evidence chain requiring separate documentation.'},{t:'IMEI Tracking',p:'The fraudster\'s IMEI (identified from CDRs) is tracked across cell towers. If the IMEI connects to towers in a specific area consistently, this narrows the geographic search area. If the IMEI stops appearing after the fraud (phone destroyed or SIM changed), the investigation relies on the geographic pattern from before.'},{t:'Cybercrime Hub Identification',p:'Many OTP frauds in India originate from specific geographic areas (Jamtara in Jharkhand became famous; newer hubs in Rajasthan and UP are emerging). Coordinating with state police in these areas — through official channels or Interpol for international patterns — accelerates identification.'},{t:'Suspect Identification',p:'Combination of: SIM registration trail (even if forged, physical retailer may have CCTV), IMEI geographic data, mule account KYC records, and tips from coordinating police leads to suspect identification. Arrest typically requires the evidence chain to be documented before arrest for charge sheet viability.'}]},
+  {h:'Phase 4: Prosecution — What Actually Happens in Court',cols:[{t:'The Charge Sheet Challenge',p:'By the time the charge sheet is ready (within 60–90 days), the key evidence is: CDRs (certified by telecom officer), bank records (certified by bank officer), IMEI data (from CDRs), SIM registration records, and any device forensics. S.65B certificates must be obtained from each certifying authority and attached to the charge sheet.'},{t:'What Typically Fails',p:'Most OTP fraud prosecutions that fail do so because: (a) CDRs were not preserved in time and are deleted; (b) mule account holders are the only people charged — masterminds operate from jurisdictions that don\'t cooperate; (c) S.65B certificates are not obtained from bank/telecom officers before they leave their posts; (d) witnesses don\'t appear at trial 4 years later.'},{t:'The Conviction Scenario',p:'Successful prosecutions typically feature: early evidence preservation, complete money trail documentation, IMEI geographic data linking suspect to fraud area, SIM registration evidence, prompt Section 65B certification from all institutional record holders, and in the best cases — device forensics showing the script or list of victims on the accused\'s phone.'},{t:'The Policy Problem',p:'Many OTP fraud masterminds operate from states with less cybercrime investigation capacity, deliberately exploiting inter-state coordination gaps. The Central Cyber Crime Investigation Coordination Division (CCIC) under MHA is meant to address this — but resource and capacity constraints limit its effectiveness in the volume of cases India faces.'}]}
+];
+let activeNCF=0;
+function showNCF(i){activeNCF=i;document.querySelectorAll('.ncf-cell').forEach((c,j)=>c.classList.toggle('act',j===i));const d=ncfData[i];const det=document.getElementById('ncf-detail');det.classList.add('show');det.innerHTML=`<h4>${d.h}</h4><div class="ncf-dg">${d.cols.map(c=>`<div class="ncf-di"><h5>${c.t}</h5><p>${c.p}</p></div>`).join('')}</div>`}
+const fi=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('vis')}),{threshold:.15});document.querySelectorAll('.fi,.ll-item').forEach(el=>fi.observe(el));
+function tG(item){const isO=item.classList.contains('open');document.querySelectorAll('.gli').forEach(i=>{i.classList.remove('open');i.querySelector('.glb').style.maxHeight='0'});if(!isO){item.classList.add('open');const b=item.querySelector('.glb');b.style.maxHeight=b.scrollHeight+'px'}}
+const fb={
+  fb0:{correct:'Exactly right. The principle of completeness requires the examiner to report ALL findings — including those that complicate or contradict the prosecution\'s case. IEA S.45 establishes that the expert\'s duty is to the court, not to the appointing party. Concealing the metadata finding would violate professional ethics and potentially constitute an offence under IPC S.218. The examiner who includes this finding is doing their job correctly — even if it destroys the prosecution\'s central evidence.',wrong:'Completeness is the specific principle that applies here. Rigour is about documenting your methodology. Objectivity is about not forming premature conclusions. Reproducibility is about enabling independent verification. But the duty to report all findings — especially exculpatory ones — flows from the principle of completeness and the examiner\'s legal duty to the court under IEA S.45.'},
+  fb1:{correct:'Correct on both counts. The CERT-In 6-hour reporting obligation is a mandatory legal requirement — failure to comply is a contravention under the IT Act. And the instruction not to reboot is critical forensic preservation advice: RAM on infected servers may contain decryption keys, attacker credentials, and malware artifacts that are permanently destroyed by a reboot. Evidence preservation and legal compliance are both served by the same immediate action.',wrong:'Rebooting servers before forensic imaging destroys volatile RAM — which may contain decryption keys and attacker artifacts that cannot be recovered. CERT-In notification within 6 hours is a mandatory legal obligation that applies regardless of business continuity priorities. Police FIR and insurance claims are important but are not time-critical in the same way as CERT-In notification and forensic preservation.'},
+  fb2:{correct:'Correct and fundamental. Section 101 IEA places the entire burden of proof on the prosecution throughout a criminal trial. The accused is presumed innocent and bears no burden to disprove the charge. They only need to raise a reasonable doubt. This is why incomplete forensic investigations are lethal to prosecutions — every gap, missing certificate, and broken chain of custody is a potential reasonable doubt that, if articulated effectively by defence counsel, compels acquittal. The 24% conviction rate is not a legal mystery — it is the mathematical consequence of investigations that leave too many reasonable doubts standing.',wrong:'The burden of proof in criminal trials lies entirely on the prosecution under Section 101 IEA — not on the accused, not shared equally, and not determined by who first produces evidence. The accused needs only raise a reasonable doubt to be acquitted. Re-read Section 101 carefully: whoever desires the court to give judgment as to a right or liability must prove the underlying facts. In criminal proceedings, the prosecution desires the conviction — so the prosecution must prove every element.'},
+  fb3:{correct:'Yes — and this is one of the most important practical consequences of the two-standard system in Indian law. The balance of probabilities standard in civil proceedings is a much lower threshold than beyond reasonable doubt in criminal proceedings. The same forensic evidence that persuades a civil court on a 51% probability basis may leave a criminal court with sufficient doubt to acquit. This is not contradictory — it reflects the fact that the consequences of a criminal conviction (imprisonment, criminal record) are far more severe than a civil judgment (financial compensation), and therefore a higher standard of certainty is demanded.',wrong:'Re-examine the two-standard framework. Civil liability (IT Act S.43A) requires balance of probabilities — more likely than not. Criminal conviction (IT Act S.66) requires proof beyond reasonable doubt — the court must be sure. The same evidence can satisfy the first standard without satisfying the second. The findings of a civil court do not bind a criminal court on questions of fact — each proceeding applies its own independent standard. An acquittal in the criminal case does not prevent a civil judgment, and vice versa.'},
+  fb4:{correct:'Correct — and this is a critical test of understanding Section 101 IEA. The burden of proof does not shift to the accused simply because they raise an alternative explanation. The theft claim creates a reasonable doubt which the prosecution must proactively eliminate. The tools available: cell tower data, device usage logs, biometric authentication records, CDR patterns, and witness testimony. A prosecutor who responds to an alibi or alternative explanation by demanding the accused prove it is committing a legal error — the burden remains with the prosecution throughout. Section 105 IEA (accused proves exceptions) applies only to specific statutory exceptions under the IPC — not to factual alibi claims like a theft allegation.',wrong:'Section 101 IEA is unambiguous: the burden lies on the prosecution throughout. The accused raising an alternative explanation (stolen phone) does not shift the burden to them — it creates a reasonable doubt which the prosecution must eliminate. Section 105 IEA applies to statutory exceptions under the Penal Code (e.g., claiming insanity, private defence), not to factual disputes like a theft claim. The prosecutor's correct response is to proactively lead evidence making the theft claim improbable — not to demand that the accused prove it.'}
+};
+let score=0;
+function aQ(qn,oi,r){const q=document.getElementById('q'+qn);q.querySelectorAll('.qopt').forEach(o=>o.disabled=true);q.querySelectorAll('.qopt')[oi].classList.add(r);const isC=r==='correct';if(isC)score++;const el=document.getElementById('fb'+qn);el.innerHTML=(isC?'✅ ':'❌ ')+fb['fb'+qn][isC?'correct':'wrong'];el.style.display='block';el.style.background=isC?'var(--pine-dim)':'var(--rust-dim)';el.style.border=`1px solid ${isC?'var(--pine-mid)':'var(--rust-mid)'}`;el.style.padding='.85rem 1.1rem';document.getElementById('next'+qn).style.display='inline-block'}
+function nQ(n){document.querySelectorAll('.qq').forEach(q=>q.classList.remove('active'));document.getElementById('q'+n).classList.add('active')}
+function showSc(){document.querySelectorAll('.qq').forEach(q=>q.classList.remove('active'));document.getElementById('qscore').style.display='block';document.getElementById('snum').textContent=score+'/5';const msgs=['Review forensic mindset principles, CERT-In obligations, and preservation priorities.','Good effort — focus on the completeness principle and the conviction rate analysis.','Solid — refine your analysis of immediate investigation actions and the examiner\'s independence.','Strong performance — minor gap in one area.','Excellent — complete command of the forensic mindset framework.'];document.getElementById('smsg').textContent=msgs[score]}
+function resetQ(){score=0;document.querySelectorAll('.qq').forEach((q,i)=>{q.classList.toggle('active',i===0);q.querySelectorAll('.qopt').forEach(o=>{o.disabled=false;o.className='qopt'});const f=q.querySelector('.qfb');if(f){f.style.display='none';f.innerHTML=''}});document.querySelectorAll('.qnxt').forEach(b=>b.style.display='none');document.getElementById('qscore').style.display='none';document.getElementById('q0').classList.add('active')}
+</script>
+</body>
+</html>

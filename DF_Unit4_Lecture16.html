@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Forensics | Unit IV · Lecture 16 | Case Critique — Unit IV Capstone</title>
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:ital,wght@0,300;0,400;0,600;0,700;0,800;1,400&family=Gentium+Plus:ital,wght@0,400;0,700;1,400&family=Overpass+Mono:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#f8f5f0;--surface:#fff;--surface2:#f0ece5;--surface3:#e8e2d8;--navy:#1a2a3a;--na-dim:rgba(26,42,58,0.08);--na-mid:rgba(26,42,58,0.2);--gold:#7a6010;--go-dim:rgba(122,96,16,0.09);--go-mid:rgba(122,96,16,0.22);--green:#1a4a2a;--gr-dim:rgba(26,74,42,0.08);--gr-mid:rgba(26,74,42,0.2);--red:#7a1a1a;--rd-dim:rgba(122,26,26,0.08);--rd-mid:rgba(122,26,26,0.2);--border:rgba(26,42,58,0.12);--text:#0a0e14;--text-dim:#1a2030;--text-mid:#4a5060;--text-muted:#8a9090;--shadow:0 2px 16px rgba(26,42,58,0.1);}
+  *{margin:0;padding:0;box-sizing:border-box}html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:'Urbanist',sans-serif;font-size:16px;line-height:1.75;overflow-x:hidden}
+  body::before{content:'';position:fixed;inset:0;background-image:radial-gradient(circle,rgba(26,42,58,0.04) 1px,transparent 1px);background-size:28px 28px;pointer-events:none;z-index:0}
+  #pb{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--navy),var(--gold));width:0%;z-index:1001}
+  nav{position:fixed;top:0;left:0;right:0;z-index:200;background:var(--navy);height:50px;display:flex;align-items:center;justify-content:space-between;padding:0 3rem}
+  .nb{font-family:'Overpass Mono',monospace;font-size:10px;letter-spacing:.16em;color:rgba(255,255,255,.4);text-transform:uppercase}.nb span{color:#d4b060}
+  .nl{display:flex;gap:1.5rem;list-style:none}.nl a{font-family:'Overpass Mono',monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.28);text-decoration:none;transition:color .2s}.nl a:hover{color:#d4b060}
+  .nbadge{font-family:'Overpass Mono',monospace;font-size:9px;padding:3px 10px;border:1px solid rgba(212,176,96,.3);color:#d4b060;letter-spacing:.1em;border-radius:1px;background:rgba(212,176,96,.07)}
+  /* HERO */
+  .hero{min-height:100vh;background:var(--navy);position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:8rem 5rem 5rem}
+  .hero::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0,transparent 60px,rgba(212,176,96,0.02) 60px,rgba(212,176,96,0.02) 61px)}
+  .hero-wm{position:absolute;right:3rem;top:50%;transform:translateY(-50%);font-family:'Urbanist',sans-serif;font-size:18rem;font-weight:800;color:rgba(212,176,96,.03);pointer-events:none;line-height:1}
+  .unit4-badge{display:inline-flex;align-items:center;gap:.75rem;padding:.65rem 1.25rem;border:1px solid rgba(212,176,96,.3);background:rgba(212,176,96,.05);margin-bottom:1.5rem}
+  .unit4-badge span{font-family:'Overpass Mono',monospace;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:#d4b060}
+  .hero-ey{font-family:'Overpass Mono',monospace;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:#d4b060;margin-bottom:1rem;display:flex;align-items:center;gap:.75rem}.hero-ey::before{content:'16';opacity:.4}
+  h1.hero-t{font-family:'Urbanist',sans-serif;font-size:clamp(2.4rem,5vw,5rem);font-weight:800;line-height:1.0;color:#fff;max-width:13ch;margin-bottom:1.25rem}
+  h1.hero-t em{font-style:italic;color:#d4b060;font-weight:400;font-family:'Gentium Plus',serif}
+  .hero-d{font-family:'Gentium Plus',serif;font-size:clamp(1rem,1.7vw,1.2rem);font-style:italic;color:rgba(255,255,255,.45);max-width:54ch;line-height:1.7;border-left:2px solid rgba(212,176,96,.3);padding-left:1.25rem;margin-bottom:2rem}
+  .hero-chips{display:flex;flex-wrap:wrap;gap:.65rem}
+  .hchip{font-family:'Overpass Mono',monospace;font-size:9px;letter-spacing:.08em;text-transform:uppercase;padding:4px 11px;border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.38);border-radius:1px}
+  .hchip.acc{border-color:rgba(212,176,96,.4);color:#d4b060;background:rgba(212,176,96,.06)}
+  /* THREAD */
+  .thread{background:rgba(26,42,58,0.95);color:#fff;padding:2.5rem 5rem;position:relative}
+  .thread::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(to bottom,#d4b060,#60a8d4)}
+  .thread-lbl{font-family:'Overpass Mono',monospace;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:.6rem}
+  .thread-q{font-family:'Gentium Plus',serif;font-size:clamp(1rem,2vw,1.4rem);font-style:italic;color:#fff;line-height:1.6;max-width:82ch}
+  .thread-auth{margin-top:.65rem;font-family:'Overpass Mono',monospace;font-size:9px;color:rgba(255,255,255,.3);letter-spacing:.08em}
+  /* SECTIONS */
+  .sw{max-width:1120px;margin:0 auto;padding:5rem 4rem;position:relative;z-index:1}
+  .sr{font-family:'Overpass Mono',monospace;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--navy);margin-bottom:.75rem;display:flex;align-items:center;gap:.75rem}.sr::after{content:'';flex:1;height:1px;background:linear-gradient(to right,var(--na-mid),transparent)}
+  h2.st{font-family:'Urbanist',sans-serif;font-size:clamp(1.6rem,2.8vw,2.4rem);font-weight:700;color:var(--text);line-height:1.15;margin-bottom:.35rem}
+  .sl{font-style:italic;font-size:.93rem;color:var(--text-muted);max-width:66ch;margin-bottom:2.5rem;font-family:'Gentium Plus',serif}
+  .c{padding:1.2rem 1.5rem;margin-bottom:1.75rem;font-size:.9rem;line-height:1.78;border-radius:1px}
+  .c.navy{background:var(--na-dim);border:1px solid var(--na-mid);border-left:4px solid var(--navy)}
+  .c.gold{background:var(--go-dim);border:1px solid var(--go-mid);border-left:4px solid var(--gold)}
+  .c.green{background:var(--gr-dim);border:1px solid var(--gr-mid);border-left:4px solid var(--green)}
+  .c.red{background:var(--rd-dim);border:1px solid var(--rd-mid);border-left:4px solid var(--red)}
+  .ct{font-weight:700;font-size:.88rem;letter-spacing:.05em;text-transform:uppercase;margin-bottom:.4rem;color:var(--text);font-family:'Overpass Mono',monospace}
+  .c p{color:var(--text-dim)}.c strong{color:var(--text)}
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-bottom:2rem}
+  .story{background:#fffdf5;border:1px solid var(--go-mid);border-left:5px solid var(--gold);padding:2rem 2.25rem;margin-bottom:2rem;position:relative}
+  .story::before{content:"COUNSEL'S STORY";position:absolute;top:-1px;left:-1px;font-family:'Overpass Mono',monospace;font-size:8px;letter-spacing:.2em;background:var(--gold);color:#fff;padding:2px 8px;font-weight:700}
+  .story h4{font-family:'Urbanist',sans-serif;font-size:1.05rem;font-weight:700;color:var(--text);margin-top:.85rem;margin-bottom:.5rem}
+  .story p{font-size:.9rem;color:var(--text-dim);line-height:1.78;margin-bottom:.65rem}
+  .story .pl{font-style:italic;color:var(--gold);font-size:.88rem;border-top:1px solid var(--go-mid);padding-top:.8rem;margin-top:.5rem;line-height:1.65;font-family:'Gentium Plus',serif}
+  .pull{background:var(--navy);color:#fff;padding:2rem 3rem;margin:2.5rem 0;font-family:'Gentium Plus',serif;font-size:1.2rem;font-style:italic;line-height:1.5;border-left:5px solid #d4b060;position:relative}
+  .pull::before{content:'\201C';position:absolute;left:1.5rem;top:.25rem;font-size:4rem;color:rgba(212,176,96,.15);line-height:1}
+  /* CASE CRITIQUE CARDS */
+  .critique-grid{display:flex;flex-direction:column;gap:1.25rem;margin-bottom:2rem}
+  .crit-card{background:var(--surface);border:1px solid var(--border);overflow:hidden;box-shadow:var(--shadow)}
+  .crit-hd{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.5rem;cursor:pointer;background:var(--surface2);border-bottom:1px solid var(--border);transition:background .2s}
+  .crit-hd:hover{background:var(--surface3)}
+  .crit-title{font-family:'Urbanist',sans-serif;font-size:.95rem;font-weight:700;color:var(--text)}
+  .crit-badge{font-family:'Overpass Mono',monospace;font-size:8px;letter-spacing:.1em;padding:3px 8px;border-radius:1px;text-transform:uppercase;font-weight:700}
+  .b-fail{background:var(--rd-dim);color:var(--red)}.b-pass{background:var(--gr-dim);color:var(--green)}.b-partial{background:var(--go-dim);color:var(--gold)}
+  .crit-body{max-height:0;overflow:hidden;transition:max-height .45s ease}
+  .crit-card.open .crit-body{max-height:600px}
+  .crit-inner{padding:1.5rem}
+  .crit-inner h5{font-family:'Overpass Mono',monospace;font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--navy);margin-bottom:.4rem}
+  .crit-inner p{font-size:.87rem;color:var(--text-dim);line-height:1.7;margin-bottom:.75rem}
+  .crit-verdict{padding:.75rem 1rem;border-radius:1px;font-size:.86rem;line-height:1.65;font-weight:600}
+  .verdict-fail{background:var(--rd-dim);border-left:3px solid var(--red);color:var(--red)}
+  .verdict-pass{background:var(--gr-dim);border-left:3px solid var(--green);color:var(--green)}
+  .verdict-partial{background:var(--go-dim);border-left:3px solid var(--gold);color:var(--gold)}
+  /* SYNTHESIS TABLE */
+  .rt{width:100%;border-collapse:collapse;margin-bottom:2rem;box-shadow:var(--shadow);font-size:.87rem}
+  .rt th{background:var(--navy);color:#fff;padding:.85rem 1.2rem;text-align:left;font-family:'Overpass Mono',monospace;font-size:8px;letter-spacing:.12em;text-transform:uppercase}
+  .rt td{padding:.85rem 1.2rem;border-bottom:1px solid var(--border);background:var(--surface);vertical-align:top;line-height:1.65;color:var(--text-dim)}
+  .rt tr:nth-child(even) td{background:var(--surface2)}
+  .rt td:first-child{font-weight:700;color:var(--text)}
+  /* UNIT COMPLETE BANNER */
+  .unit-banner{background:linear-gradient(135deg,var(--navy),var(--green));color:#fff;padding:3rem 5rem;text-align:center}
+  .ub-badge{font-family:'Overpass Mono',monospace;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:#d4b060;margin-bottom:.75rem}
+  .ub-title{font-family:'Urbanist',sans-serif;font-size:2rem;font-weight:800;color:#fff;margin-bottom:.75rem}
+  .ub-sub{font-family:'Gentium Plus',serif;font-style:italic;font-size:1.05rem;color:rgba(255,255,255,.65);max-width:64ch;margin:0 auto 2rem}
+  .ub-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:rgba(255,255,255,.1);max-width:900px;margin:0 auto;border:1px solid rgba(255,255,255,.1);overflow:hidden}
+  .ub-cell{background:rgba(255,255,255,.05);padding:1.25rem;text-align:center}
+  .ub-lec{font-family:'Overpass Mono',monospace;font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:rgba(212,176,96,.6);margin-bottom:.3rem}
+  .ub-topic{font-family:'Urbanist',sans-serif;font-size:.82rem;color:rgba(255,255,255,.7);line-height:1.4}
+  /* DIVIDER */
+  .div{border-top:1px solid var(--border);background:var(--surface2);padding:1rem 5rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+  .div span{font-family:'Overpass Mono',monospace;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--text-muted)}
+  /* GLOSSARY */
+  .gl{margin-bottom:2rem}.gli{border-bottom:1px solid var(--border)}
+  .glt{width:100%;padding:1rem 0;background:none;border:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;text-align:left}
+  .term{font-family:'Urbanist',sans-serif;font-size:1rem;font-weight:700;color:var(--text)}
+  .dom{font-family:'Overpass Mono',monospace;font-size:8px;letter-spacing:.12em;padding:2px 6px;background:var(--na-dim);color:var(--navy);text-transform:uppercase;margin-left:.65rem;border-radius:1px}
+  .chev{color:var(--navy);transition:transform .2s;font-size:.7rem}
+  .gli.open .chev{transform:rotate(180deg)}
+  .glb{max-height:0;overflow:hidden;transition:max-height .4s ease}
+  .glbi{padding:0 0 1.2rem;font-size:.88rem;color:var(--text-dim);line-height:1.8}
+  .gleg{margin-top:.6rem;font-style:italic;color:var(--text-muted);font-size:.84rem;border-left:2px solid var(--navy);padding-left:.7rem;font-family:'Gentium Plus',serif}
+  .tkwy{background:var(--navy);color:#fff;border-left:5px solid #d4b060;padding:2rem 2.5rem;margin-bottom:2rem}
+  .tkwy-lbl{font-family:'Overpass Mono',monospace;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:#d4b060;margin-bottom:.75rem}
+  .tkwy h3{font-family:'Urbanist',sans-serif;font-size:1.15rem;font-weight:700;color:#fff;margin-bottom:1rem}
+  .tkwy ul{list-style:none;display:flex;flex-direction:column;gap:.5rem}
+  .tkwy li{font-size:.88rem;color:rgba(255,255,255,.75);padding-left:1.5rem;position:relative;line-height:1.65}
+  .tkwy li::before{content:'→';position:absolute;left:0;color:#d4b060}
+  /* QUIZ */
+  .qbox{background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow);padding:2.5rem;margin-bottom:2rem}
+  .qlbl{font-family:'Overpass Mono',monospace;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--navy);margin-bottom:1.5rem;border-bottom:1px solid var(--border);padding-bottom:.75rem}
+  .qq{display:none}.qq.active{display:block}
+  .qqn{font-family:'Gentium Plus',serif;font-size:1.1rem;color:var(--text);margin-bottom:1.5rem;line-height:1.6}
+  .qopts{display:flex;flex-direction:column;gap:.6rem}
+  .qopt{padding:.85rem 1.2rem;background:var(--surface2);border:1px solid var(--border);cursor:pointer;font-size:.88rem;color:var(--text-dim);text-align:left;transition:all .2s;font-family:'Urbanist',sans-serif;border-radius:1px;line-height:1.5}
+  .qopt:hover{background:var(--na-dim);border-color:var(--na-mid);color:var(--text)}
+  .qopt.correct{background:var(--gr-dim);border-color:var(--gr-mid);color:var(--green)}
+  .qopt.wrong{background:var(--rd-dim);border-color:var(--rd-mid);color:var(--red)}
+  .qfb{margin-top:1rem;padding:.9rem 1.1rem;font-size:.87rem;display:none;line-height:1.7;color:var(--text-dim);border-radius:1px}
+  .qnxt{margin-top:1.25rem;padding:8px 22px;background:var(--navy);color:#fff;border:none;font-family:'Overpass Mono',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;font-weight:700;display:none;transition:background .2s;border-radius:1px}
+  .qnxt:hover{background:var(--gold)}
+  .qscore{display:none;text-align:center;padding:2rem}
+  .sbig{font-family:'Urbanist',sans-serif;font-size:5rem;font-weight:800;color:var(--navy);line-height:1}
+  .smsg{font-style:italic;color:var(--text-muted);margin-top:1rem;font-size:.95rem;max-width:48ch;margin-left:auto;margin-right:auto;font-family:'Gentium Plus',serif}
+  /* ROADMAP */
+  .rmo{background:var(--navy);padding:4rem 5rem}
+  .rmg{max-width:1120px;margin:2rem auto 0;display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.07);border-radius:1px;overflow:hidden}
+  .rmu{background:var(--navy);padding:1.5rem 1.25rem;border-top:3px solid transparent}
+  .rmu.done{border-top-color:rgba(212,176,96,.4)}
+  .rmu.next{border-top-color:rgba(125,168,240,.4);background:rgba(125,168,240,.04)}
+  .rnum{font-family:'Overpass Mono',monospace;font-size:8px;letter-spacing:.2em;color:rgba(212,176,96,.55);text-transform:uppercase;margin-bottom:.4rem}
+  .rtitle{font-family:'Gentium Plus',serif;font-size:.9rem;color:rgba(255,255,255,.6);margin-bottom:.75rem;line-height:1.3}
+  .rlec{font-family:'Overpass Mono',monospace;font-size:8px;color:rgba(255,255,255,.22);letter-spacing:.04em;padding:3px 5px;background:rgba(255,255,255,.03);border-radius:1px;margin-bottom:4px;display:block}
+  .rlec.done{color:rgba(212,176,96,.6);background:rgba(212,176,96,.05)}
+  .rlec.active{color:#d4b060;background:rgba(212,176,96,.1);border:1px solid rgba(212,176,96,.22)}
+  .rlec.upcoming{color:rgba(125,168,240,.6);background:rgba(125,168,240,.05)}
+  footer{background:#050a10;border-top:2px solid var(--gold);padding:1.75rem 5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+  footer div{font-family:'Overpass Mono',monospace;font-size:9px;letter-spacing:.08em;color:rgba(255,255,255,.25)}
+  footer .brand span{color:#d4b060}
+  @keyframes fadeInUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+  .anim{animation:fadeInUp .6s ease both}.d1{animation-delay:.1s}.d2{animation-delay:.2s}.d3{animation-delay:.3s}
+  .fi{opacity:0;transform:translateY(12px);transition:all .5s ease}.fi.vis{opacity:1;transform:none}
+  @media(max-width:900px){.g2{grid-template-columns:1fr}.ub-grid{grid-template-columns:1fr 1fr}.rmg{grid-template-columns:1fr 1fr}.sw{padding:3rem 2rem}.thread,.div,.rmo,.unit-banner,footer{padding-left:2rem;padding-right:2rem}.hero{padding:6rem 2rem 3rem}}
+  @media(max-width:600px){.nl{display:none}.rmg{grid-template-columns:1fr}.ub-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="pb"></div>
+<nav>
+  <div class="nb"><span>CYT·112</span> · Digital Forensics</div>
+  <ul class="nl">
+    <li><a href="#critique">Case Critique</a></li>
+    <li><a href="#synthesis">Unit IV Synthesis</a></li>
+    <li><a href="#checklist">Pre-Trial Checklist</a></li>
+    <li><a href="#glossary">Glossary</a></li>
+    <li><a href="#quiz">Quiz</a></li>
+  </ul>
+  <div class="nbadge">Unit IV · Lecture 16 of 20</div>
+</nav>
+
+<div class="hero">
+  <div class="hero-wm">§</div>
+  <div class="unit4-badge anim"><span>Unit IV Capstone · Lecture 16 · Computer & Network Forensics Complete</span></div>
+  <div class="hero-ey anim">Unit IV · Lecture 16</div>
+  <h1 class="hero-t anim d1">Case<br><em>Critique</em></h1>
+  <p class="hero-d anim d2">Unit IV closes where all forensic work is tested — in the courtroom and in the review. This lecture critiques real investigation failures, synthesises the four-lecture Unit IV framework, and prepares students to evaluate any computer forensics case for its evidentiary soundness.</p>
+  <div class="hero-chips anim d3">
+    <div class="hchip acc">⚖ Case Critique</div>
+    <div class="hchip acc">🔍 Evidence Evaluation</div>
+    <div class="hchip">📋 Pre-Trial Checklist</div>
+    <div class="hchip">🧵 Unit IV Synthesis</div>
+    <div class="hchip">🏛 Real Failures Analysed</div>
+  </div>
+</div>
+
+<div class="thread">
+  <div class="thread-lbl">🧵 Lecture 16 & Unit IV — Closing Thread</div>
+  <div class="thread-q">"A case critique is not about finding fault with investigators. It is about understanding the systematic patterns of failure — so that every future investigation avoids them. The cases that failed teach more than the cases that succeeded, because they show exactly where the system breaks."</div>
+  <div class="thread-auth">— The purpose of case critique as a learning methodology</div>
+</div>
+
+<!-- SECTION 1: CASE CRITIQUES -->
+<div class="sw" id="critique">
+  <div class="sr">01 · Case Critiques — Where Investigations Failed and Why</div>
+  <h2 class="st">Critiquing Real Computer Forensics Cases</h2>
+  <p class="sl">Each case below presents a real investigation scenario. Click to reveal what went wrong, what the legal consequence was, and what should have been done differently. These are the patterns that repeat across Indian cybercrime prosecutions.</p>
+
+  <div class="critique-grid">
+
+    <div class="crit-card" onclick="this.classList.toggle('open')">
+      <div class="crit-hd">
+        <div class="crit-title">Case A: The Financial Fraud — Missing S.65B Certificate on Charge Sheet</div>
+        <span class="crit-badge b-fail">Prosecution Failed</span>
+      </div>
+      <div class="crit-body"><div class="crit-inner">
+        <h5>What Happened</h5>
+        <p>A complex bank fraud case involving WhatsApp communications and fraudulent bank transfers. The charge sheet was filed within the 90-day deadline — just barely. The forensic examination report was included, documenting the WhatsApp message database extraction from the accused's seized phone. However, the report did not contain the Section 65B certification language. The examiner had left the investigating agency 3 weeks before the charge sheet was filed and was working in the private sector. The IO filed the charge sheet without the S.65B certificate, intending to "sort it out later."</p>
+        <h5>Legal Consequence</h5>
+        <p>At trial, the defence challenged the WhatsApp evidence immediately on admissibility grounds — no S.65B certificate. The prosecution asked for time to obtain the certificate from the former examiner. The former examiner refused to issue a retrospective certificate for an examination he conducted months ago, noting he could not certify conditions (was the computer used in the ordinary course? was it functioning properly?) from memory. The trial court applied Khotkar (2020) strictly: the WhatsApp evidence was excluded. The prosecution's central evidence was gone. Conviction on lesser charges only.</p>
+        <div class="crit-verdict verdict-fail">Failure Mode: S.65B certificate not prepared as part of the examination report. Responsible official (examiner) unavailable at trial. Certificate cannot be retrospectively issued without the examiner's personal knowledge of the conditions at the time of examination. Root cause: Certificate planning must happen BEFORE examination begins, not after.</div>
+      </div></div>
+    </div>
+
+    <div class="crit-card" onclick="this.classList.toggle('open')">
+      <div class="crit-hd">
+        <div class="crit-title">Case B: The Ransomware Attack — No Packet Capture, No Attribution</div>
+        <span class="crit-badge b-fail">Investigation Stalled</span>
+      </div>
+      <div class="crit-body"><div class="crit-inner">
+        <h5>What Happened</h5>
+        <p>A manufacturing company suffered a significant ransomware attack. The IT team — not trained in incident response — immediately disconnected all servers from the network and began restoring from backup. No packet capture was run during the attack. By the time the investigating officer arrived (14 hours after the attack), the network had been restored to normal operations and all incident traffic evidence had been lost. The servers had been formatted and reimaged. Only the encrypted file names and a ransom note remained.</p>
+        <h5>What Was Available</h5>
+        <p>Server event logs (partially recovered from backup). Firewall logs showing inbound connection attempts in the days before the attack (possible reconnaissance). ISP CDRs showing large outbound data volumes during the attack window (suggesting exfiltration). No PCAP. No C2 IP. No malware sample. No attribution evidence.</p>
+        <div class="crit-verdict verdict-fail">Failure Mode: IT team disconnected and reimaged systems without forensic preservation. No packet capture was running at the time of the attack. No forensic image of compromised servers was taken before reimaging. Attribution is effectively impossible — the investigation identified that a ransomware attack occurred but cannot identify who conducted it or how. Root cause: Incident response procedures must include forensic preservation before remediation. CERT-In notification (which would have provided technical guidance) was not triggered.</div>
+      </div></div>
+    </div>
+
+    <div class="crit-card" onclick="this.classList.toggle('open')">
+      <div class="crit-hd">
+        <div class="crit-title">Case C: The Data Theft — Scope-Exceeding Examination</div>
+        <span class="crit-badge b-partial">Conviction Compromised</span>
+      </div>
+      <div class="crit-body"><div class="crit-inner">
+        <h5>What Happened</h5>
+        <p>An employee was accused of stealing confidential client data and providing it to a competitor. A search warrant was issued for "the accused's laptop used in connection with their employment at Company X, for the period January 2022 to December 2022." The forensic examiner examined the laptop comprehensively — including the accused's personal photograph folder, their medical records folder, personal banking folders, and personal correspondence with family members. All of this was included in the forensic report alongside the relevant data theft evidence.</p>
+        <h5>Legal Consequence</h5>
+        <p>The defence challenged the scope of the examination at trial. The warrant specified the accused's work activities during a specific period — it did not authorise a comprehensive review of personal photographs, medical records, banking, or personal correspondence. The trial court agreed: the examination exceeded the warrant's scope in those areas. The data theft evidence (found in the work-related folders) was admitted — it was within scope. But the prosecution's forensic examiner was cross-examined extensively on the over-examination, damaging their credibility. The court noted in the judgment that the examination was "broader than strictly necessary" — reducing the sentence on the basis that the investigation did not respect the accused's privacy rights.</p>
+        <div class="crit-verdict verdict-partial">Failure Mode: Examination exceeded the warrant's scope. Work-related evidence was correctly obtained, but personal data categories were examined without specific warrant authority. This created: (a) credibility damage to the examiner; (b) a privacy rights violation noted in the judgment; (c) reduced sentence as a consequence. Root cause: No written examination scope document. Keyword searches and folder browsing were not limited to work-related data during the warrant period.</div>
+      </div></div>
+    </div>
+
+    <div class="crit-card" onclick="this.classList.toggle('open')">
+      <div class="crit-hd">
+        <div class="crit-title">Case D: The OTP Fraud — Preserved Evidence, Successful Prosecution</div>
+        <span class="crit-badge b-pass">Successful Prosecution</span>
+      </div>
+      <div class="crit-body"><div class="crit-inner">
+        <h5>What Happened</h5>
+        <p>An OTP fraud victim reported the crime within 30 minutes on the 1930 helpline — the bank flagged the mule account and recovered 60% of the stolen funds. The IO registered the FIR immediately and issued S.67C preservation notices to the telecom operator for CDRs within the first hour. Court orders for the CDRs and mule account KYC records were obtained within 3 days. The accused's SIM was registered at a specific retail outlet — the retailer's CCTV footage (preserved before it was overwritten) showed the accused purchasing the SIM.</p>
+        <h5>Why It Worked</h5>
+        <p>Every piece of evidence was preserved before it could expire. CDRs were frozen before the 30-day internal purge window the operator used for inactive numbers. CCTV footage was obtained before the retailer's 14-day overwrite cycle. Mule account KYC was secured before the account was closed. The forensic examiner prepared the S.65B certificate as part of the examination report. The charge sheet included all certificates. The IO testifying at trial confirmed the case diary showed contemporaneous entries for every action taken.</p>
+        <div class="crit-verdict verdict-pass">Success Factors: (1) Victim action within 30 minutes (1930 helpline); (2) FIR registered immediately — no delay; (3) S.67C preservation notices issued within the first hour; (4) All evidence preserved before its natural expiry; (5) S.65B certificates prepared during examination, not after; (6) Complete, contemporaneous case diary. Every principle from Units III and IV applied correctly.</div>
+      </div></div>
+    </div>
+
+    <div class="crit-card" onclick="this.classList.toggle('open')">
+      <div class="crit-hd">
+        <div class="crit-title">Case E: The Network Intrusion — Timezone Error Destroys Timeline</div>
+        <span class="crit-badge b-partial">Acquittal on Main Charge</span>
+      </div>
+      <div class="crit-body"><div class="crit-inner">
+        <h5>What Happened</h5>
+        <p>A corporate network intrusion case. The prosecution's timeline placed the accused's alleged C2 activity at 14:30 IST on the attack day — based on firewall logs. The accused had an alibi: they were at a hospital appointment with documented records showing they checked in at 13:00 IST and checked out at 16:00 IST — impossible to have been at a keyboard at 14:30 IST. The prosecution insisted the firewall log was correct. The defence called a technical expert who asked one question: "What timezone were the firewall logs recorded in?"</p>
+        <h5>The Timezone Error</h5>
+        <p>The firewall was a US-manufactured appliance that had been configured to log in UTC — not IST. The "14:30 IST" in the prosecution's timeline was actually 14:30 UTC = 20:00 IST. The attack had occurred at 8 PM — after the hospital visit. The alibi did not help the accused at 8 PM. But the prosecution's credibility was destroyed — they had presented a timeline they did not understand. The judge acquitted on the main intrusion charge (reasonable doubt created by the prosecution's demonstrated failure to properly analyse evidence) while convicting on lesser charges supported by other evidence.</p>
+        <div class="crit-verdict verdict-partial">Failure Mode: Firewall log timezone not verified before constructing the prosecution timeline. The log was in UTC; the prosecution assumed IST. This created a false alibi that appeared to exonerate the accused — and when the error was corrected, it damaged the prosecution's credibility so severely that the court applied reasonable doubt to the main charge. Root cause: All log source timezones must be documented and normalised before any timeline is built.</div>
+      </div></div>
+    </div>
+
+  </div>
+</div>
+
+<div class="div"><span>Section 02 → Unit IV Synthesis</span><span>● ● ○ ○ ○</span></div>
+
+<!-- SECTION 2: SYNTHESIS -->
+<div class="sw" id="synthesis">
+  <div class="sr">02 · Unit IV Synthesis — How All Four Lectures Connect</div>
+  <h2 class="st">Unit IV in Review — The Complete Computer & Network Forensics Framework</h2>
+  <p class="sl">The four lectures of Unit IV build a complete forensic examination lifecycle — from case preparation through tools and techniques, network forensics, and finally critique. This synthesis shows how each lecture connects.</p>
+
+  <table class="rt">
+    <thead><tr><th>Lecture</th><th>Core Contribution</th><th>The Failure It Prevents</th><th>Case Example From Critiques</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>L13 · Case Preparation</td>
+        <td>Case briefing, scope definition, examination planning, exhibit intake, S.65B planning before examination begins</td>
+        <td>Prevents: examining wrong exhibits first (missed deadline), over-examination (scope challenges), missing S.65B certificate (evidence excluded)</td>
+        <td>Case A (S.65B not planned), Case C (scope exceeded), Case D (S.65B planned correctly — success)</td>
+      </tr>
+      <tr>
+        <td>L14 · Tools & Techniques</td>
+        <td>Forensic workstation setup, tool validation and version documentation, examination workflow (7 steps), critical artefact reference</td>
+        <td>Prevents: tool version challenges at trial, timestamp errors from unvalidated tools, missed artefacts (USBSTOR, Prefetch, LNK files), anti-forensic activity not detected</td>
+        <td>The FTK version case from Lecture 14 — tool version not documented → successful challenge → delayed case</td>
+      </tr>
+      <tr>
+        <td>L15 · Network Forensics</td>
+        <td>Network evidence types and retention windows, OSI forensic mapping, attack reconstruction methodology, timezone normalisation, log analysis</td>
+        <td>Prevents: evidence loss from delayed preservation (PCAP, DNS logs), timezone errors creating impossible timelines, failure to run packet capture during live incidents</td>
+        <td>Case B (no PCAP, no attribution), Case E (timezone error → alibi appeared valid → credibility destroyed → acquittal)</td>
+      </tr>
+      <tr>
+        <td>L16 · Case Critique (This Lecture)</td>
+        <td>Pattern recognition across failure cases, pre-trial checklist, synthesising Units I–IV into a complete evaluation framework</td>
+        <td>Prevents: repeating known failure patterns, missing the systematic causes of prosecution failure, approaching each case as if failures are unprecedented rather than predictable</td>
+        <td>All five cases above — each represents a pattern that recurs across Indian cybercrime prosecutions</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="pull">"The patterns of failure in Indian cybercrime prosecutions are remarkably consistent: missing S.65B certificates, exceeded examination scope, no preservation notices, no packet capture, timezone errors, and chain of custody gaps. None of these are technical problems. They are process problems — and process problems are preventable."</div>
+</div>
+
+<div class="div"><span>Section 03 → Pre-Trial Computer Forensics Checklist</span><span>● ● ● ○ ○</span></div>
+
+<!-- SECTION 3: PRE-TRIAL CHECKLIST -->
+<div class="sw" id="checklist">
+  <div class="sr">03 · The Pre-Trial Computer Forensics Checklist</div>
+  <h2 class="st">Evaluating a Computer Forensics Case Before Trial</h2>
+  <p class="sl">This checklist synthesises Units III and IV. Use it to evaluate the forensic soundness of any computer forensics case — from either the prosecution or defence perspective.</p>
+
+  <div class="g2">
+    <div>
+      <div class="c navy">
+        <div class="ct">Evidence Collection & Preservation Checks</div>
+        <p>
+          ☐ Were S.67C preservation notices issued within hours of FIR registration?<br>
+          ☐ Are all evidence bag seals intact and documented in the chain of custody register?<br>
+          ☐ Are there any unexplained gaps in the chain of custody?<br>
+          ☐ Were devices placed in Faraday bags before potential network-connected seizure?<br>
+          ☐ Was a write-blocker used for all storage media examination? Documented?<br>
+          ☐ Were forensic images created with hash verification (MD5 and SHA-256)?<br>
+          ☐ Do pre-imaging and post-imaging hash values match?<br>
+          ☐ Was the examination conducted on the forensic image only — not the original device?
+        </p>
+      </div>
+    </div>
+    <div>
+      <div class="c gold">
+        <div class="ct">Scope & Documentation Checks</div>
+        <p>
+          ☐ Was a written examination plan prepared before examination began?<br>
+          ☐ Does the examination scope correspond to the warrant's authority?<br>
+          ☐ Is there a scope log documenting every examination action?<br>
+          ☐ Were keyword searches limited to warrant-compliant terms? Documented?<br>
+          ☐ Is the forensic tool name AND version number documented?<br>
+          ☐ Has the tool been validated against the relevant examination type?<br>
+          ☐ Are all timestamps in the forensic report normalised to UTC?<br>
+          ☐ Is the source timezone of every log documented?
+        </p>
+      </div>
+    </div>
+    <div>
+      <div class="c green">
+        <div class="ct">S.65B Certificate Checks</div>
+        <p>
+          ☐ Is a S.65B certificate present for EVERY electronic record to be tendered?<br>
+          ☐ Does the certificate certify all four conditions of S.65B(2)?<br>
+          ☐ Was the certificate issued by the actual responsible official (not just any officer)?<br>
+          ☐ Is the responsible official available to testify if challenged?<br>
+          ☐ Are S.65B certificates attached to the charge sheet with the relevant records?<br>
+          ☐ Does the forensic report double as the S.65B certificate for device-extracted records?<br>
+          ☐ Was the certificate prepared contemporaneously with the examination — not retrospectively?
+        </p>
+      </div>
+    </div>
+    <div>
+      <div class="c red">
+        <div class="ct">Network Evidence Checks (if applicable)</div>
+        <p>
+          ☐ Was a packet capture run during the incident or immediately after discovery?<br>
+          ☐ Are all network log source timezones documented and normalised?<br>
+          ☐ Is the IP-to-identity chain complete: IP → DHCP (MAC) → asset records → user?<br>
+          ☐ Are ISP CDRs preserved before the 1-year TRAI retention window expires?<br>
+          ☐ Have DNS query logs been preserved (they expire in days)?<br>
+          ☐ Was CERT-In notified within 6 hours for qualifying incidents?<br>
+          ☐ Are router/switch logs preserved (may be volatile — lost on power-off)?
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="story">
+    <h4>🏛 Counsel's Story: The Defence Lawyer Who Used the Checklist</h4>
+    <p>In a 2023 corporate espionage case in Mumbai, the defence counsel — a senior criminal lawyer with limited prior experience in cybercrime cases — retained a forensic consultant to review the prosecution's evidence before trial. The consultant worked through a pre-trial checklist. Within 3 hours, they identified: (1) the forensic report did not specify which version of EnCase was used; (2) the examination scope log showed keyword searches that included terms outside the warrant's scope; (3) the S.65B certificate for the email evidence was signed by a police officer rather than by the email server administrator.</p>
+    <p>The defence raised all three issues at trial. The prosecution could not address (1) — the tool version was not in the report and the examiner did not remember. Issue (2) produced a cross-examination that revealed 6 pieces of potentially exculpatory evidence from folders outside scope that had been examined — evidence the defence had never seen. Issue (3) caused the email evidence to be excluded under Khotkar. The prosecution's case collapsed. The accused was acquitted.</p>
+    <div class="pl">The lesson: A systematic pre-trial checklist review is one of the most powerful tools available to defence counsel in cybercrime cases. It turns the patterns of investigation failure into specific, targeted challenges. Prosecution teams who understand the same checklist — and ensure their cases pass every item before charging — will win significantly more cases.</div>
+  </div>
+</div>
+
+<div class="div"><span>Section 04 → Glossary & Assessment</span><span>● ● ● ● ○</span></div>
+
+<div class="sw" id="glossary">
+  <div class="sr">04 · Glossary</div>
+  <h2 class="st">Key Terms from Lecture 16</h2>
+  <div class="gl">
+    <div class="gli">
+      <button class="glt" onclick="tG(this.parentElement)"><span><span class="term">Case Critique</span><span class="dom">Professional Practice</span></span><span class="chev">▼</span></button>
+      <div class="glb"><div class="glbi">A systematic review of an investigation or prosecution to identify: what was done correctly, what was done incorrectly, why failures occurred, and what process changes would prevent recurrence. Case critique in forensic practice is not punitive — it is a learning methodology. It identifies the systematic patterns of failure (missing S.65B certificates, scope violations, timezone errors, missing preservation notices) that repeat across cases, allowing future investigations to avoid them through better process design.
+        <div class="gleg">Institutional value: CFSL and state FSL quality management programmes include case critique as a mandatory component of post-conviction and post-acquittal review. Understanding why acquittals occurred on procedural grounds — rather than on the merits — is essential for improving investigation quality at scale.</div>
+      </div></div>
+    </div>
+    <div class="gli">
+      <button class="glt" onclick="tG(this.parentElement)"><span><span class="term">Evidence Contamination</span><span class="dom">Forensic Failure Mode</span></span><span class="chev">▼</span></button>
+      <div class="glb"><div class="glbi">The introduction of extraneous data into evidence during collection, preservation, or examination — either through investigator action (examining without a write-blocker) or through environmental exposure (device receiving network data while unsealed). Contamination may alter timestamps, modify file metadata, add artefacts not originally present, or destroy existing evidence. Contamination is the primary technical argument in chain of custody challenges.
+        <div class="gleg">Legal significance: Once contamination is established or plausibly argued, the prosecution must prove that the contamination did not affect the specific evidence relied upon. If the prosecution cannot prove this, the contaminated evidence carries reduced weight or may be excluded. Prevention — write-blockers, Faraday bags, sealed evidence bags, complete chain of custody documentation — is far easier than explaining contamination after the fact.</div>
+      </div></div>
+    </div>
+    <div class="gli">
+      <button class="glt" onclick="tG(this.parentElement)"><span><span class="term">Pre-Trial Forensic Review</span><span class="dom">Legal Practice · Defence & Prosecution</span></span><span class="chev">▼</span></button>
+      <div class="glb"><div class="glbi">A systematic evaluation of the forensic evidence in a case — conducted by a qualified forensic expert retained by either prosecution or defence — before trial begins. The review assesses: whether the examination methodology was sound, whether the S.65B certificates are in place and correct, whether the chain of custody is complete, whether the scope was respected, and whether tool versions are documented. For the defence, this review identifies challenges to raise. For the prosecution, it identifies vulnerabilities to address before trial.
+        <div class="gleg">Timing: A pre-trial forensic review should be conducted as early as possible — preferably before the charge sheet is filed for the prosecution, and immediately after the defence receives disclosure for defence counsel. Issues identified early can sometimes be addressed (e.g., obtaining a missing S.65B certificate while the examiner is still available). Issues identified only at trial cannot be retroactively cured.</div>
+      </div></div>
+    </div>
+    <div class="gli">
+      <button class="glt" onclick="tG(this.parentElement)"><span><span class="term">Prosecution Credibility — The Compounding Effect</span><span class="dom">Trial Strategy</span></span><span class="chev">▼</span></button>
+      <div class="glb"><div class="glbi">A principle visible in Case E (timezone error) and the pre-trial checklist story: when a prosecution's forensic evidence contains one demonstrable error, courts apply heightened scrutiny to all forensic evidence in that case. A single timezone error that creates a false alibi does not merely affect the timeline — it causes the judge to question whether other forensic conclusions are equally unreliable. This compounding effect means that one forensic failure can compromise the entire prosecution's forensic case.
+        <div class="gleg">Counter-principle: A prosecution whose forensic evidence demonstrates methodological rigour throughout — documented scope logs, tool versions, timezone normalisation, complete S.65B certificates — benefits from the inverse compounding effect. Courts that trust the methodology give greater weight to each individual finding. Rigour compounds as much as error does.</div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="tkwy">
+    <div class="tkwy-lbl">🧵 Lecture 16 & Unit IV — Closing Thread</div>
+    <h3>"The patterns of forensic failure are predictable. The process controls that prevent them are known. The gap between failure and success is discipline."</h3>
+    <ul>
+      <li>The five failure patterns that repeat across Indian cybercrime prosecutions: missing S.65B, exceeded scope, no preservation notices, no packet capture during incidents, and timezone normalisation errors</li>
+      <li>Case D (OTP fraud — successful prosecution) demonstrates that when all principles are correctly applied — early preservation, immediate FIR, S.67C notices within the hour, contemporaneous case diary, S.65B planned in advance — conviction follows</li>
+      <li>A pre-trial forensic review using a systematic checklist is one of the most powerful litigation tools in cybercrime cases — for both prosecution (identify and fix vulnerabilities early) and defence (identify and exploit procedural failures)</li>
+      <li>Prosecution credibility compounds: one demonstrable forensic error causes judges to scrutinise all forensic evidence more carefully. Rigour also compounds in the opposite direction</li>
+      <li>Unit IV is complete: Case Preparation (L13) → Tools & Techniques (L14) → Network Forensics (L15) → Case Critique (L16). The full computer forensics examination lifecycle, from first exhibit to courtroom judgment</li>
+    </ul>
+  </div>
+</div>
+
+<div class="sw" id="quiz" style="padding-top:0">
+  <div class="sr">05 · Assessment — Unit IV Capstone</div>
+  <h2 class="st">Knowledge Check — Lecture 16 & Unit IV</h2>
+  <div class="qbox">
+    <div class="qlbl">⚖ Assessment · Unit IV · Lecture 16 — Case Critique Capstone</div>
+    <div id="qc">
+      <div class="qq active" id="q0">
+        <div class="qqn">1. Case A showed that an S.65B certificate could not be retrospectively issued by an examiner who had left the organisation. Which principle from Unit IV specifically prevents this failure?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(0,0,'wrong')">The chain of custody principle — all evidence transfers must be documented</button>
+          <button class="qopt" onclick="aQ(0,1,'correct')">The examination planning principle from Lecture 13 — the forensic report must be planned before examination begins, and must be designed to double as the S.65B certificate. This requires identifying the responsible official and committing them to the certification before the examination occurs — not after it is complete and the examiner has moved on</button>
+          <button class="qopt" onclick="aQ(0,2,'wrong')">The scope log principle — all examination activities must be documented in real time</button>
+          <button class="qopt" onclick="aQ(0,3,'wrong')">The tool validation principle — the forensic tool must be validated before use</button>
+        </div>
+        <div class="qfb" id="fb0"></div>
+        <div><button class="qnxt" id="next0" onclick="nQ(1)">Next →</button></div>
+      </div>
+      <div class="qq" id="q1">
+        <div class="qqn">2. Case B (ransomware — no attribution) resulted from the IT team reimaging servers before forensic preservation. What two actions, taken within the first 30 minutes of discovering the attack, would have preserved the most critical forensic evidence?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(1,0,'wrong')">File police FIR and contact the ransomware attacker's demand communication channel</button>
+          <button class="qopt" onclick="aQ(1,1,'correct')">1) Run a packet capture on the core network switch immediately — capturing live C2 communications, exfiltration destinations, and attacker tools before disconnection; 2) Create forensic images of the compromised servers before reimaging — preserving the malware, attack artifacts, event logs, and file system state. Both actions must happen BEFORE remediation begins. This is exactly why incident response training must include these two steps as the mandatory first actions</button>
+          <button class="qopt" onclick="aQ(1,2,'wrong')">Notify insurance company and begin backup restoration to limit business downtime</button>
+          <button class="qopt" onclick="aQ(1,3,'wrong')">Collect ransom note and all encrypted file listings as the primary evidence before anything else</button>
+        </div>
+        <div class="qfb" id="fb1"></div>
+        <div><button class="qnxt" id="next1" onclick="nQ(2)">Next →</button></div>
+      </div>
+      <div class="qq" id="q2">
+        <div class="qqn">3. Case C showed that examining personal photographs, medical records, and personal banking data during a work-related IP theft examination created legal problems — even though the device was lawfully seized. What should have prevented this?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(2,0,'wrong')">A broader warrant that covered all content on the device would have authorised the full examination</button>
+          <button class="qopt" onclick="aQ(2,1,'correct')">A written examination scope document prepared before examination began, specifying: only work-related data categories (not personal photographs, medical, or banking), limited to the warrant period (January–December 2022), with a keyword list limited to terms relevant to the IP theft allegation. The scope log would then have prevented the examiner from entering personal data folders — and would have documented the scope adherence if challenged</button>
+          <button class="qopt" onclick="aQ(2,2,'wrong')">The examiner should have obtained separate warrants for each data category before examining them</button>
+          <button class="qopt" onclick="aQ(2,3,'wrong')">Examining all data was correct — a lawfully seized device can be comprehensively examined regardless of scope</button>
+        </div>
+        <div class="qfb" id="fb2"></div>
+        <div><button class="qfb" id="fb2a" style="display:none"></div>
+        <div><button class="qnxt" id="next2" onclick="nQ(3)">Next →</button></div>
+      </div>
+      <div class="qq" id="q3">
+        <div class="qqn">4. Case E (timezone error) resulted in acquittal on the main intrusion charge despite the accused's guilt. Applying the pre-trial checklist from this lecture, which specific item would have caught this error?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(3,0,'wrong')">Were S.67C preservation notices issued within hours of FIR registration?</button>
+          <button class="qopt" onclick="aQ(3,1,'wrong')">Is the forensic tool name and version number documented?</button>
+          <button class="qopt" onclick="aQ(3,2,'correct')">Are all timestamps in the forensic report normalised to UTC? AND Is the source timezone of every log documented? — These two checklist items directly address the failure. The firewall log was in UTC but treated as IST. A pre-trial forensic review asking these questions would have identified the timezone discrepancy, corrected the timeline, and prevented the acquittal</button>
+          <button class="qopt" onclick="aQ(3,3,'wrong')">Is the S.65B certificate present for every electronic record to be tendered?</button>
+        </div>
+        <div class="qfb" id="fb3"></div>
+        <div><button class="qnxt" id="next3" onclick="nQ(4)">Next →</button></div>
+      </div>
+      <div class="qq" id="q4">
+        <div class="qqn">5. A defence lawyer conducts a pre-trial forensic review and discovers: (a) the forensic report specifies "EnCase" without a version number; (b) the S.65B certificate is signed by the investigating officer rather than the forensic examiner; (c) the chain of custody shows a 4-hour gap. Which of these is the most immediately fatal to the prosecution's electronic evidence?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(4,0,'wrong')">The missing version number — tool version challenges are the most successful defence strategy</button>
+          <button class="qopt" onclick="aQ(4,1,'wrong')">The chain of custody gap — tampering arguments are the most powerful defence challenges</button>
+          <button class="qopt" onclick="aQ(4,2,'correct')">The S.65B certificate signed by the investigating officer rather than the forensic examiner — this directly renders the electronic records inadmissible under Khotkar (2020). The responsible official must be the person responsible for the computer system that produced the record (the forensic examiner for device-extracted data). The IO is not the responsible official for the examination output. Without a valid S.65B certificate, the electronic records cannot be admitted as primary evidence regardless of how strong the underlying evidence is</button>
+          <button class="qopt" onclick="aQ(4,3,'wrong')">All three are equally fatal — any single deficiency is sufficient to exclude the evidence entirely</button>
+        </div>
+        <div class="qfb" id="fb4"></div>
+        <div><button class="qnxt" id="next4" onclick="showSc()">See Results →</button></div>
+      </div>
+      <div class="qscore" id="qscore">
+        <div class="sbig" id="snum">0/5</div>
+        <div class="smsg" id="smsg"></div>
+        <button class="qnxt" style="display:inline-block;margin-top:1.5rem" onclick="resetQ()">Retake</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- UNIT IV COMPLETION BANNER -->
+<div class="unit-banner">
+  <div class="ub-badge">🎓 Unit IV Complete — Computer & Network Forensics</div>
+  <div class="ub-title">Four Lectures. The Complete Forensic Lifecycle.</div>
+  <div class="ub-sub">From case preparation through tools and techniques, network forensics, and case critique — Unit IV has built the complete computer forensics examination framework that connects legal authority to technical findings to courtroom evidence.</div>
+  <div class="ub-grid">
+    <div class="ub-cell"><div class="ub-lec">Lecture 13</div><div class="ub-topic">Case Preparation & Lab Intake</div></div>
+    <div class="ub-cell"><div class="ub-lec">Lecture 14</div><div class="ub-topic">Forensic Tools & Examination Techniques</div></div>
+    <div class="ub-cell"><div class="ub-lec">Lecture 15</div><div class="ub-topic">Network Forensics & Attack Reconstruction</div></div>
+    <div class="ub-cell"><div class="ub-lec">Lecture 16</div><div class="ub-topic">Case Critique & Unit IV Capstone</div></div>
+  </div>
+</div>
+
+<div class="rmo">
+  <div style="max-width:1120px;margin:0 auto">
+    <div style="font-family:'Overpass Mono',monospace;font-size:9px;letter-spacing:.25em;color:rgba(212,176,96,.55);text-transform:uppercase;margin-bottom:.4rem">Course Roadmap</div>
+    <div style="font-family:'Urbanist',sans-serif;font-size:1.6rem;color:#fff;font-weight:800">CYT-112 · Digital Forensics — 20 Lectures</div>
+  </div>
+  <div class="rmg">
+    <div class="rmu done"><div class="rnum">Unit I ✓</div><div class="rtitle">Digital Forensics Science</div><span class="rlec done">L1–L4 ✓</span></div>
+    <div class="rmu done"><div class="rnum">Unit II ✓</div><div class="rtitle">Cyber Crime Scene Analysis</div><span class="rlec done">L5–L8 ✓</span></div>
+    <div class="rmu done"><div class="rnum">Unit III ✓</div><div class="rtitle">Evidence Management</div><span class="rlec done">L9–L12 ✓</span></div>
+    <div class="rmu done"><div class="rnum">Unit IV ✓</div><div class="rtitle">Computer & Network Forensics</div><span class="rlec done">L13: Case Prep ✓</span><span class="rlec done">L14: Tools ✓</span><span class="rlec done">L15: Network ✓</span><span class="rlec active">L16: Critique ← Complete</span></div>
+    <div class="rmu next"><div class="rnum">Unit V · Next</div><div class="rtitle">Mobile Forensics & Legal Aspects</div><span class="rlec upcoming">L17: Mobile Techniques</span><span class="rlec upcoming">L18: Mobile Tools</span><span class="rlec upcoming">L19: IT Act 2000 & 2008</span><span class="rlec upcoming">L20: Recent Trends</span></div>
+  </div>
+</div>
+<footer>
+  <div class="brand"><span>CYT·112</span> · Unit IV Complete · Lecture 16 — Case Critique & Capstone</div>
+  <div>VMSBUT Dehradun · B.Tech Cyber Security · 2024–25</div>
+  <div>Next → Unit V, Lecture 17: Mobile Forensics Techniques</div>
+</footer>
+
+<script>
+window.addEventListener('scroll',()=>{document.getElementById('pb').style.width=(window.scrollY/(document.body.scrollHeight-window.innerHeight)*100)+'%'});
+const fi=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('vis')}),{threshold:.15});document.querySelectorAll('.fi').forEach(el=>fi.observe(el));
+function tG(item){const isO=item.classList.contains('open');document.querySelectorAll('.gli').forEach(i=>{i.classList.remove('open');i.querySelector('.glb').style.maxHeight='0'});if(!isO){item.classList.add('open');const b=item.querySelector('.glb');b.style.maxHeight=b.scrollHeight+'px'}}
+const fb={
+  fb0:{correct:'Correct. S.65B planning is not a post-examination administrative step — it is a pre-examination planning obligation. The examination plan (Lecture 13) must identify who will be the responsible official for the S.65B certificate and commit that person to the certification before examination begins. When the examiner is the responsible official (as they are for device-extracted data), they must issue the certificate as part of their examination report — before they leave the organisation, before the case goes to trial, and before the certificate language is treated as optional.',wrong:'Chain of custody, scope logs, and tool validation are all important — but the specific failure in Case A is the S.65B certificate missing because planning did not occur before examination. The principle that directly prevents this is examination planning from Lecture 13: the report format must be designed from the start to double as the S.65B certificate, with the responsible official identified and committed before examination begins.'},
+  fb1:{correct:'These two actions preserve the most irreplaceable evidence. PCAP captures live attack communications that cannot be recreated — the C2 IP, attack toolset, and exfiltration destination. Forensic imaging of compromised servers before reimaging preserves: the malware binary, attack timeline (event logs), lateral movement evidence, and the infection vector — all of which are destroyed by reimaging. Both must occur before ANY remediation. This is the incident response priority that Case B failed to follow.',wrong:'Business continuity and ransom communications are legitimate concerns — but they can be addressed after evidence preservation. The encrypted files and ransom note persist through the attack — they are not time-critical evidence. What is time-critical is the live network traffic (PCAP) and the compromised server state (forensic images) — both of which are permanently lost the moment the network is disconnected and systems are reimaged without preservation.'},
+  fb2:{correct:'The written examination scope document is the direct control that prevents scope-exceeding examination. By specifying in advance — in writing, with IO and supervisor approval — that only work-related data within the warrant period will be examined, the document creates a pre-approved boundary that the examiner must respect. The scope log then records adherence. Without this written boundary, the examiner has no documented constraint on what they examine — and will naturally explore more broadly than the warrant authorises.',wrong:'A broader warrant would authorise broader examination — but a warrant covering personal photographs and medical records of an employee suspected of IP theft would be disproportionate under Puttaswamy and would likely be challenged on its own terms. The solution is not broader authority but narrower examination within existing authority — achieved through a written scope document that limits the examination to what is actually relevant and authorised.'},
+  fb3:{correct:'Exactly the two timezone checklist items. The prosecution assumed the firewall log was in IST when it was in UTC — a difference of 5.5 hours that transformed a 14:30 attack into a 20:00 attack. Checking "are all timestamps normalised to UTC?" and "is the source timezone of every log documented?" would have required the prosecution to verify the firewall\'s timezone setting — revealing the UTC configuration and correcting the timeline before trial. The failure was entirely preventable through this one checklist step.',wrong:'While S.65B, tool versions, and preservation notices are all important checklist items, they are not the specific items that would have caught Case E\'s timezone error. The checklist items that directly address timezone are: "Are all timestamps normalised to UTC?" and "Is the source timezone of every log documented?" — these are the two items that require verification of what timezone each log source uses.'},
+  fb4:{correct:'The S.65B certificate signed by the IO rather than the forensic examiner is the most immediately fatal deficiency. Under Khotkar (2020), the S.65B certificate is a condition precedent to admissibility — and it must be signed by the responsible official, which is the person responsible for the computer system that produced the record. The IO is not the forensic examiner — they did not conduct the examination, they cannot certify the four conditions of S.65B(2) from personal knowledge. Without a valid certificate, the electronic records are inadmissible regardless of how damning their content is.',wrong:'The version number issue and chain of custody gap are serious vulnerabilities — but they create evidentiary weight challenges, not automatic inadmissibility. An unexplained chain of custody gap weakens evidence but does not automatically exclude it. A missing version number opens cross-examination opportunities. But an S.65B certificate from the wrong certifier (the IO rather than the responsible official) is not a procedural irregularity — it is a fundamental legal defect that makes the certificate invalid under Khotkar, resulting in inadmissibility as primary evidence.'}
+};
+let score=0;
+function aQ(qn,oi,r){const q=document.getElementById('q'+qn);q.querySelectorAll('.qopt').forEach(o=>o.disabled=true);q.querySelectorAll('.qopt')[oi].classList.add(r);const isC=r==='correct';if(isC)score++;const el=document.getElementById('fb'+qn);el.innerHTML=(isC?'✅ ':'❌ ')+fb['fb'+qn][isC?'correct':'wrong'];el.style.display='block';el.style.background=isC?'var(--gr-dim)':'var(--rd-dim)';el.style.border=`1px solid ${isC?'var(--gr-mid)':'var(--rd-mid)'}`;el.style.padding='.85rem 1.1rem';document.getElementById('next'+qn).style.display='inline-block'}
+function nQ(n){document.querySelectorAll('.qq').forEach(q=>q.classList.remove('active'));document.getElementById('q'+n).classList.add('active')}
+function showSc(){document.querySelectorAll('.qq').forEach(q=>q.classList.remove('active'));document.getElementById('qscore').style.display='block';document.getElementById('snum').textContent=score+'/5';const msgs=['Review S.65B responsibilities, scope documentation, and timezone normalisation — the three most critical Unit IV concepts.','Good effort — focus on incident response priorities and the pre-trial checklist items.','Solid — refine the S.65B responsible official requirement and examination scope controls.','Strong — very close to mastery of Unit IV.','Excellent — complete command of Unit IV. Ready for Unit V.'];document.getElementById('smsg').textContent=msgs[score]}
+function resetQ(){score=0;document.querySelectorAll('.qq').forEach((q,i)=>{q.classList.toggle('active',i===0);q.querySelectorAll('.qopt').forEach(o=>{o.disabled=false;o.className='qopt'});const f=q.querySelector('.qfb');if(f){f.style.display='none';f.innerHTML=''}});document.querySelectorAll('.qnxt').forEach(b=>b.style.display='none');document.getElementById('qscore').style.display='none';document.getElementById('q0').classList.add('active')}
+</script>
+</body>
+</html>

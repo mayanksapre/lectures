@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Forensics | Unit IV · Lecture 14 | Forensic Workstations & Tools</title>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600;700;800&family=Literata:ital,wght@0,400;0,600;1,400&family=Inconsolata:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0d1117;--surface:#161b22;--surface2:#1c2128;--surface3:#22272e;
+    --cyan:#0ea5d0;--cy-dim:rgba(14,165,208,0.1);--cy-mid:rgba(14,165,208,0.25);
+    --green:#22c55e;--gr-dim:rgba(34,197,94,0.1);--gr-mid:rgba(34,197,94,0.25);
+    --amber:#f59e0b;--am-dim:rgba(245,158,11,0.1);--am-mid:rgba(245,158,11,0.25);
+    --red:#ef4444;--rd-dim:rgba(239,68,68,0.1);--rd-mid:rgba(239,68,68,0.25);
+    --muted:#30363d;--border:rgba(48,54,61,0.8);--border2:rgba(48,54,61,1);
+    --text:#e6edf3;--text-dim:#c9d1d9;--text-mid:#8b949e;--text-muted:#6e7681;
+    --shadow:0 1px 8px rgba(0,0,0,0.4);--shadow-lg:0 4px 24px rgba(0,0,0,0.6);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:'Exo 2',sans-serif;font-size:16px;line-height:1.75;overflow-x:hidden}
+  body::before{content:'';position:fixed;inset:0;background-image:radial-gradient(circle,rgba(14,165,208,0.03) 1px,transparent 1px);background-size:24px 24px;pointer-events:none;z-index:0}
+  #pb{position:fixed;top:0;left:0;height:2px;background:linear-gradient(90deg,var(--cyan),var(--green));width:0%;z-index:1001}
+  nav{position:fixed;top:0;left:0;right:0;z-index:200;background:rgba(13,17,23,0.95);backdrop-filter:blur(8px);height:50px;display:flex;align-items:center;justify-content:space-between;padding:0 3rem;border-bottom:1px solid var(--border)}
+  .nb{font-family:'Inconsolata',monospace;font-size:10px;letter-spacing:.16em;color:var(--text-muted);text-transform:uppercase}.nb span{color:var(--cyan)}
+  .nl{display:flex;gap:1.5rem;list-style:none}.nl a{font-family:'Inconsolata',monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted);text-decoration:none;transition:color .2s}.nl a:hover{color:var(--cyan)}
+  .nbadge{font-family:'Inconsolata',monospace;font-size:9px;padding:3px 10px;border:1px solid var(--cy-mid);color:var(--cyan);letter-spacing:.1em;border-radius:2px;background:var(--cy-dim)}
+  /* HERO */
+  .hero{min-height:100vh;background:var(--bg);position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;padding:8rem 5rem 5rem}
+  .hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 50% 50%,rgba(14,165,208,0.06),transparent)}
+  .hero-grid{position:absolute;inset:0;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:60px 60px;opacity:.3;pointer-events:none}
+  .hero-ey{font-family:'Inconsolata',monospace;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--cyan);margin-bottom:1.5rem;display:flex;align-items:center;gap:.75rem}.hero-ey::before{content:'14';opacity:.4}
+  h1.hero-t{font-family:'Exo 2',sans-serif;font-size:clamp(2.2rem,5vw,5rem);font-weight:800;line-height:1.0;color:var(--text);max-width:14ch;margin-bottom:1.25rem}
+  h1.hero-t em{color:var(--cyan);font-style:normal}
+  .hero-d{font-family:'Literata',serif;font-size:clamp(1rem,1.7vw,1.2rem);font-style:italic;color:var(--text-mid);max-width:54ch;line-height:1.7;border-left:2px solid var(--cy-mid);padding-left:1.25rem;margin-bottom:2rem}
+  .hero-chips{display:flex;flex-wrap:wrap;gap:.65rem}
+  .hchip{font-family:'Inconsolata',monospace;font-size:9px;letter-spacing:.08em;text-transform:uppercase;padding:4px 11px;border:1px solid var(--border);color:var(--text-mid);border-radius:2px}
+  .hchip.acc{border-color:var(--cy-mid);color:var(--cyan);background:var(--cy-dim)}
+  /* THREAD */
+  .thread{background:var(--surface);color:var(--text);padding:2.5rem 5rem;position:relative;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+  .thread::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(to bottom,var(--cyan),var(--green))}
+  .thread-lbl{font-family:'Inconsolata',monospace;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--text-muted);margin-bottom:.6rem}
+  .thread-q{font-family:'Literata',serif;font-size:clamp(1rem,2vw,1.4rem);font-style:italic;color:var(--text-dim);line-height:1.6;max-width:82ch}
+  .thread-auth{margin-top:.65rem;font-family:'Inconsolata',monospace;font-size:9px;color:var(--text-muted);letter-spacing:.08em}
+  /* SECTIONS */
+  .sw{max-width:1120px;margin:0 auto;padding:5rem 4rem;position:relative;z-index:1}
+  .sr{font-family:'Inconsolata',monospace;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--cyan);margin-bottom:.75rem;display:flex;align-items:center;gap:.75rem}.sr::after{content:'';flex:1;height:1px;background:linear-gradient(to right,var(--cy-mid),transparent)}
+  h2.st{font-family:'Exo 2',sans-serif;font-size:clamp(1.6rem,3vw,2.5rem);font-weight:700;color:var(--text);line-height:1.15;margin-bottom:.35rem}
+  .sl{font-style:italic;font-size:.93rem;color:var(--text-muted);max-width:66ch;margin-bottom:2.5rem;font-family:'Literata',serif}
+  .c{padding:1.2rem 1.5rem;margin-bottom:1.75rem;font-size:.9rem;line-height:1.78;border-radius:4px}
+  .c.cy{background:var(--cy-dim);border:1px solid var(--cy-mid);border-left:3px solid var(--cyan)}
+  .c.gr{background:var(--gr-dim);border:1px solid var(--gr-mid);border-left:3px solid var(--green)}
+  .c.am{background:var(--am-dim);border:1px solid var(--am-mid);border-left:3px solid var(--amber)}
+  .c.rd{background:var(--rd-dim);border:1px solid var(--rd-mid);border-left:3px solid var(--red)}
+  .ct{font-weight:700;font-size:.88rem;letter-spacing:.05em;text-transform:uppercase;margin-bottom:.4rem;color:var(--text);font-family:'Inconsolata',monospace}
+  .c p{color:var(--text-dim)}.c strong{color:var(--text)}
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-bottom:2rem}
+  .story{background:var(--surface2);border:1px solid var(--border);border-left:4px solid var(--amber);padding:2rem 2.25rem;margin-bottom:2rem;position:relative}
+  .story::before{content:"COUNSEL'S STORY";position:absolute;top:-1px;left:-1px;font-family:'Inconsolata',monospace;font-size:8px;letter-spacing:.2em;background:var(--amber);color:#000;padding:2px 8px;font-weight:700}
+  .story h4{font-family:'Exo 2',sans-serif;font-size:1.05rem;font-weight:700;color:var(--text);margin-top:.85rem;margin-bottom:.5rem}
+  .story p{font-size:.9rem;color:var(--text-dim);line-height:1.78;margin-bottom:.65rem}
+  .story .pl{font-style:italic;color:var(--amber);font-size:.88rem;border-top:1px solid var(--border);padding-top:.8rem;margin-top:.5rem;line-height:1.65;font-family:'Literata',serif}
+  .pull{background:var(--surface2);color:var(--text);padding:2rem 3rem;margin:2.5rem 0;font-family:'Literata',serif;font-size:1.15rem;font-style:italic;line-height:1.5;border-left:4px solid var(--cyan);position:relative}
+  /* TOOL EXPLORER */
+  .toolbox{background:var(--surface);border:1px solid var(--border);overflow:hidden;margin-bottom:2rem;box-shadow:var(--shadow-lg);border-radius:6px}
+  .toolbox-hd{background:var(--surface2);padding:1.1rem 2rem;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)}
+  .toolbox-title{font-family:'Inconsolata',monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--cyan)}
+  .tool-tabs{display:flex;border-bottom:1px solid var(--border);background:var(--bg);overflow-x:auto}
+  .tool-tab{padding:.9rem 1.5rem;font-family:'Inconsolata',monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;background:none;border:none;cursor:pointer;color:var(--text-muted);white-space:nowrap;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .2s}
+  .tool-tab.active{color:var(--cyan);border-bottom-color:var(--cyan);background:var(--surface)}
+  .tool-tab:hover{color:var(--text)}
+  .tool-panel{display:none;padding:2.5rem}.tool-panel.active{display:block}
+  .tool-panel h3{font-family:'Exo 2',sans-serif;font-size:1.35rem;font-weight:700;color:var(--text);margin-bottom:.4rem}
+  .tool-panel>.lead{font-style:italic;color:var(--text-muted);font-size:.92rem;margin-bottom:1.5rem;max-width:68ch;line-height:1.7;font-family:'Literata',serif}
+  /* TOOL CARDS */
+  .tool-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem;margin-bottom:2rem}
+  .tool-card{background:var(--surface2);border:1px solid var(--border);border-radius:4px;padding:1.5rem;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+  .tool-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--cyan);transform:scaleX(0);transition:transform .3s;transform-origin:left}
+  .tool-card:hover::before,.tool-card.selected::before{transform:scaleX(1)}
+  .tool-card:hover,.tool-card.selected{border-color:var(--cy-mid);background:var(--surface3)}
+  .tool-card.green-top::before{background:var(--green)}
+  .tool-card.amber-top::before{background:var(--amber)}
+  .tool-card.red-top::before{background:var(--red)}
+  .tc-type{font-family:'Inconsolata',monospace;font-size:8px;letter-spacing:.18em;text-transform:uppercase;color:var(--text-muted);margin-bottom:.35rem}
+  .tc-name{font-family:'Exo 2',sans-serif;font-size:1rem;font-weight:700;color:var(--text);margin-bottom:.4rem}
+  .tc-desc{font-size:.84rem;color:var(--text-dim);line-height:1.6}
+  .tc-detail{margin-top:1rem;padding:.75rem;background:var(--bg);border:1px solid var(--border);border-radius:3px;display:none;font-size:.82rem;color:var(--text-mid);line-height:1.65;font-family:sans-serif}
+  .tool-card.selected .tc-detail{display:block}
+  /* TECHNIQUE STEPS */
+  .tech-steps{display:flex;flex-direction:column;gap:0;margin-bottom:2rem}
+  .tech-step{display:flex;gap:1.5rem;padding-bottom:1.5rem;position:relative}
+  .tech-step::before{content:'';position:absolute;left:1.1rem;top:2.2rem;bottom:0;width:2px;background:linear-gradient(to bottom,var(--cyan),rgba(14,165,208,.1))}
+  .tech-step:last-child::before{display:none}
+  .ts-num{width:2.2rem;height:2.2rem;border-radius:50%;background:var(--cy-dim);border:2px solid var(--cyan);color:var(--cyan);display:flex;align-items:center;justify-content:center;font-family:'Inconsolata',monospace;font-size:11px;font-weight:700;flex-shrink:0;z-index:1}
+  .ts-content{flex:1;padding-top:.2rem}
+  .ts-title{font-weight:700;font-size:.95rem;color:var(--text);margin-bottom:.2rem}
+  .ts-text{font-size:.87rem;color:var(--text-dim);line-height:1.7}
+  .ts-code{margin-top:.5rem;font-family:'Inconsolata',monospace;font-size:.8rem;color:var(--green);background:rgba(34,197,94,0.08);padding:.4rem .7rem;border-radius:3px;line-height:1.5;border:1px solid var(--gr-mid)}
+  /* TABLE */
+  .rt{width:100%;border-collapse:collapse;margin-bottom:2rem;box-shadow:var(--shadow);font-size:.87rem;border-radius:4px;overflow:hidden}
+  .rt th{background:var(--surface2);color:var(--text);padding:.85rem 1.2rem;text-align:left;font-family:'Inconsolata',monospace;font-size:8px;letter-spacing:.12em;text-transform:uppercase;border-bottom:1px solid var(--border)}
+  .rt td{padding:.85rem 1.2rem;border-bottom:1px solid var(--border);background:var(--surface);vertical-align:top;line-height:1.65;color:var(--text-dim)}
+  .rt tr:last-child td{border-bottom:none}
+  .rt td:first-child{font-weight:700;color:var(--cyan);font-family:'Inconsolata',monospace;font-size:.82rem}
+  /* DIVIDER */
+  .div{border-top:1px solid var(--border);background:var(--surface);padding:1rem 5rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+  .div span{font-family:'Inconsolata',monospace;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--text-muted)}
+  /* GLOSSARY */
+  .gl{margin-bottom:2rem}.gli{border-bottom:1px solid var(--border)}
+  .glt{width:100%;padding:1rem 0;background:none;border:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;text-align:left}
+  .term{font-family:'Exo 2',sans-serif;font-size:1rem;font-weight:700;color:var(--text)}
+  .dom{font-family:'Inconsolata',monospace;font-size:8px;letter-spacing:.12em;padding:2px 6px;background:var(--cy-dim);color:var(--cyan);text-transform:uppercase;margin-left:.65rem;border-radius:2px}
+  .chev{color:var(--cyan);transition:transform .2s;font-size:.7rem}
+  .gli.open .chev{transform:rotate(180deg)}
+  .glb{max-height:0;overflow:hidden;transition:max-height .4s ease}
+  .glbi{padding:0 0 1.2rem;font-size:.88rem;color:var(--text-dim);line-height:1.8}
+  .gleg{margin-top:.6rem;font-style:italic;color:var(--text-muted);font-size:.84rem;border-left:2px solid var(--cyan);padding-left:.7rem;font-family:'Literata',serif}
+  .tkwy{background:var(--surface2);color:var(--text);border-left:4px solid var(--cyan);padding:2rem 2.5rem;margin-bottom:2rem;border-radius:0 4px 4px 0}
+  .tkwy-lbl{font-family:'Inconsolata',monospace;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--cyan);margin-bottom:.75rem}
+  .tkwy h3{font-family:'Exo 2',sans-serif;font-size:1.15rem;font-weight:700;color:var(--text);margin-bottom:1rem}
+  .tkwy ul{list-style:none;display:flex;flex-direction:column;gap:.5rem}
+  .tkwy li{font-size:.88rem;color:var(--text-dim);padding-left:1.5rem;position:relative;line-height:1.65}
+  .tkwy li::before{content:'→';position:absolute;left:0;color:var(--cyan)}
+  /* QUIZ */
+  .qbox{background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow);padding:2.5rem;margin-bottom:2rem;border-radius:4px}
+  .qlbl{font-family:'Inconsolata',monospace;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--cyan);margin-bottom:1.5rem;border-bottom:1px solid var(--border);padding-bottom:.75rem}
+  .qq{display:none}.qq.active{display:block}
+  .qqn{font-family:'Literata',serif;font-size:1.1rem;color:var(--text);margin-bottom:1.5rem;line-height:1.6}
+  .qopts{display:flex;flex-direction:column;gap:.6rem}
+  .qopt{padding:.85rem 1.2rem;background:var(--surface2);border:1px solid var(--border);cursor:pointer;font-size:.88rem;color:var(--text-dim);text-align:left;transition:all .2s;font-family:'Exo 2',sans-serif;border-radius:3px;line-height:1.5}
+  .qopt:hover{background:var(--cy-dim);border-color:var(--cy-mid);color:var(--text)}
+  .qopt.correct{background:var(--gr-dim);border-color:var(--gr-mid);color:var(--green)}
+  .qopt.wrong{background:var(--rd-dim);border-color:var(--rd-mid);color:var(--red)}
+  .qfb{margin-top:1rem;padding:.9rem 1.1rem;font-size:.87rem;display:none;line-height:1.7;color:var(--text-dim);border-radius:3px}
+  .qnxt{margin-top:1.25rem;padding:8px 22px;background:var(--cyan);color:#000;border:none;font-family:'Inconsolata',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;font-weight:700;display:none;transition:background .2s;border-radius:3px}
+  .qnxt:hover{background:var(--green)}
+  .qscore{display:none;text-align:center;padding:2rem}
+  .sbig{font-family:'Exo 2',sans-serif;font-size:5rem;font-weight:800;color:var(--cyan);line-height:1}
+  .smsg{font-style:italic;color:var(--text-muted);margin-top:1rem;font-size:.95rem;max-width:48ch;margin-left:auto;margin-right:auto;font-family:'Literata',serif}
+  /* ROADMAP */
+  .rmo{background:var(--surface);padding:4rem 5rem;border-top:1px solid var(--border)}
+  .rmg{max-width:1120px;margin:2rem auto 0;display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:4px;overflow:hidden}
+  .rmu{background:var(--surface);padding:1.5rem 1.25rem;border-top:2px solid transparent}
+  .rmu.cur{border-top-color:var(--cyan);background:var(--cy-dim)}
+  .rnum{font-family:'Inconsolata',monospace;font-size:8px;letter-spacing:.2em;color:var(--text-muted);text-transform:uppercase;margin-bottom:.4rem}
+  .rtitle{font-family:'Exo 2',sans-serif;font-size:.88rem;color:var(--text-mid);margin-bottom:.75rem;line-height:1.3}
+  .rlec{font-family:'Inconsolata',monospace;font-size:8px;color:var(--text-muted);letter-spacing:.04em;padding:3px 5px;background:var(--surface2);border-radius:2px;margin-bottom:4px;display:block}
+  .rlec.done{color:var(--green)}
+  .rlec.active{color:var(--cyan);border:1px solid var(--cy-mid);background:var(--cy-dim)}
+  footer{background:var(--bg);border-top:1px solid var(--border);padding:1.75rem 5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+  footer div{font-family:'Inconsolata',monospace;font-size:9px;letter-spacing:.08em;color:var(--text-muted)}
+  footer .brand span{color:var(--cyan)}
+  @keyframes fadeInUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+  .anim{animation:fadeInUp .6s ease both}.d1{animation-delay:.1s}.d2{animation-delay:.2s}.d3{animation-delay:.3s}
+  .fi{opacity:0;transform:translateY(12px);transition:all .5s ease}.fi.vis{opacity:1;transform:none}
+  @media(max-width:900px){.g2{grid-template-columns:1fr}.rmg{grid-template-columns:1fr 1fr}.sw{padding:3rem 2rem}.thread,.div,.rmo,footer{padding-left:2rem;padding-right:2rem}.hero{padding:6rem 2rem 3rem}}
+  @media(max-width:600px){.nl{display:none}.rmg{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="pb"></div>
+<nav>
+  <div class="nb"><span>CYT·112</span> · Digital Forensics</div>
+  <ul class="nl">
+    <li><a href="#workstation">Workstation</a></li>
+    <li><a href="#tools">Tools</a></li>
+    <li><a href="#techniques">Techniques</a></li>
+    <li><a href="#artefacts">Key Artefacts</a></li>
+    <li><a href="#glossary">Glossary</a></li>
+    <li><a href="#quiz">Quiz</a></li>
+  </ul>
+  <div class="nbadge">Unit IV · Lecture 14 of 20</div>
+</nav>
+
+<div class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-ey anim">Unit IV · Lecture 14</div>
+  <h1 class="hero-t anim d1">Forensic<br><em>Workstations</em><br>Tools &<br>Techniques</h1>
+  <p class="hero-d anim d2">The forensic laboratory is where legal authority becomes technical action. This lecture examines what a proper forensic workstation requires, which tools are used in Indian CFSL examinations, the core examination techniques, and the critical artefacts that investigations must never miss.</p>
+  <div class="hero-chips anim d3">
+    <div class="hchip acc">🖥 Workstation Setup</div>
+    <div class="hchip acc">🔧 Forensic Tools</div>
+    <div class="hchip">📸 Imaging Techniques</div>
+    <div class="hchip">🔍 Artefact Analysis</div>
+    <div class="hchip">🏛 CFSL Standards</div>
+    <div class="hchip">⚖ Tool Validation</div>
+  </div>
+</div>
+
+<div class="thread">
+  <div class="thread-lbl">🧵 Lecture 14 — Philosophical Thread</div>
+  <div class="thread-q">"A forensic tool is not evidence. It is the instrument that finds and extracts evidence. The tool's reliability must itself be established — because the defence will ask: how do you know the tool didn't create the data it found? Tool validation is not optional overhead. It is what makes the difference between forensic evidence and forensic opinion."</div>
+  <div class="thread-auth">— The principle that tool validation and methodology documentation are as important as findings</div>
+</div>
+
+<!-- SECTION 1: WORKSTATION -->
+<div class="sw" id="workstation">
+  <div class="sr">01 · The Forensic Workstation</div>
+  <h2 class="st">Setting Up a Forensically Sound Workstation</h2>
+  <p class="sl">The forensic workstation is the controlled environment within which examination occurs. Its setup determines whether findings are reproducible and legally defensible.</p>
+
+  <div class="c cy">
+    <div class="ct">What Makes a Workstation "Forensically Sound"</div>
+    <p>A forensically sound workstation is one where:<br><br>
+    <strong>1. Isolation:</strong> The workstation used for forensic examination is not the same machine used for general work. Network access is controlled — forensic examination is typically conducted offline or on an isolated network to prevent any inadvertent data modification through network communication.<br><br>
+    <strong>2. Known clean state:</strong> The workstation's own operating system and software are known-good, validated, and documented. The examiner must be able to demonstrate that any artefacts found came from the evidence, not from the workstation itself. A workstation audit log confirms its state at the start of each examination.<br><br>
+    <strong>3. Write-blocker interface:</strong> Hardware write-blockers are connected between evidence storage media and the workstation — preventing any write operations from the workstation to the evidence. The write-blocker model, firmware version, and connection type must be documented.<br><br>
+    <strong>4. Calibrated time:</strong> The workstation's clock must be synchronised with a trusted time source (NTP server or GPS reference). Timestamp accuracy in forensic analysis depends on the workstation clock's accuracy — an uncalibrated clock creates timestamp questions in court.</p>
+  </div>
+
+  <div class="g2">
+    <div>
+      <div class="c gr">
+        <div class="ct">Hardware Requirements — Minimum Standards</div>
+        <p><strong>Processor:</strong> High-core-count CPU — forensic analysis (particularly full-disk encryption cracking and file carving) is computationally intensive. A modern multi-core processor significantly reduces examination time.<br><br>
+        <strong>RAM:</strong> 32GB minimum, 64GB+ for complex examinations. Forensic analysis tools load entire forensic images into memory for processing — insufficient RAM forces paging, slowing examination and potentially increasing error risk.<br><br>
+        <strong>Storage:</strong> Multiple high-speed drives — one for the forensic software and OS, one for evidence images (read-only), one for working files and outputs. Evidence images must not share storage with working files. NVMe SSDs provide the speed required for efficient analysis of large forensic images.<br><br>
+        <strong>Write-blocker ports:</strong> Hardware write-blockers for SATA, USB 3.0, USB-C, M.2, and SD card connections. Different seized evidence uses different interfaces — all must be accommodatable.</p>
+      </div>
+    </div>
+    <div>
+      <div class="c am">
+        <div class="ct">The Workstation Documentation Log</div>
+        <p>Every forensic examination workstation must maintain a log recording:<br><br>
+        <strong>Session entries:</strong> Every time the workstation is used for a forensic examination — date, time, examiner name, case reference, exhibit numbers examined.<br><br>
+        <strong>Software versions:</strong> Which forensic software was installed and at what version at the time of each examination. Version changes between examination sessions must be documented.<br><br>
+        <strong>Hardware changes:</strong> Any changes to the workstation hardware (new write-blocker, new drive) since the previous examination must be documented.<br><br>
+        <strong>Calibration records:</strong> Clock synchronisation records, write-blocker validation records.<br><br>
+        This log is the examiner's proof that the workstation was in a known-good state during examination — and can be produced if the defence challenges whether workstation contamination could have affected findings.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="div"><span>Section 02 → Forensic Tools — A Complete Taxonomy</span><span>● ● ○ ○ ○</span></div>
+
+<!-- SECTION 2: TOOLS -->
+<div class="sw" id="tools">
+  <div class="sr">02 · Forensic Tools — The Complete Toolkit</div>
+  <h2 class="st">Forensic Tools Used in Indian Examinations</h2>
+  <p class="sl">Forensic tools are instruments of investigation — their selection, use, and validation must be documented. Click any tool to see legal significance and validation requirements.</p>
+
+  <div class="toolbox">
+    <div class="toolbox-hd">
+      <div class="toolbox-title">⬛ Forensic Tool Explorer — Click Any Tool Card</div>
+      <div style="font-family:'Inconsolata',monospace;font-size:9px;color:var(--text-muted)">Click to expand tool details</div>
+    </div>
+    <div class="tool-tabs">
+      <button class="tool-tab active" onclick="showToolTab('imaging')">Imaging Tools</button>
+      <button class="tool-tab" onclick="showToolTab('analysis')">Analysis Suites</button>
+      <button class="tool-tab" onclick="showToolTab('mobile')">Mobile Forensics</button>
+      <button class="tool-tab" onclick="showToolTab('network')">Network Tools</button>
+      <button class="tool-tab" onclick="showToolTab('opensource')">Open Source</button>
+    </div>
+
+    <div class="tool-panel active" id="tp-imaging">
+      <h3>Forensic Imaging Tools</h3>
+      <p class="lead">Creating the forensic image is the first and most critical technical step. The imaging tool must produce a verified, bit-perfect copy and must be validated for court use.</p>
+      <div class="tool-grid">
+        <div class="tool-card" onclick="this.classList.toggle('selected')">
+          <div class="tc-type">Commercial · Industry Standard</div>
+          <div class="tc-name">FTK Imager (AccessData)</div>
+          <div class="tc-desc">Industry-standard Windows imaging tool. Creates E01, AFF, and raw DD images. Built-in MD5/SHA-256 hashing and hash verification. Widely used in Indian CFSL examinations.</div>
+          <div class="tc-detail">Legal significance: FTK Imager is accepted by Indian courts when the examiner documents: version number, imaging parameters, pre-image hash of source, post-image hash verification result. Courts have specifically cited FTK Imager by name as a recognised forensic tool in multiple High Court judgments. Validation: the tool must be validated against a known-good test drive before use in a new case — run the tool against a drive with known content and verify the output matches.</div>
+        </div>
+        <div class="tool-card green-top" onclick="this.classList.toggle('selected')">
+          <div class="tc-type">Open Source · Linux</div>
+          <div class="tc-name">dc3dd / dcfldd</div>
+          <div class="tc-desc">Open-source command-line imaging tools for Linux. dcfldd is an enhanced version of Linux's dd command with built-in hashing. dc3dd adds progress reporting and verification. Used in CFSL Linux workstation environments.</div>
+          <div class="tc-detail">Legal significance: Open-source tools can be fully inspected — their source code is publicly available, making their operation transparent and verifiable. Courts have accepted open-source forensic tools when the examiner documents the command run, the parameters used, and the hash output. Example command to document: "dc3dd if=/dev/sdb hash=sha256 hlog=hash.log of=evidence.img". The logged command and hash output become part of the case record.</div>
+        </div>
+        <div class="tool-card amber-top" onclick="this.classList.toggle('selected')">
+          <div class="tc-type">Commercial · Hardware</div>
+          <div class="tc-name">Logicube Forensic Falcon-NEO</div>
+          <div class="tc-desc">Dedicated hardware forensic imager — a standalone device that creates forensic images without requiring a forensic workstation. Used in field environments or where dedicated imaging hardware is preferred. Touch-screen interface. Dual destination imaging.</div>
+          <div class="tc-detail">Legal significance: Hardware imagers are particularly defensible because they are single-purpose devices — there is no risk of OS-level contamination from a general-purpose computer's operating system. The device's firmware version, last calibration date, and imaging log must be documented. Hardware imager logs are stored on the device and can be exported as part of the case documentation.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tool-panel" id="tp-analysis">
+      <h3>Forensic Analysis Suites</h3>
+      <p class="lead">Analysis suites are comprehensive software environments for examining forensic images — recovering files, analysing artefacts, and generating reports.</p>
+      <div class="tool-grid">
+        <div class="tool-card" onclick="this.classList.toggle('selected')">
+          <div class="tc-type">Commercial · Widely Used in CFSL</div>
+          <div class="tc-name">Forensic Toolkit (FTK) — Full Suite</div>
+          <div class="tc-desc">The industry-leading commercial forensic analysis platform. Pre-processes and indexes entire forensic images for fast keyword searching. Email analysis, registry analysis, file carving, timeline analysis, and reporting. Used extensively in Indian CFSL examinations.</div>
+          <div class="tc-detail">Legal significance: FTK's pre-processing creates a searchable index of the entire forensic image. Every search run and every result selected is logged in FTK's internal audit log — which can be exported and attached to the case file as proof of examination scope and methodology. Version number must be documented in the forensic report. Courts expect FTK-generated reports to include the FTK version, processing parameters, and a statement that the forensic image hash was verified before processing began.</div>
+        </div>
+        <div class="tool-card green-top" onclick="this.classList.toggle('selected')">
+          <div class="tc-type">Commercial · EnCase</div>
+          <div class="tc-name">EnCase (OpenText)</div>
+          <div class="tc-desc">One of the two industry-leading forensic platforms alongside FTK. Creates and analyses E01 format images. EnCase Guidance's "hash set" library enables hash-matching against known illegal content databases. Comprehensive reporting module.</div>
+          <div class="tc-detail">Legal significance: EnCase is frequently used in corporate investigations and sophisticated cybercrime cases. Its "EnCase Evidence File" (E01) format stores the forensic image with embedded hash values and case metadata — the E01 file is self-evidencing in that the hash verification is built into the format. EnCase's scripting capabilities enable automated, repeatable examination processes — enhancing reproducibility. Examiner must document the EnCase version, any scripts used, and the parameters of each analysis step.</div>
+        </div>
+        <div class="tool-card amber-top" onclick="this.classList.toggle('selected')">
+          <div class="tc-type">Open Source · Free</div>
+          <div class="tc-name">Autopsy (Sleuth Kit)</div>
+          <div class="tc-desc">Free, open-source forensic analysis platform. Widely used internationally and increasingly in Indian examinations where commercial licensing is a constraint. Modular architecture — plugins extend functionality. Web-based interface accessible from any browser.</div>
+          <div class="tc-detail">Legal significance: Autopsy's open-source nature means its operation is fully inspectable — defence experts can review the exact code that produced a finding. This transparency is a double-edged sword: it makes the tool highly defensible but also exposes any known bugs. The Autopsy version and any plugins used must be documented. CFSL has begun adopting Autopsy in some examination contexts given its zero licensing cost and strong community support.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tool-panel" id="tp-mobile">
+      <h3>Mobile Forensics Tools</h3>
+      <p class="lead">Mobile forensics has become the most common type of forensic examination in Indian cybercrime cases — most OTP fraud evidence, social media harassment evidence, and communication evidence is on mobile devices.</p>
+      <div class="tool-grid">
+        <div class="tool-card" onclick="this.classList.toggle('selected')">
+          <div class="tc-type">Commercial · Industry Standard</div>
+          <div class="tc-name">Cellebrite UFED (Universal Forensic Extraction Device)</div>
+          <div class="tc-desc">The world's most widely used mobile forensic extraction platform. Extracts data from virtually all mobile devices — including physically damaged devices and locked devices (for many models). Creates comprehensive reports with all extracted data.</div>
+          <div class="tc-detail">Legal significance: Cellebrite UFED is explicitly referenced in multiple Indian High Court judgments as an accepted mobile forensic tool. However, courts also expect: documentation of which extraction method was used (logical, file system, physical, or chip-off); Cellebrite version number; whether the device was locked/bypassed and how; and a statement that the extraction output was hashed. Cellebrite's validation reports (generated by UFED itself) should be attached to the forensic report. Important: Cellebrite regularly discovers and uses device vulnerabilities to bypass locks — the legality of using such exploits in an investigation is an emerging legal question.</div>
+        </div>
+        <div class="tool-card green-top" onclick="this.classList.toggle('selected')">
+          <div class="tc-type">Commercial · Alternative</div>
+          <div class="tc-name">MSAB XRY</div>
+          <div class="tc-desc">Swedish mobile forensic platform. Similar capabilities to Cellebrite UFED. Strong coverage of Nordic and European devices. XRY Office desktop software provides case management and reporting. Used in CFSL and state FSL examinations.</div>
+          <div class="tc-detail">Legal significance: XRY's output reports are well-formatted and include extraction method, device information, and hash verification — making them straightforward to attach to forensic reports and S.65B certificates. When both Cellebrite and XRY are available, running both and cross-validating results strengthens the examination — consistent findings from two independent tools are more defensible than findings from a single tool.</div>
+        </div>
+        <div class="tool-card amber-top" onclick="this.classList.toggle('selected')">
+          <div class="tc-type">Open Source · Android</div>
+          <div class="tc-name">ADB (Android Debug Bridge)</div>
+          <div class="tc-desc">Google's official Android debugging interface. Provides logical access to Android devices. Used by forensic examiners when commercial tools are unavailable or when a specific extraction method is required. Requires device to be in debug mode.</div>
+          <div class="tc-detail">Legal significance: ADB is a manufacturer-provided tool, making its use inherently legitimate. However, ADB access requires the device to have USB debugging enabled — which most suspect devices will not have. Enabling USB debugging requires access to the device's Settings menu — which requires knowing the device passcode. ADB extraction is therefore typically limited to unlocked or voluntarily surrendered devices. All ADB commands used must be documented in the examination log.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tool-panel" id="tp-network">
+      <h3>Network Forensics Tools</h3>
+      <p class="lead">Network forensics involves analysing network traffic, server logs, and connection records. Used in ransomware, intrusion, and data exfiltration cases.</p>
+      <div class="tool-grid">
+        <div class="tool-card" onclick="this.classList.toggle('selected')">
+          <div class="tc-type">Open Source · Industry Standard</div>
+          <div class="tc-name">Wireshark</div>
+          <div class="tc-desc">The world's most widely used network protocol analyser. Reads PCAP files captured from network interfaces. Decodes hundreds of protocols. Filters network traffic to isolate relevant connections. Used in ransomware C2 analysis and data exfiltration investigations.</div>
+          <div class="tc-detail">Legal significance: Wireshark is accepted universally as a forensic tool. PCAP files examined with Wireshark must be documented with: the interface on which traffic was captured, the capture tool and parameters, the capture duration, and the hash of the PCAP file. Wireshark itself does not capture traffic — it analyses already-captured PCAP files. The capture itself (using tcpdump or a hardware tap) must be documented separately with its own methodology.</div>
+        </div>
+        <div class="tool-card green-top" onclick="this.classList.toggle('selected')">
+          <div class="tc-type">Commercial · SIEM</div>
+          <div class="tc-name">Splunk / Elastic SIEM</div>
+          <div class="tc-desc">Security information and event management platforms. Aggregate and analyse server logs, security events, and network data at scale. Used in enterprise incident response where thousands of log entries must be correlated to reconstruct an attack timeline.</div>
+          <div class="tc-detail">Legal significance: SIEM platforms are typically used in corporate forensics rather than criminal investigations. Their output — dashboards, correlation results, event timelines — must be carefully documented as it represents analysis of collected log data, not raw evidence itself. Each SIEM finding must trace back to raw log entries in admitted evidence. The SIEM's analysis is the equivalent of the forensic report's "analysis" section — interpretation that is supported by the underlying data.</div>
+        </div>
+        <div class="tool-card amber-top" onclick="this.classList.toggle('selected')">
+          <div class="tc-type">Open Source · Malware Analysis</div>
+          <div class="tc-name">Volatility Framework</div>
+          <div class="tc-desc">Memory forensics framework for analysing RAM captures (memory dumps). Extracts running processes, network connections, registry hives loaded in memory, encryption keys, and command history from RAM images. Essential for live forensics of infected systems.</div>
+          <div class="tc-detail">Legal significance: Volatility analysis of a RAM capture is particularly powerful in ransomware cases — it may reveal the encryption key in memory, running malicious processes, and C2 connection details that would be lost on system shutdown. The RAM capture must be documented with: the capture tool used (Magnet RAM Capture, DumpIt, winpmem), the capture timestamp, the system's state at capture, and the hash of the RAM image. Volatility version and all plugins used must be documented in the forensic report.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tool-panel" id="tp-opensource">
+      <h3>Open Source & Utility Tools</h3>
+      <p class="lead">Essential utility tools used alongside primary forensic suites — each performing a specific function in the forensic workflow.</p>
+      <div class="tool-grid">
+        <div class="tool-card" onclick="this.classList.toggle('selected')">
+          <div class="tc-type">Hash Verification</div>
+          <div class="tc-name">HashCalc / HashMyFiles / md5sum</div>
+          <div class="tc-desc">Tools for calculating MD5, SHA-1, and SHA-256 hash values of files and drives. Essential for hash verification at all stages of evidence handling. HashMyFiles (Windows GUI), md5sum/sha256sum (Linux command-line).</div>
+          <div class="tc-detail">Legal use: Hash verification is the mechanism that proves evidence integrity throughout the chain of custody. Every hash calculated must be recorded with: the hash algorithm, the file or drive hashed, the date and time of calculation, and the examiner's name. Hash values recorded in the mahazar (at seizure), at lab intake, before imaging, after imaging, and at examination commencement create an unbroken integrity chain. Any mismatch at any stage must be immediately documented and escalated.</div>
+        </div>
+        <div class="tool-card green-top" onclick="this.classList.toggle('selected')">
+          <div class="tc-type">File Carving</div>
+          <div class="tc-name">Photorec / Scalpel / Foremost</div>
+          <div class="tc-desc">File carving tools that scan raw storage data for file signatures (headers and footers) to recover deleted files from unallocated space. PhotoRec recovers hundreds of file formats. Scalpel allows custom signature definition. Used when standard forensic suites do not recover specific file types.</div>
+          <div class="tc-detail">Legal significance: File carving finds files by their content signature — not by the file system's records. This means carved files may have metadata inconsistencies (no filename, no directory information, potentially reconstructed timestamps). The forensic report must clearly distinguish between files recovered from the active file system (with intact metadata) and files recovered by carving (with metadata limitations). Defence may challenge carved file reliability — the examiner must explain the carving methodology and its limitations honestly.</div>
+        </div>
+        <div class="tool-card amber-top" onclick="this.classList.toggle('selected')">
+          <div class="tc-type">Registry Analysis</div>
+          <div class="tc-name">Registry Explorer / RegRipper</div>
+          <div class="tc-desc">Windows Registry analysis tools. Registry Explorer (Eric Zimmermann) provides a visual browser for forensic registry hives. RegRipper uses plugins to automatically extract forensically relevant information — USB history, recently accessed files, user accounts, system information. Free and widely used.</div>
+          <div class="tc-detail">Legal significance: Registry analysis often produces the most compelling artefact evidence in Windows forensics — USB device history, recently accessed files, last login times. Registry Explorer / RegRipper are consistently maintained, well-documented, and have established track records. Their output must be corroborated where possible with other artefact evidence. The plugins used in RegRipper must be documented — different plugins may produce different results from the same registry.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="div"><span>Section 03 → Core Examination Techniques</span><span>● ● ● ○ ○</span></div>
+
+<!-- SECTION 3: TECHNIQUES -->
+<div class="sw" id="techniques">
+  <div class="sr">03 · Core Examination Techniques</div>
+  <h2 class="st">The Examination Workflow — Step by Step</h2>
+  <p class="sl">The examination workflow is the sequence of technical steps from receiving a forensic image to producing findings. Each step must be documented, and each must be within the examination scope.</p>
+
+  <div class="tech-steps fi">
+    <div class="tech-step">
+      <div class="ts-num">1</div>
+      <div class="ts-content">
+        <div class="ts-title">Forensic Image Integrity Verification</div>
+        <div class="ts-text">Before opening the forensic image, verify its hash against the hash recorded at imaging. If the hashes match, the image is confirmed as an exact copy of the original. If they don't match, stop — the image may have been corrupted or modified since creation, and this must be investigated before any examination proceeds.</div>
+        <span class="ts-code">Action: sha256sum evidence.E01 → Compare output to hash recorded in imaging log</span>
+      </div>
+    </div>
+    <div class="tech-step">
+      <div class="ts-num">2</div>
+      <div class="ts-content">
+        <div class="ts-title">Image Mounting and Processing</div>
+        <div class="ts-text">Mount the forensic image in the analysis platform (FTK, EnCase, Autopsy) as a read-only volume. Do not mount it as a writable volume — this would modify the evidence. The platform processes the image: identifying the file system, parsing directory structures, extracting metadata, and creating an index for keyword searching.</div>
+        <span class="ts-code">Critical: Forensic suites mount images read-only by default — verify this setting before processing begins. Document the mount method in the examination log.</span>
+      </div>
+    </div>
+    <div class="tech-step">
+      <div class="ts-num">3</div>
+      <div class="ts-content">
+        <div class="ts-title">Timeline Creation</div>
+        <div class="ts-text">Generate a filesystem timeline — a chronological record of all file system events (creation, modification, access, deletion) across the entire image. This timeline reveals patterns of activity — periods of intensive file access, deletion events, large file movements — that guide the examination toward relevant evidence.</div>
+        <span class="ts-code">Tools: FTK Timeline Viewer, Autopsy's Timeline Analysis module, log2timeline/plaso (command-line). Timeline output must account for timezone settings — incorrect timezone leads to incorrect event timestamps.</span>
+      </div>
+    </div>
+    <div class="tech-step">
+      <div class="ts-num">4</div>
+      <div class="ts-content">
+        <div class="ts-title">Keyword Searching Within Approved Scope</div>
+        <div class="ts-text">Run the pre-approved keyword list against the indexed forensic image. For each keyword hit — the number of hits, the files where hits occurred, and the examiner's relevance decision — must be logged. Hits in files outside the examination scope must not be examined further without additional authority.</div>
+        <span class="ts-code">Documentation required: Each keyword, total hits, files examined for each hit, relevance determination. FTK/EnCase/Autopsy all log keyword searches automatically — export this log and attach to the case file.</span>
+      </div>
+    </div>
+    <div class="tech-step">
+      <div class="ts-num">5</div>
+      <div class="ts-content">
+        <div class="ts-title">Artefact Analysis</div>
+        <div class="ts-text">Systematically examine forensic artefacts relevant to the investigation: Registry hives, browser history databases, email databases, messaging app databases, application logs, event logs, and recent file access records. Each artefact category is examined using its appropriate specialist tool and the findings documented in the examination log.</div>
+        <span class="ts-code">Priority artefacts are case-type-specific — see the Artefact Reference Table in Section 4. Do not spend equal time on all artefacts regardless of case type.</span>
+      </div>
+    </div>
+    <div class="tech-step">
+      <div class="ts-num">6</div>
+      <div class="ts-content">
+        <div class="ts-title">Unallocated Space Analysis (File Carving)</div>
+        <div class="ts-text">Scan unallocated space for recoverable deleted files. File carving recovers files whose file system records have been deleted but whose data remains in unallocated sectors. Important: note the storage type (HDD vs SSD with TRIM) — TRIM may have zeroed unallocated space, making carving ineffective. Document the carving results including any limitations due to partial or corrupted file fragments.</div>
+        <span class="ts-code">Tools: Scalpel, PhotoRec, or built-in carving in FTK/EnCase/Autopsy. Document: carving tool and version, signature types searched, number of files recovered, and recovery completeness assessment.</span>
+      </div>
+    </div>
+    <div class="tech-step">
+      <div class="ts-num">7</div>
+      <div class="ts-content">
+        <div class="ts-title">Findings Documentation and S.65B Certificate Preparation</div>
+        <div class="ts-text">Document all findings in the forensic report format planned before examination. Every electronic record to be produced in court must be accompanied by its S.65B certification language. Hash values for each produced file must be recorded. The examination audit log must be preserved and attached to the case file. The examination is complete when all findings are documented, all limitations are acknowledged, and all S.65B elements are certified.</div>
+        <span class="ts-code">Final check: Does the report clearly distinguish findings (objective), analysis (interpreted), and conclusions (legal — for court, not examiner)? Is the S.65B certificate language included for every electronic record produced?</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="story">
+    <h4>🏛 Counsel's Story: The Tool Version That Destroyed the Examination</h4>
+    <p>In a 2022 financial fraud case in Ahmedabad, the forensic examiner used FTK version 7.2 to examine the accused's laptop. The report documented the tool as "FTK" without specifying the version number. At trial, the defence called a technical expert who testified that FTK version 7.2 had a known bug in its email database parsing that could, in certain circumstances, incorrectly assign email timestamps — showing emails as received earlier than they actually were.</p>
+    <p>The prosecution had no response: the report didn't specify which version of FTK was used, so they couldn't determine whether version 7.2 had been used or whether the bug affected the specific emails in evidence. The trial court ordered a re-examination using a current version of FTK with the bug fixed. The re-examination took 6 weeks and confirmed the original findings — but the case was delayed, the examiner's credibility was damaged, and the prosecution's timeline was disrupted.</p>
+    <div class="pl">The lesson: Tool version documentation is not administrative trivia. It is the information that allows challenges about specific known bugs to be definitively resolved. A report that says "FTK" rather than "FTK version 7.4.1 (build 16844)" gives the defence the ambiguity they need to mount a challenge the prosecution cannot immediately refute.</div>
+  </div>
+</div>
+
+<div class="div"><span>Section 04 → Critical Forensic Artefacts — Reference Guide</span><span>● ● ● ● ○</span></div>
+
+<!-- SECTION 4: ARTEFACTS -->
+<div class="sw" id="artefacts">
+  <div class="sr">04 · Critical Forensic Artefacts</div>
+  <h2 class="st">Artefacts That Investigations Must Never Miss</h2>
+  <p class="sl">Certain OS artefacts carry disproportionate evidentiary value — they reveal what actually happened on a device, often surviving deletion attempts and providing independently verifiable evidence of user activity.</p>
+
+  <table class="rt">
+    <thead><tr><th>Artefact</th><th>Location</th><th>What It Reveals</th><th>Case Type Relevance</th><th>Key Tool</th></tr></thead>
+    <tbody>
+      <tr><td>Windows Event Log (Security)</td><td>C:\Windows\System32\winevt\Logs\Security.evtx</td><td>Login/logout (4624/4625), privilege use (4672), account management, file access with auditing enabled (4663)</td><td>All cases involving computer access — establishes who was logged in and when</td><td>Event Log Explorer, Windows Event Viewer, Autopsy</td></tr>
+      <tr><td>$MFT (Master File Table)</td><td>Root of NTFS volume — hidden</td><td>Every file that has ever existed on the volume — name, size, MAC times, location. Even deleted file records remain in $MFT until their entry is reused</td><td>All Windows cases — the definitive file system record</td><td>FTK, EnCase, MFTECmd (Zimmermann)</td></tr>
+      <tr><td>NTFS $UsnJrnl</td><td>C:\$Extend\$UsnJrnl — hidden</td><td>Update Sequence Number Journal — records every file system operation with timestamps. May survive file deletion and show deletion events for files that can no longer be recovered</td><td>Data theft, evidence destruction — proves files existed and were deleted</td><td>FTK, MFTECmd, UsnJrnl2Csv</td></tr>
+      <tr><td>Registry: USBSTOR</td><td>HKLM\SYSTEM\CurrentControlSet\Enum\USBSTOR</td><td>Every USB storage device ever connected — make, model, serial number, first connection, last connection. Survives device removal and even file deletion</td><td>Data exfiltration — proves which USB drives were connected and when</td><td>Registry Explorer, RegRipper</td></tr>
+      <tr><td>Prefetch Files</td><td>C:\Windows\Prefetch\*.pf</td><td>Last 128 applications run — executable name, path, last run time, run count, and list of files accessed during the run</td><td>Malware execution, data theft tools — proves which programs ran</td><td>PECmd (Zimmermann), Autopsy</td></tr>
+      <tr><td>LNK (Shell Link) Files</td><td>%AppData%\Microsoft\Windows\Recent\</td><td>Shortcuts to recently opened files — includes original file path, file size, MAC times, and volume serial number. Persists even after the source file is deleted</td><td>Document access — proves specific documents were opened, from specific locations (including USB drives)</td><td>LECmd (Zimmermann), Autopsy</td></tr>
+      <tr><td>Browser SQLite Databases</td><td>Chrome: %AppData%\Google\Chrome\User Data\Default\</td><td>History (URLs visited), downloads (files downloaded), cookies, saved passwords, search terms, cached pages</td><td>Phishing, fraud, harassment — establishes online activity and knowledge</td><td>DB Browser for SQLite, Hindsight (Chrome), Autopsy</td></tr>
+      <tr><td>WhatsApp msgstore.db</td><td>Android: /data/data/com.whatsapp/databases/msgstore.db</td><td>Complete message history (decrypted on device), media references, contact details, group memberships, deleted message records (partially)</td><td>Conspiracy, harassment, fraud — the primary communication evidence source</td><td>Cellebrite UFED, MSAB XRY, Belkasoft Evidence Center</td></tr>
+      <tr><td>Volume Shadow Copies</td><td>System Volume Information — accessed via shadow copy tools</td><td>Point-in-time snapshots of files — previous versions of modified or deleted files, registry hives from specific dates</td><td>Evidence destruction, document fraud — recovers files user believed were deleted/overwritten</td><td>ShadowExplorer, FTK, EnCase</td></tr>
+      <tr><td>$Recycle.Bin</td><td>C:\$Recycle.Bin\SID\</td><td>Files deleted by the user through the Windows interface — original file name, original path, deletion timestamp. Files remain recoverable until the Recycle Bin is emptied</td><td>All cases — deleted files may reveal evidence the accused attempted to remove</td><td>FTK, Autopsy, $I File Parser</td></tr>
+    </tbody>
+  </table>
+
+  <div class="c rd">
+    <div class="ct">Anti-Forensic Indicators — When the Accused Has Tried to Destroy Evidence</div>
+    <p>Anti-forensic activities leave their own traces — the attempt to destroy evidence often creates new evidence:<br><br>
+    <strong>Secure wipe tools:</strong> Tools like CCleaner, Eraser, or SDelete appear in Prefetch files, showing they were executed. The act of secure wiping creates evidence of the attempt to destroy evidence.<br><br>
+    <strong>VSS deletion:</strong> The command "vssadmin delete shadows /all /quiet" — used to delete Volume Shadow Copies — appears in the Windows PowerShell/command history and Event Logs. Its execution is evidence of deliberate evidence destruction.<br><br>
+    <strong>Log clearing:</strong> Windows Event Log clearing appears as Event ID 1102 (Security log cleared) or 104 (System log cleared). Clearing the log is itself logged — with the username of who cleared it.<br><br>
+    <strong>Legal significance:</strong> Evidence of anti-forensic activity strengthens the prosecution's case — it shows the accused knew the data was incriminating and attempted to hide it. This is "consciousness of guilt" — admissible circumstantial evidence of the accused's state of mind.</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     NEW LEGAL SECTION: SECTION 45 IEA, EXPERT WITNESS, CFSL REPORTS,
+     AND THE STANDARDS OF SCIENTIFIC RELIABILITY (DAUBERT / FRYE / INDIA)
+     ═══════════════════════════════════════════════════════════════ -->
+<div class="div"><span>Section 05 → The Legal Framework for Forensic Examinations</span><span>● ● ● ● ●</span></div>
+
+<div class="sw" id="expert-law">
+  <div class="sr">05 · Expert Witness Law &amp; Scientific Reliability</div>
+  <h2 class="st">The Law That Governs Every Forensic Examination — IEA Section 45</h2>
+  <p class="sl">Every forensic tool, every workstation, every methodology covered in this lecture exists to produce one thing: expert evidence admissible under Section 45 of the Indian Evidence Act. Without understanding how Section 45 operates — what makes an examiner a qualified expert, what renders their report admissible, and what the defence can attack — the technical content of this lecture is incomplete. A forensic examiner who does not understand Section 45 is a technician producing reports that lawyers must defend without them.</p>
+
+  <div class="c gd" style="margin-bottom:2rem;">
+    <div class="ct">⚖ Why Section 45 Is the Legal Centre of Gravity for Every Forensic Report</div>
+    <p>Section 45 IEA is the provision that allows a forensic examiner's opinion to be heard in court at all. In ordinary evidence law, witnesses may testify only to facts within their personal knowledge — not opinions. Section 45 creates a specific exception: where the court has to form an opinion on a matter of science, the opinions of persons specially skilled in such science are relevant. Every forensic report tendered in an Indian court is tendered under Section 45. Every cross-examination of a forensic examiner is a challenge to whether Section 45's conditions are met. Understanding this provision is understanding the entire legal infrastructure within which the examiner operates.</p>
+  </div>
+
+  <!-- SECTION 45 — THREE REQUIREMENTS -->
+  <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:var(--text);margin-bottom:1rem;">Section 45 IEA — The Three Requirements of Admissible Expert Evidence</h3>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;margin-bottom:2.5rem;">
+
+    <div style="background:var(--surface);border:1px solid var(--border);border-left:4px solid #b8860b;border-radius:8px;padding:1.5rem;">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#b8860b;margin-bottom:.5rem;">Requirement 1</div>
+      <h4 style="color:var(--text);font-size:1rem;margin-bottom:.7rem;">The Subject Matter Requires Expert Assistance</h4>
+      <p style="font-size:.87rem;color:var(--text-dim);line-height:1.75;margin-bottom:1rem;">The matter must be one on which a court would need specialised knowledge to form an opinion. Digital forensics, hash verification, file system analysis, malware analysis, and cryptographic verification are all matters that require technical expertise beyond ordinary judicial knowledge. The court cannot be expected to analyse a hex dump or decrypt a database itself.</p>
+      <div style="background:rgba(184,134,11,0.08);border-radius:6px;padding:.9rem;font-size:.83rem;">
+        <strong style="color:var(--text);">Consequence:</strong> Where matters are within ordinary knowledge — say, reading an unencrypted email in English that the court can read itself — expert evidence may be unnecessary and potentially inadmissible under Section 45. The examiner should focus their report on genuinely technical conclusions, not restate obvious contents.
+      </div>
+    </div>
+
+    <div style="background:var(--surface);border:1px solid var(--border);border-left:4px solid #3d7a8a;border-radius:8px;padding:1.5rem;">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#3d7a8a;margin-bottom:.5rem;">Requirement 2</div>
+      <h4 style="color:var(--text);font-size:1rem;margin-bottom:.7rem;">The Witness Is &quot;Specially Skilled&quot;</h4>
+      <p style="font-size:.87rem;color:var(--text-dim);line-height:1.75;margin-bottom:1rem;">The witness must be shown to have the specialised skill required. Qualification may be demonstrated through: (a) formal education in a relevant discipline; (b) training certificates — particularly from tool vendors (Cellebrite Certified Operator, EnCase Certified Examiner); (c) professional experience; (d) publications; and (e) prior expert testimony accepted by courts. The examiner's CV, training records, and case history are not background information — they are the legal foundation of their admissibility as an expert.</p>
+      <div style="background:rgba(61,122,138,0.08);border-radius:6px;padding:.9rem;font-size:.83rem;">
+        <strong style="color:var(--text);">Defence angle:</strong> Expect cross-examination on every aspect: "When did you qualify?" "When was your training last updated?" "Have you examined this specific device model before?" "How many cases of this type have you testified in?" Any gap in the examiner's qualifications for the specific matter weakens the weight of their opinion.
+      </div>
+    </div>
+
+    <div style="background:var(--surface);border:1px solid var(--border);border-left:4px solid #7a4a8a;border-radius:8px;padding:1.5rem;">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#7a4a8a;margin-bottom:.5rem;">Requirement 3</div>
+      <h4 style="color:var(--text);font-size:1rem;margin-bottom:.7rem;">The Opinion Rests on Reliable Methodology</h4>
+      <p style="font-size:.87rem;color:var(--text-dim);line-height:1.75;margin-bottom:1rem;">The opinion must be formed by applying established methodology — not intuition or speculation. This includes: using validated tools, following documented procedures, using write-blockers, hashing evidence, working on forensic images, and producing reproducible findings. An examiner who uses an unvalidated tool, or a validated tool incorrectly, or whose methodology cannot be reproduced by another examiner, produces an opinion that falls outside Section 45's protection.</p>
+      <div style="background:rgba(122,74,138,0.08);border-radius:6px;padding:.9rem;font-size:.83rem;">
+        <strong style="color:var(--text);">This is where workstation discipline meets evidence law:</strong> Every aspect of the forensic workstation covered in this lecture — isolation, write-blockers, known-good state, calibrated time, tool validation — exists to demonstrate reliable methodology under Section 45 Requirement 3. Workstation hygiene is not administrative overhead — it is the evidentiary foundation of the examiner's expertise.
+      </div>
+    </div>
+
+  </div>
+
+  <!-- LEADING SUPREME COURT AUTHORITIES -->
+  <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:var(--text);margin-bottom:1rem;">Leading Indian Authorities on Expert Evidence</h3>
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:2rem;margin-bottom:2rem;">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.75rem;">
+
+      <div>
+        <div style="font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#b8860b;margin-bottom:.5rem;">Supreme Court · 2009</div>
+        <h4 style="color:var(--text);font-size:1.05rem;margin-bottom:.7rem;"><em>Ramesh Chandra Aggarwal v. Regency Hospital</em></h4>
+        <p style="font-size:.87rem;color:var(--text-dim);line-height:1.75;">The Supreme Court held that an expert witness must: (a) satisfy the court that they are qualified in the relevant field; (b) state the data on which their opinion is based; and (c) explain the reasoning applied to reach their conclusion. The court cautioned that an expert opinion is only as valuable as the reasoning supporting it — a bare conclusion without disclosed methodology carries little weight.</p>
+        <div style="margin-top:.75rem;background:rgba(184,134,11,0.07);border-radius:6px;padding:.9rem;font-size:.83rem;">
+          <strong style="color:var(--text);">Application to digital forensics:</strong> The forensic report must not merely state findings ("WhatsApp messages recovered") — it must document the tool used, its version, the extraction method, the hash verification, and the chain of reasoning from raw data to conclusion. A "black box" report that says "Cellebrite returned these results" without methodological detail falls short of <em>Ramesh Chandra</em>.
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#3d7a8a;margin-bottom:.5rem;">Supreme Court · 2010</div>
+        <h4 style="color:var(--text);font-size:1.05rem;margin-bottom:.7rem;"><em>Malay Kumar Ganguly v. Dr. Sukumar Mukherjee</em></h4>
+        <p style="font-size:.87rem;color:var(--text-dim);line-height:1.75;">The Supreme Court observed that expert opinion is advisory, not binding — the court must independently evaluate the basis of the opinion. Where the methodology is unclear, contested, or demonstrably flawed, the court is free to disregard the opinion even where the expert is formally qualified. Expert evidence supports judicial reasoning; it does not replace it.</p>
+        <div style="margin-top:.75rem;background:rgba(61,122,138,0.07);border-radius:6px;padding:.9rem;font-size:.83rem;">
+          <strong style="color:var(--text);">Application to digital forensics:</strong> A forensic examiner cannot assume that their credentials alone will carry their opinion. The opinion must be defended on its own methodological merits. Courts routinely set aside or reduce weight given to expert opinions where the reasoning is inadequate — even when the examiner is properly qualified.
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#7a4a8a;margin-bottom:.5rem;">Supreme Court · 2020</div>
+        <h4 style="color:var(--text);font-size:1.05rem;margin-bottom:.7rem;"><em>Anvar P.V. v. P.K. Basheer</em> (2014) &amp; <em>Arjun Panditrao Khotkar</em> (2020)</h4>
+        <p style="font-size:.87rem;color:var(--text-dim);line-height:1.75;">On electronic evidence specifically, the Supreme Court held that Section 65B certification is mandatory for electronic records — no amount of expert testimony can substitute for the certificate. The certificate must be issued by the responsible official of the device/system that produced the record, not by the forensic examiner (unless the examiner is themselves that responsible official). This is a specific requirement in addition to Section 45.</p>
+        <div style="margin-top:.75rem;background:rgba(122,74,138,0.07);border-radius:6px;padding:.9rem;font-size:.83rem;">
+          <strong style="color:var(--text);">Application to digital forensics:</strong> A forensic report alone is not enough for electronic evidence. The examiner's Section 45 opinion must be accompanied by a separate Section 65B certificate from the appropriate official — bank officer for bank records, telecom officer for CDRs, platform officer for messaging data, and the examiner themselves for data extracted from devices in their custody.
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#8b1c1c;margin-bottom:.5rem;">Supreme Court · 2004</div>
+        <h4 style="color:var(--text);font-size:1.05rem;margin-bottom:.7rem;"><em>State of Himachal Pradesh v. Jai Lal &amp; Others</em></h4>
+        <p style="font-size:.87rem;color:var(--text-dim);line-height:1.75;">The Supreme Court laid down that an expert witness must be treated with caution, and the opinion of an expert is only one piece of evidence to be considered alongside all others. The court specifically cautioned that an expert's opinion should not be accepted on face value — it must be tested against the materials on which it is based, and the court must independently satisfy itself as to the basis of the opinion.</p>
+        <div style="margin-top:.75rem;background:rgba(139,28,28,0.07);border-radius:6px;padding:.9rem;font-size:.83rem;">
+          <strong style="color:var(--text);">Application to digital forensics:</strong> Courts increasingly apply <em>Jai Lal</em> to digital forensics cases — demanding that examiners produce the raw data, intermediate processing steps, and not merely the final conclusions. The defence can invoke <em>Jai Lal</em> to require disclosure of the forensic image itself for independent examination by their own expert.
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- DAUBERT / FRYE / INDIAN STANDARDS -->
+  <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:var(--text);margin-bottom:1rem;">Standards of Scientific Reliability — Frye, Daubert, and India's Approach</h3>
+
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:2rem;margin-bottom:2rem;">
+    <p style="font-size:.88rem;color:var(--text-dim);line-height:1.75;margin-bottom:1.25rem;">The question of how courts evaluate whether scientific evidence is reliable enough to be admitted has been answered differently in different legal systems. Indian courts have developed an approach that draws from — but is not identical to — the American frameworks. Understanding the comparative landscape helps lawyers argue scientific reliability challenges effectively.</p>
+
+    <div style="overflow-x:auto;margin-bottom:1.25rem;">
+      <table class="rt" style="font-size:.84rem;">
+        <thead>
+          <tr>
+            <th style="width:18%">Standard</th>
+            <th style="width:18%">Jurisdiction</th>
+            <th style="width:32%">Test for Reliability</th>
+            <th style="width:32%">Application to Digital Forensics</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Frye Standard</strong><br><span style="font-size:.78rem;color:var(--text-dim)">1923</span></td>
+            <td>Older US state courts</td>
+            <td>Scientific evidence is admissible if the methodology is "generally accepted" in the relevant scientific community</td>
+            <td>Under Frye, a novel forensic tool or technique may be inadmissible until peer-reviewed and generally accepted. Applied strictly, this excludes cutting-edge techniques.</td>
+          </tr>
+          <tr>
+            <td><strong>Daubert Standard</strong><br><span style="font-size:.78rem;color:var(--text-dim)"><em>Daubert v. Merrell Dow</em> 1993</span></td>
+            <td>US Federal Courts + most states</td>
+            <td>Four-factor test: (a) testable/falsifiable theory, (b) peer review and publication, (c) known error rates, (d) general acceptance. The judge is the "gatekeeper" of admissibility.</td>
+            <td>Cellebrite, EnCase, FTK, and Autopsy have all been validated under Daubert-type analyses in US courts. The tool's documentation of error rates and validation studies becomes directly relevant.</td>
+          </tr>
+          <tr>
+            <td><strong>India's Approach</strong><br><span style="font-size:.78rem;color:var(--text-dim)">IEA S.45 + case law</span></td>
+            <td>Indian courts</td>
+            <td>No single codified test. Courts apply Section 45 IEA read with the principles of <em>Ramesh Chandra</em>, <em>Malay Kumar Ganguly</em>, and <em>Jai Lal</em>: the expert must be qualified, the methodology disclosed and sound, the reasoning explained, and the opinion supported by the material.</td>
+            <td>Indian courts have been somewhat permissive in admitting forensic tool output — but post-<em>Khotkar</em>, the trajectory is toward greater scrutiny of methodology. Tool validation documentation is increasingly demanded. The defence has substantial room to argue reliability challenges.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div style="background:rgba(184,134,11,0.08);border:1px solid rgba(184,134,11,0.2);border-radius:8px;padding:1.25rem;font-size:.87rem;">
+      <strong style="color:var(--text);">The Practical Standard for Indian Forensic Examiners — A Synthesis:</strong><br><br>
+      Based on the current state of Indian jurisprudence, a forensic examiner should operate as if the court will ultimately apply something functionally close to Daubert, even if the term is not used. This means: (1) use tools that have published validation studies; (2) document the tool version, method, and any known error rates; (3) be prepared to explain how the tool works at a conceptual level — not just what results it returned; (4) disclose the forensic image's hash value so independent verification is possible; and (5) be prepared to discuss the peer-reviewed literature supporting the methodology. An examiner who cannot do any one of these five things is exposed in cross-examination.
+    </div>
+  </div>
+
+  <!-- CFSL REPORT ADMISSIBILITY -->
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:2rem;margin-bottom:2rem;">
+    <div style="font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#b8860b;margin-bottom:.5rem;">CFSL Reports — The Specific Legal Status of Central Forensic Science Laboratory Output</div>
+    <h4 style="color:var(--text);font-size:1.1rem;margin-bottom:1rem;">Why CFSL Reports Occupy a Privileged Position in Indian Courts</h4>
+    <p style="font-size:.87rem;color:var(--text-dim);line-height:1.75;margin-bottom:1rem;">The Central Forensic Science Laboratories (CFSL) — and state Forensic Science Laboratories (FSLs) — are the government forensic agencies whose reports carry particular weight in Indian courts. This is not accidental: Section 293 of the CrPC (now BNSS S.329) creates a specific legal status for reports by certain government scientific experts.</p>
+    <p style="font-size:.87rem;color:var(--text-dim);line-height:1.75;margin-bottom:1rem;"><strong style="color:var(--text);">Section 293 CrPC / BNSS S.329:</strong> Reports by specified government scientific experts — including the Director of a Central Forensic Science Laboratory, Chief Controller of Explosives, Director of Fingerprint Bureau, and Director of Central Food Laboratory — may be used as evidence without the expert being called in person, unless the court specifically requires the expert's presence or a party requests cross-examination.</p>
+    <div style="background:rgba(184,134,11,0.08);border-radius:6px;padding:1rem;font-size:.85rem;margin-top:.75rem;">
+      <strong style="color:var(--text);">The practical consequences for forensic practice:</strong><br><br>
+      (a) A CFSL report can be tendered as evidence without calling the specific examiner — the report itself is prima facie admissible. This is a significant procedural advantage the private forensic sector does not have.<br><br>
+      (b) The defence retains the right to request cross-examination of the CFSL examiner — and should do so whenever the examination involved judgment calls rather than purely mechanical procedures.<br><br>
+      (c) Private forensic examiners and in-house corporate forensic teams do NOT enjoy the same statutory privilege. Their reports must be tendered through the examiner in person under Section 45 IEA, and the examiner must be available for cross-examination.<br><br>
+      (d) This is why the CFSL backlog has become a systemic problem: many serious cybercrime cases require CFSL examination for procedural simplicity at trial, creating long queues. Cases that could be examined in weeks by capable private forensic firms instead wait months or years in CFSL queues.
+    </div>
+  </div>
+
+  <!-- DEFENCE CROSS-EXAMINATION FRAMEWORK -->
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:2rem;">
+    <div style="font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#8b1c1c;margin-bottom:.5rem;">🏛 What Defence Counsel Will Attack — Cross-Examination Framework</div>
+    <h4 style="color:var(--text);font-size:1.1rem;margin-bottom:1rem;">The Six Standard Lines of Attack on a Forensic Examiner's Report</h4>
+    <p style="font-size:.87rem;color:var(--text-dim);line-height:1.75;margin-bottom:1.25rem;">Experienced defence counsel in cybercrime cases follow a predictable sequence of cross-examination lines. Every forensic examiner preparing to testify should rehearse their answers to each line. Every prosecution lawyer preparing a forensic witness should rehearse these with them. The lines are not secrets — they are standard practice.</p>
+
+    <div style="display:flex;flex-direction:column;gap:.75rem;">
+      <div style="background:rgba(139,28,28,0.05);border-left:3px solid #8b1c1c;border-radius:0 6px 6px 0;padding:1rem 1.25rem;">
+        <strong style="color:var(--text);">① Qualifications challenge:</strong> <span style="font-size:.86rem;color:var(--text-dim);">When did you obtain your certification? Has it been renewed? Is the version you were trained on still current? Have you personally examined this specific device model (or OS version) before this case?</span>
+      </div>
+      <div style="background:rgba(139,28,28,0.05);border-left:3px solid #8b1c1c;border-radius:0 6px 6px 0;padding:1rem 1.25rem;">
+        <strong style="color:var(--text);">② Tool validation challenge:</strong> <span style="font-size:.86rem;color:var(--text-dim);">What is the published error rate of the tool you used? Has the tool been validated for this specific device model? What version of the tool and firmware did you use? Has the vendor issued any errata or corrections for this version?</span>
+      </div>
+      <div style="background:rgba(139,28,28,0.05);border-left:3px solid #8b1c1c;border-radius:0 6px 6px 0;padding:1rem 1.25rem;">
+        <strong style="color:var(--text);">③ Chain of custody challenge:</strong> <span style="font-size:.86rem;color:var(--text-dim);">Was the device in your sole custody from seizure to examination? Account for each transfer. Are the evidence bag seals intact? When did you record the hash values — before or after your examination began?</span>
+      </div>
+      <div style="background:rgba(139,28,28,0.05);border-left:3px solid #8b1c1c;border-radius:0 6px 6px 0;padding:1rem 1.25rem;">
+        <strong style="color:var(--text);">④ Methodology challenge:</strong> <span style="font-size:.86rem;color:var(--text-dim);">Walk me through exactly what you did, step by step. Was a write-blocker used? Which model? Did you create a forensic image or work on the original device? What is the SHA-256 hash of the image? Can another examiner reproduce your findings using the image you preserved?</span>
+      </div>
+      <div style="background:rgba(139,28,28,0.05);border-left:3px solid #8b1c1c;border-radius:0 6px 6px 0;padding:1rem 1.25rem;">
+        <strong style="color:var(--text);">⑤ Scope challenge (Puttaswamy):</strong> <span style="font-size:.86rem;color:var(--text-dim);">The warrant authorised examination for specific offences in a specific date range. Why did you extract and examine material outside that scope? How did you determine what was in scope? Did you document why each artefact was examined?</span>
+      </div>
+      <div style="background:rgba(139,28,28,0.05);border-left:3px solid #8b1c1c;border-radius:0 6px 6px 0;padding:1rem 1.25rem;">
+        <strong style="color:var(--text);">⑥ Role separation challenge:</strong> <span style="font-size:.86rem;color:var(--text-dim);">In paragraph X of your report, you state "the accused used this file to commit fraud." That is a legal conclusion the court must reach — not a forensic finding. On what basis did you make that determination? Is it your role as an expert to determine guilt?</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="div"><span>Section 06 → Glossary & Assessment</span><span>● ● ● ● ● ●</span></div>
+
+<div class="sw" id="glossary">
+  <div class="sr">06 · Glossary</div>
+  <h2 class="st">Key Terms from Lecture 14</h2>
+  <div class="gl">
+    <div class="gli">
+      <button class="glt" onclick="tG(this.parentElement)"><span><span class="term">Forensic Image (E01 Format)</span><span class="dom">Technical · Standard Format</span></span><span class="chev">▼</span></button>
+      <div class="glb"><div class="glbi">A bit-for-bit copy of a storage device stored in the Expert Witness Compression Format (E01), developed by EnCase. E01 images contain the forensic data along with embedded metadata (case number, examiner name, acquisition date, hash values) and optional compression. The E01 format is self-verifying — hash values stored within the file allow integrity to be checked at any time. E01 is the most common format in Indian CFSL examinations.
+        <div class="gleg">Alternative formats: AFF (Advanced Forensic Format — also self-verifying, open specification), and raw DD format (no metadata, no compression — maximum compatibility but no built-in verification). The format used must be documented in the forensic report as it determines what verification information is available.</div>
+      </div></div>
+    </div>
+    <div class="gli">
+      <button class="glt" onclick="tG(this.parentElement)"><span><span class="term">Tool Validation</span><span class="dom">Forensic Quality Standard</span></span><span class="chev">▼</span></button>
+      <div class="glb"><div class="glbi">The process of verifying that a forensic tool performs as expected — by testing it against a known-good dataset where the expected output is known in advance. Tool validation must be conducted before a tool is used in a case examination, and validation records must be maintained. This demonstrates that the tool's output can be trusted.
+        <div class="gleg">NIST (National Institute of Standards and Technology) in the USA publishes tool validation reports for many forensic tools — these can be referenced to support tool validation in Indian cases. The examiner should document: which validation was performed, what the expected and actual results were, and when the validation was conducted. A tool that has not been validated is a vulnerability in cross-examination.</div>
+      </div></div>
+    </div>
+    <div class="gli">
+      <button class="glt" onclick="tG(this.parentElement)"><span><span class="term">Master File Table ($MFT)</span><span class="dom">Technical · NTFS Evidence</span></span><span class="chev">▼</span></button>
+      <div class="glb"><div class="glbi">The central metadata database of an NTFS volume — a hidden system file containing a record for every file and directory that has existed on the volume. Each $MFT record contains: the file's name, size, timestamps (created, modified, accessed, MFT entry modified — "MACE" or "MACB" times), file attributes, and location on disk. Even when a file is deleted, its $MFT record is marked as free but its data may persist until reused.
+        <div class="gleg">Forensic significance: The $MFT is one of the most important evidence sources in Windows forensics. Analysis of $MFT records can reveal files that existed but have been deleted, timestamp relationships between related files, and file system operations that the user may not have been aware of. $MFT analysis tools (MFTECmd) parse the $MFT and produce structured output suitable for inclusion in forensic reports.</div>
+      </div></div>
+    </div>
+    <div class="gli">
+      <button class="glt" onclick="tG(this.parentElement)"><span><span class="term">Anti-Forensics</span><span class="dom">Adversarial Technique</span></span><span class="chev">▼</span></button>
+      <div class="glb"><div class="glbi">Techniques used to prevent, defeat, or mislead forensic examination — including: secure file deletion, timestamp manipulation, encryption, log clearing, Volume Shadow Copy deletion, steganography, and the use of anonymisation tools (VPNs, Tor). The critical forensic insight is that anti-forensic activities leave their own traces, which often serve as evidence of consciousness of guilt.
+        <div class="gleg">Evidence of anti-forensics: Prefetch files showing wiping tools were run, Event Log entries showing logs were cleared (Event ID 1102), VSS deletion commands in PowerShell history, and the absence of expected artefacts (no Prefetch files, no browser history — when the device has clearly been used) are all indicators of anti-forensic activity. These indicators are themselves admissible as evidence.</div>
+      </div></div>
+    </div>
+    <div class="gli">
+      <button class="glt" onclick="tG(this.parentElement)"><span><span class="term">MAC Times (MACB Times)</span><span class="dom">Technical · File Timestamps</span></span><span class="chev">▼</span></button>
+      <div class="glb"><div class="glbi">The four timestamps stored in an NTFS file's $MFT record: Modified (when file content was last changed), Accessed (when the file was last read), Changed (when the MFT entry itself was last modified — often called "Changed" or "Entry Modified"), and Birth/Created (when the file was first created). Collectively called "MACB" times. These timestamps are critical evidence of when files were created, modified, and accessed.
+        <div class="gleg">Timestomping alert: Timestamps can be manipulated by attackers using readily available tools — this is called "timestomping." However, NTFS stores timestamps in two locations: the $STANDARD_INFORMATION attribute (user-accessible, manipulable) and the $FILE_NAME attribute (less accessible). Comparing both sets of timestamps can reveal timestomping — inconsistencies between them indicate manipulation.</div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="tkwy">
+    <div class="tkwy-lbl">🧵 Lecture 14 — Thread Closing</div>
+    <h3>"A forensic tool is only as good as the documentation surrounding its use."</h3>
+    <ul>
+      <li>The forensic workstation must be isolated, in a known-clean state, with hardware write-blockers and calibrated clock — and its session log must document every examination</li>
+      <li>Tool validation is a prerequisite to examination — not an optional quality step. The tool's version number must be in every forensic report</li>
+      <li>The examination workflow has seven steps: hash verification → mounting → timeline → keyword search → artefact analysis → file carving → documentation. Each step must be logged</li>
+      <li>Critical artefacts — $MFT, Event Logs, USBSTOR, Prefetch, LNK files, browser databases — must be systematically examined in every Windows case regardless of case type</li>
+      <li>Anti-forensic activity creates its own evidence — wiping tools in Prefetch, log clearing in Event ID 1102, VSS deletion in PowerShell history. The attempt to destroy evidence is itself evidence</li>
+      <li>WhatsApp msgstore.db on a seized Android device is the primary source of message content evidence — E2EE makes platform records unavailable but the device database is decrypted and accessible through mobile forensic tools</li>
+    </ul>
+  </div>
+</div>
+
+<div class="sw" id="quiz" style="padding-top:0">
+  <div class="sr">06 · Assessment</div>
+  <h2 class="st">Knowledge Check — Lecture 14</h2>
+  <div class="qbox">
+    <div class="qlbl">⚖ Assessment · Unit IV · Lecture 14</div>
+    <div id="qc">
+      <div class="qq active" id="q0">
+        <div class="qqn">1. A forensic examiner's report states they used "FTK" to examine a laptop. At trial, the defence presents evidence that a specific version of FTK had a bug affecting timestamp analysis. The prosecution cannot counter because the version isn't in the report. What is the primary lesson?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(0,0,'wrong')">Forensic examiners should use open-source tools only — commercial tools introduce version-specific bugs</button>
+          <button class="qopt" onclick="aQ(0,1,'correct')">Every forensic report must document the exact version number (and build number) of every tool used — not just the tool name. Version documentation allows specific bug-related challenges to be definitively resolved by confirming whether the affected version was used. Without it, the prosecution cannot rebut a version-specific challenge regardless of whether the bug actually affected the examination</button>
+          <button class="qopt" onclick="aQ(0,2,'wrong')">The examiner should have used two different tools to cross-validate findings, eliminating the version issue</button>
+          <button class="qopt" onclick="aQ(0,3,'wrong')">Tool version is the developer's responsibility to document — the examiner should not need to record it</button>
+        </div>
+        <div class="qfb" id="fb0"></div>
+        <div><button class="qnxt" id="next0" onclick="nQ(1)">Next →</button></div>
+      </div>
+      <div class="qq" id="q1">
+        <div class="qqn">2. A forensic examiner finds no recoverable deleted files on a seized SSD laptop. The defence argues this proves no files were deleted. The prosecution argues data was deleted but cannot be recovered. What artefact evidence could support the prosecution's position?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(1,0,'wrong')">None — if no deleted files are recoverable, there is no evidence deletion occurred</button>
+          <button class="qopt" onclick="aQ(1,1,'correct')">The NTFS $UsnJrnl (Update Sequence Number Journal) — which records file system operations including deletions with timestamps — may still contain records showing files were deleted even when TRIM has zeroed the sectors containing the file data. $MFT entries may also show files existed (with creation timestamps) even when their data is gone. These artefacts prove deletion events occurred without requiring the deleted file data itself</button>
+          <button class="qopt" onclick="aQ(1,2,'wrong')">Volume Shadow Copies — which would contain the deleted files' previous versions</button>
+          <button class="qopt" onclick="aQ(1,3,'wrong')">Browser history — which may show the files were accessed online</button>
+        </div>
+        <div class="qfb" id="fb1"></div>
+        <div><button class="qnxt" id="next1" onclick="nQ(2)">Next →</button></div>
+      </div>
+      <div class="qq" id="q2">
+        <div class="qqn">3. An accused's laptop shows no browser history, no Prefetch files, and no LNK files — despite clearly being a well-used machine with dozens of applications installed and years of Windows updates. What does this absence of artefacts most likely indicate?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(2,0,'wrong')">The device was rarely used and the artefact absence is normal for a low-activity machine</button>
+          <button class="qopt" onclick="aQ(2,1,'correct')">Anti-forensic activity — the systematic absence of expected artefacts on a clearly well-used machine is a strong indicator that wiping or anti-forensic tools were run. Prefetch files should exist for all applications installed and run on Windows. LNK files should exist for all recently opened files. Browser history should exist unless specifically cleared. The complete absence of all three categories points to deliberate systematic removal, which is itself admissible as consciousness of guilt evidence</button>
+          <button class="qopt" onclick="aQ(2,2,'wrong')">A Windows reinstallation — which would explain the clean state without implying deliberate anti-forensic activity</button>
+          <button class="qopt" onclick="aQ(2,3,'wrong')">A forensic examination tool error — the tools failed to locate artefacts that are present</button>
+        </div>
+        <div class="qfb" id="fb2"></div>
+        <div><button class="qnxt" id="next2" onclick="nQ(3)">Next →</button></div>
+      </div>
+      <div class="qq" id="q3">
+        <div class="qqn">4. A forensic examiner's report states: "Based on my analysis, the accused deliberately deleted the incriminating files on 14 March 2024." The defence objects to this statement being admitted as expert opinion under IEA Section 45. Is the objection well-founded?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(3,0,'wrong')">No — the examiner has technical expertise and their opinion is admissible under Section 45 on any matter involving digital evidence</button>
+          <button class="qopt" onclick="aQ(3,1,'correct')">Yes — Section 45 admits expert opinion on matters of science, not on the accused's mental state or intent. The examiner can legitimately testify that files were deleted on 14 March 2024 (observable fact from artefacts) but cannot opine that the deletion was deliberate — that is a legal conclusion about mens rea which the court must reach. Under Ramesh Chandra Aggarwal and Jai Lal, the examiner must stay within their technical competence. This is the role separation principle that defence counsel will exploit in cross-examination.</button>
+          <button class="qopt" onclick="aQ(3,2,'wrong')">Yes — but only because the examiner failed to include the specific Windows Event ID in their reasoning</button>
+          <button class="qopt" onclick="aQ(3,3,'wrong')">No — Section 45 explicitly permits experts to give opinions on intent where the intent can be inferred from technical artefacts</button>
+        </div>
+        <div class="qfb" id="fb3"></div>
+        <div><button class="qnxt" id="next3" onclick="nQ(4)">Next →</button></div>
+      </div>
+      <div class="qq" id="q4">
+        <div class="qqn">5. A forensic report is tendered in court. The examining officer is from CFSL. The defence wants to cross-examine but the prosecution argues Section 293 CrPC (now BNSS Section 329) allows the report to be admitted without calling the examiner. What is the correct legal position?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(4,0,'wrong')">The prosecution is correct — Section 293 CrPC absolutely bars the defence from cross-examining a CFSL examiner</button>
+          <button class="qopt" onclick="aQ(4,1,'wrong')">The defence is correct — CFSL reports are never admissible without the examiner being present</button>
+          <button class="qopt" onclick="aQ(4,2,'correct')">Both are partially right. Section 293 CrPC / BNSS S.329 creates a privilege allowing CFSL reports to be tendered without calling the examiner — the report is prima facie admissible. However, this privilege is not absolute: the defence retains the right to request cross-examination, and the court has discretion to require the examiner's presence. Where a CFSL examination involved judgment calls (not purely mechanical procedures), defence counsel should routinely invoke their right to cross-examine — and courts should grant it. The privilege eases admission; it does not eliminate the right to test the evidence.</button>
+          <button class="qopt" onclick="aQ(4,3,'wrong')">Section 293 CrPC has been repealed by the BNSS 2023 and therefore no special status applies to CFSL reports</button>
+        </div>
+        <div class="qfb" id="fb4"></div>
+        <div><button class="qnxt" id="next4" onclick="showSc()">See Results →</button></div>
+      </div>
+
+      <div class="qscore" id="qscore">
+        <div class="sbig" id="snum">0/5</div>
+        <div class="smsg" id="smsg"></div>
+        <button class="qnxt" style="display:inline-block;margin-top:1.5rem" onclick="resetQ()">Retake</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="rmo">
+  <div style="max-width:1120px;margin:0 auto">
+    <div style="font-family:'Inconsolata',monospace;font-size:9px;letter-spacing:.25em;color:var(--text-muted);text-transform:uppercase;margin-bottom:.4rem">Course Roadmap</div>
+    <div style="font-family:'Exo 2',sans-serif;font-size:1.6rem;color:var(--text);font-weight:800">CYT-112 · Digital Forensics — 20 Lectures</div>
+  </div>
+  <div class="rmg">
+    <div class="rmu"><div class="rnum">Units I–III ✓</div><div class="rtitle">Complete</div><span class="rlec done">L1–L12 ✓</span></div>
+    <div class="rmu cur"><div class="rnum">Unit IV · Active</div><div class="rtitle">Computer & Network Forensics</div><span class="rlec done">L13: Case Prep ✓</span><span class="rlec active">L14: Tools & Techniques ← Here</span><span class="rlec">L15: Network Forensics</span><span class="rlec">L16: Case Critique</span></div>
+    <div class="rmu"><div class="rnum">Unit V</div><div class="rtitle">Mobile Forensics & Legal</div><span class="rlec">L17–L20</span></div>
+    <div class="rmu"><div class="rnum">Course</div><div class="rtitle">40 Hours</div><span class="rlec">5 Units · 20 Lectures</span></div>
+    <div class="rmu"><div class="rnum">Progress</div><div class="rtitle">14 of 20</div><span class="rlec">Units I, II, III done</span><span class="rlec">Unit IV: 2 of 4</span></div>
+  </div>
+</div>
+<footer>
+  <div class="brand"><span>CYT·112</span> · Unit IV · Lecture 14 — Forensic Workstations & Tools</div>
+  <div>VMSBUT Dehradun · 2024–25</div>
+  <div>Next → Lecture 15: Network Forensics</div>
+</footer>
+
+<script>
+window.addEventListener('scroll',()=>{document.getElementById('pb').style.width=(window.scrollY/(document.body.scrollHeight-window.innerHeight)*100)+'%'});
+function showToolTab(id){document.querySelectorAll('.tool-panel').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.tool-tab').forEach(t=>t.classList.remove('active'));document.getElementById('tp-'+id).classList.add('active');event.target.classList.add('active')}
+const fi=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('vis')}),{threshold:.15});document.querySelectorAll('.fi').forEach(el=>fi.observe(el));
+function tG(item){const isO=item.classList.contains('open');document.querySelectorAll('.gli').forEach(i=>{i.classList.remove('open');i.querySelector('.glb').style.maxHeight='0'});if(!isO){item.classList.add('open');const b=item.querySelector('.glb');b.style.maxHeight=b.scrollHeight+'px'}}
+const fb={
+  fb0:{correct:'Version documentation is the mechanism that makes tool-specific challenges resolvable. Without knowing the exact version, the prosecution cannot confirm whether a specific known bug affected the examination. "FTK" tells the court nothing about which of the dozens of FTK versions was used and whether that specific version had the alleged bug. The exact version number — including build number for critical examinations — belongs in every forensic report, permanently, without exception.',wrong:'The core issue is not which type of tool to use — it is that any tool\'s usage must be documented with version specificity. Cross-validation with multiple tools is good practice but does not eliminate the version documentation requirement for each tool used. The lesson is specifically about documentation: version numbers enable challenges to be definitively resolved.'},
+  fb1:{correct:'Correct — the $UsnJrnl and $MFT are the key artefacts here. TRIM zeros the actual file data sectors on SSDs, but it does not immediately clear the file system metadata records. The $UsnJrnl records file system operations — including deletions — with timestamps, independently of whether the file data remains recoverable. $MFT records show the file existed (with its creation timestamp) even when its data is gone. Together, these artefacts can prove that specific files existed and were deleted, even when TRIM prevents recovery of the deleted data.',wrong:'Volume Shadow Copies would indeed contain previous file versions — but VSS requires periodic system snapshots to have been created and maintained, and they may have been deleted by the suspect (vssadmin delete shadows). The $UsnJrnl and $MFT are more reliable because they are automatically maintained by NTFS independently of user actions. Browser history is unrelated to file deletion events.'},
+  fb2:{correct:'Exactly right. On a well-used Windows machine, artefacts like Prefetch files, LNK files, and browser history are generated automatically and persistently. Their complete systematic absence is far more consistent with deliberate anti-forensic cleaning than with normal low usage. Prefetch files are created automatically for every application run — their absence on a machine with dozens of installed applications indicates they were removed. This pattern of absence is recognisable anti-forensic activity and is admissible as consciousness of guilt evidence.',wrong:'A reinstallation would explain a clean state — but forensic examiners check the Windows installation date in the Registry. If the machine was reinstalled recently, the installation date would reflect this. If the machine has an old installation date but no artefacts consistent with years of use, the inconsistency points to selective clearing rather than reinstallation. A forensic tool error affecting all three separate artefact categories simultaneously would itself be extraordinary and would need documentation.'},
+  fb3:{correct:'Correct and a fundamental principle. Section 45 IEA permits expert opinion on matters of science - technical findings - but not on legal conclusions such as intent or guilt. The examiner may state that files were deleted at a specific time (observable from artefacts). They cannot state that the deletion was deliberate: deliberateness is a mental state (mens rea) that the court alone determines after weighing all evidence. Under Ramesh Chandra Aggarwal v. Regency Hospital and State of HP v. Jai Lal, courts have repeatedly cautioned that experts must confine themselves to matters within their technical competence. An examiner who crosses this line becomes an advocate, loses the Section 45 protection, and invites defence challenge.',wrong:'Section 45 IEA is specifically limited to opinions on matters of science, art, foreign law, handwriting identification, and similar specialised fields. It does not license experts to opine on the accused\'s intent, guilt, or mental state. These are the exclusive province of the court. The examiner must distinguish: a finding (file deleted on this date) is technical and admissible; a conclusion that the deletion was deliberate is a legal determination that falls outside Section 45. Read Ramesh Chandra Aggarwal (2009) and Jai Lal (2004) carefully on this distinction.'},
+  fb4:{correct:'Correct and complete. Section 293 CrPC (now BNSS S.329) creates a limited privilege: it allows reports from specified government forensic experts - including CFSL - to be tendered without requiring the examiner\'s personal presence for the prosecution to establish admissibility. This procedural convenience does not eliminate the defence\'s right to cross-examination. The defence can request the court to summon the examiner, and the court should grant the request where the examination involved judgment calls (interpretation of artefacts, selection of methodology, identification of individuals) rather than purely mechanical analysis. The privilege eases admission; it does not defeat the adversarial testing of expert evidence. Counsel who does not invoke this cross-examination right in non-trivial cases fails their client.',wrong:'Section 293 CrPC creates a limited privilege, not an absolute bar. The provision enables admission of the report without calling the examiner - but does not deprive the defence of cross-examination rights. The court retains discretion to require the examiner\'s presence on request. The BNSS 2023 retained this provision (as Section 329 BNSS) - it is not repealed. The correct position balances two competing values: procedural efficiency in admitting standard forensic reports, and the accused\'s right to test the evidence against them. Both are preserved by the current law.'}
+};
+let score=0;
+function aQ(qn,oi,r){const q=document.getElementById('q'+qn);q.querySelectorAll('.qopt').forEach(o=>o.disabled=true);q.querySelectorAll('.qopt')[oi].classList.add(r);const isC=r==='correct';if(isC)score++;const el=document.getElementById('fb'+qn);el.innerHTML=(isC?'✅ ':'❌ ')+fb['fb'+qn][isC?'correct':'wrong'];el.style.display='block';el.style.background=isC?'var(--gr-dim)':'var(--rd-dim)';el.style.border=`1px solid ${isC?'var(--gr-mid)':'var(--rd-mid)'}`;el.style.padding='.85rem 1.1rem';document.getElementById('next'+qn).style.display='inline-block'}
+function nQ(n){document.querySelectorAll('.qq').forEach(q=>q.classList.remove('active'));document.getElementById('q'+n).classList.add('active')}
+function showSc(){document.querySelectorAll('.qq').forEach(q=>q.classList.remove('active'));document.getElementById('qscore').style.display='block';document.getElementById('snum').textContent=score+'/5';const msgs=['Review tool validation, TRIM limitations, and anti-forensics detection.','Good effort — focus on artefact combinations for data theft proof and E2EE misconception.','Solid — refine your understanding of $UsnJrnl evidence and anti-forensic indicators.','Strong — very close to mastery.','Excellent — complete command of forensic tools and examination techniques.'];document.getElementById('smsg').textContent=msgs[score]}
+function resetQ(){score=0;document.querySelectorAll('.qq').forEach((q,i)=>{q.classList.toggle('active',i===0);q.querySelectorAll('.qopt').forEach(o=>{o.disabled=false;o.className='qopt'});const f=q.querySelector('.qfb');if(f){f.style.display='none';f.innerHTML=''}});document.querySelectorAll('.qnxt').forEach(b=>b.style.display='none');document.getElementById('qscore').style.display='none';document.getElementById('q0').classList.add('active')}
+</script>
+</body>
+</html>

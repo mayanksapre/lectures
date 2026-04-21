@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Forensics | Unit V · Lecture 17 | Mobile Forensics Techniques</title>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&family=Spectral:ital,wght@0,400;0,600;1,400&family=Noto+Sans+Mono:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f2f4f8;--surface:#fff;--surface2:#e8ecf4;--surface3:#dde3ef;
+    --blue:#1a3a6e;--bl-dim:rgba(26,58,110,0.08);--bl-mid:rgba(26,58,110,0.2);
+    --sky:#0e6ea0;--sk-dim:rgba(14,110,160,0.08);--sk-mid:rgba(14,110,160,0.2);
+    --purple:#4a1a7a;--pu-dim:rgba(74,26,122,0.08);--pu-mid:rgba(74,26,122,0.2);
+    --amber:#7a5a10;--am-dim:rgba(122,90,16,0.09);--am-mid:rgba(122,90,16,0.2);
+    --red:#7a1a1a;--rd-dim:rgba(122,26,26,0.08);--rd-mid:rgba(122,26,26,0.2);
+    --border:rgba(26,58,110,0.12);--text:#080e1e;--text-dim:#1a2030;--text-mid:#4a5060;--text-muted:#8090a0;
+    --shadow:0 2px 16px rgba(26,58,110,0.1);--shadow-lg:0 8px 40px rgba(26,58,110,0.18);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:'Lexend',sans-serif;font-size:16px;line-height:1.75;overflow-x:hidden}
+  body::before{content:'';position:fixed;inset:0;background-image:repeating-linear-gradient(90deg,transparent 0,transparent 39px,rgba(26,58,110,0.03) 39px,rgba(26,58,110,0.03) 40px);pointer-events:none;z-index:0}
+  #pb{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--blue),var(--sky));width:0%;z-index:1001}
+  nav{position:fixed;top:0;left:0;right:0;z-index:200;background:var(--blue);height:50px;display:flex;align-items:center;justify-content:space-between;padding:0 3rem}
+  .nb{font-family:'Noto Sans Mono',monospace;font-size:10px;letter-spacing:.16em;color:rgba(255,255,255,.4);text-transform:uppercase}.nb span{color:#80c8f0}
+  .nl{display:flex;gap:1.5rem;list-style:none}.nl a{font-family:'Noto Sans Mono',monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.28);text-decoration:none;transition:color .2s}.nl a:hover{color:#80c8f0}
+  .nbadge{font-family:'Noto Sans Mono',monospace;font-size:9px;padding:3px 10px;border:1px solid rgba(128,200,240,.3);color:#80c8f0;letter-spacing:.1em;border-radius:1px;background:rgba(128,200,240,.07)}
+  /* HERO */
+  .hero{min-height:100vh;background:linear-gradient(150deg,#080e1e 0%,#1a2a4a 50%,#0e1e3e 100%);position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;padding:8rem 5rem 5rem}
+  .hero::before{content:'📱';position:absolute;right:4rem;top:50%;transform:translateY(-50%);font-size:18rem;opacity:.04;pointer-events:none;line-height:1}
+  .hero-ey{font-family:'Noto Sans Mono',monospace;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:#80c8f0;margin-bottom:1.5rem;display:flex;align-items:center;gap:.75rem}.hero-ey::before{content:'17';opacity:.4}
+  h1.hero-t{font-family:'Lexend',sans-serif;font-size:clamp(2.4rem,5vw,5rem);font-weight:800;line-height:1.0;color:#fff;max-width:14ch;margin-bottom:1.25rem}
+  h1.hero-t em{color:#80c8f0;font-style:italic;font-family:'Spectral',serif;font-weight:400}
+  .hero-d{font-family:'Spectral',serif;font-size:clamp(1rem,1.7vw,1.2rem);font-style:italic;color:rgba(255,255,255,.45);max-width:54ch;line-height:1.7;border-left:2px solid rgba(128,200,240,.3);padding-left:1.25rem;margin-bottom:2rem}
+  .hero-chips{display:flex;flex-wrap:wrap;gap:.65rem}
+  .hchip{font-family:'Noto Sans Mono',monospace;font-size:9px;letter-spacing:.08em;text-transform:uppercase;padding:4px 11px;border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.38);border-radius:1px}
+  .hchip.acc{border-color:rgba(128,200,240,.4);color:#80c8f0;background:rgba(128,200,240,.06)}
+  .thread{background:var(--blue);color:#fff;padding:2.5rem 5rem;position:relative}
+  .thread::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(to bottom,#80c8f0,#a080f0)}
+  .thread-lbl{font-family:'Noto Sans Mono',monospace;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:.6rem}
+  .thread-q{font-family:'Spectral',serif;font-size:clamp(1rem,2vw,1.4rem);font-style:italic;color:#fff;line-height:1.6;max-width:82ch}
+  .thread-auth{margin-top:.65rem;font-family:'Noto Sans Mono',monospace;font-size:9px;color:rgba(255,255,255,.3);letter-spacing:.08em}
+  .sw{max-width:1120px;margin:0 auto;padding:5rem 4rem;position:relative;z-index:1}
+  .sr{font-family:'Noto Sans Mono',monospace;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--blue);margin-bottom:.75rem;display:flex;align-items:center;gap:.75rem}.sr::after{content:'';flex:1;height:1px;background:linear-gradient(to right,var(--bl-mid),transparent)}
+  h2.st{font-family:'Lexend',sans-serif;font-size:clamp(1.6rem,2.8vw,2.4rem);font-weight:700;color:var(--text);line-height:1.15;margin-bottom:.35rem}
+  .sl{font-style:italic;font-size:.93rem;color:var(--text-muted);max-width:66ch;margin-bottom:2.5rem;font-family:'Spectral',serif}
+  .c{padding:1.2rem 1.5rem;margin-bottom:1.75rem;font-size:.9rem;line-height:1.78;border-radius:1px}
+  .c.bl{background:var(--bl-dim);border:1px solid var(--bl-mid);border-left:4px solid var(--blue)}
+  .c.sk{background:var(--sk-dim);border:1px solid var(--sk-mid);border-left:4px solid var(--sky)}
+  .c.pu{background:var(--pu-dim);border:1px solid var(--pu-mid);border-left:4px solid var(--purple)}
+  .c.am{background:var(--am-dim);border:1px solid var(--am-mid);border-left:4px solid var(--amber)}
+  .c.rd{background:var(--rd-dim);border:1px solid var(--rd-mid);border-left:4px solid var(--red)}
+  .ct{font-weight:700;font-size:.88rem;letter-spacing:.05em;text-transform:uppercase;margin-bottom:.4rem;color:var(--text);font-family:'Noto Sans Mono',monospace}
+  .c p{color:var(--text-dim)}.c strong{color:var(--text)}
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-bottom:2rem}
+  .story{background:#f5f8ff;border:1px solid var(--bl-mid);border-left:5px solid var(--blue);padding:2rem 2.25rem;margin-bottom:2rem;position:relative}
+  .story::before{content:"COUNSEL'S STORY";position:absolute;top:-1px;left:-1px;font-family:'Noto Sans Mono',monospace;font-size:8px;letter-spacing:.2em;background:var(--blue);color:#fff;padding:2px 8px;font-weight:700}
+  .story h4{font-family:'Lexend',sans-serif;font-size:1.05rem;font-weight:700;color:var(--text);margin-top:.85rem;margin-bottom:.5rem}
+  .story p{font-size:.9rem;color:var(--text-dim);line-height:1.78;margin-bottom:.65rem}
+  .story .pl{font-style:italic;color:var(--blue);font-size:.88rem;border-top:1px solid var(--bl-mid);padding-top:.8rem;margin-top:.5rem;line-height:1.65;font-family:'Spectral',serif}
+  .pull{background:var(--blue);color:#fff;padding:2rem 3rem;margin:2.5rem 0;font-family:'Spectral',serif;font-size:1.2rem;font-style:italic;line-height:1.5;border-left:5px solid #80c8f0;position:relative}
+  .pull::before{content:'\201C';position:absolute;left:1.5rem;top:.25rem;font-size:4rem;color:rgba(128,200,240,.15);line-height:1}
+  /* EXTRACTION LEVEL CARDS */
+  .ext-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.25rem;margin-bottom:2rem}
+  .ext-card{background:var(--surface);border:1px solid var(--border);overflow:hidden;box-shadow:var(--shadow);transition:transform .2s;cursor:pointer}
+  .ext-card:hover{transform:translateY(-3px)}
+  .ext-hd{padding:1.25rem 1.5rem;border-bottom:1px solid var(--border)}
+  .ext-level{font-family:'Noto Sans Mono',monospace;font-size:8px;letter-spacing:.18em;text-transform:uppercase;margin-bottom:.3rem}
+  .ext-card.l1 .ext-level{color:var(--sky);background:var(--sk-dim);padding:2px 6px;border-radius:1px;display:inline-block}
+  .ext-card.l2 .ext-level{color:var(--blue);background:var(--bl-dim);padding:2px 6px;border-radius:1px;display:inline-block}
+  .ext-card.l3 .ext-level{color:var(--purple);background:var(--pu-dim);padding:2px 6px;border-radius:1px;display:inline-block}
+  .ext-card.l4 .ext-level{color:var(--amber);background:var(--am-dim);padding:2px 6px;border-radius:1px;display:inline-block}
+  .ext-card.l5 .ext-level{color:var(--red);background:var(--rd-dim);padding:2px 6px;border-radius:1px;display:inline-block}
+  .ext-title{font-family:'Lexend',sans-serif;font-size:1rem;font-weight:700;color:var(--text);margin-top:.4rem;line-height:1.3}
+  .ext-body{padding:1.25rem 1.5rem}
+  .ext-body p{font-size:.85rem;color:var(--text-mid);line-height:1.65;margin-bottom:.65rem}
+  .ext-tag{font-family:'Noto Sans Mono',monospace;font-size:.79rem;background:var(--bl-dim);border-left:2px solid var(--blue);padding:.4rem .7rem;color:var(--blue);line-height:1.5;display:block;border-radius:0 2px 2px 0}
+  .ext-expand{max-height:0;overflow:hidden;transition:max-height .4s ease}
+  .ext-card.open .ext-expand{max-height:300px}
+  .ext-expand-inner{padding:.75rem 1.5rem 1.25rem;border-top:1px dashed var(--border);font-size:.83rem;color:var(--text-muted);line-height:1.75}
+  /* OS COMPARISON */
+  .os-compare{display:grid;grid-template-columns:1fr 1fr;gap:0;background:var(--border);border:1px solid var(--border);margin-bottom:2rem;overflow:hidden;box-shadow:var(--shadow)}
+  .os-col{background:var(--surface);padding:2rem}
+  .os-hd{font-family:'Noto Sans Mono',monospace;font-size:9px;letter-spacing:.2em;text-transform:uppercase;padding-bottom:.75rem;border-bottom:1px solid var(--border);margin-bottom:1.25rem}
+  .os-col.android .os-hd{color:var(--sky)}
+  .os-col.ios .os-hd{color:var(--purple)}
+  .os-item{margin-bottom:1rem}
+  .os-label{font-weight:600;font-size:.88rem;color:var(--text);margin-bottom:.2rem}
+  .os-desc{font-size:.84rem;color:var(--text-dim);line-height:1.65}
+  /* TABLE */
+  .rt{width:100%;border-collapse:collapse;margin-bottom:2rem;box-shadow:var(--shadow);font-size:.87rem}
+  .rt th{background:var(--blue);color:#fff;padding:.85rem 1.2rem;text-align:left;font-family:'Noto Sans Mono',monospace;font-size:8px;letter-spacing:.12em;text-transform:uppercase}
+  .rt td{padding:.85rem 1.2rem;border-bottom:1px solid var(--border);background:var(--surface);vertical-align:top;line-height:1.65;color:var(--text-dim)}
+  .rt tr:nth-child(even) td{background:var(--surface2)}
+  .rt td:first-child{font-weight:700;color:var(--text)}
+  .div{border-top:1px solid var(--border);background:var(--surface2);padding:1rem 5rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+  .div span{font-family:'Noto Sans Mono',monospace;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--text-muted)}
+  .gl{margin-bottom:2rem}.gli{border-bottom:1px solid var(--border)}
+  .glt{width:100%;padding:1rem 0;background:none;border:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;text-align:left}
+  .term{font-family:'Lexend',sans-serif;font-size:1rem;font-weight:700;color:var(--text)}
+  .dom{font-family:'Noto Sans Mono',monospace;font-size:8px;letter-spacing:.12em;padding:2px 6px;background:var(--bl-dim);color:var(--blue);text-transform:uppercase;margin-left:.65rem;border-radius:1px}
+  .chev{color:var(--blue);transition:transform .2s;font-size:.7rem}
+  .gli.open .chev{transform:rotate(180deg)}
+  .glb{max-height:0;overflow:hidden;transition:max-height .4s ease}
+  .glbi{padding:0 0 1.2rem;font-size:.88rem;color:var(--text-dim);line-height:1.8}
+  .gleg{margin-top:.6rem;font-style:italic;color:var(--text-muted);font-size:.84rem;border-left:2px solid var(--blue);padding-left:.7rem;font-family:'Spectral',serif}
+  .tkwy{background:var(--blue);color:#fff;border-left:5px solid #80c8f0;padding:2rem 2.5rem;margin-bottom:2rem}
+  .tkwy-lbl{font-family:'Noto Sans Mono',monospace;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:#80c8f0;margin-bottom:.75rem}
+  .tkwy h3{font-family:'Lexend',sans-serif;font-size:1.15rem;font-weight:700;color:#fff;margin-bottom:1rem}
+  .tkwy ul{list-style:none;display:flex;flex-direction:column;gap:.5rem}
+  .tkwy li{font-size:.88rem;color:rgba(255,255,255,.78);padding-left:1.5rem;position:relative;line-height:1.65}
+  .tkwy li::before{content:'→';position:absolute;left:0;color:#80c8f0}
+  .qbox{background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow);padding:2.5rem;margin-bottom:2rem}
+  .qlbl{font-family:'Noto Sans Mono',monospace;font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--blue);margin-bottom:1.5rem;border-bottom:1px solid var(--border);padding-bottom:.75rem}
+  .qq{display:none}.qq.active{display:block}
+  .qqn{font-family:'Spectral',serif;font-size:1.1rem;color:var(--text);margin-bottom:1.5rem;line-height:1.6}
+  .qopts{display:flex;flex-direction:column;gap:.6rem}
+  .qopt{padding:.85rem 1.2rem;background:var(--surface2);border:1px solid var(--border);cursor:pointer;font-size:.88rem;color:var(--text-dim);text-align:left;transition:all .2s;font-family:'Lexend',sans-serif;border-radius:1px;line-height:1.5}
+  .qopt:hover{background:var(--bl-dim);border-color:var(--bl-mid);color:var(--text)}
+  .qopt.correct{background:var(--sk-dim);border-color:var(--sk-mid);color:var(--sky)}
+  .qopt.wrong{background:var(--rd-dim);border-color:var(--rd-mid);color:var(--red)}
+  .qfb{margin-top:1rem;padding:.9rem 1.1rem;font-size:.87rem;display:none;line-height:1.7;color:var(--text-dim);border-radius:1px}
+  .qnxt{margin-top:1.25rem;padding:8px 22px;background:var(--blue);color:#fff;border:none;font-family:'Noto Sans Mono',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;font-weight:700;display:none;transition:background .2s;border-radius:1px}
+  .qnxt:hover{background:var(--sky)}
+  .qscore{display:none;text-align:center;padding:2rem}
+  .sbig{font-family:'Lexend',sans-serif;font-size:5rem;font-weight:800;color:var(--blue);line-height:1}
+  .smsg{font-style:italic;color:var(--text-muted);margin-top:1rem;font-size:.95rem;max-width:48ch;margin-left:auto;margin-right:auto;font-family:'Spectral',serif}
+  .rmo{background:var(--blue);padding:4rem 5rem}
+  .rmg{max-width:1120px;margin:2rem auto 0;display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.08);border-radius:1px;overflow:hidden}
+  .rmu{background:var(--blue);padding:1.5rem 1.25rem;border-top:3px solid transparent}
+  .rmu.cur{border-top-color:#80c8f0;background:rgba(128,200,240,.08)}
+  .rnum{font-family:'Noto Sans Mono',monospace;font-size:8px;letter-spacing:.2em;color:rgba(128,200,240,.55);text-transform:uppercase;margin-bottom:.4rem}
+  .rtitle{font-family:'Spectral',serif;font-size:.9rem;color:rgba(255,255,255,.6);margin-bottom:.75rem;line-height:1.3}
+  .rlec{font-family:'Noto Sans Mono',monospace;font-size:8px;color:rgba(255,255,255,.22);letter-spacing:.04em;padding:3px 5px;background:rgba(255,255,255,.03);border-radius:1px;margin-bottom:4px;display:block}
+  .rlec.done{color:rgba(128,200,240,.6);background:rgba(128,200,240,.05)}
+  .rlec.active{color:#80c8f0;background:rgba(128,200,240,.1);border:1px solid rgba(128,200,240,.22)}
+  footer{background:#030810;border-top:1px solid rgba(255,255,255,.06);padding:1.75rem 5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+  footer div{font-family:'Noto Sans Mono',monospace;font-size:9px;letter-spacing:.08em;color:rgba(255,255,255,.25)}
+  footer .brand span{color:#80c8f0}
+  @keyframes fadeInUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+  .anim{animation:fadeInUp .6s ease both}.d1{animation-delay:.1s}.d2{animation-delay:.2s}.d3{animation-delay:.3s}
+  .fi{opacity:0;transform:translateY(12px);transition:all .5s ease}.fi.vis{opacity:1;transform:none}
+  @media(max-width:900px){.g2{grid-template-columns:1fr}.os-compare{grid-template-columns:1fr}.rmg{grid-template-columns:1fr 1fr}.sw{padding:3rem 2rem}.thread,.div,.rmo,footer{padding-left:2rem;padding-right:2rem}.hero{padding:6rem 2rem 3rem}}
+  @media(max-width:600px){.nl{display:none}.rmg{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="pb"></div>
+<nav>
+  <div class="nb"><span>CYT·112</span> · Digital Forensics</div>
+  <ul class="nl">
+    <li><a href="#intro">Mobile Evidence</a></li>
+    <li><a href="#extraction">Extraction Levels</a></li>
+    <li><a href="#os">Android vs iOS</a></li>
+    <li><a href="#artefacts">Key Artefacts</a></li>
+    <li><a href="#glossary">Glossary</a></li>
+    <li><a href="#quiz">Quiz</a></li>
+  </ul>
+  <div class="nbadge">Unit V · Lecture 17 of 20</div>
+</nav>
+
+<div class="hero">
+  <div class="hero-ey anim">Unit V · Lecture 17 · Mobile Forensics Begins</div>
+  <h1 class="hero-t anim d1">Mobile<br><em>Forensics</em><br>Techniques</h1>
+  <p class="hero-d anim d2">The smartphone is the most intimate digital device in human history — and the richest forensic evidence source in most Indian cybercrime cases. This lecture masters the techniques of mobile evidence extraction: what can be found, how to find it legally, and what the courts require.</p>
+  <div class="hero-chips anim d3">
+    <div class="hchip acc">📱 Extraction Levels</div>
+    <div class="hchip acc">🤖 Android Forensics</div>
+    <div class="hchip">🍎 iOS Forensics</div>
+    <div class="hchip">🔐 Encryption & Bypass</div>
+    <div class="hchip">💬 App Evidence</div>
+    <div class="hchip">⚖ Legal Framework</div>
+  </div>
+</div>
+
+<div class="thread">
+  <div class="thread-lbl">🧵 Lecture 17 — Philosophical Thread</div>
+  <div class="thread-q">"The smartphone is not a device. It is a life — compressed into glass and silicon. Every call made, every message sent, every location visited, every photograph taken, every search conducted is recorded and stored. Mobile forensics is the art of reading that life — lawfully, faithfully, and completely — in service of justice."</div>
+  <div class="thread-auth">— The reason mobile forensics has become the most consequential discipline in Indian cybercrime investigation</div>
+</div>
+
+<div class="sw" id="intro">
+  <div class="sr">01 · Why Mobile Forensics Dominates Indian Cybercrime Investigation</div>
+  <h2 class="st">The Mobile Phone — India's Primary Digital Evidence Source</h2>
+  <p class="sl">In approximately 80% of Indian cybercrime cases, the most critical evidence is on a mobile phone — not a laptop or desktop. Understanding why helps calibrate the investigation's priorities.</p>
+
+  <div class="c bl">
+    <div class="ct">India's Mobile Reality — Why Phones Dominate Evidence</div>
+    <p>India has over 800 million smartphone users — and for most of these users, the smartphone is their primary (often only) computing device. This means:<br><br>
+    <strong>All crimes leave mobile traces:</strong> OTP fraud begins and ends on mobile phones. Social media harassment is conducted through mobile apps. Financial transfers happen through mobile banking and UPI. Drug coordination, human trafficking networks, and organised crime all communicate through mobile messaging apps.<br><br>
+    <strong>Mobile devices contain the most personal data:</strong> A smartphone contains call history, SMS records, WhatsApp databases, Instagram DMs, location history, photographs with GPS metadata, browser history, banking apps, UPI transaction logs, contacts, and calendar entries — a complete picture of a person's life that no other device can match.<br><br>
+    <strong>The legal consequence:</strong> Mobile forensics is not a specialised sub-discipline in India — it is the core forensic discipline. Every cybercrime investigator must understand it. Every lawyer in a cybercrime case must know how mobile evidence is obtained, what it proves, and what its legal limitations are.</p>
+  </div>
+
+  <div class="g2">
+    <div>
+      <div class="c sk">
+        <div class="ct">What a Mobile Phone Contains — The Evidence Inventory</div>
+        <p><strong>Communications:</strong> Call logs (incoming, outgoing, missed, duration, timestamps), SMS database, WhatsApp msgstore.db (complete message history), Telegram database, Instagram DMs, email apps<br><br>
+        <strong>Location:</strong> GPS coordinates embedded in photographs (EXIF), Google Location History, cell tower association logs, Wi-Fi connection history, Google Maps search history<br><br>
+        <strong>Financial:</strong> UPI payment logs (PhonePe, GPay, Paytm databases), banking app transaction history, cryptocurrency wallet apps<br><br>
+        <strong>Media:</strong> Photographs with EXIF metadata, screenshots, videos, voice recordings, deleted media in thumbnail caches<br><br>
+        <strong>Device artefacts:</strong> Application install/uninstall history, device identifiers (IMEI, IMSI, serial number), SIM card history, Bluetooth pairing history</p>
+      </div>
+    </div>
+    <div>
+      <div class="c am">
+        <div class="ct">The Unique Legal Challenges of Mobile Forensics</div>
+        <p><strong>1. The lock problem:</strong> Most smartphones are protected by PINs, passwords, fingerprints, or Face ID. Compelling the accused to unlock raises Article 20(3) self-incrimination concerns (Selvi v. Karnataka). Biometric locks may be treated differently from verbal passwords — this remains unsettled in Indian law.<br><br>
+        <strong>2. The encryption problem:</strong> Modern smartphones encrypt all data — even if the device is physically accessed, data is unreadable without the key. Full Disk Encryption (FDE) on Android and Data Protection on iOS make brute-force access extraordinarily difficult without the device's passcode.<br><br>
+        <strong>3. The cloud problem:</strong> Much of what appears to be "on the phone" is actually in the cloud — WhatsApp backups on Google Drive, photos in iCloud, contacts synced with Google. The phone and cloud are a single evidence ecosystem, requiring separate legal processes for each.<br><br>
+        <strong>4. The app-update problem:</strong> Mobile forensic tools are in a constant race with smartphone manufacturers and app developers — each new OS update or app update may break existing extraction methods.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="div"><span>Section 02 → Mobile Extraction Levels</span><span>● ● ○ ○ ○</span></div>
+
+<div class="sw" id="extraction">
+  <div class="sr">02 · Mobile Data Extraction — The Five Levels</div>
+  <h2 class="st">Extraction Levels — From Easiest to Most Invasive</h2>
+  <p class="sl">Mobile forensics extraction occurs at five distinct levels, each accessing different data, each requiring different tools and authority, and each presenting different legal and technical challenges. Click any card to expand.</p>
+
+  <div class="ext-grid">
+    <div class="ext-card l1" onclick="this.classList.toggle('open')">
+      <div class="ext-hd">
+        <span class="ext-level">Level 1 · Least Invasive</span>
+        <div class="ext-title">Manual Extraction</div>
+      </div>
+      <div class="ext-body">
+        <p>Photographing or recording the device screen by hand — navigating through menus, contacts, messages, and settings while an officer photographs or videos the display.</p>
+        <span class="ext-tag">Used when: Device is unlocked and accessible. No forensic tools available. Quick field assessment needed. Authority: device search warrant.</span>
+      </div>
+      <div class="ext-expand"><div class="ext-expand-inner">
+        <strong>Legal significance:</strong> Manual extraction is the weakest evidence type — it can only capture what is visible on screen. It misses deleted data, app databases not visible through the UI, and metadata. Every screen photographed must be documented in the mahazar. The officer conducting manual extraction must be able to testify about what they saw and where. However, manual extraction is legally unassailable for the data it does capture — there is no question of tool reliability since no tool was used. In resource-constrained field situations, it is often the only available option.
+      </div></div>
+    </div>
+
+    <div class="ext-card l2" onclick="this.classList.toggle('open')">
+      <div class="ext-hd">
+        <span class="ext-level">Level 2 · Standard</span>
+        <div class="ext-title">Logical Extraction</div>
+      </div>
+      <div class="ext-body">
+        <p>Using forensic tools (Cellebrite UFED, MSAB XRY) to extract data through the device's operating system API — as if "backing up" the phone. Accesses files the OS exposes but not encrypted databases or deleted data.</p>
+        <span class="ext-tag">Produces: Contacts, call logs, SMS, photos, installed apps, some app data. Does NOT produce: Deleted data, encrypted app databases (WhatsApp on unrooted Android), detailed location history.</span>
+      </div>
+      <div class="ext-expand"><div class="ext-expand-inner">
+        <strong>Legal significance:</strong> Logical extraction is the most commonly used method in Indian CFSL and state FSL examinations. The extraction is conducted through the device's standard backup interface — it does not modify the file system directly, making it less invasive than physical extraction. The Cellebrite UFED report generated from a logical extraction includes the extraction method, the tool version, the device identifiers, and a hash of the extraction output — all required for S.65B certification. Logical extraction from a locked device requires either: the device passcode, biometric bypass (Cellebrite's unlocking capabilities), or ADB backup access (Android with debugging enabled).
+      </div></div>
+    </div>
+
+    <div class="ext-card l3" onclick="this.classList.toggle('open')">
+      <div class="ext-hd">
+        <span class="ext-level">Level 3 · Advanced</span>
+        <div class="ext-title">File System Extraction</div>
+      </div>
+      <div class="ext-body">
+        <p>Extracting the entire file system of the device — all files, directories, and databases. Accesses app databases (including WhatsApp msgstore.db), application data folders, and system files not available through logical extraction.</p>
+        <span class="ext-tag">Produces: WhatsApp database (decrypted), Telegram database, all app databases, system logs, and complete file system. Requires: Root access (Android) or jailbreak/bypass (iOS).</span>
+      </div>
+      <div class="ext-expand"><div class="ext-expand-inner">
+        <strong>Legal significance:</strong> File system extraction is the preferred method for recovering messaging app content. WhatsApp stores messages in the msgstore.db SQLite database in the app's private data directory — accessible only at file system level (or through forensic tool exploits). File system extraction produces a forensic image of the device's file system, which is hashed and certified. The method of access (root, jailbreak, or exploit) must be documented — courts increasingly ask whether the extraction method could have modified data, and the answer must be documented and defensible.
+      </div></div>
+    </div>
+
+    <div class="ext-card l4" onclick="this.classList.toggle('open')">
+      <div class="ext-hd">
+        <span class="ext-level">Level 4 · Deep</span>
+        <div class="ext-title">Physical Extraction (Full Disk Image)</div>
+      </div>
+      <div class="ext-body">
+        <p>Creating a bit-for-bit image of the device's storage — identical to creating a forensic image of a hard drive. Accesses deleted data in unallocated space, encrypted partitions (if key is available), and all file system data.</p>
+        <span class="ext-tag">Produces: Everything including deleted files, unallocated space, and complete storage image. Limitation: Modern encrypted phones — physical image is encrypted and unreadable without the key.</span>
+      </div>
+      <div class="ext-expand"><div class="ext-expand-inner">
+        <strong>Legal significance:</strong> Physical extraction is the gold standard for mobile forensics — but encryption makes it increasingly limited on modern devices. An encrypted physical image of an iPhone running iOS 16+ is forensically useless without the passcode. The forensic examiner must document: (a) whether the device was encrypted; (b) what method was used to create the physical image; (c) whether the image is encrypted or decrypted; and (d) if decrypted, how the key was obtained. This documentation is critical for the S.65B certificate — the certificate must honestly describe what the extraction produced and its limitations.
+      </div></div>
+    </div>
+
+    <div class="ext-card l5" onclick="this.classList.toggle('open')">
+      <div class="ext-hd">
+        <span class="ext-level">Level 5 · Most Invasive</span>
+        <div class="ext-title">Chip-Off / JTAG Extraction</div>
+      </div>
+      <div class="ext-body">
+        <p>Physical hardware extraction — removing the storage chip from the device and reading it directly (chip-off), or accessing the device through debug test points (JTAG). Used for physically damaged devices or when all other methods fail.</p>
+        <span class="ext-tag">Used for: Shattered screens, water damage, devices with locked bootloaders. Destructive: chip-off permanently removes and typically destroys the chip. Highly specialised — very few CFSL labs have this capability.</span>
+      </div>
+      <div class="ext-expand"><div class="ext-expand-inner">
+        <strong>Legal significance:</strong> Chip-off extraction is irreversible — the original device is destroyed in the process. This has significant chain of custody implications: the original device cannot be re-examined if the extraction is challenged. Courts expect that chip-off was the last resort after all non-destructive methods were attempted and failed. The entire decision-making process — why other methods were not feasible, what the device's condition was, who authorised the destructive extraction — must be thoroughly documented before the chip is removed. The extracted data must be hashed immediately after extraction.
+      </div></div>
+    </div>
+  </div>
+</div>
+
+<div class="div"><span>Section 03 → Android vs iOS — Forensic Differences</span><span>● ● ● ○ ○</span></div>
+
+<div class="sw" id="os">
+  <div class="sr">03 · Android vs iOS — The Forensic Comparison</div>
+  <h2 class="st">Android and iOS — Fundamentally Different Forensic Landscapes</h2>
+  <p class="sl">Android and iOS are not simply different phone operating systems — they are fundamentally different forensic evidence environments, with different data structures, different encryption models, and different access challenges.</p>
+
+  <div class="os-compare fi">
+    <div class="os-col android">
+      <div class="os-hd">🤖 Android — More Open, More Variable</div>
+      <div class="os-item"><div class="os-label">File System</div><div class="os-desc">ext4 or F2FS. SQLite databases for most app data. File system structure is well-documented and familiar to forensic tools.</div></div>
+      <div class="os-item"><div class="os-label">Encryption</div><div class="os-desc">Full Disk Encryption (FDE) on older devices; File-Based Encryption (FBE) on Android 7+ — individual files encrypted with different keys. The device passcode is typically the key derivation input.</div></div>
+      <div class="os-item"><div class="os-label">WhatsApp Access</div><div class="os-desc">msgstore.db in /data/data/com.whatsapp/databases/ — accessible with root access or Cellebrite file system extraction. This is the primary source of WhatsApp message content in Indian investigations.</div></div>
+      <div class="os-item"><div class="os-label">Cloud Backup</div><div class="os-desc">Google Drive backup for WhatsApp (may not be E2EE by default), Google Photos, Google Contacts. Accessible through production order to Google.</div></div>
+      <div class="os-item"><div class="os-label">Fragmentation Challenge</div><div class="os-desc">Thousands of Android device models with different firmware. Cellebrite/XRY support varies by model and firmware version. A device model not in the forensic tool's support database requires manual or chip-off extraction.</div></div>
+      <div class="os-item"><div class="os-label">ADB (Android Debug Bridge)</div><div class="os-desc">Manufacturer's official debug interface. Provides logical access to Android devices with USB debugging enabled. Rarely enabled on suspects' devices — but important for seized corporate or developer devices.</div></div>
+    </div>
+    <div class="os-col ios">
+      <div class="os-hd">🍎 iOS — More Closed, More Uniform</div>
+      <div class="os-item"><div class="os-label">File System</div><div class="os-desc">APFS (Apple File System). All data strongly sandboxed — apps cannot access each other's data. More uniform across devices but more challenging to access forensically.</div></div>
+      <div class="os-item"><div class="os-label">Encryption</div><div class="os-desc">Data Protection — Class-based encryption tied to the user's passcode. Post-iOS 13, full disk access without the passcode is effectively impossible. Cellebrite's BFU/AFU distinction: Before First Unlock (BFU — more encrypted) vs After First Unlock (AFU — somewhat more accessible).</div></div>
+      <div class="os-item"><div class="os-label">WhatsApp Access</div><div class="os-desc">WhatsApp database in the app's sandboxed container. Accessible through iTunes backup (if backup is not encrypted) or through Cellebrite's iOS extraction capabilities using device vulnerabilities.</div></div>
+      <div class="os-item"><div class="os-label">Cloud Backup</div><div class="os-desc">iCloud backup — contains app data, messages, photos if backup encryption is not enabled. Accessible through production order to Apple (requires US MLAT) or through the device's own iCloud credentials.</div></div>
+      <div class="os-item"><div class="os-label">Uniformity Advantage</div><div class="os-desc">Fewer device models — forensic tool support is more comprehensive for iPhones than for the Android ecosystem. An iPhone 12 running iOS 15 is the same forensic target regardless of the network operator.</div></div>
+      <div class="os-item"><div class="os-label">Jailbreak Dependency</div><div class="os-desc">Full file system access on iOS typically requires a device-specific jailbreak — exploiting OS vulnerabilities. Jailbreaks are version-specific and may not be available for the latest iOS version. Cellebrite and GrayKey develop jailbreaks commercially, but their applicability depends on the iOS version.</div></div>
+    </div>
+  </div>
+
+  <div class="c rd">
+    <div class="ct">The Lock Screen Problem — India's Unsettled Legal Question</div>
+    <p>When a seized phone is locked, the investigator faces a legal question that Indian courts have not definitively resolved:<br><br>
+    <strong>Can the accused be compelled to unlock their phone?</strong><br>
+    — Selvi v. Karnataka (2010): Compelled revelation of a <em>verbal</em> passcode may violate Article 20(3) (right against self-incrimination) if the passcode is testimonial.<br>
+    — <em>Is biometric unlock (fingerprint, Face ID) "testimonial"?</em> US courts are split on this. Indian courts have not definitively ruled. The argument that biometric unlock is merely "physical" (not testimonial) is advanced — but remains contested.<br>
+    — <strong>Practical reality:</strong> Commercial forensic tools (Cellebrite UFED Premium, GrayKey) can bypass locks on many device models using hardware and software vulnerabilities — without requiring the accused to unlock the phone. This avoids the constitutional question but raises its own question: is exploiting a manufacturer's security vulnerability a lawful investigative act? Again — unsettled in Indian law.<br><br>
+    <strong>Counsel's note:</strong> Until Indian courts resolve these questions, the safest investigative approach is to attempt technical bypass through forensic tools, document all attempts and results, and only present the constitutional question to the court if technical bypass is impossible.</p>
+  </div>
+
+  <div class="story">
+    <h4>🏛 Counsel's Story: The Encrypted Phone and the WhatsApp Cloud Backup</h4>
+    <p>In a 2022 kidnapping-for-ransom case in Rajasthan, one of three accused had an iPhone 14 with an unknown passcode. Cellebrite's extraction attempted failed — the iOS version was too recent for the available jailbreak. The phone remained locked. The prosecution appeared to be missing the communications evidence linking this accused to the crime planning.</p>
+    <p>The forensic examiner, rather than abandoning the digital evidence angle, checked whether the accused had iCloud enabled. They found the accused's iCloud account credentials in a seized notebook. Using these credentials (with court authorisation), they accessed the iCloud backup — which contained the accused's iMessages, WhatsApp backup (the accused had not enabled E2EE for WhatsApp backups), and location data from the 72 hours before the kidnapping. The iCloud backup produced the communications evidence that the locked phone could not.</p>
+    <div class="pl">The lesson: When the device cannot be unlocked, the cloud backup may be the solution. The cloud ecosystem (Google Drive for Android, iCloud for iOS) contains much of the same data as the device — often without the same encryption barriers. A locked encrypted phone does not mean lost evidence; it means the evidence may be in a different location that requires a different legal process to access.</div>
+  </div>
+</div>
+
+<div class="div"><span>Section 04 → Key Mobile Forensic Artefacts</span><span>● ● ● ● ○</span></div>
+
+<div class="sw" id="artefacts">
+  <div class="sr">04 · Key Mobile Artefacts — What to Prioritise</div>
+  <h2 class="st">Mobile Forensic Artefacts — Priority Reference</h2>
+  <p class="sl">Mobile devices contain dozens of forensically significant databases and log files. This reference table identifies the highest-priority artefacts for Indian cybercrime investigations.</p>
+
+  <table class="rt">
+    <thead><tr><th>Artefact</th><th>Location (Android)</th><th>What It Contains</th><th>Case Type Relevance</th><th>Legal Note</th></tr></thead>
+    <tbody>
+      <tr><td>WhatsApp msgstore.db</td><td>/data/data/com.whatsapp/databases/msgstore.db</td><td>Complete message history, media references, group info, deleted message records (partially). Decrypted on device.</td><td>All cases with WhatsApp communication evidence — the most used app in Indian cybercrime</td><td>S.65B certificate from forensic examiner. Extraction method must be documented. E2EE applies during transmission only — local copy is decrypted.</td></tr>
+      <tr><td>Call Logs Database</td><td>/data/data/com.android.providers.contacts/databases/contacts2.db</td><td>All calls — incoming, outgoing, missed — with contact names, numbers, duration, timestamps, SIM slot used</td><td>OTP fraud, conspiracy, harassment — establishes communication between parties</td><td>Typically accessible through logical extraction. More complete than CDRs (shows both sides). Must be verified against CDRs from telecom operator.</td></tr>
+      <tr><td>SMS Database</td><td>/data/data/com.android.providers.telephony/databases/mmssms.db</td><td>All SMS and MMS messages — sent, received, drafts, deleted (partially). Includes OTP messages from banks.</td><td>OTP fraud — the OTP received by the victim, phishing SMS, fraud coordination</td><td>Deleted SMS may be recoverable from database free pages using SQLite forensic tools.</td></tr>
+      <tr><td>Browser History (Chrome)</td><td>/data/data/com.android.chrome/app_chrome/Default/History</td><td>URLs visited, search queries, download history, timestamps. SQLite database.</td><td>Fraud — research into victims; planning; accessing fraudulent platforms</td><td>Even after "Clear browsing data," residual data may remain in SQLite database free pages. Incognito history not retained.</td></tr>
+      <tr><td>Google Location History</td><td>Via Google account (cloud) or locally in Google Maps app databases</td><td>Precise GPS coordinates with timestamps — highly accurate location history</td><td>Alibi verification, presence at crime scene, meeting documentation</td><td>Local data: file system extraction. Cloud data: production order to Google. One of the strongest location evidence sources available.</td></tr>
+      <tr><td>EXIF Metadata (Photos)</td><td>DCIM/Camera/ — embedded in JPEG/HEIC files</td><td>GPS coordinates, timestamp, device make/model, camera settings</td><td>Location and timing evidence — proves where accused was when photographed</td><td>GPS must be enabled for coordinates to be embedded. Timestamp uses device clock — clock accuracy must be verified. Sharing may strip EXIF (WhatsApp strips GPS data before sending).</td></tr>
+      <tr><td>UPI Payment Apps (PhonePe, GPay)</td><td>App-specific databases in /data/data/[package]/</td><td>Transaction history, payee details, timestamps, device fingerprint, network used</td><td>Financial fraud — proves money movement, payee identity</td><td>Requires file system extraction. Corroborate with bank server records and NPCI logs obtained through court order.</td></tr>
+      <tr><td>Telegram Database</td><td>/data/data/org.telegram.messenger/files/cache4.db</td><td>Message history for non-secret chats, contact lists, group memberships. Secret chats are stored with additional encryption and may not be recoverable.</td><td>Organised crime, narcotics, trafficking — Telegram is increasingly used for criminal coordination</td><td>Regular chats stored in database. Secret chats use E2EE with no server copy and may not be accessible even with file system extraction.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="c pu">
+    <div class="ct">Deleted Data Recovery on Mobile Devices</div>
+    <p>Mobile deleted data recovery is more complex than on desktop computers due to encryption and flash storage characteristics:<br><br>
+    <strong>SQLite database free pages:</strong> When a message is deleted from an app's SQLite database (WhatsApp, SMS, Telegram), the record is marked as deleted but may remain in the database file's free pages until overwritten by new data. SQLite forensic tools (DB Browser for SQLite, Oxygen Forensic) can recover these deleted records from free pages.<br><br>
+    <strong>Thumbnail caches:</strong> Even after a photograph is deleted, its thumbnail may persist in system thumbnail caches (thumbnails.db, .thumbnails directory). These thumbnails may be sufficient to identify the content of deleted photographs.<br><br>
+    <strong>Cloud recovery:</strong> If the device backed up to cloud storage before the data was deleted, the cloud backup may contain the deleted data — even if it has been overwritten on the device.<br><br>
+    <strong>SSD/flash storage limitation:</strong> Unlike HDDs, flash storage (used in all smartphones) implements wear levelling and garbage collection that may rapidly overwrite deleted data — especially on newer devices with aggressive storage management. Recovery from unallocated space of flash storage is significantly less reliable than on HDDs.</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     NEW LEGAL SECTION: ARTICLE 20(3) AND SELVI v. KARNATAKA
+     The Constitutional Heart of Mobile Forensics in India
+     ═══════════════════════════════════════════════════════════════ -->
+<div class="div"><span>Section 05 → The Constitutional Law of Compelling Phone Unlocks</span><span>● ● ● ● ●</span></div>
+
+<div class="sw" id="selvi">
+  <div class="sr">05 · Article 20(3) &amp; the Self-Incrimination Problem</div>
+  <h2 class="st">The Right Against Self-Incrimination — Can a Court Compel You to Unlock Your Phone?</h2>
+  <p class="sl">Mobile forensics faces one legal question more than any other: when an accused refuses to unlock their phone, can the court compel them to do so? This is not a procedural question. It is a fundamental constitutional question under Article 20(3) of the Constitution — and the answer has enormous practical consequences for every cybercrime investigation in India.</p>
+
+  <div class="c gd" style="margin-bottom:2rem;">
+    <div class="ct">⚖ The Question at the Heart of Modern Mobile Forensics</div>
+    <p>Nearly every smartphone seized in an Indian cybercrime investigation is encrypted and locked. The forensic tools covered in this course — Cellebrite, MSAB XRY, GrayKey — work, but they do not always succeed on modern devices. When they fail, the investigator faces a choice: give up, or compel the accused to unlock. The constitutional law governing that choice is more consequential than any technical forensic tool.</p>
+  </div>
+
+  <!-- ARTICLE 20(3) — THE CONSTITUTIONAL TEXT -->
+  <h3 style="font-family:'Playfair Display',serif;font-size:1.4rem;color:var(--text);margin-bottom:1rem;">Article 20(3) of the Constitution of India — The Fundamental Protection</h3>
+
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:2rem;margin-bottom:2rem;">
+    <div style="background:rgba(139,28,28,0.08);border:1px solid rgba(139,28,28,0.25);border-radius:8px;padding:1.5rem;margin-bottom:1.5rem;">
+      <strong style="color:var(--text);display:block;margin-bottom:.6rem;">Article 20(3) — The Text</strong>
+      <p style="font-size:.92rem;color:var(--text);line-height:1.75;font-style:italic;">"No person accused of any offence shall be compelled to be a witness against himself."</p>
+    </div>
+
+    <p style="font-size:.87rem;color:var(--text-dim);line-height:1.75;margin-bottom:1rem;">This 17-word provision is one of the most important fundamental rights in the Indian Constitution. It prohibits the state from compelling an accused person to provide evidence that incriminates them. Its interpretation — and its application to new forms of evidence that did not exist in 1950 — has shaped the law of confessions, narcoanalysis, brain mapping, DNA testing, and now mobile phone unlocking.</p>
+
+    <p style="font-size:.87rem;color:var(--text-dim);line-height:1.75;">The provision has three key elements, each of which must be present for protection to apply: (a) the person must be <strong>accused of an offence</strong> (not merely a witness or suspect without formal charge); (b) the action must be <strong>compulsion</strong> by the state (not voluntary disclosure); and (c) the person must be compelled <strong>to be a witness against himself</strong> — to provide testimonial evidence that tends to incriminate.</p>
+  </div>
+
+  <!-- SELVI v. KARNATAKA — THE LANDMARK CASE -->
+  <h3 style="font-family:'Playfair Display',serif;font-size:1.4rem;color:var(--text);margin-bottom:1rem;"><em>Selvi &amp; Others v. State of Karnataka</em> (2010) — The Five-Judge Bench Decision</h3>
+
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:2rem;margin-bottom:2rem;">
+    <div style="font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#b8860b;margin-bottom:.5rem;">Supreme Court · 5-Judge Bench · 2010</div>
+    <p style="font-size:.87rem;color:var(--text-dim);line-height:1.75;margin-bottom:1rem;">In <em>Selvi v. State of Karnataka</em>, a five-judge constitutional bench of the Supreme Court addressed whether narcoanalysis tests, polygraph examinations, and brain electrical activation profiling (BEAP) — administered without the accused's consent — violate Article 20(3). The judgment is the leading Indian authority on the scope of compelled disclosure and is directly applicable to mobile phone unlocking.</p>
+
+    <h4 style="color:var(--text);font-size:1.05rem;margin-bottom:.75rem;">The Court's Core Holdings</h4>
+    <ul style="font-size:.86rem;color:var(--text-dim);line-height:1.85;margin:0 0 1.25rem 1.25rem;">
+      <li><strong style="color:var(--text);">Compelled narcoanalysis, polygraph, and BEAP tests violate Article 20(3):</strong> These tests yield testimonial responses. Compelling an accused to undergo them — even with "no pain" techniques — amounts to compelling them to be a witness against themselves.</li>
+      <li><strong style="color:var(--text);">The test is whether the compulsion produces "testimonial" material:</strong> Testimonial material communicates knowledge or beliefs originating in the accused's mind. Physical evidence that merely comes from their body (hair, blood, fingerprints) is not testimonial and is not protected — following earlier authority in <em>State of Bombay v. Kathi Kalu Oghad</em> (1961).</li>
+      <li><strong style="color:var(--text);">The right extends beyond formal trial:</strong> Article 20(3) protection applies from the stage of investigation onwards — not only during trial. An accused during custodial interrogation is protected.</li>
+      <li><strong style="color:var(--text);">Consent must be free and informed:</strong> Even where tests are undertaken with consent, the consent must be genuinely voluntary — not obtained through coercion, deception, or psychological pressure. A consent form signed under custodial conditions may not meet this standard.</li>
+      <li><strong style="color:var(--text);">Right to a fair trial under Article 21:</strong> The Court further held that compelling these tests violates personal liberty under Article 21 and the right to a fair trial — linking Article 20(3) to the broader due process framework.</li>
+    </ul>
+
+    <div style="background:rgba(184,134,11,0.07);border-radius:6px;padding:1rem;font-size:.86rem;">
+      <strong style="color:var(--text);">The Selvi framework for distinguishing testimonial from physical evidence:</strong> The Court drew on the "testimonial compulsion" doctrine from American Fifth Amendment jurisprudence (Schmerber v. California, 1966; Doe v. United States, 1988) while grounding its reasoning in Indian constitutional history. The key distinction: what the person <em>knows</em> is testimonial; what the person <em>is</em> is not. A fingerprint is what a person is — physical evidence. A password remembered in the mind is what a person knows — testimonial.
+    </div>
+  </div>
+
+  <!-- APPLICATION TO PHONE UNLOCKING -->
+  <h3 style="font-family:'Playfair Display',serif;font-size:1.4rem;color:var(--text);margin-bottom:1rem;">Applying <em>Selvi</em> to Mobile Phone Unlocking — The Three Scenarios</h3>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1.25rem;margin-bottom:2rem;">
+
+    <div style="background:var(--surface);border:1px solid var(--border);border-left:4px solid #8b1c1c;border-radius:8px;padding:1.5rem;">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#8b1c1c;margin-bottom:.5rem;">Scenario 1 · Password / PIN</div>
+      <h4 style="color:var(--text);font-size:1rem;margin-bottom:.7rem;">Almost Certainly Protected Under Article 20(3)</h4>
+      <p style="font-size:.86rem;color:var(--text-dim);line-height:1.75;margin-bottom:.75rem;">A password or PIN is information held in the accused's mind. Compelling its disclosure falls squarely within the Selvi framework — it requires the accused to produce testimonial material (what they know). Courts applying Selvi should refuse to compel password disclosure even on a court direction.</p>
+      <div style="background:rgba(139,28,28,0.08);border-radius:6px;padding:.85rem;font-size:.82rem;">
+        <strong style="color:var(--text);">Practical position:</strong> The accused cannot be compelled to disclose their password. If they refuse, the investigator must rely on forensic tools (GrayKey for iOS, Cellebrite Premium for Android) — and if those fail, the device may remain inaccessible.
+      </div>
+    </div>
+
+    <div style="background:var(--surface);border:1px solid var(--border);border-left:4px solid #b8860b;border-radius:8px;padding:1.5rem;">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#b8860b;margin-bottom:.5rem;">Scenario 2 · Fingerprint Unlock</div>
+      <h4 style="color:var(--text);font-size:1rem;margin-bottom:.7rem;">Legally Unsettled — Arguable Either Way</h4>
+      <p style="font-size:.86rem;color:var(--text-dim);line-height:1.75;margin-bottom:.75rem;">A fingerprint is physical evidence (following Kathi Kalu Oghad). Compelling its taking is not testimonial compulsion under Selvi. However, using the fingerprint to unlock a device indirectly compels production of the phone's contents — which may include testimonial material. The question of whether compelled biometric unlocking is equivalent to compelled physical evidence or compelled testimonial production remains unresolved in Indian courts.</p>
+      <div style="background:rgba(184,134,11,0.08);border-radius:6px;padding:.85rem;font-size:.82rem;">
+        <strong style="color:var(--text);">Practical position:</strong> Courts have not uniformly ruled on compelled fingerprint unlocking. Some US courts have held it permissible (physical act); others have held it impermissible (leads to testimonial content). Indian courts will have to decide this — and lawyers arguing these cases should be prepared with both positions.
+      </div>
+    </div>
+
+    <div style="background:var(--surface);border:1px solid var(--border);border-left:4px solid #3d7a8a;border-radius:8px;padding:1.5rem;">
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#3d7a8a;margin-bottom:.5rem;">Scenario 3 · Face Unlock</div>
+      <h4 style="color:var(--text);font-size:1rem;margin-bottom:.7rem;">Similarly Unsettled — Physical But Leads to Contents</h4>
+      <p style="font-size:.86rem;color:var(--text-dim);line-height:1.75;margin-bottom:.75rem;">A face is physical. Holding a phone to an accused's face while they are under lawful custody is not, in itself, testimonial compulsion. But like fingerprint unlock, it results in exposure of the phone's testimonial contents. The doctrinal question is the same: does the physical act that compels testimonial content cross the Article 20(3) line?</p>
+      <div style="background:rgba(61,122,138,0.08);border-radius:6px;padding:.85rem;font-size:.82rem;">
+        <strong style="color:var(--text);">Practical position:</strong> The argument that the accused can be held while their face is shown to the phone is legally plausible but aggressive. It has not been definitively tested in Indian courts, but a defence counsel armed with Selvi will argue the indirect testimonial effect renders it unconstitutional.
+      </div>
+    </div>
+
+  </div>
+
+  <!-- KATHI KALU OGHAD — THE DISTINCTION THAT PRECEDES SELVI -->
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:2rem;margin-bottom:2rem;">
+    <div style="font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#b8860b;margin-bottom:.5rem;">Supreme Court · 11-Judge Bench · 1961</div>
+    <h4 style="color:var(--text);font-size:1.1rem;margin-bottom:1rem;"><em>State of Bombay v. Kathi Kalu Oghad</em> — The Physical vs Testimonial Distinction</h4>
+    <p style="font-size:.87rem;color:var(--text-dim);line-height:1.75;margin-bottom:1rem;">Decades before <em>Selvi</em>, an eleven-judge bench of the Supreme Court in <em>Kathi Kalu Oghad</em> addressed the scope of Article 20(3) in the context of compelled physical specimens. The Court held that Article 20(3) does not protect against compelled production of:</p>
+    <ul style="font-size:.86rem;color:var(--text-dim);line-height:1.85;margin:0 0 1rem 1.25rem;">
+      <li>Fingerprints</li>
+      <li>Palm impressions</li>
+      <li>Specimen handwriting</li>
+      <li>Specimen signature</li>
+      <li>Voice samples</li>
+      <li>Blood, hair, or other bodily substances</li>
+    </ul>
+    <p style="font-size:.87rem;color:var(--text-dim);line-height:1.75;margin-bottom:1rem;">The reasoning: these are physical specimens that exist independently of the accused's knowledge. They are <em>what the person is</em>, not <em>what the person knows</em>. Compelling their production is not compelled testimony.</p>
+    <div style="background:rgba(184,134,11,0.07);border-radius:6px;padding:1rem;font-size:.86rem;">
+      <strong style="color:var(--text);">The Kathi Kalu–Selvi framework applied to mobile forensics:</strong> Under this combined doctrine, a fingerprint can be compelled (Kathi Kalu) — but a PIN cannot (Selvi, because a PIN is testimonial). The difficult middle ground is biometric unlock: the fingerprint itself is physical, but its forensic use compels exposure of testimonial content. The question is whether compulsion of a physical act that produces testimonial evidence is itself testimonial compulsion — a question Indian courts have not definitively answered.
+    </div>
+  </div>
+
+  <!-- RILEY v. CALIFORNIA — THE COMPARATIVE POINT -->
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:2rem;margin-bottom:2rem;">
+    <div style="font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#3d7a8a;margin-bottom:.5rem;">Comparative Authority · US Supreme Court · 2014</div>
+    <h4 style="color:var(--text);font-size:1.1rem;margin-bottom:1rem;"><em>Riley v. California</em> — The US Position and Its Relevance to Indian Jurisprudence</h4>
+    <p style="font-size:.87rem;color:var(--text-dim);line-height:1.75;margin-bottom:1rem;">In <em>Riley v. California</em>, the US Supreme Court unanimously held that police generally may not, without a warrant, search digital information on a cell phone seized from an individual who has been arrested. Chief Justice Roberts wrote:</p>
+    <blockquote style="margin:0 0 1rem 0;padding:1rem 1.25rem;background:rgba(61,122,138,0.08);border-left:4px solid #3d7a8a;font-size:.88rem;color:var(--text);line-height:1.75;font-style:italic;">
+      "Modern cellphones are not just another technological convenience. With all they contain and all they may reveal, they hold for many Americans the privacies of life." (Roberts, C.J., writing for a unanimous Court)
+    </blockquote>
+    <p style="font-size:.87rem;color:var(--text-dim);line-height:1.75;margin-bottom:1rem;">The US Fourth Amendment reasoning does not translate directly into Indian constitutional law. But the core insight — that a mobile phone today holds far more personal information than a physical home ever did, and therefore attracts the highest level of privacy protection — is a reasoning that post-<em>Puttaswamy</em> Indian courts have begun to accept.</p>
+    <div style="background:rgba(61,122,138,0.08);border-radius:6px;padding:1rem;font-size:.86rem;">
+      <strong style="color:var(--text);">The developing direction in India:</strong> Several Indian High Courts have begun to require specific warrant justification for extracting data from seized phones rather than treating them as freely accessible. <em>Puttaswamy</em> proportionality is being invoked to limit the scope of mobile data extraction even where the seizure is lawful. The Indian position has not reached <em>Riley</em> but is moving in its direction. Lawyers practising in this area should watch for the first Indian Supreme Court case that definitively addresses warrantless mobile phone searches — it is likely coming in the next few years.
+    </div>
+  </div>
+
+  <!-- PRACTICAL GUIDANCE FOR INVESTIGATORS AND DEFENCE -->
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:2rem;">
+    <div style="font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#8b1c1c;margin-bottom:.5rem;">🏛 Counsel's Framework — How to Argue These Cases</div>
+    <h4 style="color:var(--text);font-size:1.1rem;margin-bottom:1rem;">For the Prosecution and for the Defence</h4>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;">
+      <div>
+        <strong style="color:var(--text);display:block;margin-bottom:.6rem;">For the Prosecution</strong>
+        <ul style="font-size:.85rem;color:var(--text-dim);line-height:1.85;margin:0 0 0 1.1rem;padding:0;">
+          <li>Attempt all technically feasible extraction methods before seeking a compulsion order.</li>
+          <li>Where the accused has consented, ensure the consent is in writing and obtained in non-coercive circumstances — ideally in the presence of counsel.</li>
+          <li>For biometric unlock attempts, argue the Kathi Kalu physical-evidence line — but be prepared for the Selvi testimonial-production counter.</li>
+          <li>Preserve cloud-held backups under Section 91 CrPC / S.67C IT Act — these may contain the same evidence without raising Article 20(3) concerns.</li>
+          <li>If all else fails, build the case on circumstantial evidence — many cybercrime cases have been successfully prosecuted without phone contents where external evidence (CDRs, bank records, eyewitnesses) sufficed.</li>
+        </ul>
+      </div>
+      <div>
+        <strong style="color:var(--text);display:block;margin-bottom:.6rem;">For the Defence</strong>
+        <ul style="font-size:.85rem;color:var(--text-dim);line-height:1.85;margin:0 0 0 1.1rem;padding:0;">
+          <li>Resist all password disclosure demands citing Selvi and Article 20(3) — the law is clearly on your side for testimonial material.</li>
+          <li>For biometric unlock, argue the indirect testimonial production theory — the physical act produces testimonial content, which Selvi protects.</li>
+          <li>Challenge the voluntariness of any consent obtained during custody — custodial conditions inherently coerce.</li>
+          <li>Invoke Puttaswamy proportionality to limit the scope of any permitted extraction — even a valid extraction must be targeted, not comprehensive.</li>
+          <li>Where cloud backups are sought, verify the warrant scope specifically covers cloud accounts — Section 91 orders for physical devices do not automatically extend to cloud data.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="div"><span>Section 06 → Glossary & Assessment</span><span>● ● ● ● ● ●</span></div>
+
+<div class="sw" id="glossary">
+  <div class="sr">06 · Glossary</div>
+  <h2 class="st">Key Terms from Lecture 17</h2>
+  <div class="gl">
+    <div class="gli">
+      <button class="glt" onclick="tG(this.parentElement)"><span><span class="term">Full Disk Encryption (FDE) vs File-Based Encryption (FBE)</span><span class="dom">Mobile Security · Forensic Impact</span></span><span class="chev">▼</span></button>
+      <div class="glb"><div class="glbi">FDE (older Android): The entire storage partition is encrypted with a single key derived from the user's passcode. Decrypting requires the passcode. FBE (Android 7+, all iOS): Individual files are encrypted with different keys — some files are accessible before the device is unlocked (for phone call functionality), others only after unlock. FBE makes targeted forensic access possible for some data even on locked devices, but critical evidence (app databases) typically remains encrypted until the device is unlocked.
+        <div class="gleg">Forensic implication: On an FBE device, a forensic tool may be able to extract call logs and some system data even without the passcode (Before First Unlock / BFU state), but app databases like WhatsApp msgstore.db remain encrypted. After First Unlock (AFU state — device unlocked at least once since power-on), more data is accessible. This is why Faraday bag + maintaining device power is critical: allowing the battery to die puts the device back into BFU state.</div>
+      </div></div>
+    </div>
+    <div class="gli">
+      <button class="glt" onclick="tG(this.parentElement)"><span><span class="term">msgstore.db (WhatsApp Database)</span><span class="dom">Mobile Artefact · Most Important</span></span><span class="chev">▼</span></button>
+      <div class="glb"><div class="glbi">The SQLite database file that stores WhatsApp message history on an Android device. Located in the WhatsApp app's private data directory. Contains: all messages (sent, received, and partially deleted), media file references, group chat metadata, contact details, and read/delivery receipts. The database is encrypted on disk but decrypted and accessible when the phone is unlocked. Mobile forensic tools (Cellebrite UFED, MSAB XRY) extract this database as part of a file system or physical extraction.
+        <div class="gleg">Why this matters: WhatsApp cannot provide message content from its servers (E2EE). The msgstore.db is the only source of WhatsApp message content — making it the single most important database in mobile forensics for Indian cybercrime investigations. If this database is not recovered, WhatsApp evidence may be limited to metadata from the platform.</div>
+      </div></div>
+    </div>
+    <div class="gli">
+      <button class="glt" onclick="tG(this.parentElement)"><span><span class="term">AFU / BFU (After First Unlock / Before First Unlock)</span><span class="dom">iOS/Android Forensic State</span></span><span class="chev">▼</span></button>
+      <div class="glb"><div class="glbi">Two states of a device's encryption accessibility. BFU: The device has not been unlocked since it was powered on — most data is in a highly encrypted state. Call logs, some system data accessible; app databases typically not. AFU: The device has been unlocked at least once since power-on — more data becomes accessible as encryption keys are loaded into memory. AFU extractions yield significantly more data than BFU extractions on the same device.
+        <div class="gleg">Practical implication: A seized phone that is powered off goes into BFU state when restarted. A phone that is powered on but screen-locked is in AFU state — its encryption keys are in memory, making it potentially more accessible. This is why the Faraday bag must be applied while the phone is still powered on when possible — maintaining AFU state preserves the most accessible forensic condition.</div>
+      </div></div>
+    </div>
+    <div class="gli">
+      <button class="glt" onclick="tG(this.parentElement)"><span><span class="term">IMEI (International Mobile Equipment Identity)</span><span class="dom">Device Identifier · Legal Significance</span></span><span class="chev">▼</span></button>
+      <div class="glb"><div class="glbi">A unique 15-digit identifier assigned to every mobile device globally. Encoded in the device hardware — it persists regardless of which SIM card is inserted. CDRs record the IMEI of the device making each call — allowing investigators to track a specific physical device across multiple SIM changes. IMEI cloning (changing the software-level IMEI) is possible but illegal and detectable.
+        <div class="gleg">Forensic significance: In OTP fraud investigations, the fraudster frequently changes SIM cards to avoid identification. However, CDRs consistently record the same IMEI — linking all calls to the same physical device regardless of which SIM was used. IMEI tracking (requesting CDRs for a specific IMEI) allows the investigation to follow the device rather than the SIM, even when the fraudster swaps SIMs repeatedly.</div>
+      </div></div>
+    </div>
+    <div class="gli">
+      <button class="glt" onclick="tG(this.parentElement)"><span><span class="term">iTunes Backup (iOS)</span><span class="dom">iOS Evidence Source</span></span><span class="chev">▼</span></button>
+      <div class="glb"><div class="glbi">A backup of an iOS device created by iTunes (macOS/Windows). Contains most app data, messages, contacts, photos, and app databases — including WhatsApp (if backup is not encrypted with an additional password). The backup may be on the accused's computer (seized separately) or on iCloud. An unencrypted iTunes backup is forensically equivalent to a full logical extraction of the iOS device — and may be accessible even when the phone itself is locked.
+        <div class="gleg">Forensic workflow: If the accused's iOS device is locked and cannot be bypassed, check the accused's seized computer for iTunes backups. An iTunes backup created before the arrest may contain all the evidence on the phone at the time of backup, without requiring the phone to be unlocked. Always check for iTunes backups as part of the examination plan for iOS device cases.</div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="tkwy">
+    <div class="tkwy-lbl">🧵 Lecture 17 — Thread Closing</div>
+    <h3>"The smartphone is not a device. It is a life. Read it lawfully and faithfully."</h3>
+    <ul>
+      <li>Mobile forensics is the dominant forensic discipline in Indian cybercrime — approximately 80% of cases have mobile phones as the primary evidence source</li>
+      <li>Five extraction levels from least to most invasive: manual → logical → file system → physical → chip-off. Each requires different tools, produces different data, and has different legal justifications</li>
+      <li>Android and iOS are fundamentally different forensic environments — Android is more variable (device fragmentation) but more accessible; iOS is more uniform but more closed, particularly on recent versions</li>
+      <li>WhatsApp msgstore.db on the seized Android device is the most important database in Indian mobile forensics — it contains decrypted message history that the platform itself cannot provide</li>
+      <li>When the phone is locked: try forensic tool bypass → check iCloud/Google Drive cloud backup → check for iTunes backup on a seized computer. A locked phone does not mean lost evidence</li>
+      <li>AFU state (device has been unlocked at least once since power-on) is significantly more forensically accessible than BFU state — maintain device power in Faraday bag to preserve AFU state</li>
+    </ul>
+  </div>
+</div>
+
+<div class="sw" id="quiz" style="padding-top:0">
+  <div class="sr">06 · Assessment</div>
+  <h2 class="st">Knowledge Check — Lecture 17</h2>
+  <div class="qbox">
+    <div class="qlbl">⚖ Assessment · Unit V · Lecture 17</div>
+    <div id="qc">
+      <div class="qq active" id="q0">
+        <div class="qqn">1. A seized Android phone contains critical WhatsApp evidence. The phone is locked with a PIN unknown to investigators. Cellebrite UFED's standard logical extraction fails due to the lock. WhatsApp confirms it cannot provide message content. What is the correct next investigative step?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(0,0,'wrong')">The WhatsApp evidence is permanently inaccessible — E2EE means no copy of message content exists that can be accessed without the PIN</button>
+          <button class="qopt" onclick="aQ(0,1,'correct')">Attempt Cellebrite file system or physical extraction using device-specific vulnerability exploits. Additionally: check if the accused's Google account (linked to the phone) has a WhatsApp backup on Google Drive that is not E2EE encrypted — obtainable through a production order to Google. Check for a WhatsApp backup on any seized computer. The locked phone is not the only possible source of the data.</button>
+          <button class="qopt" onclick="aQ(0,2,'wrong')">Apply to court to compel the accused to provide their PIN — self-incrimination concerns do not apply to phone PINs under Indian law</button>
+          <button class="qopt" onclick="aQ(0,3,'wrong')">Perform chip-off extraction immediately — physical removal of the storage chip is the standard first response to a locked phone</button>
+        </div>
+        <div class="qfb" id="fb0"></div>
+        <div><button class="qnxt" id="next0" onclick="nQ(1)">Next →</button></div>
+      </div>
+      <div class="qq" id="q1">
+        <div class="qqn">2. An investigating officer seizes a suspected fraudster's phone. The phone is powered on and the screen is locked. The officer immediately powers it off before placing it in an evidence bag. What is the forensic consequence of this action?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(1,0,'wrong')">No consequence — powering off preserves the phone's state and prevents remote wipe</button>
+          <button class="qopt" onclick="aQ(1,1,'correct')">The phone moves from AFU (After First Unlock) state to BFU (Before First Unlock) state when powered off. In BFU state, file-based encryption means app databases like WhatsApp msgstore.db are encrypted and inaccessible even with forensic tools — significantly reducing the data that can be extracted. The correct approach was to place the powered-on phone directly into a Faraday bag (blocking network signals including remote wipe), maintaining AFU state while preventing remote commands</button>
+          <button class="qopt" onclick="aQ(1,2,'wrong')">The phone's data is now more secure — powering off enhances data preservation</button>
+          <button class="qopt" onclick="aQ(1,3,'wrong')">Minor consequence — BFU extraction still recovers call logs and SMS which are the most important evidence</button>
+        </div>
+        <div class="qfb" id="fb1"></div>
+        <div><button class="qnxt" id="next1" onclick="nQ(2)">Next →</button></div>
+      </div>
+      <div class="qq" id="q2">
+        <div class="qqn">3. In an OTP fraud case, CDRs show the fraudster's SIM changed 6 times over 3 months — each time making fraud calls before the SIM was deactivated. Yet investigators believe it was the same person using the same physical device each time. Which mobile identifier allows this conclusion?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(2,0,'wrong')">The phone number — which remains constant regardless of SIM changes</button>
+          <button class="qopt" onclick="aQ(2,1,'correct')">The IMEI — the unique hardware identifier embedded in the device that appears consistently in CDRs regardless of which SIM card is inserted. Requesting CDRs filtered by IMEI (rather than phone number) shows all six SIM cards were used in the same physical device — linking all fraud calls to a single handset, enabling device tracking and ultimately device seizure as the physical evidence linking the accused to all the fraudulent calls</button>
+          <button class="qopt" onclick="aQ(2,2,'wrong')">The IMSI — the SIM-specific identifier that persists across device changes</button>
+          <button class="qopt" onclick="aQ(2,3,'wrong')">The MAC address — the wireless network identifier that remains constant across SIM changes</button>
+        </div>
+        <div class="qfb" id="fb2"></div>
+        <div><button class="qnxt" id="next2" onclick="nQ(3)">Next →</button></div>
+      </div>
+      <div class="qq" id="q3">
+        <div class="qqn">4. An accused in a cybercrime case refuses to disclose the PIN to his phone. The investigating officer seeks a direction from the Magistrate compelling the accused to reveal the PIN. Under Selvi v. State of Karnataka (2010) and Article 20(3) of the Constitution, is such compulsion permissible?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(3,0,'wrong')">Yes — a Magistrate has the authority under CrPC Section 91 to compel production of information needed for investigation, including passwords</button>
+          <button class="qopt" onclick="aQ(3,1,'wrong')">Yes — if the offence is cognizable and the evidence on the phone is material, constitutional protection gives way to investigative necessity</button>
+          <button class="qopt" onclick="aQ(3,2,'correct')">No — a PIN is testimonial material (information held in the accused's mind). Under Selvi v. Karnataka, compelling disclosure of testimonial material violates Article 20(3) - the right against self-incrimination. The right is protected from the investigation stage onwards, not only at trial. Section 91 CrPC cannot be used to override the fundamental right. The investigator must rely on forensic tools to bypass the PIN - and if unsuccessful, the device may remain inaccessible.</button>
+          <button class="qopt" onclick="aQ(3,3,'wrong')">No — because CrPC Section 91 does not apply to digital devices, only to physical documents</button>
+        </div>
+        <div class="qfb" id="fb3"></div>
+        <div><button class="qnxt" id="next3" onclick="nQ(4)">Next →</button></div>
+      </div>
+      <div class="qq" id="q4">
+        <div class="qqn">5. Contrast the Selvi (2010) position with State of Bombay v. Kathi Kalu Oghad (1961). Under the combined framework, which of the following can be compelled from an accused over their objection, and which cannot?</div>
+        <div class="qopts">
+          <button class="qopt" onclick="aQ(4,0,'wrong')">Both fingerprints and passwords can be compelled because they are needed for investigation</button>
+          <button class="qopt" onclick="aQ(4,1,'wrong')">Neither fingerprints nor passwords can be compelled — both are protected under Article 20(3)</button>
+          <button class="qopt" onclick="aQ(4,2,'correct')">Fingerprints CAN be compelled under Kathi Kalu Oghad — they are physical specimens, what the person IS, not what they KNOW. Passwords CANNOT be compelled under Selvi — they are testimonial material, what the person knows, which Article 20(3) protects. The unresolved middle ground is compelled biometric unlock: the fingerprint act is physical (Kathi Kalu-permissible) but it produces exposure of testimonial contents (Selvi-problematic). Indian courts have not definitively decided whether compelled biometric phone unlocking crosses the Article 20(3) line, creating a live area of constitutional uncertainty.</button>
+          <button class="qopt" onclick="aQ(4,3,'wrong')">Both can be compelled but only if the accused is formally charged (not merely arrested)</button>
+        </div>
+        <div class="qfb" id="fb4"></div>
+        <div><button class="qnxt" id="next4" onclick="showSc()">See Results →</button></div>
+      </div>
+
+      <div class="qscore" id="qscore">
+        <div class="sbig" id="snum">0/5</div>
+        <div class="smsg" id="smsg"></div>
+        <button class="qnxt" style="display:inline-block;margin-top:1.5rem" onclick="resetQ()">Retake</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="rmo">
+  <div style="max-width:1120px;margin:0 auto">
+    <div style="font-family:'Noto Sans Mono',monospace;font-size:9px;letter-spacing:.25em;color:rgba(128,200,240,.55);text-transform:uppercase;margin-bottom:.4rem">Course Roadmap</div>
+    <div style="font-family:'Lexend',sans-serif;font-size:1.6rem;color:#fff;font-weight:800">CYT-112 · Digital Forensics — 20 Lectures</div>
+  </div>
+  <div class="rmg">
+    <div class="rmu"><div class="rnum">Units I–IV ✓</div><div class="rtitle">Complete</div><span class="rlec done">L1–L16 ✓</span></div>
+    <div class="rmu cur"><div class="rnum">Unit V · Active</div><div class="rtitle">Mobile Forensics & Legal Aspects</div><span class="rlec active">L17: Mobile Techniques ← Here</span><span class="rlec">L18: Mobile Tools</span><span class="rlec">L19: IT Act 2000 & 2008</span><span class="rlec">L20: Recent Trends</span></div>
+    <div class="rmu"><div class="rnum">Course</div><div class="rtitle">40 Hours Total</div><span class="rlec">5 Units · 20 Lectures</span></div>
+    <div class="rmu"><div class="rnum">Progress</div><div class="rtitle">17 of 20</div><span class="rlec">Unit V: 1 of 4 done</span></div>
+    <div class="rmu"><div class="rnum">Remaining</div><div class="rtitle">3 Lectures Left</div><span class="rlec">L18, L19, L20</span></div>
+  </div>
+</div>
+<footer>
+  <div class="brand"><span>CYT·112</span> · Unit V · Lecture 17 — Mobile Forensics Techniques</div>
+  <div>VMSBUT Dehradun · 2024–25</div>
+  <div>Next → Lecture 18: Mobile Forensics Tools</div>
+</footer>
+
+<script>
+window.addEventListener('scroll',()=>{document.getElementById('pb').style.width=(window.scrollY/(document.body.scrollHeight-window.innerHeight)*100)+'%'});
+const fi=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('vis')}),{threshold:.15});document.querySelectorAll('.fi').forEach(el=>fi.observe(el));
+function tG(item){const isO=item.classList.contains('open');document.querySelectorAll('.gli').forEach(i=>{i.classList.remove('open');i.querySelector('.glb').style.maxHeight='0'});if(!isO){item.classList.add('open');const b=item.querySelector('.glb');b.style.maxHeight=b.scrollHeight+'px'}}
+const fb={
+  fb0:{correct:'Correct — the locked phone is not the only source. E2EE applies to transmission; the local msgstore.db is decrypted and accessible through file system extraction using device-specific exploits. WhatsApp backups on Google Drive (accessible through production order to Google) often exist and may not be E2EE encrypted. iTunes backups on seized computers may contain WhatsApp data. A multi-source approach is always required — a locked phone does not mean lost evidence.',wrong:'E2EE means WhatsApp cannot provide server-stored content — but the device contains a decrypted local copy in msgstore.db, accessible through file system extraction. Cloud backups may also contain the data. Chip-off is a last resort, not a first response to a locked phone — it is destructive and irreversible. Compelling PIN disclosure raises unresolved Article 20(3) questions and should not be the first approach.'},
+  fb1:{correct:'Exactly right. Powering off moves the device from AFU to BFU state — a critical distinction under File-Based Encryption. In AFU state, encryption keys for app databases are in memory and the data is relatively accessible. In BFU state, those keys are gone and the databases are encrypted. The correct first response is Faraday bag while the phone is powered on — blocking network signals (preventing remote wipe) while maintaining AFU state. Power-off should only occur if there is a specific reason related to RAM capture or live forensics.',wrong:'Powering off a phone does not preserve forensic state — it changes it, significantly reducing the data accessible to forensic tools. File-Based Encryption (FBE) on modern Android and iOS means app databases are encrypted when the phone is not in AFU state. The Faraday bag — not power-off — is the correct first response to a powered-on seized phone. The Faraday bag blocks network signals (preventing remote wipe) while maintaining AFU state.'},
+  fb2:{correct:'The IMEI is the hardware-level device identifier — it is recorded in CDRs alongside the SIM information. Regardless of how many SIMs are swapped, the same IMEI appears consistently. Requesting CDRs filtered by IMEI rather than phone number reveals all SIM cards used in the same device. This is a standard technique in OTP fraud investigations where SIM swapping is used to evade identification — the device is the constant, the SIM is the variable, and IMEI tracking follows the device.',wrong:'Phone numbers change with SIM swaps — that is the point of swapping SIMs. The IMSI is SIM-specific (embedded in the SIM card) — it changes when the SIM changes. MAC addresses are network interface identifiers not recorded in CDRs. The IMEI is the hardware device identifier that persists across all SIM changes and appears in CDRs — it is the investigative anchor when SIM swapping is used to evade tracking.'},
+  fb3:{correct:'Correct and constitutionally fundamental. Selvi v. State of Karnataka (2010), a five-judge constitutional bench, held that compelling testimonial material - information held in the accused\'s mind - violates Article 20(3). A PIN is precisely such testimonial material. Article 20(3) protection operates from the investigation stage onwards, not only at trial. Section 91 CrPC does not override the fundamental right - it is subject to constitutional limits. The only lawful route is technical bypass using forensic tools such as GrayKey for iOS or Cellebrite Premium for certain Android devices. When those tools fail, the device may remain inaccessible - and Indian courts have consistently declined to order accused persons to disclose their passwords to resolve that problem.',wrong:'This is a common misunderstanding that has serious constitutional consequences. Section 91 CrPC is not a blank authorisation - it is subject to fundamental rights including Article 20(3). Selvi v. Karnataka (2010) held that compelling testimonial material from an accused violates the right against self-incrimination. A PIN is testimonial - information held in the mind. Even where investigators face significant difficulty accessing a device, the Constitution does not bend. The accused cannot be compelled to disclose their PIN. This is a limit that Indian constitutional law imposes on investigative power, and it is one that mobile forensics must accept.'},
+  fb4:{correct:'Correct and comprehensive. The Kathi Kalu Oghad (1961) and Selvi (2010) framework together draws a sharp line between physical specimens and testimonial material. Fingerprints, palm impressions, handwriting samples, voice samples, hair, and blood can all be compelled because they are physical - what the person IS. Passwords, PINs, narcoanalysis statements, and polygraph responses cannot be compelled because they are testimonial - what the person KNOWS. The difficult middle ground in mobile forensics is compelled biometric unlock: the act itself is physical (fingerprint touch, face presentation) but produces exposure of testimonial content (everything on the phone). Indian courts have not resolved this. Defence counsel will argue Selvi applies; prosecution will argue Kathi Kalu applies. The answer will shape the next decade of Indian mobile forensics law.',wrong:'The answer is asymmetric, not symmetric. Indian constitutional law distinguishes between physical evidence (compellable under Kathi Kalu) and testimonial material (not compellable under Selvi). The two categories are treated differently under Article 20(3). Fingerprints - physical specimens - can be compelled. Passwords - testimonial material from the mind - cannot. Whether compelled biometric phone unlock crosses from the first category into the second is the unresolved constitutional question for the current generation of Indian mobile forensics practitioners and lawyers.'}
+};
+let score=0;
+function aQ(qn,oi,r){const q=document.getElementById('q'+qn);q.querySelectorAll('.qopt').forEach(o=>o.disabled=true);q.querySelectorAll('.qopt')[oi].classList.add(r);const isC=r==='correct';if(isC)score++;const el=document.getElementById('fb'+qn);el.innerHTML=(isC?'✅ ':'❌ ')+fb['fb'+qn][isC?'correct':'wrong'];el.style.display='block';el.style.background=isC?'var(--sk-dim)':'var(--rd-dim)';el.style.border=`1px solid ${isC?'var(--sk-mid)':'var(--rd-mid)'}`;el.style.padding='.85rem 1.1rem';document.getElementById('next'+qn).style.display='inline-block'}
+function nQ(n){document.querySelectorAll('.qq').forEach(q=>q.classList.remove('active'));document.getElementById('q'+n).classList.add('active')}
+function showSc(){document.querySelectorAll('.qq').forEach(q=>q.classList.remove('active'));document.getElementById('qscore').style.display='block';document.getElementById('snum').textContent=score+'/5';const msgs=['Review extraction levels, AFU/BFU states, and the IMEI tracking technique.','Good effort — focus on the Faraday bag vs power-off decision and cloud backup recovery.','Solid — refine your understanding of SQLite free page recovery and EXIF evidence limitations.','Strong — very close to mastery of mobile forensics techniques.','Excellent — complete command of mobile forensics techniques.'];document.getElementById('smsg').textContent=msgs[score]}
+function resetQ(){score=0;document.querySelectorAll('.qq').forEach((q,i)=>{q.classList.toggle('active',i===0);q.querySelectorAll('.qopt').forEach(o=>{o.disabled=false;o.className='qopt'});const f=q.querySelector('.qfb');if(f){f.style.display='none';f.innerHTML=''}});document.querySelectorAll('.qnxt').forEach(b=>b.style.display='none');document.getElementById('qscore').style.display='none';document.getElementById('q0').classList.add('active')}
+</script>
+</body>
+</html>
